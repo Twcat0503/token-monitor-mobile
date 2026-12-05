@@ -24,6 +24,7 @@ kotlin {
 }
 
 dependencies {
+    implementation(libs.kotlinx.serialization.json)
     testImplementation(libs.kotlin.test.junit)
     detektPlugins(libs.detekt.ktlint.wrapper)
 }

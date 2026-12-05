@@ -1,0 +1,65 @@
+{
+  "updatedAt": "2026-01-15T08:00:00.000Z",
+  "staleAfterMs": 600000,
+  "unknownTopLevel": [1, 2, 3],
+  "periods": {
+    "today": {
+      "totalTokens": 125000,
+      "costUsd": 1.25,
+      "outputTokens": 5000,
+      "cacheReadTokens": 100000,
+      "cacheWriteTokens": 2000,
+      "clients": { "claude": 100000, "codex": 25000 },
+      "clientCosts": { "claude": 1.0, "codex": 0.25 },
+      "models": { "model-a": 100000, "model-b": 25000 },
+      "modelCosts": { "model-a": 1.0, "model-b": 0.25 },
+      "sessions": { "claude:session-1": { "totalTokens": 100000 } }
+    },
+    "month": { "totalTokens": 3000000, "costUsd": 30.5 },
+    "allTime": { "totalTokens": 90000000, "costUsd": 910.75 }
+  },
+  "limits": {
+    "updatedAt": "2026-01-15T07:59:00.000Z",
+    "providers": [
+      {
+        "provider": "claude",
+        "accountKey": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "planLabel": "Max",
+        "status": "ok",
+        "stale": false,
+        "updatedAt": "2026-01-15T07:59:00.000Z",
+        "windows": [
+          { "kind": "session", "usedPercent": 42, "remainingPercent": 58, "resetsAt": "2026-01-15T10:00:00.000Z", "windowMinutes": 300 },
+          { "kind": "weekly", "usedPercent": 20.5, "remainingPercent": 79.5, "resetsAt": "2026-01-19T00:00:00.000Z" },
+          { "kind": "billing", "metric": "credits", "label": "Usage credits", "remaining": 12.5, "currency": "USD", "showMeter": false }
+        ]
+      },
+      {
+        "provider": "codex",
+        "status": "notConfigured"
+      }
+    ]
+  },
+  "devices": [
+    {
+      "deviceId": "device-a",
+      "hostname": "device-a.local",
+      "deviceKind": "desktop",
+      "platform": "darwin-arm64",
+      "osName": "macOS",
+      "osVersion": "26.0",
+      "updatedAt": "2026-01-15T07:59:30.000Z",
+      "receivedAt": "2026-01-15T07:59:31.000Z",
+      "ageMs": 29000,
+      "stale": false,
+      "periods": { "today": { "totalTokens": 100000, "costUsd": 1.0 } }
+    },
+    {
+      "deviceId": "device-b",
+      "hostname": "device-b.local",
+      "platform": "linux-x64",
+      "ageMs": 7200000,
+      "stale": true
+    }
+  ]
+}

@@ -23,3 +23,5 @@ complexity:
     ignoreDefaultParameters: true
   TooManyFunctions:
     ignoreAnnotatedFunctions: ['Preview']
+    # Count the API surface only: small private mapping helpers keep parsers readable.
+    ignorePrivate: true

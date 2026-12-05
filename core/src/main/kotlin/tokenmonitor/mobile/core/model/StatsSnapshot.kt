@@ -1,0 +1,86 @@
+package tokenmonitor.mobile.core.model
+
+import java.time.Instant
+
+/**
+ * The subset of `GET /api/stats` the app reads (docs/research/hub-api.md).
+ * `null` always means "not sent or not readable", never zero.
+ */
+data class StatsSnapshot(
+    val updatedAt: Instant?,
+    val staleAfterMs: Long?,
+    val periods: Periods,
+    val limits: Limits?,
+    val devices: List<DeviceSummary>?,
+)
+
+data class Periods(val today: PeriodSummary?, val month: PeriodSummary?, val allTime: PeriodSummary?)
+
+data class PeriodSummary(
+    val totalTokens: Long?,
+    val costUsd: Double?,
+    val outputTokens: Long?,
+    val cacheReadTokens: Long?,
+    val cacheWriteTokens: Long?,
+    val clients: Map<String, Long>?,
+    val clientCosts: Map<String, Double>?,
+    val models: Map<String, Long>?,
+    val modelCosts: Map<String, Double>?,
+)
+
+data class Limits(val updatedAt: Instant?, val providers: List<ProviderLimit>?)
+
+data class ProviderLimit(
+    val provider: String?,
+    val accountKey: Identity?,
+    val planLabel: String?,
+    val status: String?,
+    val stale: Boolean?,
+    val updatedAt: Instant?,
+    val windows: List<LimitWindow>?,
+) {
+    val isNotConfigured: Boolean get() = status == STATUS_NOT_CONFIGURED
+
+    companion object {
+        const val STATUS_OK = "ok"
+        const val STATUS_NOT_CONFIGURED = "notConfigured"
+    }
+}
+
+/**
+ * One quota window. Percentage windows carry `usedPercent` / `remainingPercent`; `credits` and `spend`
+ * metrics carry absolute amounts in `currency` and may set `showMeter = false`.
+ */
+data class LimitWindow(
+    val kind: String?,
+    val label: String?,
+    val metric: String?,
+    val usedPercent: Double?,
+    val remainingPercent: Double?,
+    val used: Double?,
+    val limit: Double?,
+    val remaining: Double?,
+    val currency: String?,
+    val showMeter: Boolean?,
+    val additional: Boolean?,
+    val resetsAt: Instant?,
+    val windowMinutes: Long?,
+)
+
+data class DeviceSummary(
+    val deviceId: Identity?,
+    val hostname: Identity?,
+    val displayName: Identity?,
+    val deviceKind: String?,
+    val platform: String?,
+    val osName: String?,
+    val osVersion: String?,
+    val updatedAt: Instant?,
+    val receivedAt: Instant?,
+    val ageMs: Long?,
+    val stale: Boolean?,
+    val periods: Periods?,
+) {
+    /** Upstream's resolver: first non-blank of `displayName`, `deviceId`, `hostname`. */
+    val label: Identity? get() = listOf(displayName, deviceId, hostname).firstOrNull { !it?.value.isNullOrBlank() }
+}

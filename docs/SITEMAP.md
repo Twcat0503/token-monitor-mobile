@@ -66,13 +66,21 @@ Last updated: 2026-12-05.
 
 ## `core/`
 
-Pure Kotlin/JVM module with no Android imports, so it runs in plain JVM unit tests. Planned contents: models, parser, JSON Patch, formatting, redactor.
+Pure Kotlin/JVM module with no Android imports, so it runs in plain JVM unit tests. Planned contents still to come: JSON Patch, formatting, redactor.
 
 | Path | Responsibility |
 | --- | --- |
-| `core/build.gradle.kts` | Kotlin/JVM module; bytecode and JDK API level 17 |
+| `core/build.gradle.kts` | Kotlin/JVM module; bytecode and JDK API level 17; kotlinx-serialization-json for the JSON tree |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/HubProtocol.kt` | Hub endpoint paths and header names the app may use |
+| `core/src/main/kotlin/tokenmonitor/mobile/core/model/HubHealth.kt` | `/api/health` model and hub build compatibility (`Legacy` / `Unrecognized` / `Known`) |
+| `core/src/main/kotlin/tokenmonitor/mobile/core/model/StatsSnapshot.kt` | `/api/stats` model: periods, provider limits and windows, devices |
+| `core/src/main/kotlin/tokenmonitor/mobile/core/model/Identity.kt` | Wrapper for identity-bearing values whose `toString()` is redacted |
+| `core/src/main/kotlin/tokenmonitor/mobile/core/parse/HubParser.kt` | Tolerant parser from response bodies to the models; reads error codes |
+| `core/src/main/kotlin/tokenmonitor/mobile/core/parse/JsonReading.kt` | Per-field JSON readers: wrong type or missing key reads as `null`, never zero |
+| `core/src/main/kotlin/tokenmonitor/mobile/core/parse/ParseResult.kt` | `Success` or `Malformed` result of parsing a body |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/HubProtocolTest.kt` | Guards the read-only endpoint set |
+| `core/src/test/kotlin/tokenmonitor/mobile/core/parse/HubParserTest.kt` | Parser behaviour: full payloads, absent and wrong-typed fields, legacy hubs, redaction |
+| `core/src/test/resources/fixtures/` | Synthetic hub responses used by the parser tests |
 
 ## `app/`
 

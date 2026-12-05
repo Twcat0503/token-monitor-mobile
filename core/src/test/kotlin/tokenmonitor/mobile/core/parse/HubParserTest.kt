@@ -1,0 +1,174 @@
+package tokenmonitor.mobile.core.parse
+
+import tokenmonitor.mobile.core.model.HubBuild
+import tokenmonitor.mobile.core.model.HubHealth
+import tokenmonitor.mobile.core.model.Identity
+import tokenmonitor.mobile.core.model.StatsSnapshot
+import java.time.Instant
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class HubParserTest {
+    @Test
+    fun `current health response is fully read`() {
+        val health = health(fixture("health-current.json"))
+
+        assertEquals(true, health.ok)
+        assertEquals("node-hub", health.runtime)
+        assertEquals("standalone", health.deployment)
+        assertEquals(
+            HubBuild.Known(schemaVersion = 1, coreRevision = 154, runtime = "node-hub", runtimeRevision = 19),
+            health.build,
+        )
+        assertEquals(2, health.deviceCount)
+        assertEquals(true, health.secretRequired)
+        assertEquals(Instant.parse("2026-01-15T08:00:00Z"), health.now)
+    }
+
+    @Test
+    fun `health without hubBuild is a legacy hub`() {
+        assertEquals(HubBuild.Legacy, health("""{"ok":true,"version":1}""").build)
+    }
+
+    @Test
+    fun `present but malformed hubBuild is unrecognized, not legacy`() {
+        assertEquals(HubBuild.Unrecognized, health("""{"hubBuild":"node-hub"}""").build)
+        assertEquals(HubBuild.Unrecognized, health("""{"hubBuild":{"schemaVersion":1}}""").build)
+        assertEquals(HubBuild.Unrecognized, health("""{"hubBuild":{"schemaVersion":"1","coreRevision":154}}""").build)
+    }
+
+    @Test
+    fun `bodies that are not a JSON object are malformed`() {
+        assertIs<ParseResult.Malformed>(HubParser.parseStats("<html>502 Bad Gateway</html>"))
+        assertIs<ParseResult.Malformed>(HubParser.parseStats("[1,2,3]"))
+        assertIs<ParseResult.Malformed>(HubParser.parseHealth(""))
+    }
+
+    @Test
+    fun `full stats fixture is read`() {
+        val stats = stats(fixture("stats-full.json"))
+
+        assertEquals(Instant.parse("2026-01-15T08:00:00Z"), stats.updatedAt)
+        assertEquals(600_000, stats.staleAfterMs)
+
+        val today = assertNotNull(stats.periods.today)
+        assertEquals(125_000, today.totalTokens)
+        assertEquals(1.25, today.costUsd)
+        assertEquals(mapOf("claude" to 100_000L, "codex" to 25_000L), today.clients)
+        assertEquals(mapOf("model-a" to 1.0, "model-b" to 0.25), today.modelCosts)
+        assertEquals(30.5, stats.periods.month?.costUsd)
+        assertEquals(90_000_000, stats.periods.allTime?.totalTokens)
+
+        val providers = assertNotNull(stats.limits?.providers)
+        assertEquals(2, providers.size)
+        val claude = providers[0]
+        assertEquals("Max", claude.planLabel)
+        assertFalse(claude.isNotConfigured)
+        assertTrue(providers[1].isNotConfigured)
+        assertNull(providers[1].windows)
+
+        val windows = assertNotNull(claude.windows)
+        assertEquals(42.0, windows[0].usedPercent)
+        assertEquals(300, windows[0].windowMinutes)
+        assertEquals(20.5, windows[1].usedPercent)
+        assertEquals("credits", windows[2].metric)
+        assertEquals(12.5, windows[2].remaining)
+        assertEquals(false, windows[2].showMeter)
+        assertNull(windows[2].usedPercent)
+
+        val devices = assertNotNull(stats.devices)
+        assertEquals(false, devices[0].stale)
+        assertEquals(100_000, devices[0].periods?.today?.totalTokens)
+        assertEquals(true, devices[1].stale)
+        assertNull(devices[1].periods)
+    }
+
+    @Test
+    fun `absent fields stay absent instead of becoming zero`() {
+        val empty = stats("{}")
+        assertNull(empty.updatedAt)
+        assertNull(empty.staleAfterMs)
+        assertNull(empty.periods.today)
+        assertNull(empty.limits)
+        assertNull(empty.devices)
+
+        val today = assertNotNull(stats("""{"periods":{"today":{"clients":{}}}}""").periods.today)
+        assertNull(today.totalTokens)
+        assertNull(today.costUsd)
+        assertNull(today.models)
+        assertEquals(emptyMap(), today.clients)
+    }
+
+    @Test
+    fun `a field of the wrong type reads as null without losing its neighbours`() {
+        val body = """
+            {
+              "staleAfterMs": "600000",
+              "periods": { "today": { "totalTokens": "125000", "costUsd": 1.25, "clients": { "claude": 10, "codex": "x", "cline": null } } },
+              "limits": { "providers": { "provider": "claude" } },
+              "devices": [ "device-a", { "deviceId": 42, "stale": "false", "ageMs": 5 } ]
+            }
+        """.trimIndent()
+        val stats = stats(body)
+
+        assertNull(stats.staleAfterMs)
+        val today = assertNotNull(stats.periods.today)
+        assertNull(today.totalTokens)
+        assertEquals(1.25, today.costUsd)
+        assertEquals(mapOf("claude" to 10L), today.clients)
+        assertNull(stats.limits?.providers)
+
+        val device = assertNotNull(stats.devices).single()
+        assertNull(device.deviceId)
+        assertNull(device.stale)
+        assertEquals(5, device.ageMs)
+    }
+
+    @Test
+    fun `counts accept whole decimals but reject fractions and non-finite values`() {
+        val today = assertNotNull(
+            stats(
+                """{"periods":{"today":{"totalTokens":1234.0,"outputTokens":1.5,"cacheReadTokens":1e400}}}""",
+            ).periods.today,
+        )
+        assertEquals(1234, today.totalTokens)
+        assertNull(today.outputTokens)
+        assertNull(today.cacheReadTokens)
+    }
+
+    @Test
+    fun `unparseable timestamps read as null`() {
+        assertNull(stats("""{"updatedAt":"yesterday"}""").updatedAt)
+    }
+
+    @Test
+    fun `error code is read from error bodies`() {
+        assertEquals("unauthorized", HubParser.parseErrorCode("""{"error":"unauthorized"}"""))
+        assertNull(HubParser.parseErrorCode("Unauthorized"))
+        assertNull(HubParser.parseErrorCode("""{"error":401}"""))
+    }
+
+    @Test
+    fun `identity values never appear in string representations`() {
+        val device = assertNotNull(stats(fixture("stats-full.json")).devices).first()
+
+        assertEquals(Identity("device-a"), device.label)
+        assertFalse("device-a" in device.toString())
+        assertFalse("sha256:" in stats(fixture("stats-full.json")).limits.toString())
+    }
+
+    private fun health(body: String): HubHealth = assertIs<ParseResult.Success<HubHealth>>(
+        HubParser.parseHealth(body),
+    ).value
+
+    private fun stats(body: String): StatsSnapshot = assertIs<ParseResult.Success<StatsSnapshot>>(
+        HubParser.parseStats(body),
+    ).value
+
+    private fun fixture(name: String): String = assertNotNull(javaClass.getResource("/fixtures/$name"), name).readText()
+}
