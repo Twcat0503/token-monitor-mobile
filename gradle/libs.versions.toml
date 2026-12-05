@@ -5,6 +5,7 @@ kotlin = "2.5.0"
 composeBom = "2026.12.00"
 androidxCore = "1.19.1"
 androidxActivity = "1.13.0"
+kotlinxSerialization = "1.13.0"
 # 2.x is still alpha, but 1.x does not support AGP 9 (ADR-0006).
 detekt = "2.0.0-alpha.7"
 
@@ -16,6 +17,7 @@ androidx-compose-material3 = { module = "androidx.compose.material3:material3" }
 androidx-compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
 androidx-compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
 kotlin-test-junit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
 detekt-ktlint-wrapper = { module = "dev.detekt:detekt-rules-ktlint-wrapper", version.ref = "detekt" }
 
 [plugins]

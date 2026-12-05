@@ -22,7 +22,7 @@ Decided in [ADR-0002](docs/adr/0002-android-native-kotlin-compose-apk.md). Exact
 | Notifications | `androidx.core` `NotificationCompat` ≥ 1.19 (Live Updates, `ProgressStyle`, `MetricStyle`) |
 | Widgets | Jetpack Glance |
 | Networking | OkHttp + okhttp-sse (SSE needs request headers) |
-| JSON | kotlinx.serialization (`ignoreUnknownKeys = true`) |
+| JSON | kotlinx.serialization JSON tree (`JsonElement`), read field by field: unknown keys are ignored and a missing or wrong-typed field reads as `null` without failing the payload |
 | Background work | WorkManager; a `specialUse` foreground service only for user-started live mode |
 | Storage | DataStore; hub secret encrypted with an Android Keystore key |
 | Build | Gradle Kotlin DSL + version catalog (`gradle/libs.versions.toml`), Android Gradle Plugin 9.5.x; Gradle runs on JDK 17+ (Android Studio's bundled JBR works) |

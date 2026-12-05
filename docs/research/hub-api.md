@@ -6,7 +6,7 @@
 | Pinned commit | [`2eef652`](https://github.com/Javis603/token-monitor/tree/2eef652975eddb8cf2a1d132081e263704107fd2) on `main` (2026-12-05), desktop release v0.105.0 |
 | Primary sources | `docs/API.md`, `worker/README.md`, `src/shared/hubProtocol.js`, `src/hub/server.js` at the pinned commit |
 | Last reviewed | 2026-12-05 |
-| Live check | A self-hosted Node hub answered `GET /api/health` with `runtime: node-hub`, `hubBuild.coreRevision: 154`, `secretRequired: true` (2026-12-05). |
+| Live check | A self-hosted Node hub answered `GET /api/health` with `runtime: node-hub`, `hubBuild.coreRevision: 154`, `secretRequired: true` (2026-12-05). The same hub's `/api/health` and `/api/stats` responses were read by the app's `core` parser with every documented section present: all three periods, provider statuses `ok` and `notConfigured`, window kinds `session` / `weekly` / `billing` with metric `credits`, and devices without `displayName` (2026-12-05; only field presence and counts were inspected, no values were recorded). |
 
 This file summarizes only what this app relies on. It is not a copy of the upstream documentation: when they disagree, upstream at the pinned commit wins. When upstream changes the protocol, update this file (and the pinned commit) before changing code.
 
@@ -26,7 +26,7 @@ All `GET`. Everything except `/api/health` needs the secret.
 
 | Endpoint | Purpose in the app |
 | --- | --- |
-| `/api/health` | Connection test and compatibility: `ok`, `role`, `runtime`, legacy `version`, `hubBuild`, `deviceCount`, `secretRequired`, `now` |
+| `/api/health` | Connection test and compatibility: `ok`, `role`, `runtime`, `deployment`, legacy `version`, `hubBuild`, `deviceCount`, `secretRequired`, `now` |
 | `/api/stats` | Complete aggregate snapshot (overview, limits, devices) |
 | `/api/stats/stream` | Server-Sent Events with snapshots, JSON Patch deltas and freshness updates |
 | `/api/history` | Aggregate daily history for trends (detailed tier capped to a rolling 370 days) |
@@ -79,11 +79,14 @@ Error shapes seen in the Node hub: `401 {"error":"unauthorized"}` (missing or wr
         "provider": "claude",
         "accountKey": "sha256:…",       // identity-bearing: never log or display
         "sourceDeviceId": "device-a",
+        "planLabel": "Max",
         "stale": false,
-        "status": "ok",
+        "status": "ok",                 // "notConfigured" rows carry no windows
+        "updatedAt": "…",
         "windows": [
-          { "kind": "session", "usedPercent": 42, "remainingPercent": 58, "resetsAt": "…" },
-          { "kind": "weekly",  "usedPercent": 20, "remainingPercent": 80, "resetsAt": "…" }
+          { "kind": "session", "usedPercent": 42, "remainingPercent": 58, "resetsAt": "…", "windowMinutes": 300 },
+          { "kind": "weekly",  "usedPercent": 20, "remainingPercent": 80, "resetsAt": "…" },
+          { "kind": "billing", "label": "Credits", "metric": "credits", "remaining": 12.5, "currency": "USD", "showMeter": false }
         ]
       }
     ]
@@ -92,7 +95,11 @@ Error shapes seen in the Node hub: `401 {"error":"unauthorized"}` (missing or wr
     {
       "deviceId": "device-a",
       "hostname": "device-a.local",     // identity-bearing
+      "displayName": "…",               // optional, identity-bearing
+      "deviceKind": "…",
       "platform": "darwin-arm64",
+      "osName": "…",
+      "osVersion": "…",
       "updatedAt": "…",
       "receivedAt": "…",
       "ageMs": 28447,
@@ -109,6 +116,7 @@ Error shapes seen in the Node hub: `401 {"error":"unauthorized"}` (missing or wr
 | Field | Meaning |
 | --- | --- |
 | `totalTokens`, `costUsd` | Sum across devices for the period |
+| `outputTokens`, `cacheReadTokens`, `cacheWriteTokens` | Token components of the total |
 | `clients`, `clientCosts` | Tokens / cost per tool (`claude`, `codex`, …) |
 | `models`, `modelCosts` | Tokens / cost per model |
 | `clientModels`, `clientModelCosts` | Per-tool model breakdown |
@@ -116,6 +124,33 @@ Error shapes seen in the Node hub: `401 {"error":"unauthorized"}` (missing or wr
 | `sessions` | `today` and `month` only, keyed `client:sessionId`; rich, fast-evolving optional fields |
 
 Other top-level fields exist (`historyPreview`, `historyRevision`, `syncSettingsRevisions`, omission markers, …). The parser ignores what the app does not use.
+
+`limits.providers[]` fields the app reads (upstream `docs/API.md`, "limits"):
+
+| Field | Meaning |
+| --- | --- |
+| `provider`, `status` | Provider id; `ok`, or `notConfigured` for a provider no device has set up |
+| `planLabel` | Plan label (`Max`, `Plus`, …). Upstream readers fall back to `accountLabel` for older payloads; this app does not, because `accountLabel` may hold a profile name |
+| `stale`, `updatedAt` | Freshness of the row |
+| `accountKey` | Stable hashed account id; identity-bearing, used only to tell rows apart |
+| `windows[]` | Quota windows, below |
+
+The parser ignores the other provider fields (`accountEmail`, `accountName`, `accountLabel`, `accountKeyAliases`, `balance`, `balanceUsd`, `usageSummary`, `source`, `region`, …).
+
+`windows[]` fields:
+
+| Field | Meaning |
+| --- | --- |
+| `kind` | `session`, `daily`, `weekly` or `billing` |
+| `label` | Display-only text; never an identity signal |
+| `usedPercent`, `remainingPercent` | Percentage meters; absent for balances without a quota denominator |
+| `metric` | Optional role: `credits` (balance; headline is `remaining`) or `spend` (money already consumed) |
+| `used`, `limit`, `remaining`, `currency` | Absolute amounts in `currency` (money or points such as `CREDITS`) |
+| `showMeter` | `false` means no meter percentage may be derived |
+| `additional` | `true` for separately metered extra buckets that compact views may skip |
+| `resetsAt`, `windowMinutes` | Window boundary and length |
+
+`devices[]` label: upstream resolves a device's name as the first non-blank of `displayName`, `deviceId`, `hostname`. All three are identity-bearing.
 
 ### Parsing rules that follow from upstream semantics
 
@@ -149,4 +184,6 @@ App-side choices (not upstream requirements): treat roughly 75 s without any byt
 
 ## Identity-bearing fields
 
-Never log, never include in screenshots or fixtures, and redact in exported diagnostics: the hub URL, the secret, `accountKey`, account emails or labels, `hostname`, `deviceId` values, project labels and session titles.
+Never log, never include in screenshots or fixtures, and redact in exported diagnostics: the hub URL, the secret, `accountKey`, `accountKeyAliases`, `accountEmail`, `accountName`, `accountLabel`, `hostname`, `displayName`, `deviceId` and `sourceDeviceId` values, project labels and session titles.
+
+In `core`, identity-bearing values the app keeps are wrapped in `Identity`, whose `toString()` is redacted, so a model printed by accident never reveals them.
