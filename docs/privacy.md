@@ -10,6 +10,7 @@ These are design commitments for the app. The app is not released yet; this page
 | Hub secret | App-private storage, encrypted with an Android Keystore key | To authenticate to your hub |
 | Last successful hub response (`/api/stats`) and when it was fetched | App-private storage | To show the last numbers on a cold start or while offline, and to feed widgets. Deleted when you disconnect or switch hubs; sample data is never stored |
 | Display settings: currency, exchange rate, sample-data switch | App-private storage | Your preferences |
+| Widget settings: the quota window each widget follows (provider and window name, no account key), and when the widget previews were last published | App-private storage | Your widget choices; removing a widget deletes its choice |
 
 Uninstalling the app or clearing its storage deletes all of it. Android cloud backup and device-to-device transfer are disabled for all app data, so a new phone needs the hub address and secret entered again.
 

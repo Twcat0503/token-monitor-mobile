@@ -47,7 +47,42 @@ Unchanged: fixed palette (no dynamic color); one red for the hand and windows at
 
 Bitmap-free layouts (Android 17 widget bitmap budget); meters are solid boxes sized from the current widget size. Glance 1.2.0. Generated previews from synthetic sample data (rate-limited, about two calls per hour). No device names, hub address or account data on any widget (privacy notes). Each widget reads as one sentence to TalkBack; touch targets at least 48 dp; en + zh-TW; checked in light, dark and font scale 1.3; ColorOS card stacks checked on the primary test device.
 
+## Direction contract
+
+THESIS: The navy board leaves the app and stands on the home screen: one window's share left and the clock time it returns, readable at arm's length. Refuses the launcher-default rounded tile with an icon, a label and a progress ring.
+
+OWN-WORLD: Departure-board navy field (night navy in dark theme), white figures in system sans medium, periwinkle captions, a flat white-on-track meter crossed by the 2 dp signal-red time hand, 8 dp square markers: red for a window at 20% or less, bright amber (#F2A93B, user-approved for navy) for stale data. System radius on the outer edge only; square inside; no shadows, gradients or dynamic color; no motion.
+
+STORY: The user reads how much of the tightest (or chosen) window is left and the clock time it resets, trusts the "as of" stamp or sees it turn amber, and taps once to open Limits.
+
+FIRST VIEWPORT: 2×2 default: identity line (provider · window) at 14 sp top-left, the percent at about 48 sp, a full-width meter, then "Resets 22:58" over "as of 21:14" at 14 sp. 2×1: the figure at 22 sp and the reset time on one line. 4×1: figure, meter and reset time in one row. 4×2: identity with plan, figure with "left", meter, reset time left and "as of" right. The whole widget is the tap target; signature: the time hand reads exactly as on the app's board, and reset and stale states flip at their minute through local redraws without network.
+
+FORM: seed: none (pinned) "inherit the app's composition instead of a new structure round"; the Overview board at widget scale.
+
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+
+## Decisions from unit 3 (2026-12-05)
+
+- User-confirmed: single-window size buckets 2×1, 2×2, 4×1, 4×2 as in the first viewport above.
+- User-confirmed: stale on navy uses the bright amber #F2A93B in light and dark themes; #A35200 fails contrast on navy.
+- User-confirmed: picker previews use synthetic sample data without a "Sample data" mark; the mark appears only on placed widgets in sample mode.
+- Build decision: a chosen window that the hub no longer reports turns the tap into "pick another window" (opens the configuration screen), so it works on Android versions without long-press reconfiguration.
+- Settled from emulator captures (sizes in the persistent display survey): numeral steps 48 sp (board), 36 sp (one cell row), 22 sp (one row when 36 does not fit, and anything shorter), 14 sp captions. This replaces the first viewport's 2×1 and 4×1 lines: 22 sp on one line read too small in a 100 dp cell, so 2×1 puts the figure over the reset time, and 4×1 puts reset time and stamp beside the figure with the meter across the bottom.
+- Build decision: the arrangement and its texts are chosen from estimated text sizes (the platform's sp conversion, measured line height and character widths) instead of fixed size thresholds. Texts that do not fit fall back to short forms ("Sun 12:59 AM", "Reset at 10:55 PM", "No reset time"); the identity line and "left" drop out before anything is cut. zh-TW stamp reads 「截至 %s」.
+- Build decision: picker previews also omit the "as of" stamp, whose time would stay frozen in the picker.
+- Build decision: windows the hub marks `showMeter = false` (credits) are not offered in the picker; the widget has no share to show for them.
+- Known limitation: a font-scale change takes effect on the widget's next redraw; Android sends no broadcast an idle app could react to.
+
+## Finish review of unit 3 (2026-12-05): ship after fixes, all applied
+
+- The board meter is 10 dp, as on the app's board (DESIGN.md).
+- The board steps its figure down to 36 sp before it drops the identity line: in the default mode the followed window can switch, and only the identity says which window the figure belongs to.
+- Where no stamp is shown (narrow one-row and strip arrangements), the stale square follows the figure instead of floating at the far edge.
+- Picker rows mark critical windows as the departure rows do: 8 dp red square, red figure, muted "left".
+- The static preview carries the hand, the day / night colour resources and the medium weight.
+- Kept as reviewed: bottom-anchored figure, white fill with the overhanging red hand, leading critical square, amber only for stale, short-form fallback.
+
 ## Unresolved
 
-- Exact size buckets and numeral steps: settled from emulator and device captures in unit 3.
-- Direction contract: written before code in unit 3.
+- The 48 dp refresh action and the "last refresh failed" state come with unit 5 (refresh action and background refresh). Until then a tap opens the app, which fetches on start, so "tap to refresh" holds.
+- Device and ColorOS card-stack checks follow in unit 6.

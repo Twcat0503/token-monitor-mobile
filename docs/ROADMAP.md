@@ -49,7 +49,7 @@ Moved ahead of live data on 2026-12-05: widgets need no stream, only a persisted
 
 - [x] Plan: widget set, states and Station Clock exceptions; ADR-0008; Glance constraints in the [persistent display survey](research/persistent-display.md#3-widgets-and-quick-settings-tile)
 - [x] Persisted last snapshot: shown on a cold start with its fetch time; cleared on disconnect or hub change; never holds sample data
-- [ ] Widget foundation and the single-window widget (tightest window, or one the user picks), with generated previews and local redraws at reset and staleness times
+- [x] Widget foundation and the single-window widget (tightest window, or one the user picks), with generated previews and local redraws at reset and staleness times
 - [ ] All-windows, today's-usage and summary widgets
 - [ ] Widget refresh action, and optional background refresh (off by default; every 15, 30 or 60 minutes; optionally unmetered only)
 - [ ] Verification on the primary test device, including ColorOS card stacks; finish review and the widget section of `DESIGN.md`

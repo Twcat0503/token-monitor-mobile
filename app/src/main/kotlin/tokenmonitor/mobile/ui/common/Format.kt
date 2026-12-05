@@ -1,7 +1,9 @@
 package tokenmonitor.mobile.ui.common
 
+import android.content.res.Resources
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.text
@@ -41,21 +43,25 @@ fun amountText(amount: Double, currency: String?, display: DisplaySettings): Str
     else -> "${Compact.decimal(amount)} $currency"
 }
 
-/** Provider ids are lowercase slugs (`claude`, `codex`); show them capitalized. */
 @Composable
-fun providerName(id: String?): String =
+fun providerName(id: String?): String = providerName(LocalResources.current, id)
+
+/** Provider ids are lowercase slugs (`claude`, `codex`); show them capitalized. */
+fun providerName(resources: Resources, id: String?): String =
     id?.trim()?.takeIf { it.isNotEmpty() }?.replaceFirstChar { it.titlecase(Locale.ROOT) }
-        ?: stringResource(R.string.value_unknown)
+        ?: resources.getString(R.string.value_unknown)
 
 @Composable
-fun windowName(window: LimitWindow): String {
+fun windowName(window: LimitWindow): String = windowName(LocalResources.current, window)
+
+fun windowName(resources: Resources, window: LimitWindow): String {
     val label = window.label?.trim()?.takeIf { it.isNotEmpty() }
     return when (window.kind) {
-        "session" -> stringResource(R.string.window_session)
-        "daily" -> stringResource(R.string.window_daily)
-        "weekly" -> stringResource(R.string.window_weekly)
-        "billing" -> label ?: stringResource(R.string.window_billing)
-        else -> label ?: stringResource(R.string.window_other)
+        "session" -> resources.getString(R.string.window_session)
+        "daily" -> resources.getString(R.string.window_daily)
+        "weekly" -> resources.getString(R.string.window_weekly)
+        "billing" -> label ?: resources.getString(R.string.window_billing)
+        else -> label ?: resources.getString(R.string.window_other)
     }
 }
 

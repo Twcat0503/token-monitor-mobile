@@ -35,6 +35,8 @@ import tokenmonitor.mobile.data.displayDataStore
 import tokenmonitor.mobile.data.hubDataStore
 import tokenmonitor.mobile.data.snapshotDataStore
 import tokenmonitor.mobile.log.AppLog
+import tokenmonitor.mobile.widget.SurfaceUpdates
+import tokenmonitor.mobile.widget.WidgetUpdates
 import java.time.Duration
 import java.time.Instant
 
@@ -68,14 +70,21 @@ data class UiState(
 /**
  * Holds the latest snapshot and polls `/api/stats` while the app is started (AGENTS.md section 5 fallback).
  * Every successful fetch is saved, and the saved copy is shown until the first fetch of a session lands.
+ * Widgets redraw from that saved copy whenever it or the data source changes (ADR-0008).
  */
 class AppViewModel(
     private val hubStore: HubSettingsStore,
     private val displayStore: DisplaySettingsStore,
     private val snapshotStore: SnapshotStore,
+    private val surfaces: SurfaceUpdates,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = mutableState.asStateFlow()
+
+    private val mutableTabRequest = MutableStateFlow<Tab?>(null)
+
+    /** A tab asked for from outside the app, such as a widget tap; cleared once shown. */
+    val tabRequest: StateFlow<Tab?> = mutableTabRequest.asStateFlow()
 
     private val http = HubClient.defaultHttpClient()
     private val loading = Mutex()
@@ -90,6 +99,7 @@ class AppViewModel(
         viewModelScope.launch {
             combine(hubStore.settings, displayStore.settings, ::Pair).collect { (hub, display) ->
                 forgetSavedIfHubChanged(hub?.address)
+                val firstRead = !hubRead
                 savedHub = hub
                 hubRead = true
                 val source = when {
@@ -107,6 +117,7 @@ class AppViewModel(
                     }
                 }
                 if (changed && source is Source.Hub) restoreSaved(source)
+                if (changed && !firstRead) surfaces.dataChanged(urgent = true)
                 if (changed && pollJob != null) restartPolling()
             }
         }
@@ -145,6 +156,14 @@ class AppViewModel(
     fun setRateOverride(rate: Double?) = viewModelScope.launch { displayStore.setRateOverride(rate) }
 
     fun setShowNotConfigured(show: Boolean) = viewModelScope.launch { displayStore.setShowNotConfigured(show) }
+
+    fun openTab(tab: Tab) {
+        mutableTabRequest.value = tab
+    }
+
+    fun tabRequestShown() {
+        mutableTabRequest.value = null
+    }
 
     /** Disconnecting and switching hubs both pass through here, so the saved copy never outlives its hub. */
     private fun forgetSavedIfHubChanged(address: HubAddress?) {
@@ -219,6 +238,7 @@ class AppViewModel(
                 }
                 if (mutableState.value.source == source) {
                     snapshotStore.save(source.settings.address, result.body, fetchedAt)
+                    surfaces.dataChanged(urgent = false)
                 }
             }
 
@@ -239,6 +259,7 @@ class AppViewModel(
                     HubSettingsStore(app.hubDataStore),
                     DisplaySettingsStore(app.displayDataStore),
                     SnapshotStore(app.snapshotDataStore),
+                    WidgetUpdates(app),
                 )
             }
         }

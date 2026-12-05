@@ -56,12 +56,20 @@ private enum class Screen { Main, Settings, Setup }
 fun AppRoot(viewModel: AppViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val setup by viewModel.setup.state.collectAsStateWithLifecycle()
+    val tabRequest by viewModel.tabRequest.collectAsStateWithLifecycle()
     var screen by rememberSaveable { mutableStateOf(Screen.Main) }
     var tab by rememberSaveable { mutableStateOf(Tab.Overview) }
 
     LifecycleStartEffect(viewModel) {
         viewModel.startPolling()
         onStopOrDispose { viewModel.stopPolling() }
+    }
+    LaunchedEffect(tabRequest) {
+        tabRequest?.let {
+            screen = Screen.Main
+            tab = it
+            viewModel.tabRequestShown()
+        }
     }
     LaunchedEffect(setup.saved) {
         if (setup.saved) {

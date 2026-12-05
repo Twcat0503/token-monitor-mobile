@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Default 2×2, resizable from 2×1 to 4×2 (surface brief). Redraws come from the app and local work, not from
+     updatePeriodMillis (ADR-0008). Placement needs no configuration on Android 12+; long press picks a window.
+     Android 8–11 ignore the newer sizing, preview and feature attributes and fall back to minWidth / minHeight,
+     the app icon in the picker and configuration on placement (UnusedAttribute). -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:configure="tokenmonitor.mobile.widget.SingleWindowConfigActivity"
+    android:description="@string/widget_single_description"
+    android:initialLayout="@layout/glance_default_loading_layout"
+    android:maxResizeHeight="240dp"
+    android:maxResizeWidth="420dp"
+    android:minHeight="110dp"
+    android:minResizeHeight="40dp"
+    android:minResizeWidth="110dp"
+    android:minWidth="110dp"
+    android:previewLayout="@layout/widget_single_window_preview"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellHeight="2"
+    android:targetCellWidth="2"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable|configuration_optional"
+    tools:ignore="UnusedAttribute" />

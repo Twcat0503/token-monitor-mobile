@@ -146,4 +146,30 @@
     <string name="conn_too_large">The hub\'s answer was too large to read.</string>
     <string name="conn_network">A network error occurred.</string>
     <string name="conn_local_network_denied">Local network access is off, so the app cannot reach a hub on your network. Allow it in the app\'s settings.</string>
+    <string name="widget_single_name">Quota window</string>
+    <string name="widget_single_description">How much of one quota window is left and when it resets</string>
+    <string name="widget_connect_title">Connect a hub</string>
+    <string name="widget_connect_body">Tap to set up the app</string>
+    <string name="widget_no_data_title">No data yet</string>
+    <string name="widget_no_data_body">Open the app to load</string>
+    <string name="widget_window_gone_title">This window is no longer reported</string>
+    <string name="widget_window_gone_body">Tap to pick another</string>
+    <string name="widget_reset_passed">Reset at %1$s · tap to refresh</string>
+    <string name="widget_reset_passed_short">Reset at %1$s</string>
+    <string name="widget_no_reset_short">No reset time</string>
+    <string name="widget_reset_passed_spoken">%1$s %2$s reset at %3$s. Tap to refresh.</string>
+    <string name="widget_share_unknown_spoken">%1$s %2$s: amount left unknown. %3$s.</string>
+    <string name="widget_as_of">as of %1$s</string>
+    <string name="widget_sample">Sample data</string>
+    <string name="widget_stale_spoken">This data may be out of date.</string>
+    <string name="widget_critical_spoken">Almost used up.</string>
+    <string name="widget_sample_spoken">Sample data, not from a hub.</string>
+    <string name="widget_config_title">Choose a window</string>
+    <string name="widget_config_tightest">The window with the least left</string>
+    <string name="widget_config_tightest_body">Switches when another window runs lower</string>
+    <string name="widget_config_empty">Load data in the app once to pick a specific window.</string>
+    <string name="widget_config_no_windows">The hub reports no quota windows right now.</string>
+    <string name="widget_preview_identity">Claude · Session</string>
+    <string name="widget_preview_reset">Resets 18:00</string>
+    <string name="widget_preview_figure" translatable="false">58%</string>
 </resources>
