@@ -85,7 +85,7 @@ Decided in [ADR-0004](docs/adr/0004-persistent-surface-adapters.md); evidence in
 
 Decided in [ADR-0005](docs/adr/0005-runtime-logging-and-redaction.md).
 
-- Log only through the app's logging wrapper, never `println`, `printStackTrace` or direct `android.util.Log` calls in feature code. detekt enforces the `Log` import and `printStackTrace`; `println` is checked in review until type resolution is enabled ([ADR-0006](docs/adr/0006-static-analysis-with-detekt.md)).
+- Log only through the app's logging wrapper, `AppLog` (`app/src/main/kotlin/tokenmonitor/mobile/log/`), never `println`, `printStackTrace` or direct `android.util.Log` calls in feature code; `AndroidLogSink` is the only file allowed to import `android.util.Log`. detekt enforces the `Log` import and `printStackTrace`; `println` is checked in review until type resolution is enabled ([ADR-0006](docs/adr/0006-static-analysis-with-detekt.md)).
 - Tags follow `TMM/<Area>` (for example `TMM/Stream`, `TMM/Surface`); messages are English and machine-greppable.
 - Release builds drop `VERBOSE` and `DEBUG`.
 - Everything that may contain a URL, secret, email, device name or account key passes through the redactor before it is logged or exported.

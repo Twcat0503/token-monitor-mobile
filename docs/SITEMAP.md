@@ -66,12 +66,14 @@ Last updated: 2026-12-05.
 
 ## `core/`
 
-Pure Kotlin/JVM module with no Android imports, so it runs in plain JVM unit tests. Planned contents still to come: JSON Patch, formatting, redactor.
+Pure Kotlin/JVM module with no Android imports, so it runs in plain JVM unit tests. Planned contents still to come: JSON Patch, formatting.
 
 | Path | Responsibility |
 | --- | --- |
 | `core/build.gradle.kts` | Kotlin/JVM module; bytecode and JDK API level 17; kotlinx-serialization-json for the JSON tree |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/HubProtocol.kt` | Hub endpoint paths and header names the app may use |
+| `core/src/main/kotlin/tokenmonitor/mobile/core/log/Logger.kt` | Log levels, `TMM/<Area>` tags, sink interface; level filter that redacts messages and throwables (ADR-0005) |
+| `core/src/main/kotlin/tokenmonitor/mobile/core/log/Redactor.kt` | Replaces hub address, secret, identities, URLs, emails, account hashes and IPv4 addresses with placeholders |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/model/HubHealth.kt` | `/api/health` model and hub build compatibility (`Legacy` / `Unrecognized` / `Known`) |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/model/StatsSnapshot.kt` | `/api/stats` model: periods, provider limits and windows, devices |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/model/Identity.kt` | Wrapper for identity-bearing values whose `toString()` is redacted |
@@ -79,6 +81,8 @@ Pure Kotlin/JVM module with no Android imports, so it runs in plain JVM unit tes
 | `core/src/main/kotlin/tokenmonitor/mobile/core/parse/JsonReading.kt` | Per-field JSON readers: wrong type or missing key reads as `null`, never zero |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/parse/ParseResult.kt` | `Success` or `Malformed` result of parsing a body |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/HubProtocolTest.kt` | Guards the read-only endpoint set |
+| `core/src/test/kotlin/tokenmonitor/mobile/core/log/LoggerTest.kt` | Level filtering, tags, redaction before the sink |
+| `core/src/test/kotlin/tokenmonitor/mobile/core/log/RedactorTest.kt` | Redaction cases, including whole-token matching that keeps secrets from leaking through gaps |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/parse/HubParserTest.kt` | Parser behaviour: full payloads, absent and wrong-typed fields, legacy hubs, redaction |
 | `core/src/test/resources/fixtures/` | Synthetic hub responses used by the parser tests |
 
@@ -88,10 +92,12 @@ Android application. Planned contents: UI, notifications, live-mode service, wid
 
 | Path | Responsibility |
 | --- | --- |
-| `app/build.gradle.kts` | `applicationId`, SDK levels, release shrinking, Compose |
+| `app/build.gradle.kts` | `applicationId`, SDK levels, release shrinking, Compose, `BuildConfig` |
 | `app/proguard-rules.pro` | App-specific R8 rules (none yet) |
 | `app/src/main/AndroidManifest.xml` | Application, launcher activity, backup and transfer opt-out |
 | `app/src/main/kotlin/tokenmonitor/mobile/MainActivity.kt` | Entry activity hosting the Compose UI |
+| `app/src/main/kotlin/tokenmonitor/mobile/log/AppLog.kt` | The app's only logging entry point; debug and verbose calls are compiled out of release builds |
+| `app/src/main/kotlin/tokenmonitor/mobile/log/AndroidLogSink.kt` | Writes redacted lines to logcat; the only file allowed to import `android.util.Log` |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/PlaceholderScreen.kt` | Placeholder screen until the Phase 3 screens land |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/theme/Theme.kt` | Material 3 theme, dynamic color on Android 12+ |
 | `app/src/main/res/values/strings.xml`, `app/src/main/res/values-zh-rTW/strings.xml` | User-facing strings in English and Traditional Chinese |

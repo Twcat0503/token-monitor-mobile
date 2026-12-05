@@ -34,12 +34,12 @@ Status: **Done** · **In progress** · **Planned**
 - [x] Debug build runs on an emulator (API 37, light / dark, `en` / `zh-TW`)
 - [x] Debug build runs on the primary test device (OPPO Find X8, ColorOS 17.0.1, build `CPH2651_17.0.1.200(EX01)`, API 37)
 
-## Phase 3 — Hub client MVP · Planned
+## Phase 3 — Hub client MVP · In progress
 
-- [ ] `core`: models, tolerant parser, synthetic fixtures, unit tests
+- [x] `core`: models, tolerant parser, synthetic fixtures, unit tests
 - [ ] Connection setup: hub URL + secret (Keystore-encrypted), health check, clear error states
 - [ ] Screens: overview (today / month / all-time), limits, devices; sample-data mode
-- [ ] Logging wrapper and redactor ([ADR-0005](adr/0005-runtime-logging-and-redaction.md))
+- [x] Logging wrapper and redactor ([ADR-0005](adr/0005-runtime-logging-and-redaction.md)); the in-memory diagnostics buffer comes with the Phase 4 export
 - [ ] App icon, designed together with the screens (until then Android lint reports `MissingApplicationIcon`)
 
 ## Phase 4 — Live data and baseline notification · Planned
