@@ -6,6 +6,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 
 class StatsResultTest {
@@ -19,11 +20,14 @@ class StatsResultTest {
 
     @Test
     fun `stats are fetched with the secret and parsed`() {
-        server.enqueue(MockResponse.Builder().code(200).body("""{"periods":{"today":{"totalTokens":5}}}""").build())
+        val body = """{"periods":{"today":{"totalTokens":5}}}"""
+        server.enqueue(MockResponse.Builder().code(200).body(body).build())
 
         val loaded = assertIs<StatsResult.Loaded>(client("s").fetchStats())
 
         assertEquals(5L, loaded.snapshot.periods.today?.totalTokens)
+        assertEquals(body, loaded.body)
+        assertFalse(body in loaded.toString())
         val request = server.takeRequest()
         assertEquals("GET", request.method)
         assertEquals("/api/stats", request.url.encodedPath)

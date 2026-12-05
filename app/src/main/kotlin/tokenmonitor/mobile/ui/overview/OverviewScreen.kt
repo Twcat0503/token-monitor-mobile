@@ -43,11 +43,13 @@ import tokenmonitor.mobile.ui.common.PageMargin
 import tokenmonitor.mobile.ui.common.SectionHeading
 import tokenmonitor.mobile.ui.common.SignalLine
 import tokenmonitor.mobile.ui.common.clockText
+import tokenmonitor.mobile.ui.common.countdownText
 import tokenmonitor.mobile.ui.common.durationText
 import tokenmonitor.mobile.ui.common.figureColumnWidth
 import tokenmonitor.mobile.ui.common.moneyText
 import tokenmonitor.mobile.ui.common.percentText
 import tokenmonitor.mobile.ui.common.providerName
+import tokenmonitor.mobile.ui.common.resetDescription
 import tokenmonitor.mobile.ui.common.spokenAs
 import tokenmonitor.mobile.ui.common.tokensText
 import tokenmonitor.mobile.ui.common.unknownSpoken
@@ -156,20 +158,14 @@ private fun BoardFigures(row: QuotaRow, remaining: Double, now: Instant) {
     val window = windowName(row.window)
     val resetsAt = row.window.resetsAt
     val resetClock = resetsAt?.let { clockText(it, now) }
-    val countdown = resetsAt?.let {
-        stringResource(
-            R.string.overview_resets_in,
-            durationText(Duration.between(now, it)),
-        )
-    }
+    val countdown = resetsAt?.let { countdownText(it, now) }
     val critical = stringResource(R.string.overview_critical).takeIf { row.isCritical }
-    val resetPhrase = resetClock?.let { stringResource(R.string.overview_resets_at, it) }
     val description = stringResource(
         R.string.overview_board_description,
         provider,
         window,
         percentText(remaining),
-        listOfNotNull(resetPhrase, countdown).joinToString(" ").ifEmpty { stringResource(R.string.overview_no_reset) },
+        resetDescription(resetsAt, now),
     ) + critical?.let { " $it." }.orEmpty()
     Column(Modifier.clearAndSetSemantics { contentDescription = description }) {
         Text(

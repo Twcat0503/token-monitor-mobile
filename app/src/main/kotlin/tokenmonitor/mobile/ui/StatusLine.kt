@@ -19,8 +19,9 @@ import java.time.Duration
 import java.time.Instant
 
 /**
- * How fresh the figures are. Quiet when all is well; amber when a refresh failed or the hub itself has not
- * received data within its own `staleAfterMs`.
+ * How fresh the figures are. Quiet when all is well or while a saved copy waits for its first refresh; amber
+ * when a refresh failed or the hub itself has not received data within its own `staleAfterMs`. A saved copy is
+ * not judged against `staleAfterMs`: its age says nothing about the hub until a fresh fetch arrives.
  */
 @Composable
 fun StatusLine(state: UiState, now: Instant) {
@@ -41,6 +42,9 @@ fun StatusLine(state: UiState, now: Instant) {
                 Station.colors.stale,
             )
         }
+
+        state.fromSaved && state.fetchedAt != null ->
+            Quiet(stringResource(R.string.status_saved_from, clockText(state.fetchedAt, now)))
 
         hubStale -> SignalLine(stringResource(R.string.status_hub_stale), Station.colors.stale)
 
