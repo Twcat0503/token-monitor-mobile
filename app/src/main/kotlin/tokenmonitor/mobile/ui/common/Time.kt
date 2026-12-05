@@ -1,0 +1,102 @@
+package tokenmonitor.mobile.ui.common
+
+import android.text.format.DateFormat
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import kotlinx.coroutines.delay
+import tokenmonitor.mobile.R
+import java.time.Duration
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
+
+private object Units {
+    const val MINUTE_MS = 60_000L
+    const val MINUTES_PER_HOUR = 60L
+    const val HOURS_PER_DAY = 24L
+    const val MINUTES_PER_DAY = MINUTES_PER_HOUR * HOURS_PER_DAY
+    const val WEEK_AHEAD = 6L
+}
+
+/** The current time, stepping once a minute on the minute, so countdowns tick like a station clock. */
+@Composable
+fun rememberMinuteClock(): Instant {
+    val now by produceState(Instant.now()) {
+        while (true) {
+            delay(Units.MINUTE_MS - System.currentTimeMillis() % Units.MINUTE_MS)
+            value = Instant.now()
+        }
+    }
+    return now
+}
+
+@Composable
+fun durationText(duration: Duration): String {
+    val minutes = duration.toMinutes().coerceAtLeast(0)
+    val hours = minutes / Units.MINUTES_PER_HOUR
+    val days = hours / Units.HOURS_PER_DAY
+    return when {
+        minutes < 1 -> stringResource(R.string.duration_under_minute)
+
+        hours < 1 -> stringResource(R.string.duration_minutes, minutes.toInt())
+
+        days < 1 -> stringResource(
+            R.string.duration_hours_minutes,
+            hours.toInt(),
+            (minutes % Units.MINUTES_PER_HOUR).toInt(),
+        )
+
+        else -> stringResource(R.string.duration_days_hours, days.toInt(), (hours % Units.HOURS_PER_DAY).toInt())
+    }
+}
+
+/** A window length such as `5 h` or `7 d`, used only where the hub states one. */
+@Composable
+fun windowLengthText(minutes: Long): String = when {
+    minutes % Units.MINUTES_PER_DAY == 0L -> stringResource(
+        R.string.duration_days,
+        (minutes / Units.MINUTES_PER_DAY).toInt(),
+    )
+
+    minutes % Units.MINUTES_PER_HOUR == 0L -> stringResource(
+        R.string.duration_hours,
+        (minutes / Units.MINUTES_PER_HOUR).toInt(),
+    )
+
+    else -> stringResource(R.string.duration_minutes, minutes.toInt())
+}
+
+/** Time of day for today, weekday and time within the week, a date beyond it; follows the 12/24-hour setting. */
+@Composable
+fun clockText(at: Instant, now: Instant): String {
+    val zone = ZoneId.systemDefault()
+    val days = ChronoUnit.DAYS.between(now.atZone(zone).toLocalDate(), at.atZone(zone).toLocalDate())
+    val hour = hourSkeleton()
+    return format(
+        at,
+        when {
+            days == 0L -> hour
+            days in 1..Units.WEEK_AHEAD -> "EEE$hour"
+            else -> "MMMd"
+        },
+    )
+}
+
+/** Just the time of day, for the departure column where the countdown already says how far away it is. */
+@Composable
+fun timeOfDayText(at: Instant): String = format(at, hourSkeleton())
+
+@Composable
+private fun hourSkeleton(): String = if (DateFormat.is24HourFormat(LocalContext.current)) "Hm" else "hm"
+
+@Composable
+private fun format(at: Instant, skeleton: String): String {
+    val locale = LocalConfiguration.current.locales[0]
+    return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
+        .format(at.atZone(ZoneId.systemDefault()))
+}

@@ -52,7 +52,8 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) (the project 
 
 ## Acknowledgements
 
-- [Token Monitor](https://github.com/Javis603/token-monitor) (MIT) defines the hub and its HTTP protocol.
+- [Token Monitor](https://github.com/Javis603/token-monitor) (MIT) defines the hub and its HTTP protocol. The display currency list and built-in exchange rates are adapted from its `src/shared/currency.js`.
+- [Geist](https://github.com/vercel/geist-font) typeface (SIL Open Font License 1.1) and [Material Symbols](https://github.com/google/material-design-icons) icons (Apache License 2.0).
 - Other community clients are listed in [docs/research/prior-art.md](docs/research/prior-art.md). This app is written from scratch; any code adapted from MIT-licensed projects is credited in the file and in the changelog.
 
 ## License

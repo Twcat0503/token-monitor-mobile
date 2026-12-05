@@ -1,5 +1,145 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Token Monitor Mobile</string>
-    <string name="placeholder_body">Early development build. Connecting to a hub arrives in a later version.</string>
+
+    <string name="nav_overview">Overview</string>
+    <string name="nav_limits">Limits</string>
+    <string name="nav_devices">Devices</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_back">Back</string>
+    <string name="action_retry">Try again</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_open_app_settings">Open app settings</string>
+    <string name="value_unknown">Unknown</string>
+    <string name="provider_window">%1$s · %2$s</string>
+
+    <string name="overview_left">left</string>
+    <string name="overview_resets_at">Resets %1$s</string>
+    <string name="overview_resets_label">Resets</string>
+    <string name="strip_tokens_today">Tokens today</string>
+    <string name="strip_cost_today">Cost today</string>
+    <string name="strip_reporting">Devices reporting</string>
+    <string name="action_open_devices">Open devices</string>
+    <string name="value_left">%1$s left</string>
+    <string name="value_spent">%1$s spent</string>
+    <string name="overview_resets_in">in %1$s</string>
+    <string name="overview_no_reset">No reset time reported</string>
+    <string name="overview_critical">Almost used up</string>
+    <string name="overview_board_description">%1$s %2$s: %3$s left. %4$s.</string>
+    <string name="overview_no_limits_title">No quota windows yet</string>
+    <string name="overview_no_limits_body">Limits appear here once a device reports them to the hub.</string>
+    <string name="overview_windows">All windows</string>
+    <string name="overview_stale_one">%1$s stopped reporting %2$s ago</string>
+    <plurals name="overview_stale_many">
+        <item quantity="one">%1$d device stopped reporting</item>
+        <item quantity="other">%1$d devices stopped reporting</item>
+    </plurals>
+    <string name="period_month">This month</string>
+    <string name="period_all_time">All time</string>
+
+    <string name="status_updated">Updated %1$s ago</string>
+    <string name="status_updated_now">Updated just now</string>
+    <string name="status_hub_stale">The hub\'s data is older than it should be</string>
+    <string name="status_first_load_failed">Couldn\'t load from the hub</string>
+    <string name="status_refresh_failed">Couldn\'t refresh. %1$s</string>
+    <string name="status_showing_from">Showing data from %1$s.</string>
+    <string name="status_sample">Sample data, not from a hub</string>
+    <string name="status_loading">Loading from the hub…</string>
+
+    <string name="duration_under_minute">under 1 min</string>
+    <string name="duration_minutes">%1$d min</string>
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="duration_days_hours">%1$d d %2$d h</string>
+    <string name="duration_hours">%1$d h</string>
+    <string name="duration_days">%1$d d</string>
+
+    <string name="window_session">Session</string>
+    <string name="window_daily">Daily</string>
+    <string name="window_weekly">Weekly</string>
+    <string name="window_billing">Billing</string>
+    <string name="window_other">Window</string>
+    <string name="window_length">%1$s window</string>
+
+    <string name="limits_provider_stale">Not updated recently</string>
+    <string name="limits_show_not_configured">Show providers that are not set up (%1$d)</string>
+    <string name="limits_not_configured">Not set up on any device</string>
+
+    <string name="devices_summary" tools:ignore="PluralsCandidate">%1$d of %2$d reporting</string>
+    <string name="devices_last_report">Last report %1$s ago</string>
+    <string name="devices_last_report_now">Reported just now</string>
+    <string name="devices_stopped">Stopped reporting %1$s ago</string>
+    <string name="devices_stopped_unknown">Stopped reporting</string>
+    <string name="devices_age_unknown">Last report time unknown</string>
+    <string name="devices_today">today</string>
+    <string name="devices_empty_title">No devices yet</string>
+    <string name="devices_empty_body">Devices appear after they send their first report to the hub.</string>
+    <string name="device_unnamed">Unnamed device</string>
+
+    <string name="settings_hub">Hub</string>
+    <string name="settings_hub_none">Not connected</string>
+    <string name="settings_hub_sample">Sample data is on, so the hub is not being read.</string>
+    <string name="settings_change_hub">Change hub</string>
+    <string name="settings_connect_hub">Connect a hub</string>
+    <string name="settings_disconnect">Disconnect</string>
+    <string name="settings_disconnect_title">Disconnect from this hub?</string>
+    <string name="settings_disconnect_body">The address and secret are removed from this phone.</string>
+    <string name="settings_data">Data</string>
+    <string name="settings_sample">Show sample data</string>
+    <string name="settings_sample_body">Made-up numbers instead of the hub\'s, for trying the app or taking screenshots.</string>
+    <string name="settings_currency">Currency</string>
+    <string name="settings_currency_body">The hub estimates costs in US dollars; they are converted for display.</string>
+    <string name="settings_rate">Exchange rate</string>
+    <string name="settings_rate_value">1 USD = %1$s %2$s</string>
+    <string name="settings_rate_builtin">Built-in rate</string>
+    <string name="settings_rate_custom">Your rate</string>
+    <string name="settings_rate_hint">Leave empty to use the built-in rate, %1$s.</string>
+    <string name="settings_rate_invalid">Enter a number greater than 0.</string>
+    <string name="settings_about">About</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_unofficial">An unofficial, read-only client for a self-hosted Token Monitor hub. Not affiliated with the Token Monitor project.</string>
+    <string name="settings_licenses">Third-party notices</string>
+    <string name="license_geist">Geist typeface. SIL Open Font License 1.1.</string>
+    <string name="license_symbols">Material Symbols icons. Apache License 2.0.</string>
+    <string name="license_currency">Currency list and built-in exchange rates from Token Monitor. MIT License.</string>
+    <string name="license_libraries">AndroidX, Jetpack Compose, Kotlin, kotlinx.serialization and OkHttp. Apache License 2.0.</string>
+
+    <string name="setup_title">Connect your hub</string>
+    <string name="setup_body">Reads token usage, cost and limits from your own Token Monitor hub. The app only reads; it never changes anything on the hub.</string>
+    <string name="setup_address">Hub address</string>
+    <string name="setup_address_example">https://hub.example.com</string>
+    <string name="setup_secret">Secret</string>
+    <string name="setup_secret_help">The hub\'s secret, stored encrypted on this phone.</string>
+    <string name="setup_secret_keep">Leave empty to keep the saved secret.</string>
+    <string name="setup_show_secret">Show secret</string>
+    <string name="setup_hide_secret">Hide secret</string>
+    <string name="setup_connect">Test and connect</string>
+    <string name="setup_testing">Testing the connection…</string>
+    <string name="setup_try_sample">Try it with sample data</string>
+    <string name="setup_cleartext_note">This address uses unencrypted http://. Use it only on your own network or VPN.</string>
+
+    <string name="address_empty">Enter the hub\'s address.</string>
+    <string name="address_not_a_url">This is not a web address. Example: https://hub.example.com</string>
+    <string name="address_unsupported_scheme">Use an address that starts with https://, or http:// on your own network.</string>
+    <string name="address_credentials">Remove the user name and password from the address.</string>
+    <string name="address_secret">Don\'t put the secret in the address. Enter it in the Secret field.</string>
+    <string name="address_query">Remove everything from ? or # onward.</string>
+    <string name="address_cleartext_public">Public addresses need https://. Plain http:// works only for LAN or VPN addresses.</string>
+
+    <string name="conn_connected">Connected.</string>
+    <string name="conn_secret_missing">This hub needs a secret. Enter it and try again.</string>
+    <string name="conn_secret_rejected">The hub rejected this secret.</string>
+    <string name="conn_hub_has_no_secret">The hub has no secret set, so it refuses data requests. Set one on the hub first.</string>
+    <string name="conn_hub_stopping">The hub is shutting down. Try again in a moment.</string>
+    <string name="conn_not_a_hub">Something answered at this address, but it is not a Token Monitor hub.</string>
+    <string name="conn_redirected">The hub answered with a redirect (HTTP %1$d). Enter the address it redirects to.</string>
+    <string name="conn_http_error">The hub answered with an error (HTTP %1$d).</string>
+    <string name="conn_unknown_host">That host name could not be found.</string>
+    <string name="conn_unreachable">The hub could not be reached. Check the address and that you are on the right network or VPN.</string>
+    <string name="conn_timeout">The hub took too long to answer.</string>
+    <string name="conn_tls">The secure connection failed. Check the hub\'s HTTPS certificate.</string>
+    <string name="conn_cleartext_blocked">Android blocked the unencrypted connection to this address.</string>
+    <string name="conn_too_large">The hub\'s answer was too large to read.</string>
+    <string name="conn_network">A network error occurred.</string>
+    <string name="conn_local_network_denied">Local network access is off, so the app cannot reach a hub on your network. Allow it in the app\'s settings.</string>
 </resources>

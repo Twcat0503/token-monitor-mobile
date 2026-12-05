@@ -25,7 +25,8 @@ kotlin {
 
 dependencies {
     implementation(libs.kotlinx.serialization.json)
-    implementation(libs.okhttp)
+    // HubClient takes an OkHttpClient so callers can share one connection pool; that makes OkHttp part of core's API.
+    api(libs.okhttp)
     testImplementation(libs.kotlin.test.junit)
     testImplementation(libs.okhttp.mockwebserver)
     detektPlugins(libs.detekt.ktlint.wrapper)

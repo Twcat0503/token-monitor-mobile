@@ -1,0 +1,642 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T13:22:14.121Z",
+  "title": "Design System: Token Monitor Mobile",
+  "extensions": {
+    "colorMeta": {
+      "navy-shell": {
+        "role": "primary",
+        "displayName": "Departure-Board Navy",
+        "canonical": "#1F2A6B",
+        "oklch": "oklch(31.8% 0.113 271.2)",
+        "tonalRamp": [
+          "#080B15",
+          "#182047",
+          "#2B387B",
+          "#47589D",
+          "#687BC4",
+          "#8BA0EC",
+          "#B9C9FB",
+          "#E9EEFE"
+        ]
+      },
+      "navy-shell-night": {
+        "role": "primary",
+        "displayName": "Night Departure-Board Navy",
+        "canonical": "#1A2359",
+        "oklch": "oklch(28.4% 0.097 271.6)",
+        "tonalRamp": [
+          "#080B13",
+          "#192142",
+          "#2E3A73",
+          "#4A5994",
+          "#6B7CBB",
+          "#8FA1E2",
+          "#BCC9F4",
+          "#EAEEFC"
+        ]
+      },
+      "on-shell": {
+        "role": "neutral",
+        "displayName": "On-Shell White",
+        "canonical": "#FFFFFF",
+        "oklch": "oklch(100.0% 0.000 0)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#242424",
+          "#404040",
+          "#5D5D5D",
+          "#808080",
+          "#A4A4A4",
+          "#CACACA",
+          "#EEEEEE"
+        ]
+      },
+      "on-shell-muted": {
+        "role": "neutral",
+        "displayName": "On-Shell Muted",
+        "canonical": "#B9C1E8",
+        "oklch": "oklch(81.8% 0.056 276.0)",
+        "tonalRamp": [
+          "#0A0B10",
+          "#1F2335",
+          "#383D5D",
+          "#555B7D",
+          "#777EA2",
+          "#9BA2C8",
+          "#C4C9E2",
+          "#ECEEF6"
+        ]
+      },
+      "on-shell-muted-night": {
+        "role": "neutral",
+        "displayName": "Night On-Shell Muted",
+        "canonical": "#AEB6E0",
+        "oklch": "oklch(78.4% 0.060 276.5)",
+        "tonalRamp": [
+          "#0A0B10",
+          "#1F2237",
+          "#373D60",
+          "#545B80",
+          "#767DA5",
+          "#9AA2CB",
+          "#C3C9E4",
+          "#ECEEF7"
+        ]
+      },
+      "shell-track": {
+        "role": "neutral",
+        "displayName": "Shell Track",
+        "canonical": "#3A4690",
+        "oklch": "oklch(42.5% 0.122 273.2)",
+        "tonalRamp": [
+          "#080A15",
+          "#191F49",
+          "#2D367F",
+          "#4856A2",
+          "#697AC9",
+          "#8C9FF1",
+          "#B9C8FE",
+          "#E9EEFE"
+        ]
+      },
+      "shell-track-night": {
+        "role": "neutral",
+        "displayName": "Night Shell Track",
+        "canonical": "#323D80",
+        "oklch": "oklch(38.9% 0.113 273.0)",
+        "tonalRamp": [
+          "#080A15",
+          "#192046",
+          "#2E387A",
+          "#49579D",
+          "#6A7AC3",
+          "#8D9FEB",
+          "#BBC8FB",
+          "#E9EEFE"
+        ]
+      },
+      "hand-red": {
+        "role": "secondary",
+        "displayName": "Clock-Hand Red",
+        "canonical": "#FF4B3E",
+        "oklch": "oklch(66.9% 0.218 28.5)",
+        "tonalRamp": [
+          "#1A0403",
+          "#4B0001",
+          "#7C0203",
+          "#B20106",
+          "#E62F27",
+          "#FF7363",
+          "#FFB5AA",
+          "#FEE9E6"
+        ]
+      },
+      "hand-red-night": {
+        "role": "secondary",
+        "displayName": "Night Clock-Hand Red",
+        "canonical": "#FF5A4E",
+        "oklch": "oklch(68.7% 0.203 27.8)",
+        "tonalRamp": [
+          "#190403",
+          "#4B0002",
+          "#7C0106",
+          "#B1030D",
+          "#DF3B33",
+          "#FE7365",
+          "#FFB5AB",
+          "#FFE9E5"
+        ]
+      },
+      "critical-red": {
+        "role": "secondary",
+        "displayName": "Signal Red",
+        "canonical": "#C8201A",
+        "oklch": "oklch(53.6% 0.202 28.6)",
+        "tonalRamp": [
+          "#190403",
+          "#4B0101",
+          "#7C0203",
+          "#B20106",
+          "#DF3C30",
+          "#FF7363",
+          "#FEB5AA",
+          "#FFE9E5"
+        ]
+      },
+      "critical-red-night": {
+        "role": "secondary",
+        "displayName": "Night Signal Red",
+        "canonical": "#FF6A5E",
+        "oklch": "oklch(70.8% 0.184 27.3)",
+        "tonalRamp": [
+          "#180504",
+          "#4B0003",
+          "#7C0108",
+          "#AE1518",
+          "#D8463E",
+          "#FF7266",
+          "#FFB5AB",
+          "#FFE9E5"
+        ]
+      },
+      "stale-amber": {
+        "role": "tertiary",
+        "displayName": "Stale Amber",
+        "canonical": "#A35200",
+        "oklch": "oklch(52.8% 0.131 54.6)",
+        "tonalRamp": [
+          "#140803",
+          "#3B1A00",
+          "#633001",
+          "#8F4700",
+          "#BB6825",
+          "#E38C4E",
+          "#F6BC96",
+          "#FDEADE"
+        ]
+      },
+      "stale-amber-night": {
+        "role": "tertiary",
+        "displayName": "Night Stale Amber",
+        "canonical": "#F2A93B",
+        "oklch": "oklch(78.7% 0.147 73.0)",
+        "tonalRamp": [
+          "#130901",
+          "#341F01",
+          "#583803",
+          "#805303",
+          "#AD7203",
+          "#DB941B",
+          "#F0C185",
+          "#FBECDA"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#FFFFFF",
+        "oklch": "oklch(100.0% 0.000 0)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#242424",
+          "#404040",
+          "#5D5D5D",
+          "#808080",
+          "#A4A4A4",
+          "#CACACA",
+          "#EEEEEE"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#111216",
+        "oklch": "oklch(18.3% 0.008 274.4)",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#232427",
+          "#3E3F44",
+          "#5C5D62",
+          "#7E8085",
+          "#A3A4AA",
+          "#C9CACE",
+          "#EEEEEF"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "#555A66",
+        "oklch": "oklch(46.8% 0.020 267.6)",
+        "tonalRamp": [
+          "#0A0B0D",
+          "#21242B",
+          "#3B404B",
+          "#585D6A",
+          "#7B808D",
+          "#9FA4B2",
+          "#C7CAD3",
+          "#EDEEF1"
+        ]
+      },
+      "outline-grey": {
+        "role": "neutral",
+        "displayName": "Outline Grey",
+        "canonical": "#8A8F9C",
+        "oklch": "oklch(65.0% 0.020 269.0)",
+        "tonalRamp": [
+          "#0A0B0D",
+          "#21242A",
+          "#3B3F4B",
+          "#595D69",
+          "#7B808D",
+          "#9FA4B2",
+          "#C7CAD3",
+          "#EDEEF1"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#DADCE2",
+        "oklch": "oklch(89.5% 0.008 271.3)",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#232427",
+          "#3E4044",
+          "#5C5D63",
+          "#7E8085",
+          "#A2A4AA",
+          "#C9CACE",
+          "#EEEEF0"
+        ]
+      },
+      "meter-track": {
+        "role": "neutral",
+        "displayName": "Meter Track",
+        "canonical": "#E4E6EB",
+        "oklch": "oklch(92.5% 0.007 268.5)",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#232426",
+          "#3E4044",
+          "#5C5D62",
+          "#7E8085",
+          "#A3A4A9",
+          "#C9CACD",
+          "#EEEEEF"
+        ]
+      },
+      "night": {
+        "role": "neutral",
+        "displayName": "Night",
+        "canonical": "#0D0E12",
+        "oklch": "oklch(16.5% 0.009 274.3)",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#232427",
+          "#3E3F44",
+          "#5C5D63",
+          "#7E8085",
+          "#A3A4AA",
+          "#C9CACE",
+          "#EEEEF0"
+        ]
+      },
+      "night-ink": {
+        "role": "neutral",
+        "displayName": "Night Ink",
+        "canonical": "#EEEFF2",
+        "oklch": "oklch(95.2% 0.004 271.4)",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#232425",
+          "#3F4042",
+          "#5D5D60",
+          "#7F8083",
+          "#A3A4A7",
+          "#CACACC",
+          "#EEEEEF"
+        ]
+      },
+      "night-ink-muted": {
+        "role": "neutral",
+        "displayName": "Night Muted Ink",
+        "canonical": "#A6AAB5",
+        "oklch": "oklch(73.8% 0.016 269.9)",
+        "tonalRamp": [
+          "#0B0B0D",
+          "#222429",
+          "#3C3F49",
+          "#5A5D67",
+          "#7C808A",
+          "#A0A4AF",
+          "#C8CAD2",
+          "#EDEEF1"
+        ]
+      },
+      "night-outline": {
+        "role": "neutral",
+        "displayName": "Night Outline Grey",
+        "canonical": "#6E7380",
+        "oklch": "oklch(55.6% 0.021 268.9)",
+        "tonalRamp": [
+          "#0A0B0D",
+          "#21242B",
+          "#3B3F4B",
+          "#595D6A",
+          "#7B808D",
+          "#9FA4B2",
+          "#C7CAD4",
+          "#EDEEF1"
+        ]
+      },
+      "night-hairline": {
+        "role": "neutral",
+        "displayName": "Night Hairline",
+        "canonical": "#2B2E36",
+        "oklch": "oklch(30.2% 0.015 269.2)",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#222429",
+          "#3C4048",
+          "#5A5D66",
+          "#7C808A",
+          "#A1A4AE",
+          "#C8CAD1",
+          "#EDEEF0"
+        ]
+      },
+      "night-meter-track": {
+        "role": "neutral",
+        "displayName": "Night Meter Track",
+        "canonical": "#2A2D35",
+        "oklch": "oklch(29.7% 0.015 269.2)",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#222429",
+          "#3C4048",
+          "#5A5D66",
+          "#7C808A",
+          "#A1A4AE",
+          "#C8CAD1",
+          "#EDEEF0"
+        ]
+      },
+      "primary-night": {
+        "role": "primary",
+        "displayName": "Night Periwinkle Primary",
+        "canonical": "#B4BDF2",
+        "oklch": "oklch(81.0% 0.076 277.1)",
+        "tonalRamp": [
+          "#090B12",
+          "#1E213B",
+          "#363B67",
+          "#535988",
+          "#757CAD",
+          "#98A1D4",
+          "#C2C8EB",
+          "#ECEEF9"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "figure-hero": {
+        "displayName": "Hero figure",
+        "purpose": "The board's remaining percent; one per screen, Overview only."
+      },
+      "figure-row": {
+        "displayName": "Row figure",
+        "purpose": "The figure ending each departure row, the board's return time, today strip values."
+      },
+      "figure-inline": {
+        "displayName": "Inline figure",
+        "purpose": "Reset times, countdowns, period totals, device token counts; also the unit that sizes figure columns."
+      },
+      "headline-md": {
+        "displayName": "Headline medium",
+        "purpose": "Setup intro title on the navy band."
+      },
+      "headline-sm": {
+        "displayName": "Headline small",
+        "purpose": "Provider names on Limits; the board's empty-state title."
+      },
+      "title-lg": {
+        "displayName": "Title large",
+        "purpose": "Top app bar title."
+      },
+      "title-md": {
+        "displayName": "Title medium",
+        "purpose": "The board's identity line; empty-state titles."
+      },
+      "title-sm": {
+        "displayName": "Title small",
+        "purpose": "Section headings in muted ink."
+      },
+      "body-lg": {
+        "displayName": "Body large",
+        "purpose": "Window names, list item titles."
+      },
+      "body-md": {
+        "displayName": "Body medium",
+        "purpose": "Signal lines, explanations."
+      },
+      "body-sm": {
+        "displayName": "Body small",
+        "purpose": "Captions, detail lines, freshness line."
+      },
+      "label-lg": {
+        "displayName": "Label large",
+        "purpose": "Button labels; the board's critical line."
+      },
+      "label-md": {
+        "displayName": "Label medium",
+        "purpose": "Navigation bar labels."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "minute-step",
+        "value": "steps(1, end); one step every 60000ms, aligned to the minute",
+        "purpose": "The countdown clock and every relative time advance once a minute with no easing or transition."
+      }
+    ],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Top App Bar",
+      "kind": "nav",
+      "refersTo": "top-bar",
+      "description": "Navy shell bar on every screen; Geist title on the 16dp margin, white icons, settings in the actions slot.",
+      "html": "<header class=\"ds-topbar\"><span class=\"ds-topbar-title\">Overview</span><button class=\"ds-topbar-icon\" aria-label=\"Settings\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1\"/></svg></button></header>",
+      "css": ".ds-topbar { display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 4px 0 16px; background: #1F2A6B; color: #FFFFFF; } .ds-topbar-title { font-family: Geist, sans-serif; font-size: 22px; line-height: 28px; font-weight: 500; } .ds-topbar-icon { width: 48px; height: 48px; display: grid; place-items: center; background: transparent; border: none; color: #FFFFFF; border-radius: 2px; cursor: pointer; } .ds-topbar-icon:hover { background: rgba(255,255,255,0.08); } .ds-topbar-icon:focus-visible { outline: 2px solid #FFFFFF; outline-offset: -4px; }"
+    },
+    {
+      "name": "Board",
+      "kind": "custom",
+      "refersTo": "board",
+      "description": "The tightest window owns the navy band: identity line, hero figure, meter with the red hand, return time and countdown, critical line.",
+      "html": "<section class=\"ds-board\"><div class=\"ds-board-id\">Claude · Session · Max</div><div class=\"ds-board-hero\"><span class=\"ds-board-figure\">18%</span><span class=\"ds-board-left\">left</span></div><div class=\"ds-board-meter\"><div class=\"ds-board-fill\" style=\"width:18%\"></div><div class=\"ds-board-hand\" style=\"left:35%\"></div></div><div class=\"ds-board-reset\"><div><div class=\"ds-board-muted\">Resets</div><div class=\"ds-board-time\">10:58 PM</div></div><div class=\"ds-board-muted\">in 1 h 43 min</div></div><div class=\"ds-board-critical\"><i></i>Almost used up</div></section>",
+      "css": ".ds-board { background: #1F2A6B; color: #FFFFFF; padding: 4px 16px 20px; } .ds-board-id { font-family: Geist, sans-serif; font-size: 16px; line-height: 24px; font-weight: 600; } .ds-board-hero { display: flex; align-items: baseline; gap: 10px; margin-top: 4px; } .ds-board-figure { font-family: Geist, sans-serif; font-size: 88px; line-height: 88px; font-weight: 500; letter-spacing: -2.5px; font-variant-numeric: tabular-nums; } .ds-board-left { font-family: Geist, sans-serif; font-size: 16px; font-weight: 600; color: #B9C1E8; } .ds-board-meter { position: relative; height: 10px; margin: 19px 0; background: #3A4690; } .ds-board-fill { height: 100%; background: #FFFFFF; } .ds-board-hand { position: absolute; top: -7px; width: 2px; height: 24px; background: #FF4B3E; } .ds-board-reset { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; } .ds-board-muted { font-family: Geist, sans-serif; font-size: 15px; line-height: 20px; color: #B9C1E8; font-variant-numeric: tabular-nums; } .ds-board-time { font-family: Geist, sans-serif; font-size: 26px; line-height: 30px; font-weight: 500; letter-spacing: -0.4px; font-variant-numeric: tabular-nums; } .ds-board-critical { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-family: Roboto, sans-serif; font-size: 14px; line-height: 20px; font-weight: 500; } .ds-board-critical i { width: 8px; height: 8px; background: #FF4B3E; }"
+    },
+    {
+      "name": "Departure Row",
+      "kind": "custom",
+      "refersTo": "departure-row",
+      "description": "One quota window: reset time over countdown, name and meter, then what is left; hairlines above and below.",
+      "html": "<div class=\"ds-dep\"><div class=\"ds-dep-time\"><div class=\"ds-dep-clock\">12:46 AM</div><div class=\"ds-dep-count\">3 h 31 min</div></div><div class=\"ds-dep-mid\"><div class=\"ds-dep-name\">Codex · Session</div><div class=\"ds-dep-meter\"><div class=\"ds-dep-fill\" style=\"width:66%\"></div><div class=\"ds-dep-hand\" style=\"left:71%\"></div></div></div><div class=\"ds-dep-fig\">66%</div></div>",
+      "css": ".ds-dep { display: flex; gap: 16px; align-items: flex-start; margin: 0 16px; padding: 14px 0; border-top: 1px solid #DADCE2; border-bottom: 1px solid #DADCE2; background: #FFFFFF; color: #111216; } .ds-dep-time { width: 84px; font-family: Geist, sans-serif; font-size: 15px; line-height: 20px; font-variant-numeric: tabular-nums; } .ds-dep-clock { font-weight: 500; } .ds-dep-count { color: #555A66; } .ds-dep-mid { flex: 1; display: flex; flex-direction: column; gap: 6px; } .ds-dep-name { font-family: Roboto, sans-serif; font-size: 16px; line-height: 24px; } .ds-dep-meter { position: relative; height: 4px; margin: 4px 0; background: #E4E6EB; } .ds-dep-fill { height: 100%; background: #111216; } .ds-dep-hand { position: absolute; top: -4px; width: 2px; height: 12px; background: #8A8F9C; } .ds-dep-fig { min-width: 56px; text-align: right; font-family: Geist, sans-serif; font-size: 26px; line-height: 30px; font-weight: 500; letter-spacing: -0.4px; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Departure Row, Critical",
+      "kind": "custom",
+      "refersTo": "departure-row-critical",
+      "description": "A window at 20% or less left: figure, fill and hand turn signal red and a red square leads the figure.",
+      "html": "<div class=\"ds-depc\"><div class=\"ds-depc-time\"><div class=\"ds-depc-clock\">10:58 PM</div><div class=\"ds-depc-count\">1 h 43 min</div></div><div class=\"ds-depc-mid\"><div class=\"ds-depc-name\">Claude · Session</div><div class=\"ds-depc-meter\"><div class=\"ds-depc-fill\" style=\"width:18%\"></div><div class=\"ds-depc-hand\" style=\"left:35%\"></div></div></div><div class=\"ds-depc-fig\"><i></i>18%</div></div>",
+      "css": ".ds-depc { display: flex; gap: 16px; align-items: flex-start; margin: 0 16px; padding: 14px 0; border-top: 1px solid #DADCE2; border-bottom: 1px solid #DADCE2; background: #FFFFFF; color: #111216; } .ds-depc-time { width: 84px; font-family: Geist, sans-serif; font-size: 15px; line-height: 20px; font-variant-numeric: tabular-nums; } .ds-depc-clock { font-weight: 500; } .ds-depc-count { color: #555A66; } .ds-depc-mid { flex: 1; display: flex; flex-direction: column; gap: 6px; } .ds-depc-name { font-family: Roboto, sans-serif; font-size: 16px; line-height: 24px; } .ds-depc-meter { position: relative; height: 4px; margin: 4px 0; background: #E4E6EB; } .ds-depc-fill { height: 100%; background: #C8201A; } .ds-depc-hand { position: absolute; top: -4px; width: 2px; height: 12px; background: #C8201A; } .ds-depc-fig { display: flex; align-items: center; gap: 8px; min-width: 56px; justify-content: flex-end; font-family: Geist, sans-serif; font-size: 26px; line-height: 30px; font-weight: 500; letter-spacing: -0.4px; font-variant-numeric: tabular-nums; color: #C8201A; } .ds-depc-fig i { width: 8px; height: 8px; background: #C8201A; }"
+    },
+    {
+      "name": "Stale Signal Line",
+      "kind": "custom",
+      "refersTo": "signal-line-stale",
+      "description": "Amber square and one line of text; tappable when it leads to Devices.",
+      "html": "<button class=\"ds-signal\"><i></i><span>device-a stopped reporting 2 h 14 min ago</span></button>",
+      "css": ".ds-signal { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 10px 16px; background: transparent; border: none; border-radius: 0; text-align: left; font-family: Roboto, sans-serif; font-size: 14px; line-height: 20px; color: #A35200; cursor: pointer; } .ds-signal i { flex: none; width: 8px; height: 8px; background: #A35200; } .ds-signal:hover { background: rgba(17,18,22,0.04); } .ds-signal:focus-visible { outline: 2px solid #1F2A6B; outline-offset: -2px; }"
+    },
+    {
+      "name": "Navigation Bar",
+      "kind": "nav",
+      "refersTo": "navigation-bar",
+      "description": "Three destinations on the page ground under a hairline; no indicator pill, selected icon filled in navy, selected label in ink.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-item is-selected\" href=\"#\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"10\" fill=\"currentColor\"/><path d=\"M12 7v5l3 3\" stroke=\"#FFFFFF\" stroke-width=\"2\" fill=\"none\"/></svg><span>Overview</span></a><a class=\"ds-nav-item\" href=\"#\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M4 3v18M8 8h12M8 14h7\"/></svg><span>Limits</span></a><a class=\"ds-nav-item\" href=\"#\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"4\" y=\"5\" width=\"16\" height=\"11\"/><path d=\"M2 19h20\"/></svg><span>Devices</span></a></nav>",
+      "css": ".ds-nav { display: flex; height: 80px; background: #FFFFFF; border-top: 1px solid #DADCE2; } .ds-nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: #555A66; font-family: Roboto, sans-serif; font-size: 12px; line-height: 16px; font-weight: 500; } .ds-nav-item.is-selected { color: #111216; } .ds-nav-item.is-selected svg { color: #1F2A6B; } .ds-nav-item:hover { color: #111216; } .ds-nav-item:focus-visible { outline: 2px solid #1F2A6B; outline-offset: -4px; }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Filled navy, squared 2dp, full width on setup.",
+      "html": "<button class=\"ds-btn-primary\">Connect</button>",
+      "css": ".ds-btn-primary { width: 100%; padding: 14px 20px; background: #1F2A6B; color: #FFFFFF; border: none; border-radius: 2px; font-family: Roboto, sans-serif; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0; cursor: pointer; } .ds-btn-primary:hover { filter: brightness(1.18); } .ds-btn-primary:focus-visible { outline: 2px solid #111216; outline-offset: 2px; } .ds-btn-primary:disabled { background: rgba(17,18,22,0.12); color: rgba(17,18,22,0.38); }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "text-field",
+      "description": "Material outlined field with the 2dp square shape; error in signal red.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Hub address</span><input class=\"ds-field-input\" placeholder=\"https://hub.example.com\"></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 4px; font-family: Roboto, sans-serif; } .ds-field-label { font-size: 12px; line-height: 16px; color: #555A66; } .ds-field-input { height: 56px; padding: 0 16px; border: 1px solid #8A8F9C; border-radius: 2px; background: #FFFFFF; color: #111216; font-size: 16px; line-height: 24px; } .ds-field-input:hover { border-color: #111216; } .ds-field-input:focus-visible { outline: none; border: 2px solid #1F2A6B; padding: 0 15px; } .ds-field-input[aria-invalid=true] { border-color: #C8201A; }"
+    },
+    {
+      "name": "Section Heading",
+      "kind": "custom",
+      "refersTo": "section-heading",
+      "description": "Geist title-small in muted ink, 28dp above and 8dp below; sentence case, no tracking.",
+      "html": "<h2 class=\"ds-section\">All windows</h2>",
+      "css": ".ds-section { margin: 0; padding: 28px 16px 8px; font-family: Geist, sans-serif; font-size: 14px; line-height: 20px; font-weight: 600; color: #555A66; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Station Clock",
+    "overview": "Quota is read the way a traveller reads a departure board: every window states what is left and the minute it comes back. The system is Swiss railway clock and International Typographic Style carried onto Material 3: a white ground (near-black at night), black ink, one committed field of departure-board navy, and a single signal red that belongs to the clock's hand. It refuses the dashboard of donut rings, tile grids and tonal cards.\n\nDensity is calm, not sparse and not packed. One figure owns the top of the Overview, set very large on the navy board; everything below sits on a flush-left grid of hairline-ruled rows, where tabular figures line up in columns of reset times and percentages. Depth does not exist: no shadows, no gradients, no tonal elevation. Hierarchy comes only from the navy field, the numeral ladder and the hairlines.\n\nTime moves like a station clock. The countdown steps once a minute, on the minute, with no easing, and nothing on screen glides or pulses to suggest liveness. Freshness is stated in words and amber, never implied by motion.",
+    "keyCharacteristics": [
+      "One navy field: the top app bar and, on Overview, the board under it, as one continuous band.",
+      "One numeral style on a three-step ladder (88sp, 26sp, 15sp), always tabular.",
+      "One red, for the hand and for what is about to run out; amber for what stopped updating.",
+      "Hairline rules and 8dp square markers instead of cards, chips and badges.",
+      "Square corners: 2dp on controls, 0dp everywhere else.",
+      "A fixed palette; no dynamic color."
+    ],
+    "rules": [
+      {
+        "name": "The One Red Rule",
+        "body": "Red means \"this runs out or stops you\" and nothing else: the board's hand, a critical window, a blocking error. No red decoration, no red brand accents, no red for merely negative numbers.",
+        "section": "colors"
+      },
+      {
+        "name": "The Red-Off-Navy Rule",
+        "body": "Red text never sits on navy; it fails contrast. On the board the critical state is white text led by a hand-red square marker.",
+        "section": "colors"
+      },
+      {
+        "name": "The Fixed Palette Rule",
+        "body": "No dynamic color. Navy, red and amber carry meaning, and wallpaper-derived colors would blur it.",
+        "section": "colors"
+      },
+      {
+        "name": "The Numeral Ladder Rule",
+        "body": "Every figure uses one of three steps: hero 88sp, row 26sp, inline 15sp. All are Geist with tabular digits (\"tnum\"), so columns of times and percentages align. No fourth size, no proportional digits.",
+        "section": "typography"
+      },
+      {
+        "name": "The Geist-Names-and-Counts Rule",
+        "body": "Display, headline and title styles and every figure are Geist; body and label styles stay on the platform sans with letter spacing 0. The platform sans is never the display voice.",
+        "section": "typography"
+      },
+      {
+        "name": "The No-Eyebrow Rule",
+        "body": "Nothing is set small, uppercase and tracked above a heading. The line above the hero figure is a title-weight identity line in sentence case that carries data (provider, window, plan), not a decorative kicker.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Board Rule",
+        "body": "Nothing casts a shadow or carries a gradient. Separate with a hairline or with the navy field, never with elevation or a tinted card.",
+        "section": "elevation"
+      },
+      {
+        "name": "The One Band Rule",
+        "body": "On Overview the navy top bar flows straight into the navy board with no rule or gap between them; they read as one field.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Square Field Rule",
+        "body": "No pills, no rounded cards, no circular badges. Corners are 2dp on controls and 0dp elsewhere.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do keep every figure on the numeral ladder (88sp, 26sp, 15sp) in Geist with tabular digits.",
+      "Do start every screen's content on the 16dp page margin and separate rows with inset hairlines.",
+      "Do size figure columns from the inline figure's font size, so they widen with the user's font scale.",
+      "Do reserve red for the hand, a window at 20% or less left, and blocking errors; use amber for anything stale.",
+      "Do show critical on navy as white text led by a hand-red square.",
+      "Do render an absent value as \"—\" that TalkBack reads as \"Unknown\".",
+      "Do step time once a minute, on the minute, with no easing.",
+      "Do draw the meter fill as quota left and the hand as window time left."
+    ],
+    "donts": [
+      "Don't add shadows, gradients, tonal elevation or tinted cards.",
+      "Don't round anything beyond 2dp; no pills, rounded cards or circular badges.",
+      "Don't turn on dynamic color or add a second accent hue.",
+      "Don't set red text on navy.",
+      "Don't use the platform sans for display, headline, title or figure styles, or add letter spacing to body and label styles.",
+      "Don't add small uppercase tracked eyebrows or kickers above headings.",
+      "Don't show an absent value as 0 or 0%.",
+      "Don't animate figures, meters or countdowns to suggest liveness.",
+      "Don't use donut rings, gauges or tile grids for quota."
+    ]
+  }
+}

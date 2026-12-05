@@ -49,7 +49,7 @@ private fun HubClient.checkSecret(health: HubHealth): ConnectionResult {
     return if (probe is HubResponse.Ok) ConnectionResult.Connected(health) else failure(probe)
 }
 
-private fun HubClient.failure(response: HubResponse): ConnectionResult = when (response) {
+internal fun HubClient.failure(response: HubResponse): ConnectionResult = when (response) {
     is HubResponse.Ok -> ConnectionResult.NotAHub
     is HubResponse.Redirect -> ConnectionResult.Redirected(response.code)
     is HubResponse.Failure -> ConnectionResult.NetworkFailure(response.kind)

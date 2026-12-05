@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Two departure-board meters and the red hand at the window's time; drawn inside the 66 dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillAlpha="0.28"
+        android:fillColor="#FFFFFF"
+        android:pathData="M30,40h48v10h-48zM30,58h48v10h-48z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M30,40h36v10h-36zM30,58h14v10h-14z" />
+    <path
+        android:fillColor="#FF4B3E"
+        android:pathData="M52,34h3v40h-3z" />
+</vector>
