@@ -137,7 +137,7 @@ class AllWindowsWidget : GlanceAppWidget() {
         provideContent {
             val frame by frames.collectAsState(initial)
             val view = remember(frame) { AllWindowsViews.of(context, frame.data, frame.now) }
-            AllWindowsContent(view, tapAction(context, view.tap))
+            AllWindowsContent(view, tapAction(context, view.tap), RefreshControl.of(frame))
         }
     }
 

@@ -52,7 +52,7 @@ private data class RowsPlan(
  * The footer ("N more" left, the stamp right) takes one line whenever it has something to say; rows fill the rest.
  * The time column is as wide as its wider line, the time of day or the day under it.
  */
-private fun plan(view: AllWindowsView.Rows, size: DpSize, fit: TextFit): RowsPlan {
+private fun plan(view: AllWindowsView.Rows, size: DpSize, fit: TextFit, refresh: Boolean): RowsPlan {
     val width = size.width - Rows.PADDING * 2
     val height = size.height - Rows.PADDING * 2
     val caption = fit.line(WidgetText.CAPTION)
@@ -73,7 +73,7 @@ private fun plan(view: AllWindowsView.Rows, size: DpSize, fit: TextFit): RowsPla
     val rowHeight = maxOf(middle, timeColumn, fit.line(figureSize)) + Rows.ROW_PADDING * 2
     val footer = Rows.ABOVE_FOOTER + caption
     fun fits(rows: Int, withMore: Boolean) = rowHeight * rows + 1.dp * (rows - 1) +
-        (if (withMore || view.freshness.stamp != null) footer else 0.dp) <= height
+        (if (withMore || refresh || view.freshness.stamp != null) footer else 0.dp) <= height
     val total = view.rows.size
     val shown = if (fits(total, withMore = false)) {
         total
@@ -93,7 +93,7 @@ private fun plan(view: AllWindowsView.Rows, size: DpSize, fit: TextFit): RowsPla
 
 /** Departure rows on paper in reset order; rows that do not fit become "N more", since widgets never scroll. */
 @Composable
-internal fun AllWindowsContent(view: AllWindowsView, onTap: Action) {
+internal fun AllWindowsContent(view: AllWindowsView, onTap: Action, refresh: RefreshControl? = null) {
     val size = LocalSize.current
     val context = LocalContext.current
     when (view) {
@@ -102,26 +102,27 @@ internal fun AllWindowsContent(view: AllWindowsView, onTap: Action) {
         }
 
         is AllWindowsView.Rows -> {
-            val plan = plan(view, size, TextFit(context))
+            val plan = plan(view, size, TextFit(context), refresh != null)
             Box(widgetRoot(WidgetColors.paper, describe(context, view, plan), onTap)) {
                 Column(GlanceModifier.fillMaxSize().padding(Rows.PADDING)) {
                     view.rows.take(plan.shown).forEachIndexed { index, row ->
                         if (index > 0) Hairline()
                         RowLine(row, plan)
                     }
-                    if (plan.more > 0 || view.freshness.stamp != null) {
+                    if (plan.more > 0 || refresh != null || view.freshness.stamp != null) {
                         Spacer(GlanceModifier.defaultWeight())
                         Spacer(GlanceModifier.height(Rows.ABOVE_FOOTER))
-                        Footer(view, plan, context)
+                        Footer(view, plan, context, refresh != null)
                     }
                 }
+                refresh?.let { RefreshCorner(it, Alignment.BottomEnd, WidgetColors.ink, WidgetColors.inkMuted) }
             }
         }
     }
 }
 
 @Composable
-private fun Footer(view: AllWindowsView.Rows, plan: RowsPlan, context: Context) {
+private fun Footer(view: AllWindowsView.Rows, plan: RowsPlan, context: Context, refresh: Boolean) {
     Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         if (plan.more > 0) {
             Caption(
@@ -130,7 +131,8 @@ private fun Footer(view: AllWindowsView.Rows, plan: RowsPlan, context: Context) 
             )
         }
         Spacer(GlanceModifier.defaultWeight())
-        view.freshness.stamp?.let { StampLine(it, view.freshness.stale, WidgetColors.inkMuted, WidgetColors.stale) }
+        view.freshness.stamp?.let { StampLine(it, view.freshness.amber, WidgetColors.inkMuted, WidgetColors.stale) }
+        if (refresh) Spacer(GlanceModifier.width(refreshReserve(Rows.PADDING)))
     }
 }
 

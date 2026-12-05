@@ -42,8 +42,17 @@ private data class Cells(val tokens: Dp, val cost: Dp)
 private data class Labels(val tokens: String, val cost: String, val stamp: String?)
 
 private sealed interface TodayLayout {
-    /** The two cells over the stamp line, and this month's figures under a hairline when [month]. */
-    data class Board(val figure: TextUnit, val month: Boolean, val labels: Labels, val cells: Cells) : TodayLayout
+    /**
+     * The two cells over the stamp line, and this month's figures under a hairline when [month]. [refresh]: the
+     * figures leave the top-right corner free for the refresh action.
+     */
+    data class Board(
+        val figure: TextUnit,
+        val month: Boolean,
+        val labels: Labels,
+        val cells: Cells,
+        val refresh: Boolean = false,
+    ) : TodayLayout
 
     /** One row: the cells with full captions and the stamp at the end; for wide, short widgets. */
     data class Line(val figure: TextUnit, val labels: Labels) : TodayLayout
@@ -55,7 +64,14 @@ private sealed interface TodayLayout {
     data class Bare(val figure: TextUnit, val cells: Cells, val line: String) : TodayLayout
 }
 
-private class TodayFit(val view: TodayView.Usage, size: DpSize, val fit: TextFit, val context: Context) {
+/** [refresh]: the board with this month shows the refresh action top right where today's figures leave room. */
+private class TodayFit(
+    val view: TodayView.Usage,
+    size: DpSize,
+    val fit: TextFit,
+    val context: Context,
+    val refresh: Boolean,
+) {
     private val width = size.width - Today.PADDING * 2
     private val height = size.height - Today.PADDING * 2
     private val caption = fit.line(WidgetText.CAPTION)
@@ -91,7 +107,7 @@ private class TodayFit(val view: TodayView.Usage, size: DpSize, val fit: TextFit
      * shared 1 : [Today.COST_WEIGHT] as in the app's strip; null when the columns do not fit side by side.
      */
     private fun cells(figure: TextUnit, labels: Labels?, month: Boolean, staleMark: Boolean = false): Cells? {
-        val mark = if (staleMark && freshness.stale) WidgetSpace.MARK_GAP + WidgetMarks.SQUARE else 0.dp
+        val mark = if (staleMark && freshness.amber) WidgetSpace.MARK_GAP + WidgetMarks.SQUARE else 0.dp
         val tokens = maxOf(
             fit.width(view.today.tokens, figure, medium = true),
             labels?.let { fit.width(it.tokens, WidgetText.CAPTION) } ?: 0.dp,
@@ -115,9 +131,11 @@ private class TodayFit(val view: TodayView.Usage, size: DpSize, val fit: TextFit
             val stamp = labels.stamp?.let { Today.STAMP_GAP + caption } ?: 0.dp
             val body = fit.line(figure) + caption + stamp +
                 if (month) Today.SECTION_GAP * 2 + 1.dp + caption * 2 else 0.dp
-            val stampFits = labels.stamp == null || stampWidth(labels.stamp, freshness.stale, fit) <= width
+            val stampFits = labels.stamp == null || stampWidth(labels.stamp, freshness.amber, fit) <= width
             val cells = cells(figure, labels, month).takeIf { body <= height && stampFits } ?: continue
-            return TodayLayout.Board(figure, month, labels, cells)
+            val figuresEnd = cells.tokens + Today.CELL_GAP + fit.width(view.today.cost, figure, medium = true)
+            val corner = refresh && month && figuresEnd <= width - refreshReserve(Today.PADDING)
+            return TodayLayout.Board(figure, month, labels, cells, corner)
         }
         return null
     }
@@ -135,7 +153,7 @@ private class TodayFit(val view: TodayView.Usage, size: DpSize, val fit: TextFit
         if (room < 0.dp) return null
         if (freshness.stamp == null) return TodayLayout.Line(figure, labels)
         val stamp = listOfNotNull(freshness.stamp, freshness.short).firstOrNull {
-            stampWidth(it, freshness.stale, fit) <= room
+            stampWidth(it, freshness.amber, fit) <= room
         } ?: return null
         return TodayLayout.Line(figure, labels.copy(stamp = stamp))
     }
@@ -154,7 +172,7 @@ private class TodayFit(val view: TodayView.Usage, size: DpSize, val fit: TextFit
 
 /** The app's today strip at widget scale on paper; this month's figures join it where there is height. */
 @Composable
-internal fun TodayContent(view: TodayView, onTap: Action) {
+internal fun TodayContent(view: TodayView, onTap: Action, refresh: RefreshControl? = null) {
     val size = LocalSize.current
     val context = LocalContext.current
     when (view) {
@@ -163,7 +181,7 @@ internal fun TodayContent(view: TodayView, onTap: Action) {
         }
 
         is TodayView.Usage -> {
-            val layout = TodayFit(view, size, TextFit(context), context).layout()
+            val layout = TodayFit(view, size, TextFit(context), context, refresh != null).layout()
             val month = layout is TodayLayout.Board && layout.month
             val description = listOfNotNull(
                 view.todaySpoken,
@@ -181,6 +199,9 @@ internal fun TodayContent(view: TodayView, onTap: Action) {
                         is TodayLayout.Bare -> Bare(view, layout)
                     }
                 }
+                if (refresh != null && layout is TodayLayout.Board && layout.refresh) {
+                    RefreshCorner(refresh, Alignment.TopEnd, WidgetColors.ink, WidgetColors.inkMuted)
+                }
             }
         }
     }
@@ -197,7 +218,7 @@ private fun Board(view: TodayView.Usage, layout: TodayLayout.Board, context: Con
         }
         layout.labels.stamp?.let {
             Spacer(GlanceModifier.height(Today.STAMP_GAP))
-            StampLine(it, view.freshness.stale, WidgetColors.inkMuted, WidgetColors.stale)
+            StampLine(it, view.freshness.amber, WidgetColors.inkMuted, WidgetColors.stale)
         }
         if (layout.month) {
             Spacer(GlanceModifier.height(Today.SECTION_GAP))
@@ -220,7 +241,7 @@ private fun Line(view: TodayView.Usage, layout: TodayLayout.Line) {
         Spacer(GlanceModifier.width(Today.CELL_GAP))
         Cell(view.today.cost, layout.labels.cost, layout.figure)
         Spacer(GlanceModifier.defaultWeight())
-        layout.labels.stamp?.let { StampLine(it, view.freshness.stale, WidgetColors.inkMuted, WidgetColors.stale) }
+        layout.labels.stamp?.let { StampLine(it, view.freshness.amber, WidgetColors.inkMuted, WidgetColors.stale) }
     }
 }
 
@@ -231,12 +252,12 @@ private fun Bare(view: TodayView.Usage, layout: TodayLayout.Bare) {
             Figure(view.today.tokens, layout.figure, GlanceModifier.width(layout.cells.tokens))
             Spacer(GlanceModifier.width(Today.CELL_GAP))
             Figure(view.today.cost, layout.figure)
-            if (view.freshness.stale) {
+            if (view.freshness.amber) {
                 Spacer(GlanceModifier.width(WidgetSpace.MARK_GAP))
                 Square(WidgetColors.stale, GlanceModifier.padding(top = WidgetMarks.FIGURE_SQUARE_DROP))
             }
         }
-        Caption(layout.line, if (view.freshness.stale) WidgetColors.stale else WidgetColors.inkMuted)
+        Caption(layout.line, if (view.freshness.amber) WidgetColors.stale else WidgetColors.inkMuted)
     }
 }
 

@@ -134,12 +134,14 @@ Android application. Planned contents still to come: notifications, live-mode se
 | `app/src/main/kotlin/tokenmonitor/mobile/MainActivity.kt` | Entry activity: edge-to-edge with light status bar icons on the navy shell, hosts `AppRoot`; opens the tab a widget tap asks for; publishes widget previews |
 | `app/src/main/kotlin/tokenmonitor/mobile/data/DisplaySettingsStore.kt` | DataStore for display currency, manual exchange rate, sample mode and the not-set-up providers switch |
 | `app/src/main/kotlin/tokenmonitor/mobile/data/HubSettingsStore.kt` | DataStore for the hub address and encrypted secret; registers both with the log redactor |
+| `app/src/main/kotlin/tokenmonitor/mobile/data/HubRefresher.kt` | The single writer of the saved snapshot: records every fetch's outcome (snapshot or failure mark) and asks surfaces to redraw |
+| `app/src/main/kotlin/tokenmonitor/mobile/data/RefreshStore.kt` | DataStore for the background refresh settings and the last failed fetch (hub address digest and time) |
 | `app/src/main/kotlin/tokenmonitor/mobile/data/SecretCipher.kt` | AES-256-GCM encryption of the hub secret with an Android Keystore key |
 | `app/src/main/kotlin/tokenmonitor/mobile/data/SnapshotStore.kt` | DataStore file `snapshot.bin` holding the last hub response; read only for the hub that wrote it; storage errors never break a refresh |
 | `app/src/main/kotlin/tokenmonitor/mobile/log/AppLog.kt` | The app's only logging entry point; debug and verbose calls are compiled out of release builds |
 | `app/src/main/kotlin/tokenmonitor/mobile/log/AndroidLogSink.kt` | Writes redacted lines to logcat; the only file allowed to import `android.util.Log` |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/AppRoot.kt` | Top-level navigation: setup, tabs, settings, system Back, polling tied to the lifecycle, tabs requested from outside the app |
-| `app/src/main/kotlin/tokenmonitor/mobile/ui/AppViewModel.kt` | Data source (hub, sample or none), latest snapshot, polling `/api/stats` every 60 s while started, display settings; tells surfaces when the saved snapshot or the source changes |
+| `app/src/main/kotlin/tokenmonitor/mobile/ui/AppViewModel.kt` | Data source (hub, sample or none), latest snapshot, polling `/api/stats` every 60 s while started (recorded through `HubRefresher`), display and background refresh settings; tells surfaces when the source changes |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/SetupFlow.kt` | Connection form state; tests address and secret and saves them only when the hub accepts them |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/StatusLine.kt` | Freshness line: updated time, sample data, refresh failure, hub data older than `staleAfterMs` |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/Tab.kt` | The three navigation bar destinations |
@@ -152,8 +154,8 @@ Android application. Planned contents still to come: notifications, live-mode se
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/limits/LimitsScreen.kt` | Every quota window grouped by provider; providers not set up behind a switch |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/overview/OverviewScreen.kt` | Navy board for the tightest window, stale-device line, all windows by reset time, today strip, month and all-time rows |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/settings/SettingsActions.kt` | Callbacks the settings screen needs |
-| `app/src/main/kotlin/tokenmonitor/mobile/ui/settings/SettingsDialogs.kt` | Disconnect confirmation, currency list and exchange rate dialogs |
-| `app/src/main/kotlin/tokenmonitor/mobile/ui/settings/SettingsScreen.kt` | Hub, sample data, currency and rate, version and third-party notices |
+| `app/src/main/kotlin/tokenmonitor/mobile/ui/settings/SettingsDialogs.kt` | Disconnect confirmation, currency list, exchange rate and background refresh interval dialogs |
+| `app/src/main/kotlin/tokenmonitor/mobile/ui/settings/SettingsScreen.kt` | Hub, sample data, widget background refresh, currency and rate, version and third-party notices |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/setup/SetupScreen.kt` | Hub address and secret form, connection test, local network permission request on Android 17+ |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/theme/StationColors.kt` | Fixed light and dark palettes and the extra roles: navy shell, signal red hand, critical, stale amber, meter |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/theme/Theme.kt` | Material 3 theme with the fixed palette (no dynamic color), square shapes, `Station` accessors |
@@ -161,7 +163,9 @@ Android application. Planned contents still to come: notifications, live-mode se
 | `app/src/main/kotlin/tokenmonitor/mobile/widget/AllWindowsContent.kt` | Glance layout of the all-windows widget: departure rows on paper with shared column widths, as many as fit, then "N more" |
 | `app/src/main/kotlin/tokenmonitor/mobile/widget/AllWindowsWidget.kt` | The all-windows widget and receiver, and the texts of each row: reset time, name, meter, figure, TalkBack sentence |
 | `app/src/main/kotlin/tokenmonitor/mobile/widget/SingleWindowConfigActivity.kt` | Picks the window a single-window widget follows (or the tightest); refuses ids of other widgets |
-| `app/src/main/kotlin/tokenmonitor/mobile/widget/SingleWindowContent.kt` | Glance layout of the single-window widget: board, compact (with an identity line when there is height) and strip arrangements chosen from estimated text sizes; `WindowPanel` is reused by the summary widget's navy band |
+| `app/src/main/kotlin/tokenmonitor/mobile/widget/HubRefreshWork.kt` | The refresh action callback, the optional periodic background refresh and the worker that fetches once through `HubRefresher` |
+| `app/src/main/kotlin/tokenmonitor/mobile/widget/RefreshControl.kt` | The refresh corner: a 48 dp target with the refresh glyph, dimmed while a refresh runs, and the space content keeps clear of it |
+| `app/src/main/kotlin/tokenmonitor/mobile/widget/SingleWindowContent.kt` | Glance layout of the single-window widget: board, compact (with an identity line when there is height) and strip arrangements chosen from estimated text sizes, the refresh corner where the identity leaves room; `WindowPanel` is reused by the summary widget's navy band |
 | `app/src/main/kotlin/tokenmonitor/mobile/widget/SingleWindowView.kt` | Every string and share the single-window widget draws, its TalkBack sentence and where a tap leads |
 | `app/src/main/kotlin/tokenmonitor/mobile/widget/SingleWindowWidget.kt` | The single-window `GlanceAppWidget` and receiver: per-instance window choice, picker previews |
 | `app/src/main/kotlin/tokenmonitor/mobile/widget/SummaryContent.kt` | Glance layout of the summary widget: the navy band over a paper strip with cells sized from their texts, and the stale-device count line where it fits |
@@ -171,9 +175,9 @@ Android application. Planned contents still to come: notifications, live-mode se
 | `app/src/main/kotlin/tokenmonitor/mobile/widget/WidgetColors.kt` | Day and night colours for widgets from the Station palettes: navy roles with the bright stale amber, paper roles, board and row meters |
 | `app/src/main/kotlin/tokenmonitor/mobile/widget/WidgetKit.kt` | Shared widget layout: numeral steps, spacing, the text-size estimator `TextFit`, meter, squares, captions, stamp line, messages, the root with corners and tap target |
 | `app/src/main/kotlin/tokenmonitor/mobile/widget/WidgetPreviews.kt` | Publishes each widget's generated picker preview on Android 15+, once per install or update and language, retrying refused ones on a later start |
-| `app/src/main/kotlin/tokenmonitor/mobile/widget/WidgetSource.kt` | What widgets draw from: sample data, nothing yet, or the saved snapshot with the display settings; re-read on settings changes and redraws |
+| `app/src/main/kotlin/tokenmonitor/mobile/widget/WidgetSource.kt` | What widgets draw from: sample data, nothing yet, or the saved snapshot with the display settings and a later failed fetch; whether a refresh runs; re-read on settings changes and redraws |
 | `app/src/main/kotlin/tokenmonitor/mobile/widget/WidgetUpdates.kt` | The widget registry, throttled redraws from the saved snapshot, local redraws planned for the next reset, stale or day-turn time (WorkManager), and the receiver base that redraws on updates, language, time zone and clock changes |
-| `app/src/main/kotlin/tokenmonitor/mobile/widget/WidgetViews.kt` | What every widget view shares: message states, the freshness stamp and its spoken form, tap actions |
+| `app/src/main/kotlin/tokenmonitor/mobile/widget/WidgetViews.kt` | What every widget view shares: message states, the freshness stamp (with the failed-refresh form) and its spoken form, tap actions |
 | `app/src/main/res/drawable/ic_*.xml` | Material Symbols icons (Apache 2.0) converted to vector drawables |
 | `app/src/main/res/drawable/ic_launcher_background.xml`, `ic_launcher_foreground.xml`, `ic_launcher_monochrome.xml` | Adaptive launcher icon layers: navy field, two meters and the red hand; one-tint themed layer |
 | `app/src/main/res/drawable/widget_paper_preview_background.xml` | Paper rounded field for the static previews of the paper widgets |
@@ -196,6 +200,6 @@ Android application. Planned contents still to come: notifications, live-mode se
 | `app/src/main/res/xml/widget_single_window_info.xml` | Single-window widget provider: sizes, resize range, optional reconfigurable configuration, previews |
 | `app/src/main/res/xml/widget_summary_info.xml` | Summary widget provider: 4×2 default, resizable to 4×3, previews |
 | `app/src/main/res/xml/widget_today_info.xml` | Today widget provider: 2×1 default, resizable to 4×2, previews |
-| `app/src/androidTest/kotlin/tokenmonitor/mobile/data/` | Instrumented tests for the Keystore cipher, the settings store and the snapshot store |
+| `app/src/androidTest/kotlin/tokenmonitor/mobile/data/` | Instrumented tests for the Keystore cipher, the settings store, the snapshot store and the refresh store |
 
 Not tracked: `local.properties` (SDK path) and `build/` outputs, both ignored by `.gitignore`.

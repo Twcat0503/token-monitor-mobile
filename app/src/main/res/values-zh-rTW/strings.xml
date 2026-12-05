@@ -90,6 +90,15 @@
     <string name="settings_data">資料</string>
     <string name="settings_sample">顯示範例資料</string>
     <string name="settings_sample_body">用虛構的數字取代 hub 的資料，方便試用 App 或截圖。</string>
+    <string name="settings_widgets">Widget</string>
+    <string name="settings_background">在背景更新</string>
+    <string name="settings_background_body">App 關閉時也會從 hub 抓資料，讓 widget 保持最新。會耗用一些電量與數據；桌面上沒有 widget 時不會抓取。</string>
+    <string name="settings_interval">頻率</string>
+    <string name="settings_interval_15">每 15 分鐘</string>
+    <string name="settings_interval_30">每 30 分鐘</string>
+    <string name="settings_interval_60">每小時</string>
+    <string name="settings_unmetered">只在非計量付費網路更新</string>
+    <string name="settings_unmetered_body">等到 Wi-Fi 或其他非計量付費的網路才更新。</string>
     <string name="settings_currency">幣別</string>
     <string name="settings_currency_body">hub 以美元估算成本，App 換算後顯示。</string>
     <string name="settings_rate">匯率</string>
@@ -183,6 +192,11 @@
     <string name="widget_tokens_today">今日 token</string>
     <string name="widget_cost_today">今日成本</string>
     <string name="widget_today_stamp">今天 · %1$s</string>
+    <string name="widget_refresh">重新整理</string>
+    <string name="widget_refreshing">正在重新整理</string>
+    <string name="widget_refresh_failed">無法更新 · 截至 %1$s</string>
+    <string name="widget_refresh_failed_short">無法更新</string>
+    <string name="widget_refresh_failed_spoken">無法從 hub 更新。</string>
     <string name="widget_row_reset_passed">已重置</string>
     <plurals name="widget_more">
         <item quantity="other">還有 %1$d 個</item>

@@ -113,7 +113,7 @@ private fun plan(view: SummaryView.Summary, size: DpSize, fit: TextFit, context:
 }
 
 @Composable
-internal fun SummaryContent(view: SummaryView, onTap: Action) {
+internal fun SummaryContent(view: SummaryView, onTap: Action, refresh: RefreshControl? = null) {
     val size = LocalSize.current
     val context = LocalContext.current
     when (view) {
@@ -127,7 +127,7 @@ internal fun SummaryContent(view: SummaryView, onTap: Action) {
             Column(widgetRoot(WidgetColors.paper, view.description, onTap)) {
                 Box(GlanceModifier.fillMaxWidth().height(plan.band).background(WidgetColors.shell)) {
                     when (val window = view.window) {
-                        is SingleWindowView.Window -> WindowPanel(window, band)
+                        is SingleWindowView.Window -> WindowPanel(window, band, refresh)
 
                         is SingleWindowView.Message ->
                             SizedMessage(

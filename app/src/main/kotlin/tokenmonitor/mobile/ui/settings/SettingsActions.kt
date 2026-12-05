@@ -1,6 +1,7 @@
 package tokenmonitor.mobile.ui.settings
 
 import tokenmonitor.mobile.core.format.DisplayCurrency
+import tokenmonitor.mobile.data.BackgroundRefresh
 
 class SettingsActions(
     val onChangeHub: () -> Unit,
@@ -8,4 +9,5 @@ class SettingsActions(
     val onSampleMode: (Boolean) -> Unit,
     val onCurrency: (DisplayCurrency) -> Unit,
     val onRate: (Double?) -> Unit,
+    val onBackground: (BackgroundRefresh) -> Unit,
 )

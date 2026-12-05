@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import tokenmonitor.mobile.BuildConfig
 import tokenmonitor.mobile.R
 import tokenmonitor.mobile.core.format.DisplayCurrency
+import tokenmonitor.mobile.data.BackgroundRefresh
 import tokenmonitor.mobile.data.DisplaySettings
 import tokenmonitor.mobile.ui.Source
 import tokenmonitor.mobile.ui.common.Hairline
@@ -35,7 +36,7 @@ import tokenmonitor.mobile.ui.common.SectionHeading
 import tokenmonitor.mobile.ui.common.rateText
 import tokenmonitor.mobile.ui.theme.Station
 
-private enum class Dialog { None, Disconnect, Currency, Rate }
+private enum class Dialog { None, Disconnect, Currency, Rate, Interval }
 
 /** A text button's own horizontal padding, pulled back so its label starts on the page margin. */
 private val TextButtonInset = 12.dp
@@ -45,6 +46,7 @@ fun SettingsScreen(
     source: Source,
     hubAddress: String?,
     display: DisplaySettings,
+    background: BackgroundRefresh,
     actions: SettingsActions,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
@@ -61,14 +63,24 @@ fun SettingsScreen(
                 onChange = actions.onSampleMode,
             )
         }
+        item(key = "widgets") { WidgetsSection(background, actions.onBackground) { dialog = Dialog.Interval } }
         item(key = "currency") { CurrencySection(display, { dialog = Dialog.Currency }, { dialog = Dialog.Rate }) }
         item(key = "about") { AboutSection() }
     }
     when (dialog) {
         Dialog.None -> Unit
+
         Dialog.Disconnect -> DisconnectDialog(onConfirm = actions.onDisconnect, onDismiss = { dialog = Dialog.None })
+
         Dialog.Currency -> CurrencyDialog(display.currency, actions.onCurrency) { dialog = Dialog.None }
+
         Dialog.Rate -> RateDialog(display.currency, display.rateOverride, actions.onRate) { dialog = Dialog.None }
+
+        Dialog.Interval -> IntervalDialog(
+            background.intervalMinutes,
+            onSelect = { actions.onBackground(background.copy(intervalMinutes = it)) },
+            onDismiss = { dialog = Dialog.None },
+        )
     }
 }
 
@@ -160,6 +172,33 @@ private fun AboutSection() {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+        }
+    }
+}
+
+/** Background refresh for widgets: off by default; its schedule and network rule show only while it is on. */
+@Composable
+private fun WidgetsSection(
+    background: BackgroundRefresh,
+    onChange: (BackgroundRefresh) -> Unit,
+    onInterval: () -> Unit,
+) {
+    Column {
+        SectionHeading(stringResource(R.string.settings_widgets))
+        SwitchRow(
+            title = stringResource(R.string.settings_background),
+            body = stringResource(R.string.settings_background_body),
+            checked = background.enabled,
+            onChange = { onChange(background.copy(enabled = it)) },
+        )
+        if (background.enabled) {
+            ValueRow(stringResource(R.string.settings_interval), intervalText(background.intervalMinutes), onInterval)
+            SwitchRow(
+                title = stringResource(R.string.settings_unmetered),
+                body = stringResource(R.string.settings_unmetered_body),
+                checked = background.unmeteredOnly,
+                onChange = { onChange(background.copy(unmeteredOnly = it)) },
+            )
         }
     }
 }

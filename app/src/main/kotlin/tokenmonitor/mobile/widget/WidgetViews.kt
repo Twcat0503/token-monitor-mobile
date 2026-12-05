@@ -33,26 +33,37 @@ internal object WidgetMessages {
 }
 
 /**
- * The "as of" stamp, or the sample mark in sample mode, with what TalkBack says about it. [stamp] is null in
- * picker previews, where any time would stay frozen; [short] is the clock alone, for where the stamp does not fit.
+ * The "as of" stamp, the failed-refresh line or the sample mark, with what TalkBack says about it. [stamp] is null
+ * in picker previews, where any time would stay frozen; [short] is what is left of it where it does not fit.
+ * [amber]: the data is older than the hub's threshold or the last refresh failed, the two cases DESIGN.md gives
+ * the stale amber.
  */
 internal data class Freshness(
     val stamp: String?,
     val short: String?,
-    val stale: Boolean,
+    val amber: Boolean,
     val sample: Boolean,
     val spoken: String,
 ) {
     companion object {
         fun of(context: Context, data: WidgetData.Loaded, now: Instant, preview: Boolean): Freshness {
             val stale = !data.sample && SurfaceReading.isStale(data.snapshot, data.fetchedAt, now)
+            val failed = !data.sample && data.failedAt != null
             val clock = clockText(context, data.fetchedAt, now)
             val stamp = when {
                 preview -> null
                 data.sample -> context.getString(R.string.widget_sample)
+                failed -> context.getString(R.string.widget_refresh_failed, clock)
                 else -> context.getString(R.string.widget_as_of, clock)
             }
+            val short = when {
+                stamp == null -> null
+                data.sample -> stamp
+                failed -> context.getString(R.string.widget_refresh_failed_short)
+                else -> clock
+            }
             val spoken = listOfNotNull(
+                context.getString(R.string.widget_refresh_failed_spoken).takeIf { failed },
                 if (data.sample) {
                     context.getString(R.string.widget_sample_spoken)
                 } else {
@@ -60,8 +71,7 @@ internal data class Freshness(
                 },
                 context.getString(R.string.widget_stale_spoken).takeIf { stale },
             ).joinToString(" ")
-            val short = if (data.sample) stamp else clock.takeIf { stamp != null }
-            return Freshness(stamp, short, stale, data.sample, spoken)
+            return Freshness(stamp, short, stale || failed, data.sample, spoken)
         }
     }
 }
