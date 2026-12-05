@@ -119,7 +119,19 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 - The summary's 4×3 board is recorded above as a build decision.
 - Kept as reviewed: the navy band flowing into the paper strip with no seam, the hand on every meter, the leading 8 dp squares, absent as "—", the short-form fallback.
 
+## Decisions from unit 5 (2026-12-06)
+
+- Refresh action (user-confirmed corner, 48 dp target, 20 dp Material Symbols "refresh" glyph in white on navy and ink on paper, muted while a refresh runs): top right on the single-window board and one-row-with-identity arrangements, on the summary's band, and on the today board with this month. It appears only where the content leaves the corner free: the identity line must fit beside it (otherwise the identity keeps the full width and the corner stays empty), and today's figures must end before it. 2×1 and one-row sizes rely on the widget's tap, which opens the app and fetches.
+- Build decision: on all windows the action sits at the bottom right, beside the footer stamp: the top-right corner belongs to the first row's figure column, and the footer carries the stamp the action refreshes.
+- Last refresh failed: the stamp becomes "Couldn't refresh · as of 3:22 AM" in the stale amber with its square (short form "Couldn't refresh"); the figures stay. TalkBack adds "Couldn't refresh from the hub." Any failed fetch after the saved snapshot sets it (app polling, the refresh action, background refresh) and the next success clears it.
+- Background refresh lives in Settings under "Widgets": off by default; every 15 or 30 minutes or every hour (30 when first turned on); optionally only on unmetered networks. It skips the fetch while no widget is placed.
+
+## Finish review of unit 5 (2026-12-06): fix, both applied
+
+- The refresh action carries no network constraint, so a tap while offline fails at once and shows the failed state instead of doing nothing; background refresh keeps its constraint.
+- zh-TW names unmetered networks as Android does: 「非計量付費」.
+- Kept as reviewed: the identity outranks the refresh corner, the all-windows action stays with the stamp it refreshes, the failed state reuses the stale amber with its square and keeps the figures, Settings stays off by default and shows its two rows only when on.
+
 ## Unresolved
 
-- The 48 dp refresh action and the "last refresh failed" state come with unit 5 (refresh action and background refresh). Until then a tap opens the app, which fetches on start, so "tap to refresh" holds.
 - Device and ColorOS card-stack checks follow in unit 6.

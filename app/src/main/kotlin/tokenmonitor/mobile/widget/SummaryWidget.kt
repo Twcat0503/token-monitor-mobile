@@ -96,7 +96,7 @@ class SummaryWidget : GlanceAppWidget() {
         provideContent {
             val frame by frames.collectAsState(initial)
             val view = remember(frame) { SummaryViews.of(context, frame.data, frame.now) }
-            SummaryContent(view, tapAction(context, view.tap))
+            SummaryContent(view, tapAction(context, view.tap), RefreshControl.of(frame))
         }
     }
 

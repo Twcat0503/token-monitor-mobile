@@ -29,6 +29,11 @@ import kotlin.reflect.KClass
 internal object Widgets {
     fun all(): List<GlanceAppWidget> = listOf(SingleWindowWidget(), AllWindowsWidget(), TodayWidget(), SummaryWidget())
 
+    suspend fun placed(context: Context): Int {
+        val manager = GlanceAppWidgetManager(context)
+        return all().sumOf { manager.getGlanceIds(it.javaClass).size }
+    }
+
     val receivers: List<KClass<out GlanceAppWidgetReceiver>> = listOf(
         SingleWindowReceiver::class,
         AllWindowsReceiver::class,
@@ -84,8 +89,7 @@ class WidgetRedrawWorker(context: Context, params: WorkerParameters) : Coroutine
     private val work = WorkManager.getInstance(applicationContext)
 
     override suspend fun doWork(): Result {
-        val manager = GlanceAppWidgetManager(applicationContext)
-        val placed = Widgets.all().sumOf { manager.getGlanceIds(it.javaClass).size }
+        val placed = Widgets.placed(applicationContext)
         if (placed == 0) {
             work.cancelUniqueWork(WidgetUpdates.LOCAL)
             return Result.success()

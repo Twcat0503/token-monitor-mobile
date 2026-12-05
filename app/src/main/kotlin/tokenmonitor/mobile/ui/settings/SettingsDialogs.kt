@@ -1,6 +1,7 @@
 package tokenmonitor.mobile.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -30,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import tokenmonitor.mobile.R
 import tokenmonitor.mobile.core.format.Compact
 import tokenmonitor.mobile.core.format.DisplayCurrency
+import tokenmonitor.mobile.data.BackgroundRefresh
 import tokenmonitor.mobile.ui.theme.FieldShape
 import tokenmonitor.mobile.ui.theme.Station
 
@@ -89,6 +91,50 @@ internal fun CurrencyDialog(current: DisplayCurrency, onSelect: (DisplayCurrency
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
+
+/** The background refresh interval, as a single-choice list like the currency dialog. */
+@Composable
+internal fun IntervalDialog(current: Int, onSelect: (Int) -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        shape = FieldShape,
+        title = { Text(stringResource(R.string.settings_interval)) },
+        text = {
+            Column(Modifier.selectableGroup()) {
+                BackgroundRefresh.INTERVALS.forEach { minutes ->
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .selectable(
+                                selected = minutes == current,
+                                role = Role.RadioButton,
+                                onClick = {
+                                    onSelect(minutes)
+                                    onDismiss()
+                                },
+                            ),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        RadioButton(selected = minutes == current, onClick = null)
+                        Text(intervalText(minutes), style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
+}
+
+@Composable
+internal fun intervalText(minutes: Int): String = stringResource(
+    when (minutes) {
+        BackgroundRefresh.INTERVALS[0] -> R.string.settings_interval_15
+        BackgroundRefresh.INTERVALS[1] -> R.string.settings_interval_30
+        else -> R.string.settings_interval_60
+    },
+)
 
 @Composable
 internal fun RateDialog(

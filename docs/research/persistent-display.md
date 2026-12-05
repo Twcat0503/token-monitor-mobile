@@ -148,6 +148,13 @@ Observed while building the all-windows, today and summary widgets, 2026-12-06, 
 | Local redraw timing | A one-time WorkManager redraw planned for the stale moment (plus 5 s) ran about two minutes late on an idle emulator, consistent with JobScheduler batching; the widget turned amber then without any network request |
 | Open sessions and configuration | With a Glance session open, `update()` recomposes only what reads changed state, so texts built before a per-app language change stayed in the old language; `GlanceAppWidgetReceiver` routes `LOCALE_CHANGED` and `DEBUG_UPDATE` to `onUpdate` (Glance 1.2.0 bytecode), which the app now answers with a full redraw |
 
+Observed while building the refresh action and background refresh, 2026-12-06, **emulator-verified** on the same image:
+
+| Topic | Finding |
+| --- | --- |
+| Refresh action | A Glance `actionRunCallback` enqueueing expedited one-time work (Android 12+, `RUN_AS_NON_EXPEDITED_WORK_REQUEST` on quota) fetched, saved and redrew two widgets about 0.5 s after the tap, with the app in the background; no foreground service is needed. On Android 8–11 expedited work would need a foreground notification, so it runs there as ordinary work (docs-only) |
+| Periodic work | The first run of a new `PeriodicWorkRequest` started at once when enabled (seen as a hub request); `ExistingPeriodicWorkPolicy.UPDATE` with a shorter interval did not start another run; a forced JobScheduler run before the period ended was declined by WorkManager ("executed before schedule") and rescheduled |
+
 - Tiles: active mode via `META_DATA_ACTIVE_TILE` + `requestListeningState()`, one update per listening window; `setSubtitle`, `setStateDescription`, `TOGGLEABLE_TILE`; Google discourages purely informational tiles; `requestAddTileService()` from API 33 ([official-doc](https://developer.android.com/develop/ui/views/quicksettings-tiles)). Third-party tiles must be addable per the CDD.
 
 ## 4. Android 17 (API 37) changes that matter

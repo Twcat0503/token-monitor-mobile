@@ -83,7 +83,7 @@ class TodayWidget : GlanceAppWidget() {
         provideContent {
             val frame by frames.collectAsState(initial)
             val view = remember(frame) { TodayViews.of(context, frame.data, frame.now) }
-            TodayContent(view, tapAction(context, view.tap))
+            TodayContent(view, tapAction(context, view.tap), RefreshControl.of(frame))
         }
     }
 

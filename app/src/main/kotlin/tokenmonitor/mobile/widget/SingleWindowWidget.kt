@@ -42,7 +42,7 @@ class SingleWindowWidget : GlanceAppWidget() {
             val frame by frames.collectAsState(initial)
             val choice = WindowKey.decode(currentState(CHOICE))
             val view = remember(frame, choice) { SingleWindowViews.of(context, frame.data, choice, frame.now) }
-            SingleWindowContent(view, tapAction(context, view.tap, appWidgetId))
+            SingleWindowContent(view, tapAction(context, view.tap, appWidgetId), RefreshControl.of(frame))
         }
     }
 

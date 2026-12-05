@@ -91,6 +91,15 @@
     <string name="settings_data">Data</string>
     <string name="settings_sample">Show sample data</string>
     <string name="settings_sample_body">Made-up numbers instead of the hub\'s, for trying the app or taking screenshots.</string>
+    <string name="settings_widgets">Widgets</string>
+    <string name="settings_background">Refresh in the background</string>
+    <string name="settings_background_body">Fetches from your hub while the app is closed, so widgets stay current. Uses some battery and data; skipped while no widget is on the home screen.</string>
+    <string name="settings_interval">How often</string>
+    <string name="settings_interval_15">Every 15 minutes</string>
+    <string name="settings_interval_30">Every 30 minutes</string>
+    <string name="settings_interval_60">Every hour</string>
+    <string name="settings_unmetered">Only on unmetered networks</string>
+    <string name="settings_unmetered_body">Waits for Wi-Fi or another network that is not metered.</string>
     <string name="settings_currency">Currency</string>
     <string name="settings_currency_body">The hub estimates costs in US dollars; they are converted for display.</string>
     <string name="settings_rate">Exchange rate</string>
@@ -185,6 +194,11 @@
     <string name="widget_tokens_today">Tokens today</string>
     <string name="widget_cost_today">Cost today</string>
     <string name="widget_today_stamp">Today · %1$s</string>
+    <string name="widget_refresh">Refresh</string>
+    <string name="widget_refreshing">Refreshing</string>
+    <string name="widget_refresh_failed">Couldn\'t refresh · as of %1$s</string>
+    <string name="widget_refresh_failed_short">Couldn\'t refresh</string>
+    <string name="widget_refresh_failed_spoken">Couldn\'t refresh from the hub.</string>
     <string name="widget_row_reset_passed">Reset</string>
     <plurals name="widget_more">
         <item quantity="one">%1$d more</item>

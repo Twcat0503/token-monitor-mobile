@@ -136,12 +136,14 @@ private fun SettingsRoute(viewModel: AppViewModel, state: UiState, onBack: () ->
             source = state.source,
             hubAddress = state.hubAddress,
             display = state.display,
+            background = state.background,
             actions = SettingsActions(
                 onChangeHub = onChangeHub,
                 onDisconnect = viewModel::disconnect,
                 onSampleMode = { viewModel.setSampleMode(it) },
                 onCurrency = { viewModel.setCurrency(it) },
                 onRate = { viewModel.setRateOverride(it) },
+                onBackground = { viewModel.setBackground(it) },
             ),
             contentPadding = padding,
         )

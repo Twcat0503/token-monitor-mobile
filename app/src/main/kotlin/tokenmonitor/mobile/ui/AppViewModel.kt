@@ -26,15 +26,20 @@ import tokenmonitor.mobile.core.hub.fetchStats
 import tokenmonitor.mobile.core.log.LogArea
 import tokenmonitor.mobile.core.model.StatsSnapshot
 import tokenmonitor.mobile.core.sample.SampleSnapshot
+import tokenmonitor.mobile.data.BackgroundRefresh
 import tokenmonitor.mobile.data.DisplaySettings
 import tokenmonitor.mobile.data.DisplaySettingsStore
+import tokenmonitor.mobile.data.HubRefresher
 import tokenmonitor.mobile.data.HubSettings
 import tokenmonitor.mobile.data.HubSettingsStore
+import tokenmonitor.mobile.data.RefreshStore
 import tokenmonitor.mobile.data.SnapshotStore
 import tokenmonitor.mobile.data.displayDataStore
 import tokenmonitor.mobile.data.hubDataStore
+import tokenmonitor.mobile.data.refreshDataStore
 import tokenmonitor.mobile.data.snapshotDataStore
 import tokenmonitor.mobile.log.AppLog
+import tokenmonitor.mobile.widget.HubRefreshWork
 import tokenmonitor.mobile.widget.SurfaceUpdates
 import tokenmonitor.mobile.widget.WidgetUpdates
 import java.time.Duration
@@ -63,20 +68,24 @@ data class UiState(
     val display: DisplaySettings = DisplaySettings(),
     /** The saved hub, also while sample mode hides it. Identity-bearing: shown in Settings, never logged. */
     val hubAddress: String? = null,
+    val background: BackgroundRefresh = BackgroundRefresh(),
 ) {
     override fun toString(): String = "UiState(source=${source::class.simpleName}, refreshing=$refreshing)"
 }
 
 /**
  * Holds the latest snapshot and polls `/api/stats` while the app is started (AGENTS.md section 5 fallback).
- * Every successful fetch is saved, and the saved copy is shown until the first fetch of a session lands.
- * Widgets redraw from that saved copy whenever it or the data source changes (ADR-0008).
+ * Every fetch is recorded through [HubRefresher], and the saved copy is shown until the first fetch of a session
+ * lands. Widgets redraw from that saved copy whenever it or the data source changes (ADR-0008).
+ * [scheduleBackground] keeps the optional background refresh in step with its settings.
  */
 class AppViewModel(
     private val hubStore: HubSettingsStore,
     private val displayStore: DisplaySettingsStore,
     private val snapshotStore: SnapshotStore,
+    private val refreshStore: RefreshStore,
     private val surfaces: SurfaceUpdates,
+    private val scheduleBackground: (BackgroundRefresh) -> Unit,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = mutableState.asStateFlow()
@@ -87,6 +96,7 @@ class AppViewModel(
     val tabRequest: StateFlow<Tab?> = mutableTabRequest.asStateFlow()
 
     private val http = HubClient.defaultHttpClient()
+    private val refresher = HubRefresher(snapshotStore, refreshStore, surfaces)
     private val loading = Mutex()
     private var pollJob: Job? = null
     private var savedHub: HubSettings? = null
@@ -119,6 +129,12 @@ class AppViewModel(
                 if (changed && source is Source.Hub) restoreSaved(source)
                 if (changed && !firstRead) surfaces.dataChanged(urgent = true)
                 if (changed && pollJob != null) restartPolling()
+            }
+        }
+        viewModelScope.launch {
+            refreshStore.background.collect { background ->
+                mutableState.update { it.copy(background = background) }
+                scheduleBackground(background)
             }
         }
     }
@@ -157,6 +173,8 @@ class AppViewModel(
 
     fun setShowNotConfigured(show: Boolean) = viewModelScope.launch { displayStore.setShowNotConfigured(show) }
 
+    fun setBackground(background: BackgroundRefresh) = viewModelScope.launch { refreshStore.setBackground(background) }
+
     fun openTab(tab: Tab) {
         mutableTabRequest.value = tab
     }
@@ -167,7 +185,12 @@ class AppViewModel(
 
     /** Disconnecting and switching hubs both pass through here, so the saved copy never outlives its hub. */
     private fun forgetSavedIfHubChanged(address: HubAddress?) {
-        if (hubRead && address != savedHub?.address) viewModelScope.launch { snapshotStore.clear() }
+        if (hubRead && address != savedHub?.address) {
+            viewModelScope.launch {
+                snapshotStore.clear()
+                refreshStore.clearFailure()
+            }
+        }
     }
 
     private fun restoreSaved(source: Source.Hub) {
@@ -231,18 +254,15 @@ class AppViewModel(
             }
         }
         when (result) {
-            is StatsResult.Loaded -> {
-                AppLog.d(LogArea.Hub) {
-                    val snapshot = result.snapshot
-                    "stats loaded providers=${snapshot.limits?.providers?.size} devices=${snapshot.devices?.size}"
-                }
-                if (mutableState.value.source == source) {
-                    snapshotStore.save(source.settings.address, result.body, fetchedAt)
-                    surfaces.dataChanged(urgent = false)
-                }
+            is StatsResult.Loaded -> AppLog.d(LogArea.Hub) {
+                val snapshot = result.snapshot
+                "stats loaded providers=${snapshot.limits?.providers?.size} devices=${snapshot.devices?.size}"
             }
 
             is StatsResult.Failed -> AppLog.w(LogArea.Hub, "stats failed reason=${result.reason.logName()}")
+        }
+        if (mutableState.value.source == source) {
+            refresher.record(source.settings.address, result, fetchedAt, urgent = false)
         }
     }
 
@@ -259,8 +279,9 @@ class AppViewModel(
                     HubSettingsStore(app.hubDataStore),
                     DisplaySettingsStore(app.displayDataStore),
                     SnapshotStore(app.snapshotDataStore),
+                    RefreshStore(app.refreshDataStore),
                     WidgetUpdates(app),
-                )
+                ) { HubRefreshWork.schedule(app, it) }
             }
         }
     }

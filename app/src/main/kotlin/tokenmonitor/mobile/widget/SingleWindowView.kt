@@ -41,8 +41,10 @@ internal sealed interface SingleWindowView {
         val critical: Boolean,
         val resetLine: String,
         val resetShort: String,
-        /** "as of" the fetch time, or the sample mark; null in picker previews, where any time would freeze. */
+        /** The freshness stamp ([Freshness.stamp]); null in picker previews, where any time would freeze. */
         val stamp: String?,
+        /** What is left of [stamp] where it does not fit. */
+        val stampShort: String?,
         val stale: Boolean,
         val sample: Boolean,
         override val description: String,
@@ -110,9 +112,8 @@ internal object SingleWindowViews {
         val remaining = row.remainingShare.takeUnless { reading.resetPassed }
         val resetsAt = row.window.resetsAt
         val resetClock = resetsAt?.let { clockText(context, it, now) }
-        val stale = !data.sample && SurfaceReading.isStale(data.snapshot, data.fetchedAt, now)
+        val freshness = Freshness.of(context, data, now, preview)
         val critical = row.isCritical && !reading.resetPassed
-        val fetchedClock = clockText(context, data.fetchedAt, now)
         val resetLine = resetLine(context, resetClock, reading.resetPassed)
         val headline = when {
             reading.resetPassed -> context.getString(R.string.widget_reset_passed_spoken, provider, window, resetClock)
@@ -137,14 +138,15 @@ internal object SingleWindowViews {
             critical = critical,
             resetLine = resetLine,
             resetShort = resetShort(context, resetClock, reading.resetPassed),
-            stamp = when {
-                preview -> null
-                data.sample -> context.getString(R.string.widget_sample)
-                else -> context.getString(R.string.widget_as_of, fetchedClock)
-            },
-            stale = stale,
+            stamp = freshness.stamp,
+            stampShort = freshness.short,
+            stale = freshness.amber,
             sample = data.sample,
-            description = describe(context, headline, data.sample, fetchedClock, critical, stale),
+            description = listOfNotNull(
+                headline,
+                context.getString(R.string.widget_critical_spoken).takeIf { critical },
+                freshness.spoken,
+            ).joinToString(" "),
             tap = WidgetTap.OpenLimits,
         )
     }
@@ -161,23 +163,4 @@ internal object SingleWindowViews {
         passed -> context.getString(R.string.widget_reset_passed_short, clock)
         else -> clock
     }
-
-    /** One sentence per fact, in reading order, so TalkBack reads the widget as the screen shows it. */
-    private fun describe(
-        context: Context,
-        headline: String,
-        sample: Boolean,
-        fetchedClock: String,
-        critical: Boolean,
-        stale: Boolean,
-    ): String = listOfNotNull(
-        headline,
-        context.getString(R.string.widget_critical_spoken).takeIf { critical },
-        if (sample) {
-            context.getString(R.string.widget_sample_spoken)
-        } else {
-            context.getString(R.string.status_showing_from, fetchedClock)
-        },
-        context.getString(R.string.widget_stale_spoken).takeIf { stale },
-    ).joinToString(" ")
 }

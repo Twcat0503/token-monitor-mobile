@@ -51,7 +51,7 @@ Moved ahead of live data on 2026-12-05: widgets need no stream, only a persisted
 - [x] Persisted last snapshot: shown on a cold start with its fetch time; cleared on disconnect or hub change; never holds sample data
 - [x] Widget foundation and the single-window widget (tightest window, or one the user picks), with generated previews and local redraws at reset and staleness times
 - [x] All-windows, today's-usage and summary widgets
-- [ ] Widget refresh action, and optional background refresh (off by default; every 15, 30 or 60 minutes; optionally unmetered only)
+- [x] Widget refresh action, and optional background refresh (off by default; every 15, 30 or 60 minutes; optionally unmetered only)
 - [ ] Verification on the primary test device, including ColorOS card stacks; finish review and the widget section of `DESIGN.md`
 
 ## Phase 5 — Live data and baseline notification · Planned
