@@ -61,6 +61,16 @@ Error shapes seen in the Node hub: `401 {"error":"unauthorized"}` (missing or wr
 - `hubBuild` identifies the shared aggregation core (`core*`) and the runtime adapter (`runtime*`). A response without `hubBuild` is a legacy hub and stays compatible; present-but-malformed metadata means "unrecognized", not "legacy".
 - Node hubs may add `deployment: "app" | "standalone"`.
 
+### Connection check (app-side)
+
+`/api/health` needs no secret, so it proves reachability and compatibility but not the secret. The app's connection test therefore:
+
+1. `GET /api/health` without credentials. A body that is not a JSON object, or a `role` other than `hub`, means the address points at something that is not a hub.
+2. `GET /api/subscriptions` with the secret: the smallest authenticated response. On `404` (hubs that predate the endpoint) it retries with `GET /api/stats`.
+3. Maps `401` to "secret rejected" (or "secret missing" when none was entered), `503 secret_required` to a Worker hub without a configured secret, and `503 hub_stopping` to a hub that is shutting down.
+
+Redirects are never followed: a redirect would carry the `Authorization` header elsewhere or downgrade HTTPS to HTTP, so the app reports it instead.
+
 ## `/api/stats` — fields the app reads
 
 ```jsonc

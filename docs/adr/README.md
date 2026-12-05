@@ -12,6 +12,7 @@ An architecture decision record (ADR) captures one significant decision: its con
 | [0004](0004-persistent-surface-adapters.md) | Persistent surfaces as capability-detected adapters with a guaranteed fallback | Accepted |
 | [0005](0005-runtime-logging-and-redaction.md) | Runtime logging through one wrapper with mandatory redaction | Accepted |
 | [0006](0006-static-analysis-with-detekt.md) | Static analysis and formatting with detekt 2 in plain mode | Accepted |
+| [0007](0007-hub-http-client-in-core.md) | The hub HTTP client lives in the pure-JVM `core` module | Accepted |
 
 ## Writing a new ADR
 

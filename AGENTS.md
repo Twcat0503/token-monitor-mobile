@@ -28,7 +28,7 @@ Decided in [ADR-0002](docs/adr/0002-android-native-kotlin-compose-apk.md). Exact
 | Build | Gradle Kotlin DSL + version catalog (`gradle/libs.versions.toml`), Android Gradle Plugin 9.5.x; Gradle runs on JDK 17+ (Android Studio's bundled JBR works) |
 | SDK levels | `minSdk 26`; `targetSdk 37`; `compileSdk` 37 with the minor API level the libraries require (currently 37.2). Move to a newer stable API deliberately, with a changelog entry |
 
-Modules: `core` (pure Kotlin/JVM: models, parsing, JSON Patch, formatting — no Android imports) and `app` (UI, notifications, widgets, services, surface adapters). Kotlin packages use the `tokenmonitor.mobile` namespace.
+Modules: `core` (pure Kotlin/JVM: models, parsing, JSON Patch, formatting, hub address policy and HTTP client on OkHttp's JVM artifact — no Android imports; [ADR-0007](docs/adr/0007-hub-http-client-in-core.md)) and `app` (UI, notifications, widgets, services, surface adapters, Keystore and DataStore storage). Kotlin packages use the `tokenmonitor.mobile` namespace.
 
 ## 3. Commands
 
@@ -42,6 +42,7 @@ Gradle needs a JDK 17 or newer in `JAVA_HOME` (Android Studio's bundled JBR work
 | Static analysis and formatting check (detekt) | `./gradlew detekt` | `.\gradlew.bat detekt` |
 | Fix formatting automatically | `./gradlew detekt --auto-correct` | `.\gradlew.bat detekt --auto-correct` |
 | Everything CI runs | `./gradlew check assembleDebug` | `.\gradlew.bat check assembleDebug` |
+| Instrumented tests (one running emulator or device; with several connected, name one in `ANDROID_SERIAL`) | `./gradlew connectedDebugAndroidTest` | `.\gradlew.bat connectedDebugAndroidTest` |
 
 The debug APK is written to `app/build/outputs/apk/debug/`. Keep this table in step with the build — never leave commands here that do not work.
 
