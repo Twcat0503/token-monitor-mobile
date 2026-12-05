@@ -21,4 +21,4 @@ Each entry describes the change from a user's or contributor's point of view. Ad
 - App data is excluded from Android cloud backup and device-to-device transfer.
 - CI workflow (build, unit tests, Android lint) with actions pinned by commit SHA, and Dependabot for Gradle and GitHub Actions.
 - Static analysis and formatting with detekt 2.0.0-alpha.7 and its ktlint wrapper, run by `check`. It forbids `android.util.Log` imports and `printStackTrace()` outside the logging wrapper (ADR-0006).
-- Contributing: `main` accepts changes only through pull requests with a passing CI check.
+- Contributing: `main` accepts changes only through squash-merged pull requests with a passing CI check; the pull request title becomes the commit message.

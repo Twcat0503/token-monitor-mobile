@@ -10,7 +10,12 @@ Status: **Done** · **In progress** · **Planned**
 - [x] Community health files: contributing, code of conduct, security, support, issue forms, PR template
 - [x] Records: changelog, sitemap, ADR index and ADR-0001 to ADR-0005, privacy notes
 - [x] Repository hygiene: `.gitignore`, `.gitattributes`, `.editorconfig`, markdownlint config
-- [x] Public GitHub repository: private vulnerability reporting, Discussions, `device-report` label, and a `main` ruleset (pull request with passing CI required; no force pushes or branch deletion)
+- [x] Public GitHub repository:
+  - private vulnerability reporting, Discussions, `device-report` label
+  - a `main` ruleset (pull request with passing CI required; no force pushes or branch deletion)
+  - squash merge only, with auto-merge and automatic head-branch deletion
+  - Dependabot alerts and security updates, secret scanning with push protection
+  - required SHA pinning for Actions, immutable releases
 
 ## Phase 1 — Research · Done
 
