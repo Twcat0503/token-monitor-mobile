@@ -37,10 +37,11 @@ Status: **Done** · **In progress** · **Planned**
 ## Phase 3 — Hub client MVP · In progress
 
 - [x] `core`: models, tolerant parser, synthetic fixtures, unit tests
-- [ ] Connection setup: hub URL + secret (Keystore-encrypted), health check, clear error states — address policy, client, connection test and encrypted storage done; the setup screen and the runtime local network permission request come with the screens
-- [ ] Screens: overview (today / month / all-time), limits, devices; sample-data mode
+- [x] Connection setup: hub URL + secret (Keystore-encrypted), health check, clear error states, runtime local network permission request for LAN hubs
+- [x] Screens: overview (today / month / all-time), limits, devices, settings; sample-data mode; display currency
 - [x] Logging wrapper and redactor ([ADR-0005](adr/0005-runtime-logging-and-redaction.md)); the in-memory diagnostics buffer comes with the Phase 4 export
-- [ ] App icon, designed together with the screens (until then Android lint reports `MissingApplicationIcon`)
+- [x] App icon, designed together with the screens
+- [ ] Verify the screens against a real hub on the primary test device
 
 ## Phase 4 — Live data and baseline notification · Planned
 

@@ -17,7 +17,6 @@ Each entry describes the change from a user's or contributor's point of view. Ad
 - Research notes: hub API reference pinned to upstream commit `2eef652`, survey of related open-source clients, and a survey of persistent display mechanisms (Live Updates, foreground services, widgets, tiles, OPPO / Samsung / Xiaomi / vivo / Honor / Huawei capsules) with evidence levels and a Find X8 verification backlog.
 - Decisions: Android-only Kotlin + Compose app distributed as an APK; read-only hub client with a stream-first update model; persistent surfaces as adapters with Live Updates used only during user-started live sessions; logging through one redacting wrapper.
 - Gradle build: wrapper 9.9.3 pinned by checksum, version catalog, Android Gradle Plugin 9.5.3 with built-in Kotlin 2.5.0, a pure Kotlin/JVM `core` module and a Compose + Material 3 `app` module (`minSdk 26`, `targetSdk 37`, `compileSdk` 37.2).
-- Placeholder app screen in English and Traditional Chinese.
 - App data is excluded from Android cloud backup and device-to-device transfer.
 - CI workflow (build, unit tests, Android lint) with actions pinned by commit SHA, and Dependabot for Gradle and GitHub Actions.
 - Static analysis and formatting with detekt 2.0.0-alpha.7 and its ktlint wrapper, run by `check`. It forbids `android.util.Log` imports and `printStackTrace()` outside the logging wrapper (ADR-0006).
@@ -32,3 +31,15 @@ Each entry describes the change from a user's or contributor's point of view. Ad
 - Network permissions: `INTERNET`, and `ACCESS_LOCAL_NETWORK` for hubs on the local network (requested at runtime only for such hubs, once the setup screen exists).
 - Instrumented tests (`connectedDebugAndroidTest`) for secret encryption and settings storage.
 - Hub API notes now list the provider and quota-window fields the app reads (plan label, credits and spend metrics, `showMeter`, `notConfigured` status) and every identity-bearing provider field.
+- App screens in a fixed "Station Clock" design (navy shell, black ink on white, one signal red, Geist figures), in English and Traditional Chinese, light and dark:
+  - Connection setup: hub address and secret, connection test with a message for each outcome, the local network permission request on Android 17+ for LAN hubs, and a sample-data option.
+  - Overview: the window with the least quota left as one large figure, a meter whose hand marks the share of the window's time left, the reset time and a countdown that steps once a minute. Below it: devices that stopped reporting, every window sorted by reset time, a strip with today's tokens, cost and reporting devices, and this month's and all-time usage and cost.
+  - Limits: every window grouped by provider, with credits and spend amounts; providers not set up on any device are hidden behind a switch.
+  - Devices: devices that stopped reporting first, with the last report time and today's tokens.
+  - Settings: change or disconnect the hub, sample data, display currency and exchange rate, version and third-party notices.
+- Data refreshes from `/api/stats` every 60 seconds while the app is open, and on pull to refresh. Freshness comes from the hub's own `stale` flags and `staleAfterMs`. A window at 20 % or less left is marked as almost used up. A value the hub did not send shows as "—", never as zero, and TalkBack reads it as "Unknown".
+- Display currencies: the hub's USD cost estimates can be shown in 14 currencies. The list, symbols and built-in rates come from upstream Token Monitor's `src/shared/currency.js` (MIT, commit `2eef652`). Upstream's daily rate download is replaced by an optional rate you type, because the app talks to no one but the hub.
+- Sample-data mode with synthetic numbers for trying the app and for screenshots.
+- Adaptive app icon with a themed (monochrome) layer.
+- Bundled Geist font (SIL Open Font License 1.1) and Material Symbols icons (Apache License 2.0); licenses are listed in Settings.
+- Design records: `PRODUCT.md`, `DESIGN.md` and the surface brief under `.impeccable/`.

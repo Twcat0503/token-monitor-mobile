@@ -1,5 +1,144 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Token Monitor Mobile</string>
-    <string name="placeholder_body">開發初期版本，連線到 hub 的功能會在之後的版本加入。</string>
+
+    <string name="nav_overview">總覽</string>
+    <string name="nav_limits">額度</string>
+    <string name="nav_devices">裝置</string>
+    <string name="action_settings">設定</string>
+    <string name="action_back">返回</string>
+    <string name="action_retry">重試</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_save">儲存</string>
+    <string name="action_open_app_settings">開啟 App 設定</string>
+    <string name="value_unknown">未知</string>
+    <string name="provider_window">%1$s · %2$s</string>
+
+    <string name="overview_left">剩餘</string>
+    <string name="overview_resets_at">%1$s 重置</string>
+    <string name="overview_resets_label">重置時間</string>
+    <string name="strip_tokens_today">今天的 token</string>
+    <string name="strip_cost_today">今天的成本</string>
+    <string name="strip_reporting">回報中的裝置</string>
+    <string name="action_open_devices">開啟裝置</string>
+    <string name="value_left">剩餘 %1$s</string>
+    <string name="value_spent">已花費 %1$s</string>
+    <string name="overview_resets_in">還有 %1$s</string>
+    <string name="overview_no_reset">hub 未提供重置時間</string>
+    <string name="overview_critical">即將用完</string>
+    <string name="overview_board_description">%1$s %2$s：剩餘 %3$s。%4$s。</string>
+    <string name="overview_no_limits_title">還沒有額度資料</string>
+    <string name="overview_no_limits_body">裝置把額度回報到 hub 之後，就會顯示在這裡。</string>
+    <string name="overview_windows">所有額度</string>
+    <string name="overview_stale_one">%1$s 已經 %2$s沒有回報</string>
+    <plurals name="overview_stale_many">
+        <item quantity="other">%1$d 部裝置停止回報</item>
+    </plurals>
+    <string name="period_month">本月</string>
+    <string name="period_all_time">累計</string>
+
+    <string name="status_updated">%1$s前更新</string>
+    <string name="status_updated_now">剛剛更新</string>
+    <string name="status_hub_stale">hub 的資料比預期舊</string>
+    <string name="status_first_load_failed">無法從 hub 載入</string>
+    <string name="status_refresh_failed">無法更新。%1$s</string>
+    <string name="status_showing_from">目前顯示 %1$s 的資料。</string>
+    <string name="status_sample">範例資料，不是來自 hub</string>
+    <string name="status_loading">正在從 hub 載入…</string>
+
+    <string name="duration_under_minute">不到 1 分鐘</string>
+    <string name="duration_minutes">%1$d 分鐘</string>
+    <string name="duration_hours_minutes">%1$d 小時 %2$d 分</string>
+    <string name="duration_days_hours">%1$d 天 %2$d 小時</string>
+    <string name="duration_hours">%1$d 小時</string>
+    <string name="duration_days">%1$d 天</string>
+
+    <string name="window_session">工作階段</string>
+    <string name="window_daily">每日</string>
+    <string name="window_weekly">每週</string>
+    <string name="window_billing">帳單</string>
+    <string name="window_other">額度</string>
+    <string name="window_length">週期 %1$s</string>
+
+    <string name="limits_provider_stale">近期沒有更新</string>
+    <string name="limits_show_not_configured">顯示尚未設定的服務（%1$d）</string>
+    <string name="limits_not_configured">還沒有任何裝置設定</string>
+
+    <string name="devices_summary">%2$d 部中有 %1$d 部在回報</string>
+    <string name="devices_last_report">%1$s前回報</string>
+    <string name="devices_last_report_now">剛剛回報</string>
+    <string name="devices_stopped">已經 %1$s沒有回報</string>
+    <string name="devices_stopped_unknown">停止回報</string>
+    <string name="devices_age_unknown">回報時間未知</string>
+    <string name="devices_today">今天</string>
+    <string name="devices_empty_title">還沒有裝置</string>
+    <string name="devices_empty_body">裝置第一次回報到 hub 之後，就會出現在這裡。</string>
+    <string name="device_unnamed">未命名的裝置</string>
+
+    <string name="settings_hub">Hub</string>
+    <string name="settings_hub_none">尚未連線</string>
+    <string name="settings_hub_sample">範例資料已開啟，所以目前不會讀取 hub。</string>
+    <string name="settings_change_hub">變更 hub</string>
+    <string name="settings_connect_hub">連線到 hub</string>
+    <string name="settings_disconnect">中斷連線</string>
+    <string name="settings_disconnect_title">要中斷與這個 hub 的連線嗎？</string>
+    <string name="settings_disconnect_body">位址和密鑰會從這支手機移除。</string>
+    <string name="settings_data">資料</string>
+    <string name="settings_sample">顯示範例資料</string>
+    <string name="settings_sample_body">用虛構的數字取代 hub 的資料，方便試用 App 或截圖。</string>
+    <string name="settings_currency">幣別</string>
+    <string name="settings_currency_body">hub 以美元估算成本，App 換算後顯示。</string>
+    <string name="settings_rate">匯率</string>
+    <string name="settings_rate_value">1 USD = %1$s %2$s</string>
+    <string name="settings_rate_builtin">內建匯率</string>
+    <string name="settings_rate_custom">自訂匯率</string>
+    <string name="settings_rate_hint">留空就使用內建匯率 %1$s。</string>
+    <string name="settings_rate_invalid">請輸入大於 0 的數字。</string>
+    <string name="settings_about">關於</string>
+    <string name="settings_version">版本 %1$s</string>
+    <string name="settings_unofficial">自架 Token Monitor hub 的非官方唯讀用戶端，與 Token Monitor 專案沒有關聯。</string>
+    <string name="settings_licenses">第三方授權聲明</string>
+    <string name="license_geist">Geist 字型。SIL Open Font License 1.1。</string>
+    <string name="license_symbols">Material Symbols 圖示。Apache License 2.0。</string>
+    <string name="license_currency">幣別清單與內建匯率取自 Token Monitor。MIT License。</string>
+    <string name="license_libraries">AndroidX、Jetpack Compose、Kotlin、kotlinx.serialization 與 OkHttp。Apache License 2.0。</string>
+
+    <string name="setup_title">連線到你的 hub</string>
+    <string name="setup_body">從你自己的 Token Monitor hub 讀取 token 用量、成本與額度。App 只會讀取，不會更改 hub 上的任何東西。</string>
+    <string name="setup_address">Hub 位址</string>
+    <string name="setup_address_example">https://hub.example.com</string>
+    <string name="setup_secret">密鑰</string>
+    <string name="setup_secret_help">hub 的密鑰，會加密儲存在這支手機上。</string>
+    <string name="setup_secret_keep">留空就保留已儲存的密鑰。</string>
+    <string name="setup_show_secret">顯示密鑰</string>
+    <string name="setup_hide_secret">隱藏密鑰</string>
+    <string name="setup_connect">測試並連線</string>
+    <string name="setup_testing">正在測試連線…</string>
+    <string name="setup_try_sample">先用範例資料試用</string>
+    <string name="setup_cleartext_note">這個位址使用未加密的 http://，請只在自己的網路或 VPN 中使用。</string>
+
+    <string name="address_empty">請輸入 hub 的位址。</string>
+    <string name="address_not_a_url">這不是網址。範例：https://hub.example.com</string>
+    <string name="address_unsupported_scheme">請使用 https:// 開頭的位址；在自己的網路內可以用 http://。</string>
+    <string name="address_credentials">請從位址中移除使用者名稱和密碼。</string>
+    <string name="address_secret">不要把密鑰放在位址裡，請填在「密鑰」欄位。</string>
+    <string name="address_query">請移除位址中從 ? 或 # 開始的內容。</string>
+    <string name="address_cleartext_public">公開位址必須使用 https://，只有區域網路或 VPN 位址可以用 http://。</string>
+
+    <string name="conn_connected">已連線。</string>
+    <string name="conn_secret_missing">這個 hub 需要密鑰，請輸入後再試一次。</string>
+    <string name="conn_secret_rejected">hub 拒絕了這個密鑰。</string>
+    <string name="conn_hub_has_no_secret">hub 尚未設定密鑰，所以拒絕資料請求。請先在 hub 上設定密鑰。</string>
+    <string name="conn_hub_stopping">hub 正在關閉，請稍後再試。</string>
+    <string name="conn_not_a_hub">這個位址有回應，但不是 Token Monitor hub。</string>
+    <string name="conn_redirected">hub 回應了重新導向（HTTP %1$d），請改填它導向的位址。</string>
+    <string name="conn_http_error">hub 回應了錯誤（HTTP %1$d）。</string>
+    <string name="conn_unknown_host">找不到這個主機名稱。</string>
+    <string name="conn_unreachable">連不到 hub。請確認位址，以及手機是否在正確的網路或 VPN 上。</string>
+    <string name="conn_timeout">hub 太久沒有回應。</string>
+    <string name="conn_tls">安全連線失敗，請檢查 hub 的 HTTPS 憑證。</string>
+    <string name="conn_cleartext_blocked">Android 封鎖了對這個位址的未加密連線。</string>
+    <string name="conn_too_large">hub 的回應太大，無法讀取。</string>
+    <string name="conn_network">發生網路錯誤。</string>
+    <string name="conn_local_network_denied">區域網路存取已關閉，App 無法連到你網路上的 hub。請到 App 設定中允許。</string>
 </resources>

@@ -52,7 +52,8 @@ hub 密鑰以加密方式存在裝置上；App 只會連線到你的 hub，沒�
 
 ## 致謝
 
-- [Token Monitor](https://github.com/Javis603/token-monitor)（MIT）定義了 hub 與其 HTTP 協定。
+- [Token Monitor](https://github.com/Javis603/token-monitor)（MIT）定義了 hub 與其 HTTP 協定。顯示幣別清單與內建匯率改寫自其 `src/shared/currency.js`。
+- [Geist](https://github.com/vercel/geist-font) 字型（SIL Open Font License 1.1）與 [Material Symbols](https://github.com/google/material-design-icons) 圖示（Apache License 2.0）。
 - 其他社群客戶端列於 [docs/research/prior-art.md](docs/research/prior-art.md)。本 App 從頭撰寫；若改寫自 MIT 授權專案的程式碼，會在檔案內與變更紀錄中註明出處。
 
 ## 授權
