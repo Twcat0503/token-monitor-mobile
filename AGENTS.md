@@ -124,7 +124,8 @@ Code comments explain *why*, not *what*; no commented-out code, no change histor
 
 ## 12. Git workflow
 
-- Branch from `main`; open a pull request; no direct pushes to `main`.
+- Branch from `main`; open a pull request; no direct pushes to `main`. A repository ruleset enforces this: changes reach `main` only through a pull request whose CI check passes, and force pushes and branch deletion are blocked for everyone.
+- Pull requests are squash-merged, so the pull request title becomes the commit message on `main` and must be a Conventional Commit. The head branch is deleted automatically after merge.
 - Commit messages: English [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) — `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `build:`, `ci:`, `chore:`.
 - Line endings are LF everywhere except `*.bat` / `*.cmd` (enforced by `.gitattributes`).
 - Versioning follows [SemVer](https://semver.org/); release tags are `vX.Y.Z`.
