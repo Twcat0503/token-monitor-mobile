@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copies of the Station palette (ui/theme/StationColors.kt) for the static widget preview, which cannot read
+     Kotlin values. Placed widgets take their colours from WidgetColors instead. -->
+<resources>
+    <color name="widget_shell">#FF1F2A6B</color>
+    <color name="widget_on_shell">#FFFFFFFF</color>
+    <color name="widget_shell_track">#FF3A4690</color>
+    <color name="widget_hand">#FFFF4B3E</color>
+</resources>

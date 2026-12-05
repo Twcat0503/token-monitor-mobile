@@ -103,6 +103,8 @@ Pure Kotlin/JVM module with no Android imports, so it runs in plain JVM unit tes
 | `core/src/main/kotlin/tokenmonitor/mobile/core/parse/ParseResult.kt` | `Success` or `Malformed` result of parsing a body |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/sample/SampleSnapshot.kt` | Synthetic snapshot for sample mode and screenshots, with one critical window and one stale device |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/summary/QuotaSummary.kt` | Quota rows sorted by reset, remaining and elapsed shares, tightest window, device freshness counts |
+| `core/src/main/kotlin/tokenmonitor/mobile/core/surface/SurfaceReading.kt` | What a single-window surface shows from a saved snapshot: chosen or tightest window, gone or no limits, reset passed; windows a surface can follow; stale time and the next local redraw moment (ADR-0008) |
+| `core/src/main/kotlin/tokenmonitor/mobile/core/surface/WindowKey.kt` | Provider, kind and label of a quota window, without the account key; encoded for widget state |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/HubProtocolTest.kt` | Guards the read-only endpoint set |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/cache/SnapshotRecordTest.kt` | Snapshot codec round trip, damaged and oversized input, hub digests, printing without the body |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/format/FormatTest.kt` | Token and amount formats, currency symbols, rates and fallbacks |
@@ -113,36 +115,37 @@ Pure Kotlin/JVM module with no Android imports, so it runs in plain JVM unit tes
 | `core/src/test/kotlin/tokenmonitor/mobile/core/log/RedactorTest.kt` | Redaction cases, including whole-token matching that keeps secrets from leaking through gaps |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/parse/HubParserTest.kt` | Parser behaviour: full payloads, absent and wrong-typed fields, legacy hubs, redaction |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/summary/QuotaSummaryTest.kt` | Row order, tightest window, absent values, critical threshold, elapsed share, device freshness |
+| `core/src/test/kotlin/tokenmonitor/mobile/core/surface/SurfaceReadingTest.kt` | Window choice, gone and no-limits readings, reset passed, stale and next-change times, choosable windows, window key encoding |
 | `core/src/test/resources/fixtures/` | Synthetic hub responses used by the parser tests |
 
 ## `app/`
 
-Android application. Planned contents still to come: notifications, live-mode service, widgets, tile, surface adapters.
+Android application. Planned contents still to come: notifications, live-mode service, further widgets, tile, surface adapters.
 
 | Path | Responsibility |
 | --- | --- |
 | `app/build.gradle.kts` | `applicationId`, SDK levels, release shrinking, Compose, `BuildConfig`, instrumented test runner |
 | `app/proguard-rules.pro` | App-specific R8 rules (none yet) |
 | `app/lint.xml` | Android lint exceptions with reasons (the adaptive icon must stay in `mipmap-anydpi-v26`) |
-| `app/src/main/AndroidManifest.xml` | Application, launcher activity and icon, backup and transfer opt-out, network permissions |
+| `app/src/main/AndroidManifest.xml` | Application, launcher activity and icon, backup and transfer opt-out, network permissions, single-window widget receiver and its configuration activity |
 | `app/src/main/assets/licenses/Geist-OFL.txt` | SIL Open Font License for the bundled Geist font |
-| `app/src/main/kotlin/tokenmonitor/mobile/MainActivity.kt` | Entry activity: edge-to-edge with light status bar icons on the navy shell, hosts `AppRoot` |
+| `app/src/main/kotlin/tokenmonitor/mobile/MainActivity.kt` | Entry activity: edge-to-edge with light status bar icons on the navy shell, hosts `AppRoot`; opens the tab a widget tap asks for; publishes widget previews |
 | `app/src/main/kotlin/tokenmonitor/mobile/data/DisplaySettingsStore.kt` | DataStore for display currency, manual exchange rate, sample mode and the not-set-up providers switch |
 | `app/src/main/kotlin/tokenmonitor/mobile/data/HubSettingsStore.kt` | DataStore for the hub address and encrypted secret; registers both with the log redactor |
 | `app/src/main/kotlin/tokenmonitor/mobile/data/SecretCipher.kt` | AES-256-GCM encryption of the hub secret with an Android Keystore key |
 | `app/src/main/kotlin/tokenmonitor/mobile/data/SnapshotStore.kt` | DataStore file `snapshot.bin` holding the last hub response; read only for the hub that wrote it; storage errors never break a refresh |
 | `app/src/main/kotlin/tokenmonitor/mobile/log/AppLog.kt` | The app's only logging entry point; debug and verbose calls are compiled out of release builds |
 | `app/src/main/kotlin/tokenmonitor/mobile/log/AndroidLogSink.kt` | Writes redacted lines to logcat; the only file allowed to import `android.util.Log` |
-| `app/src/main/kotlin/tokenmonitor/mobile/ui/AppRoot.kt` | Top-level navigation: setup, tabs, settings, system Back, polling tied to the lifecycle |
-| `app/src/main/kotlin/tokenmonitor/mobile/ui/AppViewModel.kt` | Data source (hub, sample or none), latest snapshot, polling `/api/stats` every 60 s while started, display settings |
+| `app/src/main/kotlin/tokenmonitor/mobile/ui/AppRoot.kt` | Top-level navigation: setup, tabs, settings, system Back, polling tied to the lifecycle, tabs requested from outside the app |
+| `app/src/main/kotlin/tokenmonitor/mobile/ui/AppViewModel.kt` | Data source (hub, sample or none), latest snapshot, polling `/api/stats` every 60 s while started, display settings; tells surfaces when the saved snapshot or the source changes |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/SetupFlow.kt` | Connection form state; tests address and secret and saves them only when the hub accepts them |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/StatusLine.kt` | Freshness line: updated time, sample data, refresh failure, hub data older than `staleAfterMs` |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/Tab.kt` | The three navigation bar destinations |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/common/Components.kt` | Shared pieces: navy top app bar, figure column width, hairline, meter with the time hand, section heading, signal line, empty state |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/common/DepartureRow.kt` | One quota window as a departure-board row: reset time and countdown, name and meter, figure |
-| `app/src/main/kotlin/tokenmonitor/mobile/ui/common/Format.kt` | Percent, token, money and amount text; provider and window names |
+| `app/src/main/kotlin/tokenmonitor/mobile/ui/common/Format.kt` | Percent, token, money and amount text; provider and window names (also from plain `Resources`, for widgets) |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/common/Messages.kt` | User-facing text for every address problem and connection outcome |
-| `app/src/main/kotlin/tokenmonitor/mobile/ui/common/Time.kt` | Minute-stepped clock, countdowns, window lengths, locale- and 12/24-hour-aware times |
+| `app/src/main/kotlin/tokenmonitor/mobile/ui/common/Time.kt` | Minute-stepped clock, countdowns, window lengths, locale- and 12/24-hour-aware times (also from a plain `Context`, for widgets) |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/devices/DevicesScreen.kt` | Devices, stale first, with last report time and today's tokens |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/limits/LimitsScreen.kt` | Every quota window grouped by provider; providers not set up behind a switch |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/overview/OverviewScreen.kt` | Navy board for the tightest window, stale-device line, all windows by reset time, today strip, month and all-time rows |
@@ -153,15 +156,27 @@ Android application. Planned contents still to come: notifications, live-mode se
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/theme/StationColors.kt` | Fixed light and dark palettes and the extra roles: navy shell, signal red hand, critical, stale amber, meter |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/theme/Theme.kt` | Material 3 theme with the fixed palette (no dynamic color), square shapes, `Station` accessors |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/theme/Type.kt` | Geist for headings and tabular figures on a three-step numeral ladder; system font for body text |
+| `app/src/main/kotlin/tokenmonitor/mobile/widget/SingleWindowConfigActivity.kt` | Picks the window a single-window widget follows (or the tightest); refuses ids of other widgets |
+| `app/src/main/kotlin/tokenmonitor/mobile/widget/SingleWindowContent.kt` | Glance layout of the single-window widget: board, compact and strip arrangements chosen from estimated text sizes, meter with the time hand, stale and critical squares |
+| `app/src/main/kotlin/tokenmonitor/mobile/widget/SingleWindowView.kt` | Every string and share the single-window widget draws, its TalkBack sentence and where a tap leads |
+| `app/src/main/kotlin/tokenmonitor/mobile/widget/SingleWindowWidget.kt` | The single-window `GlanceAppWidget` and receiver: per-instance window choice, picker previews, tap actions |
+| `app/src/main/kotlin/tokenmonitor/mobile/widget/WidgetColors.kt` | Day and night colours for widgets from the Station palettes, including the bright stale amber for navy |
+| `app/src/main/kotlin/tokenmonitor/mobile/widget/WidgetPreviews.kt` | Publishes generated picker previews on Android 15+, once per install or update and language |
+| `app/src/main/kotlin/tokenmonitor/mobile/widget/WidgetSource.kt` | What widgets draw from: sample data, nothing yet, or the saved snapshot; re-read on settings changes and redraws |
+| `app/src/main/kotlin/tokenmonitor/mobile/widget/WidgetUpdates.kt` | Throttled widget redraws from the saved snapshot and local redraws planned for the next reset or stale time (WorkManager) |
 | `app/src/main/res/drawable/ic_*.xml` | Material Symbols icons (Apache 2.0) converted to vector drawables |
 | `app/src/main/res/drawable/ic_launcher_background.xml`, `ic_launcher_foreground.xml`, `ic_launcher_monochrome.xml` | Adaptive launcher icon layers: navy field, two meters and the red hand; one-tint themed layer |
+| `app/src/main/res/drawable/widget_preview_background.xml` | Navy rounded field for the static widget picker preview |
 | `app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml` | Adaptive launcher icon definition |
 | `app/src/main/res/font/geist.ttf` | Geist variable font (SIL Open Font License 1.1) |
+| `app/src/main/res/layout/widget_single_window_preview.xml` | Static picker preview of the single-window widget for Android 12–14 |
 | `app/src/main/res/values/strings.xml`, `app/src/main/res/values-zh-rTW/strings.xml` | User-facing strings in English and Traditional Chinese |
 | `app/src/main/res/values/themes.xml`, `app/src/main/res/values-night/themes.xml` | Window theme shown before Compose draws (light / dark) |
+| `app/src/main/res/values/widget_colors.xml`, `app/src/main/res/values-night/widget_colors.xml` | Station palette copies (light / dark) for the static widget preview, which cannot read Kotlin colours |
 | `app/src/main/res/xml/data_extraction_rules.xml` | Android 12+: no cloud backup, no device-to-device transfer |
 | `app/src/main/res/xml/backup_rules.xml` | Android 11 and lower: nothing is backed up |
 | `app/src/main/res/xml/network_security_config.xml` | System CAs only; cleartext permitted at platform level because `HubAddress` enforces the policy |
+| `app/src/main/res/xml/widget_single_window_info.xml` | Single-window widget provider: sizes, resize range, optional reconfigurable configuration, previews |
 | `app/src/androidTest/kotlin/tokenmonitor/mobile/data/` | Instrumented tests for the Keystore cipher, the settings store and the snapshot store |
 
 Not tracked: `local.properties` (SDK path) and `build/` outputs, both ignored by `.gitignore`.

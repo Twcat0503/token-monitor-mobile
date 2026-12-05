@@ -15,6 +15,7 @@ Every claim carries one of these labels. Upgrade a label only with new evidence,
 | --- | --- |
 | **device-verified** | Verified by this project on a named device and OS build |
 | **community-device** | A public device report by someone else (GitHub issue / code with logs) |
+| **emulator-verified** | Verified by this project on a named Android emulator image; says nothing about OEM builds |
 | **official-doc** | Google or OEM developer documentation |
 | **secondary** | News, forums, third-party vendor docs (for example cloud-push providers) |
 | **unknown** | Could not be confirmed; listed under open questions |
@@ -123,6 +124,18 @@ Glance specifics, checked 2026-12-05 for the Phase 4 widget plan:
 | Theme | The default `GlanceTheme` uses dynamic color on Android 12+; fixed colors need `ColorProviders(light, dark)` or per-element day / night colors | [official-doc](https://developer.android.com/develop/ui/compose/glance/theme) |
 | Background limits | Widget receivers have the 10-second broadcast limit, so long work goes to WorkManager; starting a foreground service from `onReceive` / `onUpdate` throws `ForegroundServiceStartNotAllowedException` | [official-doc](https://developer.android.com/develop/ui/compose/glance/create-app-widget), [official-doc](https://developer.android.com/develop/ui/views/appwidgets) |
 | Content | Information widgets do not scroll; lists use `LazyColumn`, which becomes a RemoteViews collection; the only gestures are tap and vertical swipe | [official-doc](https://developer.android.com/develop/ui/views/appwidgets/overview), [official-doc](https://developer.android.com/develop/ui/compose/glance/build-ui) |
+
+Observed while building the single-window widget, 2026-12-05, **emulator-verified** on `sdk_gphone64_x86_64`, Android 17 (API 37, build `CE2A.260420.051.A3`), Pixel launcher, 1080 × 2400 at 420 dpi, 4-column grid, Glance 1.2.0:
+
+| Topic | Finding |
+| --- | --- |
+| Cell sizes | 2×1 ≈ 180 × 100 dp, 2×2 ≈ 180 × 210 dp, 3×1 ≈ 276 × 100 dp, 4×1 ≈ 373 × 100 dp, 4×2 ≈ 373 × 210 dp (`SizeMode.Exact` sizes, cross-checked with UI Automator bounds) |
+| Glance sessions | `provideGlance` runs once per session; `update()` / `updateAll()` on a widget whose session is still open only recomposes and re-reads Glance state. Data read before `provideContent` stays stale until the session ends (observed: a redraw about 40 s after the previous one kept the old state), so widgets collect a `Flow` inside the composition and read their per-instance choice with `currentState` |
+| Generated previews | `setWidgetPreviews` succeeded three times within about 30 minutes. Reinstalling the APK (`adb install -r`) dropped the published preview and the picker fell back to `previewLayout` until the app published again |
+| Static preview layout | A `previewLayout` containing a plain `<View>` fails in the picker ("Couldn't add widget"); RemoteViews accepts `FrameLayout` as a spacer |
+| Font scale | With font scale 1.3, 14 sp widget text grew about 1.37× while 48 sp text did not grow (Android 14+ non-linear scaling); `TypedValue.applyDimension(COMPLEX_UNIT_SP, …)` gives the size the text view uses. Changing the font scale does not recompose the widget: the host re-applies the old RemoteViews with the new text size until the next redraw |
+| Night mode | Day / night `ColorProvider` pairs switch with the system theme without a redraw |
+| Manual redraw | `adb shell am broadcast -a androidx.glance.appwidget.action.DEBUG_UPDATE -n <package>/<receiver>` triggers `onUpdate` on a debuggable build |
 
 - Tiles: active mode via `META_DATA_ACTIVE_TILE` + `requestListeningState()`, one update per listening window; `setSubtitle`, `setStateDescription`, `TOGGLEABLE_TILE`; Google discourages purely informational tiles; `requestAddTileService()` from API 33 ([official-doc](https://developer.android.com/develop/ui/views/quicksettings-tiles)). Third-party tiles must be addable per the CDD.
 

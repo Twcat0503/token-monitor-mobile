@@ -1,5 +1,6 @@
 package tokenmonitor.mobile.ui.common
 
+import android.content.Context
 import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -14,6 +15,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
+import java.util.Locale
 
 private object Units {
     const val MINUTE_MS = 60_000L
@@ -93,13 +95,25 @@ fun windowLengthText(minutes: Long): String = when {
     else -> stringResource(R.string.duration_minutes, minutes.toInt())
 }
 
-/** Time of day for today, weekday and time within the week, a date beyond it; follows the 12/24-hour setting. */
 @Composable
-fun clockText(at: Instant, now: Instant): String {
+fun clockText(at: Instant, now: Instant): String =
+    clockText(LocalContext.current, at, now, LocalConfiguration.current.locales[0])
+
+/**
+ * Time of day for today, weekday and time within the week, a date beyond it; follows the 12/24-hour setting.
+ * Widgets call this directly because they render outside Compose UI.
+ */
+fun clockText(
+    context: Context,
+    at: Instant,
+    now: Instant,
+    locale: Locale = context.resources.configuration.locales[0],
+): String {
     val zone = ZoneId.systemDefault()
     val days = ChronoUnit.DAYS.between(now.atZone(zone).toLocalDate(), at.atZone(zone).toLocalDate())
-    val hour = hourSkeleton()
+    val hour = hourSkeleton(context)
     return format(
+        locale,
         at,
         when {
             days == 0L -> hour
@@ -111,14 +125,11 @@ fun clockText(at: Instant, now: Instant): String {
 
 /** Just the time of day, for the departure column where the countdown already says how far away it is. */
 @Composable
-fun timeOfDayText(at: Instant): String = format(at, hourSkeleton())
+fun timeOfDayText(at: Instant): String =
+    format(LocalConfiguration.current.locales[0], at, hourSkeleton(LocalContext.current))
 
-@Composable
-private fun hourSkeleton(): String = if (DateFormat.is24HourFormat(LocalContext.current)) "Hm" else "hm"
+private fun hourSkeleton(context: Context): String = if (DateFormat.is24HourFormat(context)) "Hm" else "hm"
 
-@Composable
-private fun format(at: Instant, skeleton: String): String {
-    val locale = LocalConfiguration.current.locales[0]
-    return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
+private fun format(locale: Locale, at: Instant, skeleton: String): String =
+    DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
         .format(at.atZone(ZoneId.systemDefault()))
-}
