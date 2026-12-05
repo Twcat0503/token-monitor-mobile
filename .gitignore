@@ -1,0 +1,44 @@
+# Gradle / build outputs
+.gradle/
+build/
+.kotlin/
+.cxx/
+.externalNativeBuild/
+captures/
+
+# Release artifacts are attached to GitHub Releases, never committed
+*.apk
+*.aab
+output-metadata.json
+
+# Local machine configuration
+local.properties
+*.local.properties
+secrets.properties
+keystore.properties
+
+# Signing material
+*.jks
+*.keystore
+*.p12
+*.pem
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.fleet/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs and dumps
+*.log
+*.hprof
+
+# Agent-local files (personal, never shared)
+CLAUDE.local.md
+AGENTS.local.md
+.claude/settings.local.json

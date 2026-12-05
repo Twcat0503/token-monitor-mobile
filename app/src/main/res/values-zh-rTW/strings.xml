@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Token Monitor Mobile</string>
+    <string name="placeholder_body">開發初期版本，連線到 hub 的功能會在之後的版本加入。</string>
+</resources>

@@ -1,0 +1,207 @@
+# Persistent display survey
+
+| | |
+| --- | --- |
+| Last reviewed | 2026-12-05 |
+| Scope | Ways a sideloaded third-party Android app can keep a small summary visible: Live Updates, ongoing notifications, OEM capsules and islands, widgets, Quick Settings tiles, lock screen / AOD |
+| Primary test device | OPPO Find X8, ColorOS 17 / Android 17 (API 37) |
+| Decision record | [ADR-0004](../adr/0004-persistent-surface-adapters.md) |
+
+## Evidence levels
+
+Every claim carries one of these labels. Upgrade a label only with new evidence, and add the date.
+
+| Label | Meaning |
+| --- | --- |
+| **device-verified** | Verified by this project on a named device and OS build |
+| **community-device** | A public device report by someone else (GitHub issue / code with logs) |
+| **official-doc** | Google or OEM developer documentation |
+| **secondary** | News, forums, third-party vendor docs (for example cloud-push providers) |
+| **unknown** | Could not be confirmed; listed under open questions |
+
+Nothing in this file is device-verified yet. The verification backlog for the Find X8 is at the end.
+
+## Summary for a sideloaded app
+
+| Surface | Usable without OEM approval? | Requirements | Plan |
+| --- | --- | --- | --- |
+| Standard ongoing notification | Yes | `POST_NOTIFICATIONS` (API 33+); user can dismiss it on API 34+ | Universal fallback |
+| Android Live Update (promoted ongoing) | Yes | API 36+ (full support from 36.1); `POST_PROMOTED_NOTIFICATIONS`; eligibility rules; per-app user toggle | Primary surface during live mode |
+| OPPO / OnePlus Fluid Cloud, Live Alerts | Yes on ColorOS / OxygenOS 16+, through standard Live Updates | Per-app toggle that is off by default for sideloaded apps | Same code as Live Updates + guidance screen |
+| OPPO private Fluid Cloud / Seedling / Breeno cards | No | Partner status, OPPO push, store listing | Not implemented |
+| Samsung Now Bar / Live Notifications | Probably, through standard Live Updates (One UI 8+); MetricStyle reported to appear automatically on One UI 9 | Possibly a developer option on One UI 8 betas | Same code; guidance if not promoted |
+| Xiaomi focus notification / Super Island (private) | No | Developer verification, published app, scene review, OAID allowlist | Not implemented; rely on standard Live Updates if HyperOS maps them (unconfirmed) |
+| vivo Atomic Island (private) | No | vivo push SDK + email application | Not implemented |
+| Honor capsule | Unclear | No public third-party API found | Rely on standard Live Updates (one community report) |
+| Huawei Live Window (HarmonyOS 4, APK) | No | AppGallery Connect permission, fixed scenes | Not implemented |
+| HarmonyOS NEXT / 5 / 6 | Not applicable | Cannot run APKs | Out of scope |
+| Home-screen widget (AppWidget / Glance) | Yes | Background refresh ≥ 15 min via WorkManager | Secondary surface |
+| Quick Settings tile | Yes | Visible only when the shade is open | Live mode toggle with a subtitle |
+| Lock-screen widgets (ColorOS 16) | No | System widgets only | Not applicable |
+| Always-on display | No direct API | Live Updates / MetricStyle may appear on AOD (Pixel) | Comes for free where supported |
+
+## 1. Android Live Updates (AOSP)
+
+### Eligibility
+
+All conditions must hold ([official-doc](https://developer.android.com/develop/ui/views/notifications/live-update), read 2026-12-05):
+
+- Style is standard, `BigTextStyle`, `CallStyle`, `ProgressStyle` or `MetricStyle`.
+- The manifest declares `android.permission.POST_PROMOTED_NOTIFICATIONS` (protection level `normal|appops`, in addition to `POST_NOTIFICATIONS` — [official-doc](https://developer.android.com/reference/android/Manifest.permission)).
+- The notification requests promotion: `NotificationCompat.Builder.setRequestPromotedOngoing(true)` or the `EXTRA_REQUEST_PROMOTED_ONGOING` extra.
+- It is ongoing (`FLAG_ONGOING_EVENT`) and has a content title.
+- It has no custom `RemoteViews`, is not a group summary, is not colorized, and its channel is not `IMPORTANCE_MIN`.
+- "OEMs can enforce additional criteria."
+
+### Detecting promotion
+
+- `FLAG_PROMOTED_ONGOING` (`0x00040000`) is set by the system, never by the app; read it from the posted notification ([official-doc](https://developer.android.com/reference/android/app/Notification)).
+- `Notification.hasPromotableCharacteristics()` ignores user preferences; `false` means it will never be promoted.
+- `NotificationManager.canPostPromotedNotifications()` reflects the per-app user toggle.
+- Device check during development: `adb shell dumpsys notification --noredact` and look for `PROMOTED_ONGOING` in the flags (community-device, see OPPO below).
+
+### Sending the user to the toggle
+
+The documentation is inconsistent: the Live Updates guide names `Settings.ACTION_MANAGE_APP_PROMOTED_NOTIFICATIONS`, but the Settings reference only has `Settings.ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS` (`"android.settings.APP_NOTIFICATION_PROMOTION_SETTINGS"`, input `EXTRA_APP_PACKAGE`, "a matching Activity may not exist") ([official-doc](https://developer.android.com/reference/android/provider/Settings)). `NotificationManagerCompat` points to the latter, and a community device report on ColorOS 17 used it successfully. Try in order, each guarded: `ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS` → `ACTION_APP_NOTIFICATION_SETTINGS` → `ACTION_APPLICATION_DETAILS_SETTINGS`.
+
+### API levels and AndroidX
+
+| API | Since |
+| --- | --- |
+| `Notification.ProgressStyle`, `setShortCriticalText`, `FLAG_PROMOTED_ONGOING`, `hasPromotableCharacteristics()`, `canPostPromotedNotifications()`, `ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS` | API 36 |
+| `setRequestPromotedOngoing`, `EXTRA_REQUEST_PROMOTED_ONGOING`, `POST_PROMOTED_NOTIFICATIONS` | API 36.1 (Android 16 QPR1) — from reference metadata and one secondary source |
+| `Notification.MetricStyle`, semantic style annotations | API 37 |
+| AndroidX `NotificationCompat` promotion + `ProgressStyle` | `androidx.core` 1.17.0 |
+| AndroidX `NotificationCompat.MetricStyle` | `androidx.core` 1.19.0 (latest stable 1.19.1, 2026-09-23) |
+
+Sources: [Notification.Builder reference](https://developer.android.com/reference/android/app/Notification.Builder), [androidx.core releases](https://developer.android.com/jetpack/androidx/releases/core) (official-doc). A community report shows the compat extra working on an SDK 36 ColorOS build.
+
+### Where it appears and the status-bar chip
+
+- Top of the notification shade (expanded, cannot be collapsed), lock screen, status-bar chip; the Settings constant also mentions always-on displays (official-doc).
+- Chip: max 96 dp wide; text under 7 characters is shown in full; if less than half fits, only the icon is shown. Priority: `setShortCriticalText` > MetricStyle critical metric > `when` / chronometer ([official-doc](https://developer.android.com/reference/androidx/core/app/NotificationCompat.Builder)).
+- A countdown can be shown without updates via `setWhen(reset)` + `setUsesChronometer(true)` + `setChronometerCountDown(true)`, but only when no short critical text is set.
+
+### Styles relevant to a usage meter
+
+- **ProgressStyle** (API 36): coloured segments, milestone points, tracker icon; compat falls back to the default look below 36 ([official-doc](https://developer.android.com/develop/ui/views/notifications/progress-centric)).
+- **MetricStyle** (API 37): up to three metrics (label, value, optional unit; fixed int/float/text/date/time or time difference) and up to three actions; a promoted MetricStyle may omit the title; one metric can be marked critical for the chip ([official-doc](https://developer.android.com/develop/ui/views/notifications/metric-style)). Below API 37 the compat style renders as standard content text.
+- **Semantic colors** (API 37): `INFO`, `SAFE`, `CAUTION`, `DANGER` annotations for notifications, metrics and progress parts ([official-doc](https://developer.android.com/about/versions/17/features)).
+
+### Usage guidelines
+
+Live Updates are for ongoing, user-initiated, time-sensitive activities. Ads, promotions, chat, alerts and *ambient information* are listed as inappropriate; a user explicitly starting to follow a background event (a sports score) is acceptable with an Unpin action; dismissed Live Updates must not be reposted (detect with `setDeleteIntent`) ([official-doc](https://developer.android.com/develop/ui/views/notifications/live-update)).
+
+Project interpretation (not an official statement): an always-on usage meter is ambient information. A live session the user starts, that ends on its own, and that offers Stop / Unpin fits the guidelines. Promote only during live mode.
+
+## 2. Foreground services and background limits
+
+| Topic | Finding | Source |
+| --- | --- | --- |
+| `dataSync` type | 6 h of background runtime per 24 h shared by all dataSync services (target 35+); `onTimeout` must stop within seconds; cannot start from `BOOT_COMPLETED` (target 35+) | [official-doc](https://developer.android.com/develop/background-work/services/fgs/timeout) |
+| `specialUse` type | For valid use cases not covered by other types; needs `FOREGROUND_SERVICE_SPECIAL_USE` and a `PROPERTY_SPECIAL_USE_FGS_SUBTYPE` property (used by Play review); no timeout listed | [official-doc](https://developer.android.com/develop/background-work/services/fgs/service-types) |
+| Other types | `shortService` ≈ 3 min; `remoteMessaging` and `connectedDevice` do not fit semantically | official-doc (same page) |
+| Starting from background | Not allowed (target 31+) except listed cases: user interaction with a notification, widget or activity; battery-optimization exemption; and others. A Quick Settings tile click is **not** listed | [official-doc](https://developer.android.com/develop/background-work/services/fgs/restrictions-bg-start) |
+| Dismissal | Since API 34 users can swipe away ongoing FGS notifications (except on the lock screen / Clear all) | [official-doc](https://developer.android.com/about/versions/14/behavior-changes-all) |
+| Jobs + FGS | Since API 16, jobs running alongside an FGS still obey job runtime quotas | [official-doc](https://developer.android.com/about/versions/16/behavior-changes-all) |
+
+## 3. Widgets and Quick Settings tile
+
+- `updatePeriodMillis` below 30 minutes is not honoured; set it to `0` and schedule WorkManager instead ([official-doc](https://developer.android.com/develop/ui/views/appwidgets/advanced)). Periodic work has a 15-minute minimum ([official-doc](https://developer.android.com/develop/background-work/background-tasks/persistent/getting-started/define-work)).
+- Glance `update` / `updateAll` can be called from anywhere while the app is awake; avoid minute-level updates when it is not ([official-doc](https://developer.android.com/develop/ui/compose/glance/glance-app-widget)).
+- Android 17 (target 37): total bitmap memory in `updateAppWidget` above roughly 6 × screen width × height bytes throws `IllegalArgumentException` — keep widget layouts bitmap-free ([official-doc](https://developer.android.com/about/versions/17/behavior-changes-17)).
+- Tiles: active mode via `META_DATA_ACTIVE_TILE` + `requestListeningState()`, one update per listening window; `setSubtitle`, `setStateDescription`, `TOGGLEABLE_TILE`; Google discourages purely informational tiles; `requestAddTileService()` from API 33 ([official-doc](https://developer.android.com/develop/ui/views/quicksettings-tiles)). Third-party tiles must be addable per the CDD.
+
+## 4. Android 17 (API 37) changes that matter
+
+Android 17 was released on 2026-06-16 ([official-doc](https://android-developers.googleblog.com/2026/06/Android-17.html)); minor releases up to 37.2 exist.
+
+- `MetricStyle` and semantic colors (section 1).
+- Widget bitmap memory limit (section 3); stricter memory checks for custom-view notifications.
+- **Local network permission:** with target 37, connections to LAN addresses need the runtime permission `ACCESS_LOCAL_NETWORK` (NEARBY_DEVICES group); failures typically surface as timeouts. The reference defines local networks as broadcast-capable interfaces such as Wi-Fi and Ethernet and excludes cellular and VPN ([official-doc](https://developer.android.com/privacy-and-security/local-network-permission)). Whether a VPN such as Tailscale is truly exempt is unknown.
+- Certificate Transparency is enforced by default for target 37, except for connections using custom trust anchors ([official-doc](https://developer.android.com/privacy-and-security/security-config)). `usesCleartextTraffic` is announced for deprecation.
+
+## 5. OEM mechanisms
+
+### 5.1 OPPO, OnePlus, realme (ColorOS / OxygenOS / realme UI)
+
+**Find X8 software timeline** (secondary):
+
+| Date | Version |
+| --- | --- |
+| 2024-10 | Launch with ColorOS 15 / Android 15 |
+| 2025-10-30 (CN), 2025-11 (global first wave) | ColorOS 16 / Android 16 ([Gizmochina](https://www.gizmochina.com/2025/11/08/oppo-coloros-16-global-rollout/)) |
+| 2026-05 (CN) | ColorOS 16.1 ([Beebom](https://gadgets.beebom.com/news/oppo-confirms-coloros-16-1-rollout-schedule)) |
+| 2026-10-16 (CN), from 2026-10-30 (IN/ID/MY) | ColorOS 17 / Android 17, build `CPH2651_17.0.0.121` in India ([Beebom](https://gadgets.beebom.com/news/oppo-find-x8-starts-receiving-stable-coloros-17-update-in-india), [Gizmochina](https://www.gizmochina.com/2026/10/14/coloros-17-global-rollout-schedule-for-oppo-oneplus-and-realme-devices/)) |
+
+**Fluid Cloud / Live Alerts through standard Live Updates — the viable path.**
+
+- ColorOS 16 adopted Android 16 Live Updates in a "dual-compatibility" approach agreed with Google (secondary: [163.com / IT Home](https://www.163.com/dy/article/KC3IMBH30511B8LM.html), 2025-10-17). OxygenOS 16 shows Live Updates from any third-party app in Live Alerts once the user enables "Show Live Updates on Live Alerts" for that app (secondary: [Android Authority](https://www.androidauthority.com/oxygenos-16-features-3607625/), 2025-10-16).
+- community-device: OPPO PLG110, ColorOS 16.0.7.204, SDK 36, sideloaded debug-signed APK. Only after enabling *Settings → Notifications & status bar → [app] → show live activities in Fluid Cloud* did `dumpsys notification` show `PROMOTED_ONGOING`. Implementation: `android.requestPromotedOngoing=true`, `android.shortCriticalText`, DEFAULT-importance channel, no RemoteViews; "no vendor scene ID required" ([issue](https://github.com/liguobao/ds-harness-remote/issues/597), [PR](https://github.com/liguobao/ds-harness-remote/pull/598), 2026-11-25).
+- community-device: OnePlus 13T on ColorOS 17 — with the toggle off, `hasPromotableCharacteristics()` was `true` but `canPostPromotedNotifications()` was `false`; opening `ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS` with `EXTRA_APP_PACKAGE` and enabling the toggle made the capsule appear ([notes](https://github.com/wangzan101/Mika/blob/main/docs/experience/patterns/promoted-task-notifications.md); the note is internally inconsistent about the OS version).
+
+**OPPO private channels — not usable.** OPPO's own Fluid Cloud integration (intent sharing via a `IntelligentIntent` content provider, Breeno suggestion card templates, Seedling cards) requires partner status, OPPO push credentials obtained after "confirming the requirement with OPPO", and fixed scenes (taxi, delivery, pickup, match, navigation, task); OS 15 capsules show for about 5 minutes (secondary: [Alibaba Cloud EMAS](https://help.aliyun.com/zh/document_detail/2997310.html); OPPO's own pages at open.oppomobile.com render client-side and could not be read). OPPO push notifications require a store listing (secondary: [Tencent Cloud](https://cloud.tencent.com/document/product/269/132303)). On ColorOS 15 only partner services (for example Amap, Meituan) used Fluid Cloud (secondary: [IT Home](https://www.ithome.com/0/815/879.htm), 2024-12-06).
+
+**Keeping a foreground service alive on ColorOS.**
+
+- No official OPPO developer guidance found. User settings that matter: app info → battery → allow background activity and auto-launch; app management → auto-launch / associated launch; lock the app card in recents; battery saver overrides these (community: [DSH-Android](https://github.com/jackwener/DSH-Android), 2026-11; [dontkillmyapp.com/oppo](https://dontkillmyapp.com/oppo), dated).
+- community-device (ColorOS 17, PKJ110): the battery page is not exported, auto-launch pages need signature permissions, and legacy component names (`com.coloros.safecenter…StartupAppListActivity`, `com.oplus.battery/…PowerUsageModelActivity`) no longer exist. Apps can only open the app details page ([ColorLink](https://github.com/Smartin524/ColorLink), 2026-11-24). ColorOS 17 advertises improved background retention (secondary: [ifeng](https://tech.ifeng.com/c/8wUObB36JcW)).
+
+**Other surfaces on ColorOS.**
+
+| Surface | Sideloaded third-party app | Source |
+| --- | --- | --- |
+| Home-screen widgets | Yes (standard API); ColorOS 16 card stacks accept third-party widgets | secondary: [IT Home](https://www.ithome.com/0/964/299.htm) |
+| Seedling cards | No (partner-only) | secondary: [Juejin](https://juejin.cn/post/7303126570322067466) |
+| Lock-screen widgets | No ("no support for third-party widgets", ColorOS 16) | secondary: [Smartprix](https://www.smartprix.com/bytes/coloros-16-vs-ios-26-who-did-lock-screen-customization-better) |
+| Lock-screen Live Space (16.1) | Shows Live Alerts and third-party notifications | secondary: [Beebom](https://gadgets.beebom.com/news/coloros-16-1-update-launched-with-live-space-lockscreen-five-window-multitasking-new-ai-features) |
+| AOD | No third-party API found | — |
+| Quick Settings tile | Yes (CDD) | official-doc: [CDD 3.13](https://android.googlesource.com/platform/compatibility/cdd/+/refs/heads/pie-cts-release/3_software/3_13_quick-settings.md) |
+
+### 5.2 Samsung (One UI)
+
+- One UI 7: no public Now Bar SDK found (secondary: [Android Authority](https://www.androidauthority.com/samsung-now-bar-double-apps-3580334/), 2025-07-23).
+- One UI 8 (Android 16): Google confirmed Live Updates integration into the Now Bar; in Beta 3 third-party Live Updates required the developer option "Live notifications for all apps" (secondary: [Android Authority](https://www.androidauthority.com/one-ui-8-live-updates-support-3573794), 2025-07-03). Whether stable builds still gate it is unknown.
+- One UI 9 (Android 17): apps using `MetricStyle` reportedly appear in the Now Bar automatically (secondary: [SamMobile](https://www.sammobile.com/news/now-bar-one-ui-9-support-three-more-types-third-party-apps/), 2026-05-21). A community client reports a status-bar chip on Samsung with Android 17+ ([prior art](prior-art.md)).
+
+### 5.3 Xiaomi (HyperOS)
+
+- Private API: native notification with `extras["miui.focus.param"]` (JSON root `param_v2`), `miui.focus.pics`, `miui.focus.actions`; protocol version from `Settings.System notification_focus_protocol` (1/2/3), island support from `persist.sys.feature.island`, permission query via `content://miui.statusbar.notification.public` → `canShowFocus` ([oem-dev-doc](https://dev.mi.com/xiaomihyperos/documentation/detail?pId=2131), updated 2026-11-24).
+- Access: developer verification, a **published** app, scene pre-review and solution review, test devices allowlisted by OAID (10 devices, 30 days), yearly application with company details ([oem-dev-doc](https://dev.mi.com/xiaomihyperos/documentation/detail?pId=2132), [pId=2146](https://dev.mi.com/xiaomihyperos/documentation/detail?pId=2146)). Scenes must have a clear start and end; long-running informational use is excluded (secondary: [Alibaba Cloud](https://help.aliyun.com/zh/document_detail/3037956.html)).
+- Standard Live Updates mapping to Super Island on HyperOS 3: news only ([Beebom](https://gadgets.beebom.com/news/xiaomi-14-civi-hyperos-3-update-rolling-out-india)); not in Xiaomi's documentation.
+
+### 5.4 vivo (OriginOS)
+
+- Atomic Island: vivo push SDK, email application, `notification.superx.*` extras, user-triggered scenes with start and end, public beta (secondary: [Alibaba Cloud](https://help.aliyun.com/zh/document_detail/3030718.html); vivo's page renders client-side).
+- Live Updates mapping: contradictory reports ([TechNews](https://technews.tw/2025/10/15/vivo-originos-6-ai/) says integrated; an OriginOS Global channel says not yet released).
+
+### 5.5 Honor (MagicOS)
+
+- MagicOS 8.0 support page: only some built-in features and YOYO services use the capsule ([oem-announcement](https://www.honor.com/cn/support/content/zh-cn15857659)). HGDC 2026 promised standardized low-cost access without details (secondary: [Sina](https://finance.sina.com.cn/tech/roll/2026-09-17/doc-inisayai3517202.shtml)). One forum report says Android 16 Live Updates enter the capsule ([forum](https://www.locdd.com/t/topic/103174), 2026-10-23).
+
+### 5.6 Huawei
+
+- HarmonyOS 4.x (runs APKs): Live Window through HMS Push with an AppGallery Connect permission and fixed scenes (taxi, delivery, flight, train, queue, pickup, score, rent; timer for tool apps) (secondary: [Alibaba Cloud](https://help.aliyun.com/zh/document_detail/2983768.html)). A usage meter fits none of them.
+- HarmonyOS NEXT / 5 / 6: no APK support ([GSMArena](https://www.gsmarena.com/harmonyos_next_wont_have_android_app_support-news-60561.php)); Live View Kit is ArkTS-only.
+
+### 5.7 Google Pixel
+
+Reference implementation of Live Updates since Android 16 QPR1; no extra third-party APIs found.
+
+## 6. Distribution note: Android developer verification
+
+From 2026-09-30, installs through participating stores in Brazil, Indonesia, Singapore and Thailand are subject to developer verification, expanding globally in 2027; unregistered apps need the user to enable an advanced flow ([official-doc](https://developer.android.com/developer-verification)). Open-source apps can register their package name and signing key in an [open-source registry](https://developer.android.com/developer-verification/guides/open-source-app-registration). This affects sideloaded releases and is tracked in the roadmap.
+
+## 7. Open questions and Find X8 verification backlog
+
+Record the device build (Settings → About) with every result, then update the labels above.
+
+1. ~~Find X8 build on hand: ColorOS 16 (API 36 or 36.1?) or ColorOS 17 (API 37)?~~ Answered 2026-12-05: the test device runs ColorOS 17 (Android 17, API 37), so `MetricStyle` is in reach. Record the exact build number with the first device result.
+2. Exact name, path and default of the per-app Fluid Cloud toggle on the Find X8 international build; does `ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS` open it?
+3. Does a `specialUse` FGS notification itself get promoted, or must the Live Update be a separate notification?
+4. Fluid Cloud capsule behaviour: time limits, collapse after a few seconds, truncation of `setShortCriticalText`, `IMPORTANCE_LOW` channel eligibility.
+5. Does ColorOS 17 render `MetricStyle` and semantic colors in the capsule, lock-screen Live Space and AOD?
+6. Can a Quick Settings tile click start the live-mode FGS directly, or is `startActivityAndCollapse` needed?
+7. Does `ACCESS_LOCAL_NETWORK` apply to VPN / CGNAT hub addresses?
+8. How long does live mode survive with default battery settings versus "allow background activity"?
+9. Do third-party tiles and widgets work in ColorOS's editor and card stacks as expected?

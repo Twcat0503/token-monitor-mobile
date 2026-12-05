@@ -1,0 +1,27 @@
+# Privacy
+
+These are design commitments for the app. The app is not released yet; this page will be updated if an implementation detail changes, and every change is listed in the changelog.
+
+## What the app stores on the device
+
+| Data | Where | Why |
+| --- | --- | --- |
+| Hub URL | App-private storage | To connect to your hub |
+| Hub secret | App-private storage, encrypted with an Android Keystore key | To authenticate to your hub |
+| Last received snapshot | App-private storage | To show something while offline and to feed widgets |
+| Display settings | App-private storage | Your preferences |
+
+Uninstalling the app or clearing its storage deletes all of it. Android cloud backup and device-to-device transfer are disabled for all app data, so a new phone needs the hub address and secret entered again.
+
+## What the app sends, and to whom
+
+- Only `GET` requests to the hub you configure, authenticated with your secret in a request header.
+- No analytics, advertising, crash-reporting or other third-party services. The app makes no network request to anyone except your hub.
+
+## What can appear outside the app
+
+Persistent surfaces (notifications, Live Updates, OEM capsules, widgets, Quick Settings tile) show the numbers you choose, such as token totals or limit percentages. They never show the hub URL, the secret, account emails or device names. Whether notifications are visible on the lock screen is controlled by Android's notification settings.
+
+## Diagnostics
+
+The app keeps no log files by default. If you export diagnostics to attach to a bug report, the export is generated on demand and redacted: URLs, secrets, emails, account keys and device names are replaced before you see or share it.

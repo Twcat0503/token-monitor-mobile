@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Token Monitor Mobile</string>
+    <string name="placeholder_body">Early development build. Connecting to a hub arrives in a later version.</string>
+</resources>

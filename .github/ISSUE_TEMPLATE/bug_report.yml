@@ -1,0 +1,73 @@
+name: Bug report
+description: Something in the app does not work as expected.
+title: "bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Problems with the hub, desktop widget or agent belong in the [upstream project](https://github.com/Javis603/token-monitor/issues).
+        **Before posting, remove hub URLs, secrets, account emails and device names from everything below.**
+  - type: input
+    id: app-version
+    attributes:
+      label: App version
+      description: Settings → About, or the release tag / commit you built.
+      placeholder: v0.1.0 or commit abc1234
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and system
+      description: Brand, model, OEM system version and Android version.
+      placeholder: OPPO Find X8 · ColorOS 16.0 · Android 16
+    validations:
+      required: true
+  - type: dropdown
+    id: hub-runtime
+    attributes:
+      label: Hub runtime
+      description: Shown by `GET /api/health` as `runtime`.
+      options:
+        - node-hub
+        - cloudflare-worker
+        - I don't know
+    validations:
+      required: true
+  - type: input
+    id: hub-build
+    attributes:
+      label: Hub core revision (optional)
+      description: "`hubBuild.coreRevision` from `GET /api/health`."
+      placeholder: "154"
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open …
+        2. Tap …
+        3. See …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include redacted screenshots or exported diagnostics if helpful.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I removed hub URLs, secrets, account emails, account hashes and device names from this report.
+          required: true

@@ -1,0 +1,28 @@
+version: 2
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      # Kotlin, the Compose compiler plugin and AGP must move together.
+      kotlin-and-agp:
+        patterns:
+          - "org.jetbrains.kotlin*"
+          - "com.android.*"
+      androidx:
+        patterns:
+          - "androidx.*"
+      # The detekt plugin and its ktlint wrapper share one version.
+      detekt:
+        patterns:
+          - "dev.detekt*"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns:
+          - "*"

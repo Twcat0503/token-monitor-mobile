@@ -1,0 +1,11 @@
+{
+  "default": true,
+  // Prose is wrapped by the editor; hard line limits make diffs noisy.
+  "MD013": false,
+  // Keep a Changelog repeats "Added/Changed/Fixed" under each release.
+  "MD024": { "siblings_only": true },
+  // README headers use a small amount of HTML for language links.
+  "MD033": { "allowed_elements": ["p", "a", "strong", "br", "img", "details", "summary", "kbd", "sub", "sup"] },
+  // CLAUDE.md is a single import line and templates start below a front block.
+  "MD041": false
+}
