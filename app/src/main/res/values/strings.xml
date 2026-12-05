@@ -25,6 +25,9 @@
     <string name="value_spent">%1$s spent</string>
     <string name="overview_resets_in">in %1$s</string>
     <string name="overview_no_reset">No reset time reported</string>
+    <string name="overview_reset_passed">already passed</string>
+    <string name="overview_reset_passed_at">Reset time %1$s has passed</string>
+    <string name="reset_passed_short">passed</string>
     <string name="overview_critical">Almost used up</string>
     <string name="overview_board_description">%1$s %2$s: %3$s left. %4$s.</string>
     <string name="overview_no_limits_title">No quota windows yet</string>
@@ -44,6 +47,7 @@
     <string name="status_first_load_failed">Couldn\'t load from the hub</string>
     <string name="status_refresh_failed">Couldn\'t refresh. %1$s</string>
     <string name="status_showing_from">Showing data from %1$s.</string>
+    <string name="status_saved_from">Showing data saved at %1$s</string>
     <string name="status_sample">Sample data, not from a hub</string>
     <string name="status_loading">Loading from the hub…</string>
 

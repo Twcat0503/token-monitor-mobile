@@ -19,6 +19,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 import tokenmonitor.mobile.core.format.DisplayCurrency
 import tokenmonitor.mobile.core.hub.ConnectionResult
+import tokenmonitor.mobile.core.hub.HubAddress
 import tokenmonitor.mobile.core.hub.HubClient
 import tokenmonitor.mobile.core.hub.StatsResult
 import tokenmonitor.mobile.core.hub.fetchStats
@@ -29,8 +30,10 @@ import tokenmonitor.mobile.data.DisplaySettings
 import tokenmonitor.mobile.data.DisplaySettingsStore
 import tokenmonitor.mobile.data.HubSettings
 import tokenmonitor.mobile.data.HubSettingsStore
+import tokenmonitor.mobile.data.SnapshotStore
 import tokenmonitor.mobile.data.displayDataStore
 import tokenmonitor.mobile.data.hubDataStore
+import tokenmonitor.mobile.data.snapshotDataStore
 import tokenmonitor.mobile.log.AppLog
 import java.time.Duration
 import java.time.Instant
@@ -53,6 +56,8 @@ data class UiState(
     /** The last refresh failed; [snapshot], if any, is from an earlier one. */
     val failure: ConnectionResult? = null,
     val refreshing: Boolean = false,
+    /** [snapshot] is the saved copy from an earlier session and has not been refreshed yet (ADR-0008). */
+    val fromSaved: Boolean = false,
     val display: DisplaySettings = DisplaySettings(),
     /** The saved hub, also while sample mode hides it. Identity-bearing: shown in Settings, never logged. */
     val hubAddress: String? = null,
@@ -60,9 +65,15 @@ data class UiState(
     override fun toString(): String = "UiState(source=${source::class.simpleName}, refreshing=$refreshing)"
 }
 
-/** Holds the latest snapshot and polls `/api/stats` while the app is started (AGENTS.md section 5 fallback). */
-class AppViewModel(private val hubStore: HubSettingsStore, private val displayStore: DisplaySettingsStore) :
-    ViewModel() {
+/**
+ * Holds the latest snapshot and polls `/api/stats` while the app is started (AGENTS.md section 5 fallback).
+ * Every successful fetch is saved, and the saved copy is shown until the first fetch of a session lands.
+ */
+class AppViewModel(
+    private val hubStore: HubSettingsStore,
+    private val displayStore: DisplaySettingsStore,
+    private val snapshotStore: SnapshotStore,
+) : ViewModel() {
     private val mutableState = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = mutableState.asStateFlow()
 
@@ -70,6 +81,7 @@ class AppViewModel(private val hubStore: HubSettingsStore, private val displaySt
     private val loading = Mutex()
     private var pollJob: Job? = null
     private var savedHub: HubSettings? = null
+    private var hubRead = false
     private var cachedClient: Pair<HubSettings, HubClient>? = null
 
     val setup = SetupFlow(viewModelScope, hubStore, displayStore, http) { savedHub }
@@ -77,7 +89,9 @@ class AppViewModel(private val hubStore: HubSettingsStore, private val displaySt
     init {
         viewModelScope.launch {
             combine(hubStore.settings, displayStore.settings, ::Pair).collect { (hub, display) ->
+                forgetSavedIfHubChanged(hub?.address)
                 savedHub = hub
+                hubRead = true
                 val source = when {
                     display.sampleMode -> Source.Sample
                     hub != null -> Source.Hub(hub)
@@ -92,6 +106,7 @@ class AppViewModel(private val hubStore: HubSettingsStore, private val displaySt
                         it.copy(display = display, hubAddress = address)
                     }
                 }
+                if (changed && source is Source.Hub) restoreSaved(source)
                 if (changed && pollJob != null) restartPolling()
             }
         }
@@ -131,6 +146,28 @@ class AppViewModel(private val hubStore: HubSettingsStore, private val displaySt
 
     fun setShowNotConfigured(show: Boolean) = viewModelScope.launch { displayStore.setShowNotConfigured(show) }
 
+    /** Disconnecting and switching hubs both pass through here, so the saved copy never outlives its hub. */
+    private fun forgetSavedIfHubChanged(address: HubAddress?) {
+        if (hubRead && address != savedHub?.address) viewModelScope.launch { snapshotStore.clear() }
+    }
+
+    private fun restoreSaved(source: Source.Hub) {
+        viewModelScope.launch {
+            val record = snapshotStore.read(source.settings.address) ?: return@launch
+            val snapshot = withContext(Dispatchers.Default) { record.snapshot() } ?: return@launch
+            var restored = false
+            mutableState.update { current ->
+                if (current.source != source || current.snapshot != null) {
+                    current
+                } else {
+                    restored = true
+                    current.copy(snapshot = snapshot, fetchedAt = record.fetchedAt, fromSaved = true)
+                }
+            }
+            if (restored) AppLog.i(LogArea.Storage, "snapshot restored")
+        }
+    }
+
     private fun restartPolling() {
         stopPolling()
         startPolling()
@@ -156,15 +193,17 @@ class AppViewModel(private val hubStore: HubSettingsStore, private val displaySt
     private suspend fun loadFromHub(source: Source.Hub) {
         mutableState.update { it.copy(refreshing = true) }
         val result = withContext(Dispatchers.IO) { client(source.settings).fetchStats() }
+        val fetchedAt = Instant.now()
         mutableState.update { current ->
             when {
                 current.source != source -> current
 
                 result is StatsResult.Loaded -> current.copy(
                     snapshot = result.snapshot,
-                    fetchedAt = Instant.now(),
+                    fetchedAt = fetchedAt,
                     failure = null,
                     refreshing = false,
+                    fromSaved = false,
                 )
 
                 result is StatsResult.Failed -> current.copy(failure = result.reason, refreshing = false)
@@ -173,9 +212,14 @@ class AppViewModel(private val hubStore: HubSettingsStore, private val displaySt
             }
         }
         when (result) {
-            is StatsResult.Loaded -> AppLog.d(LogArea.Hub) {
-                val snapshot = result.snapshot
-                "stats loaded providers=${snapshot.limits?.providers?.size} devices=${snapshot.devices?.size}"
+            is StatsResult.Loaded -> {
+                AppLog.d(LogArea.Hub) {
+                    val snapshot = result.snapshot
+                    "stats loaded providers=${snapshot.limits?.providers?.size} devices=${snapshot.devices?.size}"
+                }
+                if (mutableState.value.source == source) {
+                    snapshotStore.save(source.settings.address, result.body, fetchedAt)
+                }
             }
 
             is StatsResult.Failed -> AppLog.w(LogArea.Hub, "stats failed reason=${result.reason.logName()}")
@@ -191,7 +235,11 @@ class AppViewModel(private val hubStore: HubSettingsStore, private val displaySt
         fun factory(context: Context) = viewModelFactory {
             initializer {
                 val app = context.applicationContext
-                AppViewModel(HubSettingsStore(app.hubDataStore), DisplaySettingsStore(app.displayDataStore))
+                AppViewModel(
+                    HubSettingsStore(app.hubDataStore),
+                    DisplaySettingsStore(app.displayDataStore),
+                    SnapshotStore(app.snapshotDataStore),
+                )
             }
         }
     }

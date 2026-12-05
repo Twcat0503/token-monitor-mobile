@@ -43,12 +43,12 @@ Status: **Done** · **In progress** · **Planned**
 - [x] App icon, designed together with the screens
 - [ ] Verify the screens against a real hub on the primary test device
 
-## Phase 4 — Offline snapshot and home-screen widgets · Planned
+## Phase 4 — Offline snapshot and home-screen widgets · In progress
 
 Moved ahead of live data on 2026-12-05: widgets need no stream, only a persisted snapshot ([ADR-0008](adr/0008-last-snapshot-cache-for-surfaces.md)), which later surfaces reuse. Design brief: [`.impeccable/surfaces/`](../.impeccable/surfaces/app-src-main-kotlin-tokenmonitor-mobile-widget.md).
 
 - [x] Plan: widget set, states and Station Clock exceptions; ADR-0008; Glance constraints in the [persistent display survey](research/persistent-display.md#3-widgets-and-quick-settings-tile)
-- [ ] Persisted last snapshot: shown on a cold start with its fetch time; cleared on disconnect or hub change; never holds sample data
+- [x] Persisted last snapshot: shown on a cold start with its fetch time; cleared on disconnect or hub change; never holds sample data
 - [ ] Widget foundation and the single-window widget (tightest window, or one the user picks), with generated previews and local redraws at reset and staleness times
 - [ ] All-windows, today's-usage and summary widgets
 - [ ] Widget refresh action, and optional background refresh (off by default; every 15, 30 or 60 minutes; optionally unmetered only)

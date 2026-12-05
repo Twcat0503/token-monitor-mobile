@@ -35,6 +35,28 @@ fun rememberMinuteClock(): Instant {
     return now
 }
 
+/** Whether a reset time is behind us, as it often is in a snapshot saved in an earlier session. */
+fun hasPassed(resetsAt: Instant, now: Instant): Boolean = !resetsAt.isAfter(now)
+
+/** "in 1 h 43 min" before the reset; afterwards it says so instead of counting down to zero. */
+@Composable
+fun countdownText(resetsAt: Instant, now: Instant): String = if (hasPassed(resetsAt, now)) {
+    stringResource(R.string.overview_reset_passed)
+} else {
+    stringResource(R.string.overview_resets_in, durationText(Duration.between(now, resetsAt)))
+}
+
+/** The reset as TalkBack reads it for a row or the board. */
+@Composable
+fun resetDescription(resetsAt: Instant?, now: Instant): String = when {
+    resetsAt == null -> stringResource(R.string.overview_no_reset)
+
+    hasPassed(resetsAt, now) -> stringResource(R.string.overview_reset_passed_at, clockText(resetsAt, now))
+
+    else -> stringResource(R.string.overview_resets_at, clockText(resetsAt, now)) + " " +
+        stringResource(R.string.overview_resets_in, durationText(Duration.between(now, resetsAt)))
+}
+
 @Composable
 fun durationText(duration: Duration): String {
     val minutes = duration.toMinutes().coerceAtLeast(0)

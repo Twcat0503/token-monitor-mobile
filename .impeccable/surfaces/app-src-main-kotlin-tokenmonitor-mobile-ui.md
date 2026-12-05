@@ -31,4 +31,4 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
 ## Unresolved
 
-- Offline snapshot cache arrives later; this build keeps the last snapshot in memory only.
+- None open.

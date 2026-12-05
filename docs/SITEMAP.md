@@ -85,13 +85,14 @@ Pure Kotlin/JVM module with no Android imports, so it runs in plain JVM unit tes
 | Path | Responsibility |
 | --- | --- |
 | `core/build.gradle.kts` | Kotlin/JVM module; bytecode and JDK API level 17; kotlinx-serialization-json, OkHttp (API dependency, because `HubClient` accepts a shared `OkHttpClient`), MockWebServer for tests |
+| `core/src/main/kotlin/tokenmonitor/mobile/core/cache/SnapshotRecord.kt` | Saved `/api/stats` body with fetch time and hub digest; versioned binary codec that reads damaged input as nothing saved (ADR-0008) |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/format/Compact.kt` | Short figures: token counts at three significant digits, plain amounts with at most two decimals |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/format/DisplayCurrency.kt` | Display currencies, symbols and built-in rates ported from upstream (MIT); manual rate override |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/HubProtocol.kt` | Hub endpoint paths and header names the app may use |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/hub/HubAddress.kt` | Parses the typed hub address and enforces the HTTPS policy; classifies loopback / private / VPN / public hosts |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/hub/HubClient.kt` | Read-only OkHttp client: secret only in the header, no redirects, response size limit, failure kinds |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/hub/ConnectionResult.kt` | Connection test (health, then an authenticated probe) and its user-facing outcomes |
-| `core/src/main/kotlin/tokenmonitor/mobile/core/hub/StatsResult.kt` | One authenticated `GET /api/stats`, with failures mapped to connection outcomes |
+| `core/src/main/kotlin/tokenmonitor/mobile/core/hub/StatsResult.kt` | One authenticated `GET /api/stats`, with failures mapped to connection outcomes; a success keeps the raw body for the snapshot cache |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/log/Logger.kt` | Log levels, `TMM/<Area>` tags, sink interface; level filter that redacts messages and throwables (ADR-0005) |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/log/Redactor.kt` | Replaces hub address, secret, identities, URLs, emails, account hashes and IPv4 addresses with placeholders |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/model/HubHealth.kt` | `/api/health` model and hub build compatibility (`Legacy` / `Unrecognized` / `Known`) |
@@ -103,6 +104,7 @@ Pure Kotlin/JVM module with no Android imports, so it runs in plain JVM unit tes
 | `core/src/main/kotlin/tokenmonitor/mobile/core/sample/SampleSnapshot.kt` | Synthetic snapshot for sample mode and screenshots, with one critical window and one stale device |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/summary/QuotaSummary.kt` | Quota rows sorted by reset, remaining and elapsed shares, tightest window, device freshness counts |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/HubProtocolTest.kt` | Guards the read-only endpoint set |
+| `core/src/test/kotlin/tokenmonitor/mobile/core/cache/SnapshotRecordTest.kt` | Snapshot codec round trip, damaged and oversized input, hub digests, printing without the body |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/format/FormatTest.kt` | Token and amount formats, currency symbols, rates and fallbacks |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/hub/HubAddressTest.kt` | Address policy: schemes, cleartext ranges, refused URL forms, permission hints |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/hub/HubClientTest.kt` | Client and connection test against MockWebServer: headers, error mapping, redirects, size limit |
@@ -128,6 +130,7 @@ Android application. Planned contents still to come: notifications, live-mode se
 | `app/src/main/kotlin/tokenmonitor/mobile/data/DisplaySettingsStore.kt` | DataStore for display currency, manual exchange rate, sample mode and the not-set-up providers switch |
 | `app/src/main/kotlin/tokenmonitor/mobile/data/HubSettingsStore.kt` | DataStore for the hub address and encrypted secret; registers both with the log redactor |
 | `app/src/main/kotlin/tokenmonitor/mobile/data/SecretCipher.kt` | AES-256-GCM encryption of the hub secret with an Android Keystore key |
+| `app/src/main/kotlin/tokenmonitor/mobile/data/SnapshotStore.kt` | DataStore file `snapshot.bin` holding the last hub response; read only for the hub that wrote it; storage errors never break a refresh |
 | `app/src/main/kotlin/tokenmonitor/mobile/log/AppLog.kt` | The app's only logging entry point; debug and verbose calls are compiled out of release builds |
 | `app/src/main/kotlin/tokenmonitor/mobile/log/AndroidLogSink.kt` | Writes redacted lines to logcat; the only file allowed to import `android.util.Log` |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/AppRoot.kt` | Top-level navigation: setup, tabs, settings, system Back, polling tied to the lifecycle |
@@ -159,6 +162,6 @@ Android application. Planned contents still to come: notifications, live-mode se
 | `app/src/main/res/xml/data_extraction_rules.xml` | Android 12+: no cloud backup, no device-to-device transfer |
 | `app/src/main/res/xml/backup_rules.xml` | Android 11 and lower: nothing is backed up |
 | `app/src/main/res/xml/network_security_config.xml` | System CAs only; cleartext permitted at platform level because `HubAddress` enforces the policy |
-| `app/src/androidTest/kotlin/tokenmonitor/mobile/data/` | Instrumented tests for the Keystore cipher and the settings store |
+| `app/src/androidTest/kotlin/tokenmonitor/mobile/data/` | Instrumented tests for the Keystore cipher, the settings store and the snapshot store |
 
 Not tracked: `local.properties` (SDK path) and `build/` outputs, both ignored by `.gitignore`.

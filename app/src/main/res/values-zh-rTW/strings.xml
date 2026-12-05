@@ -25,6 +25,9 @@
     <string name="value_spent">已花費 %1$s</string>
     <string name="overview_resets_in">還有 %1$s</string>
     <string name="overview_no_reset">hub 未提供重置時間</string>
+    <string name="overview_reset_passed">已經過了</string>
+    <string name="overview_reset_passed_at">重置時間 %1$s 已過</string>
+    <string name="reset_passed_short">已過</string>
     <string name="overview_critical">即將用完</string>
     <string name="overview_board_description">%1$s %2$s：剩餘 %3$s。%4$s。</string>
     <string name="overview_no_limits_title">還沒有額度資料</string>
@@ -43,6 +46,7 @@
     <string name="status_first_load_failed">無法從 hub 載入</string>
     <string name="status_refresh_failed">無法更新。%1$s</string>
     <string name="status_showing_from">目前顯示 %1$s 的資料。</string>
+    <string name="status_saved_from">目前顯示 %1$s 儲存的資料</string>
     <string name="status_sample">範例資料，不是來自 hub</string>
     <string name="status_loading">正在從 hub 載入…</string>
 

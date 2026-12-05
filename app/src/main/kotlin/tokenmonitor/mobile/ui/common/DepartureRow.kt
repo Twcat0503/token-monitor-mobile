@@ -109,7 +109,11 @@ private fun ResetColumn(row: QuotaRow, now: Instant, modifier: Modifier) {
                 style = Station.figures.inline.copy(fontWeight = FontWeight.Medium),
             )
             Text(
-                durationText(Duration.between(now, resetsAt)),
+                if (hasPassed(resetsAt, now)) {
+                    stringResource(R.string.reset_passed_short)
+                } else {
+                    durationText(Duration.between(now, resetsAt))
+                },
                 style = Station.figures.inline,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -140,10 +144,7 @@ private fun rowDescription(row: QuotaRow, now: Instant, display: DisplaySettings
         row.remainingShare == null && row.window.metric == "spend" -> stringResource(R.string.value_spent, figure)
         else -> stringResource(R.string.value_left, figure)
     }
-    val reset = row.window.resetsAt?.let {
-        stringResource(R.string.overview_resets_at, clockText(it, now)) + " " +
-            stringResource(R.string.overview_resets_in, durationText(Duration.between(now, it)))
-    } ?: stringResource(R.string.overview_no_reset)
+    val reset = resetDescription(row.window.resetsAt, now)
     val critical = stringResource(R.string.overview_critical).takeIf { row.isCritical }
     return listOfNotNull(title, amount, reset, critical).joinToString(". ")
 }
