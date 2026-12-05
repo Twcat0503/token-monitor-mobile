@@ -10,6 +10,7 @@ Status: **Done** · **In progress** · **Planned**
 - [x] Community health files: contributing, code of conduct, security, support, issue forms, PR template
 - [x] Records: changelog, sitemap, ADR index and ADR-0001 to ADR-0005, privacy notes
 - [x] Repository hygiene: `.gitignore`, `.gitattributes`, `.editorconfig`, markdownlint config
+- [x] Public GitHub repository: private vulnerability reporting, Discussions, `device-report` label, and a `main` ruleset (pull request with passing CI required; no force pushes or branch deletion)
 
 ## Phase 1 — Research · Done
 
@@ -17,17 +18,16 @@ Status: **Done** · **In progress** · **Planned**
 - [x] Survey of related open-source clients ([prior-art.md](research/prior-art.md))
 - [x] Persistent display survey across Android versions and OEMs, OPPO ColorOS first ([persistent-display.md](research/persistent-display.md)) — documentation only; device verification continues in Phase 5
 
-## Phase 2 — Toolchain and project skeleton · In progress
+## Phase 2 — Toolchain and project skeleton · Done
 
 - [x] Choose the `applicationId` (`io.github.<owner>.tokenmonitor`, set in `app/build.gradle.kts`)
 - [x] Toolchain: AGP 9.5.3 with built-in Kotlin 2.5.0, Gradle 9.9.3, `compileSdk` 37.2 / `targetSdk` 37, JDK 17+
 - [x] Android SDK installed with licenses accepted on the development machine
 - [x] Gradle wrapper, version catalog, `core` and `app` modules (bytecode target 17)
 - [x] Pin formatter and static analysis; rule against direct `android.util.Log` use — detekt 2 alpha with ktlint wrapper ([ADR-0006](adr/0006-static-analysis-with-detekt.md)); the `println` check waits for type resolution under AGP built-in Kotlin
-- [ ] GitHub Actions CI (build, unit tests, lint) and Dependabot for Gradle and Actions — files written; verified on the first push to GitHub
+- [x] GitHub Actions CI (build, unit tests, Android lint, detekt) and Dependabot for Gradle and Actions — green on GitHub since 2026-12-05
 - [x] Debug build runs on an emulator (API 37, light / dark, `en` / `zh-TW`)
-- [ ] Debug build runs on the primary test device (OPPO Find X8, ColorOS 17)
-- [ ] App icon (design work, with the Phase 3 screens)
+- [x] Debug build runs on the primary test device (OPPO Find X8, ColorOS 17.0.1, build `CPH2651_17.0.1.200(EX01)`, API 37)
 
 ## Phase 3 — Hub client MVP · Planned
 
@@ -35,6 +35,7 @@ Status: **Done** · **In progress** · **Planned**
 - [ ] Connection setup: hub URL + secret (Keystore-encrypted), health check, clear error states
 - [ ] Screens: overview (today / month / all-time), limits, devices; sample-data mode
 - [ ] Logging wrapper and redactor ([ADR-0005](adr/0005-runtime-logging-and-redaction.md))
+- [ ] App icon, designed together with the screens (until then Android lint reports `MissingApplicationIcon`)
 
 ## Phase 4 — Live data and baseline notification · Planned
 

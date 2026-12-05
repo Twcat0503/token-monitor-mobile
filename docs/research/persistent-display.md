@@ -4,7 +4,7 @@
 | --- | --- |
 | Last reviewed | 2026-12-05 |
 | Scope | Ways a sideloaded third-party Android app can keep a small summary visible: Live Updates, ongoing notifications, OEM capsules and islands, widgets, Quick Settings tiles, lock screen / AOD |
-| Primary test device | OPPO Find X8, ColorOS 17 / Android 17 (API 37) |
+| Primary test device | OPPO Find X8, ColorOS 17.0.1 / Android 17 (API 37), build `CPH2651_17.0.1.200(EX01)` |
 | Decision record | [ADR-0004](../adr/0004-persistent-surface-adapters.md) |
 
 ## Evidence levels
@@ -196,7 +196,7 @@ From 2026-09-30, installs through participating stores in Brazil, Indonesia, Sin
 
 Record the device build (Settings → About) with every result, then update the labels above.
 
-1. ~~Find X8 build on hand: ColorOS 16 (API 36 or 36.1?) or ColorOS 17 (API 37)?~~ Answered 2026-12-05: the test device runs ColorOS 17 (Android 17, API 37), so `MetricStyle` is in reach. Record the exact build number with the first device result.
+1. ~~Find X8 build on hand: ColorOS 16 (API 36 or 36.1?) or ColorOS 17 (API 37)?~~ Answered 2026-12-05: ColorOS 17.0.1, build `CPH2651_17.0.1.200(EX01)`, Android 17 (API 37.0), security patch 2026-11-01, so `MetricStyle` is in reach. The placeholder debug build installs and runs over USB; no surface has been tested yet.
 2. Exact name, path and default of the per-app Fluid Cloud toggle on the Find X8 international build; does `ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS` open it?
 3. Does a `specialUse` FGS notification itself get promoted, or must the Live Update be a separate notification?
 4. Fluid Cloud capsule behaviour: time limits, collapse after a few seconds, truncation of `setShortCriticalText`, `IMPORTANCE_LOW` channel eligibility.

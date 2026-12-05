@@ -33,7 +33,7 @@ Build and test commands are listed in [AGENTS.md § 3](AGENTS.md#3-commands).
 3. Run the checks listed in [AGENTS.md § Commands](AGENTS.md#3-commands).
 4. Update the records listed in [AGENTS.md § Project records](AGENTS.md#9-project-records) — at least `CHANGELOG.md`, and `docs/SITEMAP.md` if files were added, moved or removed.
 5. Commit with [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) in English, for example `feat(surface): add ColorOS fluid cloud adapter`.
-6. Open a pull request and fill in the template, including what you could not test.
+6. Open a pull request and fill in the template, including what you could not test. The CI check must pass before the pull request can be merged.
 
 ## Screenshots, logs and fixtures
 
