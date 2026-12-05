@@ -13,6 +13,7 @@ An architecture decision record (ADR) captures one significant decision: its con
 | [0005](0005-runtime-logging-and-redaction.md) | Runtime logging through one wrapper with mandatory redaction | Accepted |
 | [0006](0006-static-analysis-with-detekt.md) | Static analysis and formatting with detekt 2 in plain mode | Accepted |
 | [0007](0007-hub-http-client-in-core.md) | The hub HTTP client lives in the pure-JVM `core` module | Accepted |
+| [0008](0008-last-snapshot-cache-for-surfaces.md) | One persisted last snapshot feeds the app and every persistent surface | Accepted |
 
 ## Writing a new ADR
 

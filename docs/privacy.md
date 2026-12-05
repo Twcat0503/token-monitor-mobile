@@ -8,7 +8,7 @@ These are design commitments for the app. The app is not released yet; this page
 | --- | --- | --- |
 | Hub URL | App-private storage | To connect to your hub |
 | Hub secret | App-private storage, encrypted with an Android Keystore key | To authenticate to your hub |
-| Last received snapshot | App-private storage | To show something while offline and to feed widgets |
+| Last successful hub response (`/api/stats`) and when it was fetched | App-private storage | To show the last numbers on a cold start or while offline, and to feed widgets. Deleted when you disconnect or switch hubs; sample data is never stored |
 | Display settings: currency, exchange rate, sample-data switch | App-private storage | Your preferences |
 
 Uninstalling the app or clearing its storage deletes all of it. Android cloud backup and device-to-device transfer are disabled for all app data, so a new phone needs the hub address and secret entered again.
@@ -16,6 +16,7 @@ Uninstalling the app or clearing its storage deletes all of it. Android cloud ba
 ## What the app sends, and to whom
 
 - Only `GET` requests to the hub you configure, authenticated with your secret in a request header.
+- Requests happen only while the app is open, when you tap a widget's refresh action, or on a background schedule if you turn one on (off by default).
 - HTTPS is required, except for loopback, private-network and VPN (100.64.0.0/10) IP addresses you type yourself. Redirects are never followed, so the secret cannot be forwarded to another address.
 - No analytics, advertising, crash-reporting or other third-party services. The app makes no network request to anyone except your hub. Exchange rates are built in or typed by you; the app never downloads them.
 
