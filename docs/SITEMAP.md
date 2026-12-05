@@ -32,6 +32,7 @@ Design records written by the Impeccable design workflow. Its runtime folders (`
 | Path | Responsibility |
 | --- | --- |
 | `.impeccable/surfaces/app-src-main-kotlin-tokenmonitor-mobile-ui.md` | Surface brief and direction contract for the app screens |
+| `.impeccable/surfaces/app-src-main-kotlin-tokenmonitor-mobile-widget.md` | Surface brief for the Phase 4 home-screen widgets: widget set, states, Station Clock exceptions |
 | `.impeccable/design.json` | Machine-readable sidecar of `DESIGN.md` |
 
 ## `.github/`
@@ -61,6 +62,7 @@ Design records written by the Impeccable design workflow. Its runtime folders (`
 | `docs/adr/0005-runtime-logging-and-redaction.md` | Logging wrapper, levels and redaction |
 | `docs/adr/0006-static-analysis-with-detekt.md` | detekt 2 alpha in plain mode, ktlint wrapper, what is and is not enforced |
 | `docs/adr/0007-hub-http-client-in-core.md` | Hub address policy and HTTP client live in `core` so they are tested on the JVM |
+| `docs/adr/0008-last-snapshot-cache-for-surfaces.md` | Persisted last snapshot as the data source for the app and persistent surfaces; local widget redraws |
 | `docs/research/hub-api.md` | Hub protocol subset the app relies on, pinned to an upstream commit |
 | `docs/research/prior-art.md` | Related open-source clients and upstream mobile work |
 | `docs/research/persistent-display.md` | Live Updates, FGS, widgets, tiles and OEM capsule mechanisms with evidence levels |

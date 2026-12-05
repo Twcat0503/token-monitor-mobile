@@ -43,3 +43,4 @@ Each entry describes the change from a user's or contributor's point of view. Ad
 - Adaptive app icon with a themed (monochrome) layer.
 - Bundled Geist font (SIL Open Font License 1.1) and Material Symbols icons (Apache License 2.0); licenses are listed in Settings.
 - Design records: `PRODUCT.md`, `DESIGN.md` and the surface brief under `.impeccable/`.
+- Plan for Phase 4, now ahead of live data: one persisted last snapshot that feeds the app and every persistent surface (ADR-0008), and four home-screen widgets with their states and Station Clock exceptions (surface brief under `.impeccable/surfaces/`). The persistent display survey gains the Glance constraints, and the privacy notes say when the snapshot is deleted and when the app makes requests.
