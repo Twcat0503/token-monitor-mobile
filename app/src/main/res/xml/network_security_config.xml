@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The platform cannot express "cleartext only for loopback, private and VPN IP ranges", so cleartext is
+    permitted here and the policy is enforced in code: HubAddress refuses http:// for every other host, and
+    HubClient only ever builds URLs from a validated HubAddress (ADR-0003). Only system CAs are trusted.
+-->
+<network-security-config xmlns:tools="http://schemas.android.com/tools">
+    <base-config
+        cleartextTrafficPermitted="true"
+        tools:ignore="InsecureBaseConfiguration">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

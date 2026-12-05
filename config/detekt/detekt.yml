@@ -15,6 +15,9 @@ style:
         reason: 'Log through the app logging wrapper (AGENTS.md section 8, ADR-0005).'
   MagicNumber:
     ignorePropertyDeclaration: true
+  ReturnCount:
+    # Early-return guard clauses are idiomatic Kotlin and keep validation code flat.
+    excludeGuardClauses: true
   UnusedPrivateFunction:
     ignoreAnnotated: ['Preview']
 
