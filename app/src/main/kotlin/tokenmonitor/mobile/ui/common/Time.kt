@@ -128,6 +128,25 @@ fun clockText(
 fun timeOfDayText(at: Instant): String =
     format(LocalConfiguration.current.locales[0], at, hourSkeleton(LocalContext.current))
 
+/** [timeOfDayText] for widgets, which render outside Compose UI. */
+fun timeOfDayText(context: Context, at: Instant): String =
+    format(context.resources.configuration.locales[0], at, hourSkeleton(context))
+
+/**
+ * The day under a widget departure row's time: null for today, the weekday within the coming week, the date
+ * beyond it, as [clockText] would prefix them.
+ */
+fun dayText(context: Context, at: Instant, now: Instant): String? {
+    val zone = ZoneId.systemDefault()
+    val days = ChronoUnit.DAYS.between(now.atZone(zone).toLocalDate(), at.atZone(zone).toLocalDate())
+    val locale = context.resources.configuration.locales[0]
+    return when {
+        days == 0L -> null
+        days in 1..Units.WEEK_AHEAD -> format(locale, at, "EEE")
+        else -> format(locale, at, "MMMd")
+    }
+}
+
 private fun hourSkeleton(context: Context): String = if (DateFormat.is24HourFormat(context)) "Hm" else "hm"
 
 private fun format(locale: Locale, at: Instant, skeleton: String): String =

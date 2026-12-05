@@ -82,6 +82,43 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 - The static preview carries the hand, the day / night colour resources and the medium weight.
 - Kept as reviewed: bottom-anchored figure, white fill with the overhanging red hand, leading critical square, amber only for stale, short-form fallback.
 
+## Direction contract: unit 4 (all windows, today's usage, summary)
+
+THESIS: The rest of the Overview leaves the app in its own pieces: the departure rows, the today strip, and the board flowing into the strip. Refuses the launcher-default tile of an icon, a ring and a rounded card with a label on top.
+
+OWN-WORLD: Paper ground (night ground in dark theme), ink figures in system sans medium, muted captions, inset hairlines between rows, 4 dp row meters with an ink fill and an outline-grey hand; at 20% or less the fill, hand and figure turn critical red behind an 8 dp red square. Stale on paper is the page amber (#A35200 day, #F2A93B night) with its square. The summary's top is the navy board in the single-window one-row arrangement. System radius on the outer edge only; square inside; no shadows, gradients, dynamic color or motion.
+
+STORY: All windows: read each window's reset time and share left in reset order, see "N more" when they do not fit, tap once for Limits. Today: read today's tokens and cost, and the month's on larger sizes; a day or month that has turned since the fetch reads "—". Summary: the tightest window, today's figures and devices reporting, plus one amber count line when devices stop reporting; tap once for Overview.
+
+FIRST VIEWPORT: All windows 4×2: three rows of reset time (14 sp medium) over weekday or "Reset", name over meter, figure at 22 sp on the right, hairlines between, a footer with "N more" left and "as of" right. Today 2×1: two strip cells, figure at 22 sp over a 14 sp caption, stamp line under; 2×2 and 4×2 add a hairline and the month cells, figures stepping up to 36 sp where they fit. Summary 4×2: navy band with the 36 sp figure, reset time and stamp beside it and the meter across; paper strip with tokens, cost and reporting at 22 sp. 4×3 adds the identity line and the amber count line.
+
+FORM: seed: none (pinned) "inherit the app's composition instead of a new structure round"; the departure rows, the today strip and the Overview's board-into-strip at widget scale.
+
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+
+## Decisions for units 4 and 5 (2026-12-06)
+
+- User-confirmed: once the phone's local date (or month) has moved past the fetch's, today's (or this month's) tokens and cost read "—" instead of the saved figures; the stamp's date says why. The hub's own day boundary may sit in another time zone; the rule only stops a previous day's figures from being labelled today.
+- User-confirmed: the refresh action is an icon at the top right with a 48 dp target, on sizes with room; the rest of the widget stays one tap target that opens the app.
+
+## Decisions from unit 4 (2026-12-06)
+
+- Build decision: the summary's navy band takes whichever single-window arrangement fits its height (the shared `WindowPanel`), so 4×3 shows the board with the 48 sp figure and 4×2 the one-row arrangement, keeping its identity line where the height allows. The count line joins the strip only where the band still keeps that identity line.
+- Build decision: every fallback keeps "today": full captions ("Tokens today"), or short captions with "Today · as of …" on the stamp line, or, in the bare arrangement, the figures over "Today · …". The summary's short captions read 「今日 token」 and 「今日成本」.
+- Build decision: Today falls back from the board (figures at 36 or 22 sp, this month under a hairline) to one row with full captions and the stamp at the end (the bare clock when the stamp does not fit), then to the bare figures.
+- Build decision: text estimates count Roboto's advance per kind of character and medium weight, and the taller line spacing of lines containing Chinese (measured 1.43 × the text size against 1.34 for Latin); the flat 0.55 em estimate cut texts and overfilled columns.
+- Build decision: every widget redraws after an app update, a system language change and a time zone or clock change, since an open Glance session keeps texts built before the change.
+
+## Finish review of unit 4 (2026-12-06): fix, all applied
+
+- Today: no title row; the stamp line sits under the cells, as the first viewport says.
+- Every fallback keeps "today" (see decisions above).
+- All windows: the time column is the reset time over its weekday or "Reset", so it is narrower and names are no longer cut at font scale 1.3.
+- All windows: one footer line with "N more" left and the stamp right, anchored to the bottom.
+- Today 2×2: no stretch between today and this month; the month follows the strip.
+- The summary's 4×3 board is recorded above as a build decision.
+- Kept as reviewed: the navy band flowing into the paper strip with no seam, the hand on every meter, the leading 8 dp squares, absent as "—", the short-form fallback.
+
 ## Unresolved
 
 - The 48 dp refresh action and the "last refresh failed" state come with unit 5 (refresh action and background refresh). Until then a tap opens the app, which fetches on start, so "tap to refresh" holds.

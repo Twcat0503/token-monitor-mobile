@@ -103,7 +103,8 @@ Pure Kotlin/JVM module with no Android imports, so it runs in plain JVM unit tes
 | `core/src/main/kotlin/tokenmonitor/mobile/core/parse/ParseResult.kt` | `Success` or `Malformed` result of parsing a body |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/sample/SampleSnapshot.kt` | Synthetic snapshot for sample mode and screenshots, with one critical window and one stale device |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/summary/QuotaSummary.kt` | Quota rows sorted by reset, remaining and elapsed shares, tightest window, device freshness counts |
-| `core/src/main/kotlin/tokenmonitor/mobile/core/surface/SurfaceReading.kt` | What a single-window surface shows from a saved snapshot: chosen or tightest window, gone or no limits, reset passed; windows a surface can follow; stale time and the next local redraw moment (ADR-0008) |
+| `core/src/main/kotlin/tokenmonitor/mobile/core/surface/SurfaceReading.kt` | What a single-window surface shows from a saved snapshot: chosen or tightest window, gone or no limits, reset passed; windows a surface can follow; stale time and the next local redraw moment, including the day turn (ADR-0008) |
+| `core/src/main/kotlin/tokenmonitor/mobile/core/surface/UsageReading.kt` | Today's and this month's totals from a saved snapshot, unknown once the phone's calendar has left the fetch's day or month; the next such local midnight |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/surface/WindowKey.kt` | Provider, kind and label of a quota window, without the account key; encoded for widget state |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/HubProtocolTest.kt` | Guards the read-only endpoint set |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/cache/SnapshotRecordTest.kt` | Snapshot codec round trip, damaged and oversized input, hub digests, printing without the body |
@@ -115,19 +116,20 @@ Pure Kotlin/JVM module with no Android imports, so it runs in plain JVM unit tes
 | `core/src/test/kotlin/tokenmonitor/mobile/core/log/RedactorTest.kt` | Redaction cases, including whole-token matching that keeps secrets from leaking through gaps |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/parse/HubParserTest.kt` | Parser behaviour: full payloads, absent and wrong-typed fields, legacy hubs, redaction |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/summary/QuotaSummaryTest.kt` | Row order, tightest window, absent values, critical threshold, elapsed share, device freshness |
-| `core/src/test/kotlin/tokenmonitor/mobile/core/surface/SurfaceReadingTest.kt` | Window choice, gone and no-limits readings, reset passed, stale and next-change times, choosable windows, window key encoding |
+| `core/src/test/kotlin/tokenmonitor/mobile/core/surface/SurfaceReadingTest.kt` | Window choice, gone and no-limits readings, reset passed, stale and next-change times (with the day turn), choosable windows, window key encoding |
+| `core/src/test/kotlin/tokenmonitor/mobile/core/surface/UsageReadingTest.kt` | Day and month turns in the phone's time zone, kept month inside a turned day, next turn, snapshots without periods |
 | `core/src/test/resources/fixtures/` | Synthetic hub responses used by the parser tests |
 
 ## `app/`
 
-Android application. Planned contents still to come: notifications, live-mode service, further widgets, tile, surface adapters.
+Android application. Planned contents still to come: notifications, live-mode service, tile, surface adapters.
 
 | Path | Responsibility |
 | --- | --- |
 | `app/build.gradle.kts` | `applicationId`, SDK levels, release shrinking, Compose, `BuildConfig`, instrumented test runner |
 | `app/proguard-rules.pro` | App-specific R8 rules (none yet) |
 | `app/lint.xml` | Android lint exceptions with reasons (the adaptive icon must stay in `mipmap-anydpi-v26`) |
-| `app/src/main/AndroidManifest.xml` | Application, launcher activity and icon, backup and transfer opt-out, network permissions, single-window widget receiver and its configuration activity |
+| `app/src/main/AndroidManifest.xml` | Application, launcher activity and icon, backup and transfer opt-out, network permissions, the four widget receivers (with language, time zone and clock broadcasts) and the single-window configuration activity |
 | `app/src/main/assets/licenses/Geist-OFL.txt` | SIL Open Font License for the bundled Geist font |
 | `app/src/main/kotlin/tokenmonitor/mobile/MainActivity.kt` | Entry activity: edge-to-edge with light status bar icons on the navy shell, hosts `AppRoot`; opens the tab a widget tap asks for; publishes widget previews |
 | `app/src/main/kotlin/tokenmonitor/mobile/data/DisplaySettingsStore.kt` | DataStore for display currency, manual exchange rate, sample mode and the not-set-up providers switch |
@@ -156,27 +158,44 @@ Android application. Planned contents still to come: notifications, live-mode se
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/theme/StationColors.kt` | Fixed light and dark palettes and the extra roles: navy shell, signal red hand, critical, stale amber, meter |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/theme/Theme.kt` | Material 3 theme with the fixed palette (no dynamic color), square shapes, `Station` accessors |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/theme/Type.kt` | Geist for headings and tabular figures on a three-step numeral ladder; system font for body text |
+| `app/src/main/kotlin/tokenmonitor/mobile/widget/AllWindowsContent.kt` | Glance layout of the all-windows widget: departure rows on paper with shared column widths, as many as fit, then "N more" |
+| `app/src/main/kotlin/tokenmonitor/mobile/widget/AllWindowsWidget.kt` | The all-windows widget and receiver, and the texts of each row: reset time, name, meter, figure, TalkBack sentence |
 | `app/src/main/kotlin/tokenmonitor/mobile/widget/SingleWindowConfigActivity.kt` | Picks the window a single-window widget follows (or the tightest); refuses ids of other widgets |
-| `app/src/main/kotlin/tokenmonitor/mobile/widget/SingleWindowContent.kt` | Glance layout of the single-window widget: board, compact and strip arrangements chosen from estimated text sizes, meter with the time hand, stale and critical squares |
+| `app/src/main/kotlin/tokenmonitor/mobile/widget/SingleWindowContent.kt` | Glance layout of the single-window widget: board, compact (with an identity line when there is height) and strip arrangements chosen from estimated text sizes; `WindowPanel` is reused by the summary widget's navy band |
 | `app/src/main/kotlin/tokenmonitor/mobile/widget/SingleWindowView.kt` | Every string and share the single-window widget draws, its TalkBack sentence and where a tap leads |
-| `app/src/main/kotlin/tokenmonitor/mobile/widget/SingleWindowWidget.kt` | The single-window `GlanceAppWidget` and receiver: per-instance window choice, picker previews, tap actions |
-| `app/src/main/kotlin/tokenmonitor/mobile/widget/WidgetColors.kt` | Day and night colours for widgets from the Station palettes, including the bright stale amber for navy |
-| `app/src/main/kotlin/tokenmonitor/mobile/widget/WidgetPreviews.kt` | Publishes generated picker previews on Android 15+, once per install or update and language |
-| `app/src/main/kotlin/tokenmonitor/mobile/widget/WidgetSource.kt` | What widgets draw from: sample data, nothing yet, or the saved snapshot; re-read on settings changes and redraws |
-| `app/src/main/kotlin/tokenmonitor/mobile/widget/WidgetUpdates.kt` | Throttled widget redraws from the saved snapshot and local redraws planned for the next reset or stale time (WorkManager) |
+| `app/src/main/kotlin/tokenmonitor/mobile/widget/SingleWindowWidget.kt` | The single-window `GlanceAppWidget` and receiver: per-instance window choice, picker previews |
+| `app/src/main/kotlin/tokenmonitor/mobile/widget/SummaryContent.kt` | Glance layout of the summary widget: the navy band over a paper strip with cells sized from their texts, and the stale-device count line where it fits |
+| `app/src/main/kotlin/tokenmonitor/mobile/widget/SummaryWidget.kt` | The summary widget and receiver: the tightest window, today's figures, devices reporting and the stale count, and its TalkBack sentence |
+| `app/src/main/kotlin/tokenmonitor/mobile/widget/TodayContent.kt` | Glance layout of the today widget: board with this month, one row, or the bare cells, chosen from estimated text sizes |
+| `app/src/main/kotlin/tokenmonitor/mobile/widget/TodayWidget.kt` | The today widget and receiver; today's and this month's figures and their TalkBack sentences |
+| `app/src/main/kotlin/tokenmonitor/mobile/widget/WidgetColors.kt` | Day and night colours for widgets from the Station palettes: navy roles with the bright stale amber, paper roles, board and row meters |
+| `app/src/main/kotlin/tokenmonitor/mobile/widget/WidgetKit.kt` | Shared widget layout: numeral steps, spacing, the text-size estimator `TextFit`, meter, squares, captions, stamp line, messages, the root with corners and tap target |
+| `app/src/main/kotlin/tokenmonitor/mobile/widget/WidgetPreviews.kt` | Publishes each widget's generated picker preview on Android 15+, once per install or update and language, retrying refused ones on a later start |
+| `app/src/main/kotlin/tokenmonitor/mobile/widget/WidgetSource.kt` | What widgets draw from: sample data, nothing yet, or the saved snapshot with the display settings; re-read on settings changes and redraws |
+| `app/src/main/kotlin/tokenmonitor/mobile/widget/WidgetUpdates.kt` | The widget registry, throttled redraws from the saved snapshot, local redraws planned for the next reset, stale or day-turn time (WorkManager), and the receiver base that redraws on updates, language, time zone and clock changes |
+| `app/src/main/kotlin/tokenmonitor/mobile/widget/WidgetViews.kt` | What every widget view shares: message states, the freshness stamp and its spoken form, tap actions |
 | `app/src/main/res/drawable/ic_*.xml` | Material Symbols icons (Apache 2.0) converted to vector drawables |
 | `app/src/main/res/drawable/ic_launcher_background.xml`, `ic_launcher_foreground.xml`, `ic_launcher_monochrome.xml` | Adaptive launcher icon layers: navy field, two meters and the red hand; one-tint themed layer |
+| `app/src/main/res/drawable/widget_paper_preview_background.xml` | Paper rounded field for the static previews of the paper widgets |
 | `app/src/main/res/drawable/widget_preview_background.xml` | Navy rounded field for the static widget picker preview |
+| `app/src/main/res/drawable/widget_shell_top_background.xml` | Navy band with rounded top corners for the summary widget's static preview |
 | `app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml` | Adaptive launcher icon definition |
 | `app/src/main/res/font/geist.ttf` | Geist variable font (SIL Open Font License 1.1) |
+| `app/src/main/res/layout/widget_all_windows_preview.xml` | Static picker preview of the all-windows widget for Android 12–14 |
 | `app/src/main/res/layout/widget_single_window_preview.xml` | Static picker preview of the single-window widget for Android 12–14 |
+| `app/src/main/res/layout/widget_summary_preview.xml` | Static picker preview of the summary widget for Android 12–14 |
+| `app/src/main/res/layout/widget_today_preview.xml` | Static picker preview of the today widget for Android 12–14 |
 | `app/src/main/res/values/strings.xml`, `app/src/main/res/values-zh-rTW/strings.xml` | User-facing strings in English and Traditional Chinese |
 | `app/src/main/res/values/themes.xml`, `app/src/main/res/values-night/themes.xml` | Window theme shown before Compose draws (light / dark) |
-| `app/src/main/res/values/widget_colors.xml`, `app/src/main/res/values-night/widget_colors.xml` | Station palette copies (light / dark) for the static widget preview, which cannot read Kotlin colours |
+| `app/src/main/res/values/widget_colors.xml`, `app/src/main/res/values-night/widget_colors.xml` | Navy palette copies (light / dark) for the static widget previews, which cannot read Kotlin colours |
+| `app/src/main/res/values/widget_paper_colors.xml`, `app/src/main/res/values-night/widget_paper_colors.xml` | Paper-ground palette copies (light / dark) for the static widget previews |
 | `app/src/main/res/xml/data_extraction_rules.xml` | Android 12+: no cloud backup, no device-to-device transfer |
 | `app/src/main/res/xml/backup_rules.xml` | Android 11 and lower: nothing is backed up |
 | `app/src/main/res/xml/network_security_config.xml` | System CAs only; cleartext permitted at platform level because `HubAddress` enforces the policy |
+| `app/src/main/res/xml/widget_all_windows_info.xml` | All-windows widget provider: 4×2 default, resizable to 4×4, previews |
 | `app/src/main/res/xml/widget_single_window_info.xml` | Single-window widget provider: sizes, resize range, optional reconfigurable configuration, previews |
+| `app/src/main/res/xml/widget_summary_info.xml` | Summary widget provider: 4×2 default, resizable to 4×3, previews |
+| `app/src/main/res/xml/widget_today_info.xml` | Today widget provider: 2×1 default, resizable to 4×2, previews |
 | `app/src/androidTest/kotlin/tokenmonitor/mobile/data/` | Instrumented tests for the Keystore cipher, the settings store and the snapshot store |
 
 Not tracked: `local.properties` (SDK path) and `build/` outputs, both ignored by `.gitignore`.

@@ -24,7 +24,13 @@ internal sealed interface WidgetData {
 
     data object NoSnapshot : WidgetData
 
-    data class Loaded(val snapshot: StatsSnapshot, val fetchedAt: Instant, val sample: Boolean) : WidgetData
+    /** [display] carries the currency and rate for amounts. */
+    data class Loaded(
+        val snapshot: StatsSnapshot,
+        val fetchedAt: Instant,
+        val sample: Boolean,
+        val display: DisplaySettings,
+    ) : WidgetData
 }
 
 /** [data] as read at [now]; reset and stale states are judged against [now]. */
@@ -51,10 +57,12 @@ internal class WidgetSource(context: Context) {
     suspend fun load(now: Instant): WidgetData = read(display.settings.first(), hub.settings.first(), now)
 
     private suspend fun read(display: DisplaySettings, hub: HubSettings?, now: Instant): WidgetData {
-        if (display.sampleMode) return WidgetData.Loaded(SampleSnapshot.create(now), fetchedAt = now, sample = true)
+        if (display.sampleMode) {
+            return WidgetData.Loaded(SampleSnapshot.create(now), fetchedAt = now, sample = true, display = display)
+        }
         if (hub == null) return WidgetData.NotConnected
         val record = SnapshotStore(app.snapshotDataStore).read(hub.address) ?: return WidgetData.NoSnapshot
         val snapshot = withContext(Dispatchers.Default) { record.snapshot() } ?: return WidgetData.NoSnapshot
-        return WidgetData.Loaded(snapshot, record.fetchedAt, sample = false)
+        return WidgetData.Loaded(snapshot, record.fetchedAt, sample = false, display = display)
     }
 }

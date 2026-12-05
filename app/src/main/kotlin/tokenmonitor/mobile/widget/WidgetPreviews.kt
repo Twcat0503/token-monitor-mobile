@@ -17,26 +17,30 @@ import java.io.IOException
 private val Context.widgetDataStore: DataStore<Preferences> by preferencesDataStore(name = "widgets")
 
 /**
- * Publishes the widget picker's generated previews on Android 15+. The platform allows about two calls an hour
- * and drops published previews when the app is updated (seen on the API 37 emulator), and the previews hold
- * translated text, so they are published once per install or update and language.
+ * Publishes the widget picker's generated previews on Android 15+. The platform rate-limits these calls (about
+ * two an hour) and drops published previews when the app is updated (seen on the API 37 emulator), and the
+ * previews hold translated text, so each widget's preview is published once per install or update and language.
+ * A widget the platform refused is tried again on a later start; the others keep their published preview.
  */
 object WidgetPreviews {
-    private val PUBLISHED = stringPreferencesKey("previews_published")
-
     suspend fun publishIfNeeded(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) return
         val app = context.applicationContext
         val installed = app.packageManager.getPackageInfo(app.packageName, PackageManager.PackageInfoFlags.of(0))
         val stamp = "${installed.lastUpdateTime}:${app.resources.configuration.locales[0].toLanguageTag()}"
+        val manager = GlanceAppWidgetManager(app)
         try {
-            if (app.widgetDataStore.data.first()[PUBLISHED] == stamp) return
-            val result = GlanceAppWidgetManager(app).setWidgetPreviews(SingleWindowReceiver::class)
-            if (result == GlanceAppWidgetManager.SET_WIDGET_PREVIEWS_RESULT_SUCCESS) {
-                app.widgetDataStore.edit { it[PUBLISHED] = stamp }
-                AppLog.i(LogArea.Widget, "previews published")
-            } else {
-                AppLog.i(LogArea.Widget, "previews not published result=$result")
+            val published = app.widgetDataStore.data.first()
+            for (receiver in Widgets.receivers) {
+                val key = stringPreferencesKey("previews_published_${receiver.simpleName}")
+                if (published[key] == stamp) continue
+                val result = manager.setWidgetPreviews(receiver)
+                if (result == GlanceAppWidgetManager.SET_WIDGET_PREVIEWS_RESULT_SUCCESS) {
+                    app.widgetDataStore.edit { it[key] = stamp }
+                    AppLog.i(LogArea.Widget, "preview published widget=${receiver.simpleName}")
+                } else {
+                    AppLog.i(LogArea.Widget, "preview not published widget=${receiver.simpleName} result=$result")
+                }
             }
         } catch (e: IOException) {
             AppLog.w(LogArea.Widget, "previews state unreadable", e)

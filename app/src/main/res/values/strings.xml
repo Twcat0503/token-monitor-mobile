@@ -172,4 +172,45 @@
     <string name="widget_preview_identity">Claude · Session</string>
     <string name="widget_preview_reset">Resets 18:00</string>
     <string name="widget_preview_figure" translatable="false">58%</string>
+    <string name="widget_all_name">All windows</string>
+    <string name="widget_all_description">Every quota window\'s share left and reset time</string>
+    <string name="widget_today_name">Today\'s usage</string>
+    <string name="widget_today_description">Today\'s tokens and cost, and this month\'s on larger sizes</string>
+    <string name="widget_summary_name">Summary</string>
+    <string name="widget_summary_description">The window with the least left, today\'s usage and devices reporting</string>
+    <string name="widget_today_title">Today</string>
+    <string name="widget_tokens">Tokens</string>
+    <string name="widget_cost">Cost</string>
+    <string name="widget_reporting">Reporting</string>
+    <string name="widget_tokens_today">Tokens today</string>
+    <string name="widget_cost_today">Cost today</string>
+    <string name="widget_today_stamp">Today · %1$s</string>
+    <string name="widget_row_reset_passed">Reset</string>
+    <plurals name="widget_more">
+        <item quantity="one">%1$d more</item>
+        <item quantity="other">%1$d more</item>
+    </plurals>
+    <plurals name="widget_more_spoken">
+        <item quantity="one">%1$d more window.</item>
+        <item quantity="other">%1$d more windows.</item>
+    </plurals>
+    <string name="widget_row_spoken">%1$s: %2$s. %3$s.</string>
+    <string name="widget_today_spoken">Tokens today: %1$s. Cost today: %2$s.</string>
+    <string name="widget_month_spoken">Tokens this month: %1$s. Cost this month: %2$s.</string>
+    <plurals name="widget_reporting_spoken">
+        <item quantity="one">%1$d of %2$d device reporting.</item>
+        <item quantity="other">%1$d of %2$d devices reporting.</item>
+    </plurals>
+    <string name="widget_preview_weekly">Claude · Weekly</string>
+    <string name="widget_preview_codex">Codex · Weekly</string>
+    <string name="widget_preview_day_weekly">Wed</string>
+    <string name="widget_preview_day_codex">Fri</string>
+    <string name="widget_preview_time_weekly" translatable="false">15:00</string>
+    <string name="widget_preview_time_codex" translatable="false">09:00</string>
+    <string name="widget_preview_time_session" translatable="false">18:00</string>
+    <string name="widget_preview_figure_weekly" translatable="false">80%</string>
+    <string name="widget_preview_figure_codex" translatable="false">12%</string>
+    <string name="widget_preview_tokens" translatable="false">1.2M</string>
+    <string name="widget_preview_cost" translatable="false">$12.34</string>
+    <string name="widget_preview_reporting" translatable="false">3/3</string>
 </resources>

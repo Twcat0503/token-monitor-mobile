@@ -1,15 +1,18 @@
 package tokenmonitor.mobile.widget
 
+import android.appwidget.AppWidgetManager
 import android.content.Context
+import android.content.Intent
 import android.os.SystemClock
+import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
+import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.updateAll
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import androidx.work.workDataOf
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import tokenmonitor.mobile.core.log.LogArea
@@ -17,8 +20,22 @@ import tokenmonitor.mobile.core.surface.SurfaceReading
 import tokenmonitor.mobile.log.AppLog
 import java.time.Duration
 import java.time.Instant
+import java.time.ZoneId
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
+import kotlin.reflect.KClass
+
+/** Every widget the app ships, for redraws and picker previews. */
+internal object Widgets {
+    fun all(): List<GlanceAppWidget> = listOf(SingleWindowWidget(), AllWindowsWidget(), TodayWidget(), SummaryWidget())
+
+    val receivers: List<KClass<out GlanceAppWidgetReceiver>> = listOf(
+        SingleWindowReceiver::class,
+        AllWindowsReceiver::class,
+        TodayReceiver::class,
+        SummaryReceiver::class,
+    )
+}
 
 /** What the app tells its surfaces after the saved snapshot or the data source changed. */
 fun interface SurfaceUpdates {
@@ -44,18 +61,9 @@ class WidgetUpdates(context: Context) : SurfaceUpdates {
         work.enqueueUniqueWork(REDRAW, policy, request)
     }
 
-    fun scheduleLocalRedraw() {
-        val request = OneTimeWorkRequestBuilder<WidgetRedrawWorker>()
-            .setInputData(workDataOf(KEY_REDRAW to false))
-            .build()
-        work.enqueueUniqueWork(PLAN, ExistingWorkPolicy.REPLACE, request)
-    }
-
     internal companion object {
         const val REDRAW = "widgets-redraw"
-        const val PLAN = "widgets-plan"
         const val LOCAL = "widgets-local"
-        const val KEY_REDRAW = "redraw"
         const val THROTTLE_MS = 60_000L
 
         /** A redraw scheduled a few seconds after the moment, so the reset or stale time is surely behind it. */
@@ -76,8 +84,9 @@ class WidgetRedrawWorker(context: Context, params: WorkerParameters) : Coroutine
     private val work = WorkManager.getInstance(applicationContext)
 
     override suspend fun doWork(): Result {
-        val placed = GlanceAppWidgetManager(applicationContext).getGlanceIds(SingleWindowWidget::class.java)
-        if (placed.isEmpty()) {
+        val manager = GlanceAppWidgetManager(applicationContext)
+        val placed = Widgets.all().sumOf { manager.getGlanceIds(it.javaClass).size }
+        if (placed == 0) {
             work.cancelUniqueWork(WidgetUpdates.LOCAL)
             return Result.success()
         }
@@ -85,12 +94,10 @@ class WidgetRedrawWorker(context: Context, params: WorkerParameters) : Coroutine
             WidgetUpdates(applicationContext).dataChanged(urgent = true)
             return Result.success()
         }
-        if (inputData.getBoolean(WidgetUpdates.KEY_REDRAW, true)) {
-            WidgetUpdates.redraws.update { it + 1 }
-            SingleWindowWidget().updateAll(applicationContext)
-            WidgetUpdates.lastRedraw.set(SystemClock.elapsedRealtime())
-            AppLog.d(LogArea.Widget) { "widgets redrawn count=${placed.size}" }
-        }
+        WidgetUpdates.redraws.update { it + 1 }
+        Widgets.all().forEach { it.updateAll(applicationContext) }
+        WidgetUpdates.lastRedraw.set(SystemClock.elapsedRealtime())
+        AppLog.d(LogArea.Widget) { "widgets redrawn count=$placed" }
         planNext()
         return Result.success()
     }
@@ -100,7 +107,7 @@ class WidgetRedrawWorker(context: Context, params: WorkerParameters) : Coroutine
         val data = WidgetSource(applicationContext).load(now)
         val next = (data as? WidgetData.Loaded)
             ?.takeUnless { it.sample }
-            ?.let { SurfaceReading.nextChange(it.snapshot, it.fetchedAt, now) }
+            ?.let { SurfaceReading.nextChange(it.snapshot, it.fetchedAt, now, ZoneId.systemDefault()) }
         if (next == null) {
             work.cancelUniqueWork(WidgetUpdates.LOCAL)
             return
@@ -112,5 +119,26 @@ class WidgetRedrawWorker(context: Context, params: WorkerParameters) : Coroutine
             .build()
         work.enqueueUniqueWork(WidgetUpdates.LOCAL, ExistingWorkPolicy.REPLACE, request)
         AppLog.d(LogArea.Widget) { "local redraw planned inMinutes=${delay.toMinutes()}" }
+    }
+}
+
+/**
+ * The receiver every widget uses. [onUpdate] runs when a widget is added, after an app update and, through Glance,
+ * on a system language change; it redraws every widget from the stores, since an open Glance session would
+ * otherwise keep texts built before the change. A time zone or clock change moves every clock time and day turn
+ * shown, so it redraws as well.
+ */
+abstract class StationWidgetReceiver : GlanceAppWidgetReceiver() {
+    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        super.onUpdate(context, appWidgetManager, appWidgetIds)
+        WidgetUpdates(context).dataChanged(urgent = true)
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == Intent.ACTION_TIMEZONE_CHANGED || intent.action == Intent.ACTION_TIME_CHANGED) {
+            WidgetUpdates(context).dataChanged(urgent = true)
+            return
+        }
+        super.onReceive(context, intent)
     }
 }

@@ -52,3 +52,10 @@ Each entry describes the change from a user's or contributor's point of view. Ad
   - Redraws follow the saved snapshot at most about once a minute, immediately on disconnect, hub change or sample mode, and locally at the next reset or stale time.
   - A tap opens the Limits tab; the "Connect a hub" and "No data yet" states open the app.
   - Picker previews: generated from sample data on Android 15+ (published once per install or update and language) and a static layout on Android 12–14.
+- Three more home-screen widgets, also drawn only from the saved snapshot:
+  - "All windows" (4×2 to 4×4): every quota window as a departure row in reset order, with its reset clock time, name, meter and share left (credits and spend as amounts). A reset already behind reads "Reset" and "—". Rows that do not fit become "N more"; the widget never scrolls. Tap opens Limits.
+  - "Today's usage" (2×1 to 4×2): today's tokens and estimated cost, and this month's on larger sizes. Once the phone's calendar has moved past the day (or month) of the saved data, those figures read "—" instead of the old numbers. Tap opens Overview.
+  - "Summary" (4×2 to 4×3): the window with the least left on navy over a strip with today's tokens, cost and devices reporting; an amber square marks the device count while any device has stopped reporting, and 4×3 adds the "N devices stopped reporting" line (a count only, never device names). Tap opens Overview.
+  - Same freshness stamp, sample mark, states, light and dark, English and Traditional Chinese and one-sentence TalkBack description as "Quota window"; static picker previews on Android 12–14 and generated ones on Android 15+, each widget's preview published on its own.
+- Widgets redraw after an app update, a system language change and a time zone or clock change, and locally at the local midnight that ends the saved data's day.
+- Widget text sizing estimates per kind of character and the taller line spacing of Chinese text, so Traditional Chinese and larger font sizes switch to shorter forms instead of being cut. "Quota window" gains a one-row arrangement with its identity line where a cell is a little taller than one row.

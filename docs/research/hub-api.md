@@ -121,6 +121,8 @@ Redirects are never followed: a redirect would carry the `Authorization` header 
 }
 ```
 
+`periods.today` and `periods.month` are the hub's current day and month at response time; the API does not state the time zone of that boundary. A saved snapshot therefore stops showing them once the phone's own calendar has moved past the fetch's day or month (app-side rule, `UsageReading`).
+
 `PeriodSummary` (all keys optional for the parser):
 
 | Field | Meaning |

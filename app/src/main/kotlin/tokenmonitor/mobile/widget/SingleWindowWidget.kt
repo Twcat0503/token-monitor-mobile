@@ -1,6 +1,5 @@
 package tokenmonitor.mobile.widget
 
-import android.appwidget.AppWidgetManager
 import android.content.Context
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -9,10 +8,8 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.glance.GlanceId
-import androidx.glance.action.Action
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
-import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.provideContent
@@ -24,6 +21,7 @@ import kotlinx.coroutines.flow.first
 import tokenmonitor.mobile.MainActivity
 import tokenmonitor.mobile.core.sample.SampleSnapshot
 import tokenmonitor.mobile.core.surface.WindowKey
+import tokenmonitor.mobile.data.DisplaySettings
 import tokenmonitor.mobile.ui.Tab
 import java.time.Instant
 
@@ -54,7 +52,7 @@ class SingleWindowWidget : GlanceAppWidget() {
      */
     override suspend fun providePreview(context: Context, widgetCategory: Int) {
         val now = Instant.now()
-        val data = WidgetData.Loaded(SampleSnapshot.create(now), fetchedAt = now, sample = false)
+        val data = WidgetData.Loaded(SampleSnapshot.create(now), fetchedAt = now, sample = false, DisplaySettings())
         val view = SingleWindowViews.of(context, data, choice = null, now = now, preview = true)
         provideContent { SingleWindowContent(view, actionStartActivity(MainActivity.intent(context, Tab.Limits))) }
     }
@@ -83,21 +81,9 @@ class SingleWindowWidget : GlanceAppWidget() {
             }
             SingleWindowWidget().update(context, id)
         }
-
-        private fun tapAction(context: Context, tap: WidgetTap, appWidgetId: Int): Action = when (tap) {
-            WidgetTap.OpenLimits -> actionStartActivity(MainActivity.intent(context, Tab.Limits))
-            WidgetTap.OpenApp -> actionStartActivity(MainActivity.intent(context, tab = null))
-            WidgetTap.PickWindow -> actionStartActivity(SingleWindowConfigActivity.intent(context, appWidgetId))
-        }
     }
 }
 
-class SingleWindowReceiver : GlanceAppWidgetReceiver() {
+class SingleWindowReceiver : StationWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = SingleWindowWidget()
-
-    /** A widget was added or restored: plan its next local redraw (reset or stale time). */
-    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
-        super.onUpdate(context, appWidgetManager, appWidgetIds)
-        WidgetUpdates(context).scheduleLocalRedraw()
-    }
 }
