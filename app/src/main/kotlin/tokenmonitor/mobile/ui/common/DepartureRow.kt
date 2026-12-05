@@ -150,7 +150,7 @@ private fun rowDescription(row: QuotaRow, now: Instant, display: DisplaySettings
 }
 
 /** Percent left when the window has a meter; otherwise the absolute amount the window is about. */
-private fun figureText(row: QuotaRow, display: DisplaySettings): String {
+internal fun figureText(row: QuotaRow, display: DisplaySettings): String {
     val window = row.window
     val used = window.used
     val remaining = window.remaining

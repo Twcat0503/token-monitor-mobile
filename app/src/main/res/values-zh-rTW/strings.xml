@@ -170,4 +170,34 @@
     <string name="widget_config_no_windows">hub 目前沒有回報任何額度。</string>
     <string name="widget_preview_identity">Claude · 工作階段</string>
     <string name="widget_preview_reset">18:00 重置</string>
+    <string name="widget_all_name">所有額度</string>
+    <string name="widget_all_description">每個額度還剩多少、什麼時候重置</string>
+    <string name="widget_today_name">今日用量</string>
+    <string name="widget_today_description">今天的 token 與成本；較大尺寸加上本月</string>
+    <string name="widget_summary_name">摘要</string>
+    <string name="widget_summary_description">剩餘最少的額度、今日用量與回報中的裝置</string>
+    <string name="widget_today_title">今天</string>
+    <string name="widget_tokens">token</string>
+    <string name="widget_cost">成本</string>
+    <string name="widget_reporting">回報中</string>
+    <string name="widget_tokens_today">今日 token</string>
+    <string name="widget_cost_today">今日成本</string>
+    <string name="widget_today_stamp">今天 · %1$s</string>
+    <string name="widget_row_reset_passed">已重置</string>
+    <plurals name="widget_more">
+        <item quantity="other">還有 %1$d 個</item>
+    </plurals>
+    <plurals name="widget_more_spoken">
+        <item quantity="other">還有 %1$d 個額度。</item>
+    </plurals>
+    <string name="widget_row_spoken">%1$s：%2$s。%3$s。</string>
+    <string name="widget_today_spoken">今天的 token：%1$s。今天的成本：%2$s。</string>
+    <string name="widget_month_spoken">本月 token：%1$s。本月成本：%2$s。</string>
+    <plurals name="widget_reporting_spoken">
+        <item quantity="other">%2$d 部裝置中有 %1$d 部在回報。</item>
+    </plurals>
+    <string name="widget_preview_weekly">Claude · 每週</string>
+    <string name="widget_preview_codex">Codex · 每週</string>
+    <string name="widget_preview_day_weekly">週三</string>
+    <string name="widget_preview_day_codex">週五</string>
 </resources>

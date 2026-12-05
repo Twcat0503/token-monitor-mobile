@@ -13,7 +13,7 @@ import tokenmonitor.mobile.ui.common.windowName
 import java.time.Instant
 
 /** Where a tap on a widget leads. */
-internal enum class WidgetTap { OpenLimits, OpenApp, PickWindow }
+internal enum class WidgetTap { OpenOverview, OpenLimits, OpenApp, PickWindow }
 
 /**
  * Every string and share the single-window widget draws, resolved before composition so the Glance layer only

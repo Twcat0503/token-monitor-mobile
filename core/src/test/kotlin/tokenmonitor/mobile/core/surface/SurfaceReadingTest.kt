@@ -2,12 +2,14 @@ package tokenmonitor.mobile.core.surface
 
 import tokenmonitor.mobile.core.model.LimitWindow
 import tokenmonitor.mobile.core.model.Limits
+import tokenmonitor.mobile.core.model.PeriodSummary
 import tokenmonitor.mobile.core.model.Periods
 import tokenmonitor.mobile.core.model.ProviderLimit
 import tokenmonitor.mobile.core.model.StatsSnapshot
 import tokenmonitor.mobile.core.summary.QuotaSummary
 import java.time.Duration
 import java.time.Instant
+import java.time.ZoneOffset
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -18,6 +20,7 @@ import kotlin.test.assertTrue
 
 class SurfaceReadingTest {
     private val now = Instant.parse("2026-01-15T08:00:00Z")
+    private val utc = ZoneOffset.UTC
     private val session = window("session", remaining = 40.0, resetsAt = now.plus(Duration.ofHours(2)))
     private val weekly = window("weekly", remaining = 15.0, resetsAt = now.plus(Duration.ofDays(3)))
 
@@ -86,17 +89,31 @@ class SurfaceReadingTest {
     fun `the next change is the earliest future reset or stale time`() {
         val snapshot = snapshot(session, weekly).copy(updatedAt = null, staleAfterMs = Duration.ofHours(1).toMillis())
 
-        assertEquals(now.plus(Duration.ofHours(1)), SurfaceReading.nextChange(snapshot, fetchedAt = now, now = now))
+        assertEquals(
+            now.plus(Duration.ofHours(1)),
+            SurfaceReading.nextChange(snapshot, fetchedAt = now, now = now, zone = utc),
+        )
 
         val later = now.plus(Duration.ofMinutes(90))
-        assertEquals(session.resetsAt, SurfaceReading.nextChange(snapshot, fetchedAt = now, now = later))
+        assertEquals(session.resetsAt, SurfaceReading.nextChange(snapshot, fetchedAt = now, now = later, zone = utc))
     }
 
     @Test
     fun `nothing left to change means no redraw`() {
         val past = window("session", remaining = 10.0, resetsAt = now.minusSeconds(60))
 
-        assertNull(SurfaceReading.nextChange(snapshot(past), fetchedAt = now, now = now))
+        assertNull(SurfaceReading.nextChange(snapshot(past), fetchedAt = now, now = now, zone = utc))
+    }
+
+    @Test
+    fun `the end of the fetch's day is a change when the snapshot has today's figures`() {
+        val past = window("session", remaining = 10.0, resetsAt = now.minusSeconds(60))
+        val withToday = snapshot(past).copy(periods = Periods(period(), null, null))
+
+        assertEquals(
+            Instant.parse("2026-01-16T00:00:00Z"),
+            SurfaceReading.nextChange(withToday, fetchedAt = now, now = now, zone = utc),
+        )
     }
 
     @Test
@@ -130,6 +147,8 @@ class SurfaceReadingTest {
         limits = Limits(now, listOf(ProviderLimit("claude", null, "Max", "ok", false, now, windows.toList()))),
         devices = null,
     )
+
+    private fun period() = PeriodSummary(1_000, 1.5, null, null, null, null, null, null, null)
 
     private fun window(kind: String, remaining: Double?, resetsAt: Instant?) = LimitWindow(
         kind = kind,

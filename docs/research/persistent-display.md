@@ -137,6 +137,17 @@ Observed while building the single-window widget, 2026-12-05, **emulator-verifie
 | Night mode | Day / night `ColorProvider` pairs switch with the system theme without a redraw |
 | Manual redraw | `adb shell am broadcast -a androidx.glance.appwidget.action.DEBUG_UPDATE -n <package>/<receiver>` triggers `onUpdate` on a debuggable build |
 
+Observed while building the all-windows, today and summary widgets, 2026-12-06, **emulator-verified** on the same image and launcher:
+
+| Topic | Finding |
+| --- | --- |
+| Cell sizes | 4×3 ≈ 373 × 321 dp (UI Automator bounds), in addition to the sizes above |
+| Generated preview limit | `setWidgetPreviews` for four providers succeeded within one second, so the limit applies per provider; after two rounds within about 15 minutes, all four calls returned `1` (rate-limited) and the picker showed the static `previewLayout` |
+| Launcher label cache | After an update that added three providers, the Pixel launcher showed the app name instead of an existing widget's label until the launcher process restarted |
+| CJK line height | A line containing Chinese takes the fallback CJK font's line spacing: a zh-TW 14 sp caption line measured about 1.43 × its text size at font scale 1.3, against 1.34 × for Latin text; an overfull Glance column squeezes its last child (a 12 dp meter rendered 7.6 dp tall) |
+| Local redraw timing | A one-time WorkManager redraw planned for the stale moment (plus 5 s) ran about two minutes late on an idle emulator, consistent with JobScheduler batching; the widget turned amber then without any network request |
+| Open sessions and configuration | With a Glance session open, `update()` recomposes only what reads changed state, so texts built before a per-app language change stayed in the old language; `GlanceAppWidgetReceiver` routes `LOCALE_CHANGED` and `DEBUG_UPDATE` to `onUpdate` (Glance 1.2.0 bytecode), which the app now answers with a full redraw |
+
 - Tiles: active mode via `META_DATA_ACTIVE_TILE` + `requestListeningState()`, one update per listening window; `setSubtitle`, `setStateDescription`, `TOGGLEABLE_TILE`; Google discourages purely informational tiles; `requestAddTileService()` from API 33 ([official-doc](https://developer.android.com/develop/ui/views/quicksettings-tiles)). Third-party tiles must be addable per the CDD.
 
 ## 4. Android 17 (API 37) changes that matter

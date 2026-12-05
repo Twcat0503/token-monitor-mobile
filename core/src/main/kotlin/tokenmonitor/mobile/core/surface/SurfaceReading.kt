@@ -4,6 +4,7 @@ import tokenmonitor.mobile.core.model.StatsSnapshot
 import tokenmonitor.mobile.core.summary.QuotaRow
 import tokenmonitor.mobile.core.summary.QuotaSummary
 import java.time.Instant
+import java.time.ZoneId
 
 /** What a single-window surface shows, decided from a saved snapshot alone (ADR-0008). */
 sealed interface WindowReading {
@@ -54,11 +55,13 @@ object SurfaceReading {
         staleAt(snapshot, fetchedAt)?.isBefore(now) == true
 
     /**
-     * The next moment a surface drawn from this snapshot changes without new data: a window's reset time or the
-     * stale switch. Surfaces schedule a local redraw for it instead of redrawing every minute.
+     * The next moment a surface drawn from this snapshot changes without new data: a window's reset time, the
+     * stale switch, or the local midnight that ends the fetch's day or month ([UsageReading]). Surfaces schedule a
+     * local redraw for it instead of redrawing every minute.
      */
-    fun nextChange(snapshot: StatsSnapshot, fetchedAt: Instant, now: Instant): Instant? {
+    fun nextChange(snapshot: StatsSnapshot, fetchedAt: Instant, now: Instant, zone: ZoneId): Instant? {
         val resets = QuotaSummary.rows(snapshot, now).mapNotNull { it.window.resetsAt }
-        return (resets + listOfNotNull(staleAt(snapshot, fetchedAt))).filter { it.isAfter(now) }.minOrNull()
+        val others = listOfNotNull(staleAt(snapshot, fetchedAt), UsageReading.nextTurn(snapshot, fetchedAt, now, zone))
+        return (resets + others).filter { it.isAfter(now) }.minOrNull()
     }
 }

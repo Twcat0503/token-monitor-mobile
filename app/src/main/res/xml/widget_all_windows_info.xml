@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Default 4×2, resizable up to 4×4 (surface brief). Redraws come from the app and local work, not from updatePeriodMillis (ADR-0008).
+     Android 8–11 ignore the newer sizing, preview and feature attributes and fall back to minWidth / minHeight
+     and the app icon in the picker (UnusedAttribute). -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:description="@string/widget_all_description"
+    android:initialLayout="@layout/glance_default_loading_layout"
+    android:maxResizeHeight="480dp"
+    android:maxResizeWidth="520dp"
+    android:minHeight="180dp"
+    android:minResizeHeight="180dp"
+    android:minResizeWidth="250dp"
+    android:minWidth="250dp"
+    android:previewLayout="@layout/widget_all_windows_preview"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellHeight="2"
+    android:targetCellWidth="4"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen"
+    tools:ignore="UnusedAttribute" />

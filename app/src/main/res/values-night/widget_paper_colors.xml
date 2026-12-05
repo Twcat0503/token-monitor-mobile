@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Night copies of the paper-ground roles for the static widget previews (see values/widget_paper_colors.xml). -->
+<resources>
+    <color name="widget_paper">#FF0D0E12</color>
+    <color name="widget_ink">#FFEEEFF2</color>
+    <color name="widget_ink_muted">#FFA6AAB5</color>
+    <color name="widget_hairline">#FF2B2E36</color>
+    <color name="widget_meter_track">#FF2A2D35</color>
+    <color name="widget_tick">#FF6E7380</color>
+    <color name="widget_critical">#FFFF6A5E</color>
+</resources>
