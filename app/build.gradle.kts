@@ -44,6 +44,8 @@ android {
 
     buildFeatures {
         compose = true
+        // AppLog gates debug logging on BuildConfig.DEBUG so release builds compile it out.
+        buildConfig = true
     }
 }
 
