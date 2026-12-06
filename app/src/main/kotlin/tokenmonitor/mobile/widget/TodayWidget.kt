@@ -21,11 +21,19 @@ import tokenmonitor.mobile.ui.common.tokensText
 import java.time.Instant
 import java.time.ZoneId
 
-/** A period's token total and cost as shown; "—" for what the hub did not send or a period that has ended. */
-internal data class UsageFigures(val tokens: String, val cost: String) {
+/**
+ * A period's token total and cost as shown; "—" for what the hub did not send or a period that has ended.
+ * [shortCost] replaces [cost] only where no arrangement fits the full amount, so a figure never ends in an ellipsis.
+ */
+internal data class UsageFigures(val tokens: String, val cost: String, val shortCost: String = cost) {
+    fun shortened() = copy(cost = shortCost)
+
     companion object {
-        fun of(period: PeriodSummary?, display: DisplaySettings) =
-            UsageFigures(tokensText(period?.totalTokens, display.units), moneyText(period?.costUsd, display))
+        fun of(period: PeriodSummary?, display: DisplaySettings) = UsageFigures(
+            tokensText(period?.totalTokens, display.units),
+            moneyText(period?.costUsd, display),
+            moneyText(period?.costUsd, display, short = true),
+        )
     }
 }
 

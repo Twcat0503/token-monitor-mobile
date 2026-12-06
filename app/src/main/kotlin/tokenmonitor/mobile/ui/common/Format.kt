@@ -36,8 +36,14 @@ fun percentText(share: Double): String = "${(share * PERCENT).roundToInt()}%"
 fun tokensText(count: Long?, units: TokenUnits = TokenUnits.Western): String =
     count?.let { Compact.tokens(it, units) } ?: UNKNOWN
 
-fun moneyText(usd: Double?, display: DisplaySettings): String =
-    usd?.let { display.currency.format(it, display.rateOverride) } ?: UNKNOWN
+/** [short]: for a figure with no room for the full amount (`NT$5.8K`), in the token units the user chose. */
+fun moneyText(usd: Double?, display: DisplaySettings, short: Boolean = false): String = usd?.let {
+    if (short) {
+        display.currency.formatShort(it, display.rateOverride, display.units)
+    } else {
+        display.currency.format(it, display.rateOverride)
+    }
+} ?: UNKNOWN
 
 /** Absolute window amounts: USD converts like costs, anything else (points, other money) keeps its unit. */
 fun amountText(amount: Double, currency: String?, display: DisplaySettings): String = when {

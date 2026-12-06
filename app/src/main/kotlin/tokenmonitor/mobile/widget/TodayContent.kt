@@ -77,7 +77,8 @@ private class TodayFit(
     private val caption = fit.line(WidgetText.CAPTION)
     private val freshness = view.freshness
 
-    fun layout(): TodayLayout = Today.BOARD_STEPS.firstNotNullOfOrNull { board(it, month = true) }
+    /** The first arrangement whose figures all fit; null when even the bare figures do not. */
+    fun layout(): TodayLayout? = Today.BOARD_STEPS.firstNotNullOfOrNull { board(it, month = true) }
         ?: line(WidgetText.COMPACT)
         ?: Today.BOARD_STEPS.firstNotNullOfOrNull { board(it, month = false) }
         ?: line(WidgetText.STRIP)
@@ -158,16 +159,39 @@ private class TodayFit(
         return TodayLayout.Line(figure, labels.copy(stamp = stamp))
     }
 
-    private fun bare(): TodayLayout.Bare {
+    private fun bare(): TodayLayout.Bare? {
         val figure = listOf(WidgetText.STRIP, WidgetText.CAPTION).firstOrNull {
             fit.line(it) + caption <= height && cells(it, labels = null, month = false, staleMark = true) != null
         } ?: WidgetText.CAPTION
-        val cells = cells(figure, labels = null, month = false, staleMark = true)
-            ?: (width - Today.CELL_GAP).let { Cells(it / 2, it / 2) }
+        val cells = cells(figure, labels = null, month = false, staleMark = true) ?: return null
+        return TodayLayout.Bare(figure, cells, bareLine())
+    }
+
+    /** The bare figures in halves, cut with an ellipsis: only once the short cost does not fit either. */
+    fun squeezed(): TodayLayout.Bare {
+        val half = (width - Today.CELL_GAP) / 2
+        return TodayLayout.Bare(WidgetText.CAPTION, Cells(half, half), bareLine())
+    }
+
+    private fun bareLine(): String {
         val texts = listOfNotNull(freshness.stamp, freshness.short)
             .map { context.getString(R.string.widget_today_stamp, it) } + context.getString(R.string.widget_today_title)
-        return TodayLayout.Bare(figure, cells, fit.pick(width, WidgetText.CAPTION, *texts.toTypedArray()))
+        return fit.pick(width, WidgetText.CAPTION, *texts.toTypedArray())
     }
+}
+
+/** Full figures wherever any arrangement fits them; the short cost only where none does (`NT$5.8K`). */
+private fun fitted(
+    view: TodayView.Usage,
+    size: DpSize,
+    fit: TextFit,
+    context: Context,
+    refresh: Boolean,
+): Pair<TodayView.Usage, TodayLayout> {
+    TodayFit(view, size, fit, context, refresh).layout()?.let { return view to it }
+    val short = view.copy(today = view.today.shortened(), month = view.month.shortened())
+    val shortFit = TodayFit(short, size, fit, context, refresh)
+    return short to (shortFit.layout() ?: shortFit.squeezed())
 }
 
 /** The app's today strip at widget scale on paper; this month's figures join it where there is height. */
@@ -181,7 +205,7 @@ internal fun TodayContent(view: TodayView, onTap: Action, refresh: RefreshContro
         }
 
         is TodayView.Usage -> {
-            val layout = TodayFit(view, size, TextFit(context), context, refresh != null).layout()
+            val (shown, layout) = fitted(view, size, TextFit(context), context, refresh != null)
             val month = layout is TodayLayout.Board && layout.month
             val description = listOfNotNull(
                 view.todaySpoken,
@@ -194,9 +218,9 @@ internal fun TodayContent(view: TodayView, onTap: Action, refresh: RefreshContro
                     contentAlignment = if (month) Alignment.TopStart else Alignment.CenterStart,
                 ) {
                     when (layout) {
-                        is TodayLayout.Board -> Board(view, layout, context)
-                        is TodayLayout.Line -> Line(view, layout)
-                        is TodayLayout.Bare -> Bare(view, layout)
+                        is TodayLayout.Board -> Board(shown, layout, context)
+                        is TodayLayout.Line -> Line(shown, layout)
+                        is TodayLayout.Bare -> Bare(shown, layout)
                     }
                 }
                 if (refresh != null && layout is TodayLayout.Board && layout.refresh) {

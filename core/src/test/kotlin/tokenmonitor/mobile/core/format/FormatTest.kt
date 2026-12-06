@@ -30,6 +30,35 @@ class FormatTest {
     }
 
     @Test
+    fun `short amounts keep two significant digits and move up a unit when rounding reaches it`() {
+        assertEquals(
+            listOf("0", "0.42", "0", "5.7", "12", "130", "1K", "5.8K", "10K", "123K", "1M", "1.4M", "2.1B", "-5.8K"),
+            listOf(
+                0.0, 0.42, 0.004, 5.67, 12.34, 129.78, 999.99, 5_759.2, 9_960.0, 123_456.0, 999_999.0,
+                1_380_000.0, 2_100_000_000.0, -5_759.2,
+            ).map { Compact.shortAmount(it, fractionDigits = 2) },
+        )
+    }
+
+    @Test
+    fun `short amounts in chinese units add 千 below 萬`() {
+        assertEquals(
+            listOf("130", "5.8千", "1萬", "1.2萬", "10萬", "1235萬", "1億"),
+            listOf(129.78, 5_759.2, 9_999.0, 12_345.0, 99_960.0, 12_345_678.0, 99_999_999.0)
+                .map { Compact.shortAmount(it, fractionDigits = 2, units = TokenUnits.Chinese) },
+        )
+    }
+
+    @Test
+    fun `short currency amounts use the currency's symbol, rate and decimals`() {
+        assertEquals("NT$5.8K", DisplayCurrency.TWD.formatShort(182.83))
+        assertEquals("NT$5.8千", DisplayCurrency.TWD.formatShort(182.83, units = TokenUnits.Chinese))
+        assertEquals("JP¥651", DisplayCurrency.JPY.formatShort(4.12))
+        assertEquals("$4.1", DisplayCurrency.USD.formatShort(4.12))
+        assertEquals("NT$6.5K", DisplayCurrency.TWD.formatShort(200.0, override = 32.5))
+    }
+
+    @Test
     fun `currencies use upstream symbols, rates and fraction digits`() {
         assertEquals("$4.12", DisplayCurrency.USD.format(4.12))
         assertEquals("NT$129.78", DisplayCurrency.TWD.format(4.12))

@@ -35,6 +35,10 @@ enum class DisplayCurrency(val symbol: String, val builtInRate: Double, val frac
         return symbol + amount.toPlainString()
     }
 
+    /** [format] for a figure with no room for it: `NT$5.8K`, or `NT$5.8千` in [TokenUnits.Chinese]. */
+    fun formatShort(usd: Double, override: Double? = null, units: TokenUnits = TokenUnits.Western): String =
+        symbol + Compact.shortAmount(usd * rate(override), fractionDigits, units)
+
     companion object {
         fun fromCode(code: String?): DisplayCurrency =
             entries.firstOrNull { it.name == code?.trim()?.uppercase() } ?: USD
