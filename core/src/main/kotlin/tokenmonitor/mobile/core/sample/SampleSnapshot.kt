@@ -12,9 +12,10 @@ import java.time.Duration
 import java.time.Instant
 
 /**
- * Synthetic data for sample mode and screenshots (AGENTS.md § 7): `device-a` style names, a zeroed account
- * hash, and times relative to [now] so countdowns and staleness look live. One window is critical and one
- * device is stale, the two states the screens must handle best.
+ * Synthetic data for sample mode and screenshots (AGENTS.md § 7): `device-a` style names, zeroed account
+ * hashes, `user@example.com` style addresses, and times relative to [now] so countdowns and staleness look
+ * live. One window is critical, one device is stale and one provider has two accounts, the states the screens
+ * must handle best.
  */
 @Suppress("MagicNumber")
 object SampleSnapshot {
@@ -30,15 +31,19 @@ object SampleSnapshot {
             updatedAt = now.minusSeconds(40),
             providers = listOf(
                 provider(
-                    "claude",
-                    "Max",
+                    Account("claude", "Max", "user@example.com", 0),
                     now,
                     window("session", 82.0, now.plus(Duration.ofMinutes(104)), 300),
                     window("weekly", 41.0, now.plus(Duration.ofHours(77)), 10_080),
                 ),
                 provider(
-                    "codex",
-                    "Plus",
+                    Account("claude", "Pro", "work@example.com", 1),
+                    now,
+                    window("session", 55.0, now.plus(Duration.ofMinutes(151)), 300),
+                    window("weekly", 70.0, now.plus(Duration.ofHours(118)), 10_080),
+                ),
+                provider(
+                    Account("codex", "Plus", "user@example.com", 2),
                     now,
                     window("session", 34.0, now.plus(Duration.ofMinutes(212)), 300),
                     window("weekly", 12.0, now.plus(Duration.ofHours(131)), 10_080),
@@ -57,14 +62,18 @@ object SampleSnapshot {
     private fun period(tokens: Long, cost: Double) =
         PeriodSummary(tokens, cost, tokens / 20, tokens * 3 / 4, tokens / 50, null, null, null, null)
 
-    private fun provider(id: String, plan: String, now: Instant, vararg windows: LimitWindow) = ProviderLimit(
-        provider = id,
-        accountKey = Identity("sha256:" + "0".repeat(64)),
-        planLabel = plan,
+    /** [index] makes each synthetic account key distinct, as real hubs' hashed keys are. */
+    private class Account(val provider: String, val plan: String, val email: String, val index: Int)
+
+    private fun provider(account: Account, now: Instant, vararg windows: LimitWindow) = ProviderLimit(
+        provider = account.provider,
+        accountKey = Identity("sha256:" + "0".repeat(63) + account.index),
+        planLabel = account.plan,
         status = ProviderLimit.STATUS_OK,
         stale = false,
         updatedAt = now.minusSeconds(40),
         windows = windows.toList(),
+        accountEmail = Identity(account.email),
     )
 
     private fun window(kind: String, used: Double, resetsAt: Instant, minutes: Long) = LimitWindow(

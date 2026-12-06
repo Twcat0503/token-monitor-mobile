@@ -38,10 +38,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import tokenmonitor.mobile.R
+import tokenmonitor.mobile.core.model.ProviderLimit
+import tokenmonitor.mobile.core.summary.AccountLabels
 import tokenmonitor.mobile.core.summary.QuotaRow
 import tokenmonitor.mobile.core.surface.SurfaceReading
 import tokenmonitor.mobile.core.surface.WindowKey
@@ -53,16 +56,21 @@ import tokenmonitor.mobile.ui.common.clockText
 import tokenmonitor.mobile.ui.common.percentText
 import tokenmonitor.mobile.ui.common.providerName
 import tokenmonitor.mobile.ui.common.windowName
+import tokenmonitor.mobile.ui.common.withAccountTag
 import tokenmonitor.mobile.ui.theme.Station
 import tokenmonitor.mobile.ui.theme.TokenMonitorTheme
 import java.time.Instant
 
-/** [loaded]: a snapshot was read, so an empty [windows] means the hub reports none rather than no data yet. */
+/**
+ * [loaded]: a snapshot was read, so an empty [windows] means the hub reports none rather than no data yet.
+ * [providers]: every account the hub reports, to tell several accounts of one provider apart.
+ */
 private data class Choices(
     val windows: List<Pair<WindowKey, QuotaRow>>,
     val loaded: Boolean,
     val current: WindowKey?,
     val now: Instant,
+    val providers: List<ProviderLimit>,
 )
 
 /**
@@ -90,8 +98,10 @@ class SingleWindowConfigActivity : ComponentActivity() {
     private suspend fun load(appWidgetId: Int): Choices {
         val now = Instant.now()
         val data = WidgetSource(this).load(now)
-        val windows = (data as? WidgetData.Loaded)?.let { SurfaceReading.choices(it.snapshot, now) }.orEmpty()
-        return Choices(windows, data is WidgetData.Loaded, SingleWindowWidget.choice(this, appWidgetId), now)
+        val snapshot = (data as? WidgetData.Loaded)?.snapshot
+        val windows = snapshot?.let { SurfaceReading.choices(it, now) }.orEmpty()
+        val current = SingleWindowWidget.choice(this, appWidgetId)
+        return Choices(windows, snapshot != null, current, now, snapshot?.limits?.providers.orEmpty())
     }
 
     private fun pick(appWidgetId: Int, key: WindowKey?) {
@@ -126,7 +136,7 @@ private fun ConfigScreen(choices: Choices?, onPick: (WindowKey?) -> Unit, onClos
         LazyColumn(Modifier.selectableGroup(), contentPadding = padding) {
             item(key = "tightest") {
                 Option(
-                    title = stringResource(R.string.widget_config_tightest),
+                    title = AnnotatedString(stringResource(R.string.widget_config_tightest)),
                     caption = stringResource(R.string.widget_config_tightest_body),
                     selected = choices.current == null,
                     onClick = { onPick(null) },
@@ -134,9 +144,16 @@ private fun ConfigScreen(choices: Choices?, onPick: (WindowKey?) -> Unit, onClos
             }
             items(choices.windows, key = { it.first.encode() }) { (key, row) ->
                 val resetsAt = row.window.resetsAt
+                val name = stringResource(
+                    R.string.provider_window,
+                    providerName(row.provider.provider),
+                    windowName(row.window),
+                )
+                val account = AccountLabels.full(row.provider)
+                    .takeIf { AccountLabels.hasOtherAccounts(row.provider, choices.providers) }
                 Hairline(Modifier.padding(horizontal = PageMargin))
                 Option(
-                    title = "${providerName(row.provider.provider)} · ${windowName(row.window)}",
+                    title = withAccountTag(name, account, MaterialTheme.colorScheme.onSurfaceVariant),
                     caption = if (resetsAt != null) {
                         stringResource(R.string.overview_resets_at, clockText(resetsAt, choices.now))
                     } else {
@@ -164,7 +181,7 @@ private fun ConfigScreen(choices: Choices?, onPick: (WindowKey?) -> Unit, onClos
 
 @Composable
 private fun Option(
-    title: String,
+    title: AnnotatedString,
     caption: String,
     selected: Boolean,
     onClick: () -> Unit,

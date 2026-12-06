@@ -63,3 +63,13 @@ Each entry describes the change from a user's or contributor's point of view. Ad
 - Optional background refresh in Settings → Widgets, off by default: every 15 or 30 minutes or every hour, optionally only on unmetered networks. It skips the fetch while no widget is placed, and uses no foreground service.
 - Every fetch is now saved through one writer (`HubRefresher`), as ADR-0008 describes.
 - Widget text sizing estimates per kind of character and the taller line spacing of Chinese text, so Traditional Chinese and larger font sizes switch to shorter forms instead of being cut. "Quota window" gains a one-row arrangement with its identity line where a cell is a little taller than one row.
+- Plan and account labels, so several accounts or subscriptions of one provider no longer look alike:
+  - The Limits screen shows each provider's plan and account after its name in small grey text, such as "Max · `user@example.com`". The plan comes from the hub's `planLabel`, or from `accountLabel` when `planLabel` is empty (as upstream readers do); the account is the email, else the account name.
+  - On Overview, a row or the board whose provider reports more than one account adds the plan in grey after its name, or the account when the plans match.
+  - Widgets add the plan to the window's name; they never show an email or account name. The window picker lists the plan and account next to windows of providers with several accounts, and each widget keeps following the account it was set to (it remembers a one-way digest of the hub's account key, not the key). Widgets set up before this change follow the first matching account, as before.
+  - Sample data gains a second Claude account (`work@example.com`) to show this.
+- Quota windows take the hub's own label when it names them, such as "Gemini 5-hour" and "Claude/GPT 5-hour", instead of showing both as "Session"; labels that only repeat the kind ("Session", "5-hour", "Weekly") are still shown translated.
+
+### Fixed
+
+- The Overview board no longer ends its identity line with a stray " · " when the hub sends an empty plan label.

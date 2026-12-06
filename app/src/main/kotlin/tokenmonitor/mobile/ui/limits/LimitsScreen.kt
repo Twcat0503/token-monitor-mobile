@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import tokenmonitor.mobile.R
 import tokenmonitor.mobile.core.model.ProviderLimit
 import tokenmonitor.mobile.core.model.StatsSnapshot
+import tokenmonitor.mobile.core.summary.AccountLabels
 import tokenmonitor.mobile.core.summary.QuotaRow
 import tokenmonitor.mobile.core.summary.QuotaSummary
 import tokenmonitor.mobile.data.DisplaySettings
@@ -107,12 +108,14 @@ private fun ProviderHeader(provider: ProviderLimit) {
                     .alignByBaseline()
                     .semantics { heading() },
             )
-            provider.planLabel?.let {
+            AccountLabels.full(provider)?.let {
                 Text(
                     it,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.alignByBaseline(),
+                    modifier = Modifier
+                        .weight(1f, fill = false)
+                        .alignByBaseline(),
                 )
             }
         }

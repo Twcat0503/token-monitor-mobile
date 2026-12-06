@@ -1,5 +1,6 @@
 package tokenmonitor.mobile.core.surface
 
+import tokenmonitor.mobile.core.model.Identity
 import tokenmonitor.mobile.core.model.LimitWindow
 import tokenmonitor.mobile.core.model.Limits
 import tokenmonitor.mobile.core.model.PeriodSummary
@@ -138,6 +139,34 @@ class SurfaceReadingTest {
         assertNull(WindowKey.decode(null))
         assertNull(WindowKey.decode("garbage"))
         assertNull(WindowKey.decode("\u001Fsession\u001F"))
+    }
+
+    @Test
+    fun `a widget follows the account it picked when a provider reports several`() {
+        val max = ProviderLimit("claude", Identity("sha256:a"), "Max", "ok", false, now, listOf(session))
+        val pro = ProviderLimit(
+            "claude",
+            Identity("sha256:b"),
+            "Pro",
+            "ok",
+            false,
+            now,
+            listOf(weekly.copy(kind = "session")),
+        )
+        val twoAccounts = snapshot().copy(limits = Limits(now, listOf(max, pro)))
+
+        val choices = SurfaceReading.choices(twoAccounts, now)
+        assertEquals(2, choices.size)
+        val proKey = choices.single { it.second.provider === pro }.first
+        assertEquals(proKey, WindowKey.decode(proKey.encode()))
+
+        val reading = assertIs<WindowReading.Shown>(SurfaceReading.window(twoAccounts, proKey, now))
+        assertEquals("Pro", reading.row.provider.planLabel)
+        val legacy = assertNotNull(WindowKey.decode("claude\u001Fsession\u001F"))
+        assertNull(legacy.account)
+        assertIs<WindowReading.Shown>(SurfaceReading.window(twoAccounts, legacy, now))
+        val gone = proKey.copy(account = "0".repeat(16))
+        assertEquals(WindowReading.ChosenGone, SurfaceReading.window(twoAccounts, gone, now))
     }
 
     private fun snapshot(vararg windows: LimitWindow) = StatsSnapshot(

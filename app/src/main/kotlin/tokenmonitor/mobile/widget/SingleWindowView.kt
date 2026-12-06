@@ -2,6 +2,7 @@ package tokenmonitor.mobile.widget
 
 import android.content.Context
 import tokenmonitor.mobile.R
+import tokenmonitor.mobile.core.summary.AccountLabels
 import tokenmonitor.mobile.core.surface.SurfaceReading
 import tokenmonitor.mobile.core.surface.WindowKey
 import tokenmonitor.mobile.core.surface.WindowReading
@@ -130,7 +131,7 @@ internal object SingleWindowViews {
         }
         return SingleWindowView.Window(
             identity = "$provider · $window",
-            plan = row.provider.planLabel?.trim()?.takeIf { it.isNotEmpty() },
+            plan = AccountLabels.plan(row.provider),
             figure = remaining?.let(::percentText) ?: UNKNOWN,
             leftLabel = context.getString(R.string.overview_left).takeIf { remaining != null },
             remaining = remaining,
