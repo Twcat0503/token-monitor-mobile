@@ -259,7 +259,7 @@ Overview reads top to bottom in priority order: the navy board (tightest window 
 
 A departure row is three columns with 16dp gaps: a time column (reset time over countdown), a flexible middle (window name, optional detail line, meter, 6dp apart) and a right-aligned figure column of at least 56dp. Rows pad 14dp vertically. Section headings sit 28dp below the previous block and 8dp above their rows.
 
-Figure columns are sized in inline figures, not fixed dp: the column width is the inline figure's font size converted to dp times a figure count (5.6 for the time column, 4.3 for token totals). Android 14 and later scale large text nonlinearly, so a fixed dp width would lag behind its text at large font scales.
+Figure columns are sized in inline figures, not fixed dp: the column width is the inline figure's font size converted to dp times a figure count (4.3 for token totals). The time column is measured instead: as wide as the longest reset time and countdown in the user's language ("12:59 PM", "28 d 23 h", "23 小時 59 分"), and never narrower than 5.6 figures, because Chinese countdowns are wider than the figure count that fits English. Android 14 and later scale large text nonlinearly, so a fixed dp width would lag behind its text at large font scales.
 
 Tappable rows are at least 48dp tall (signal lines) or 56dp (settings and switch rows). The layout is edge-to-edge; the navy bar extends under the status bar.
 

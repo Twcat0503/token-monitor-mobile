@@ -77,4 +77,5 @@ Each entry describes the change from a user's or contributor's point of view. Ad
 
 ### Fixed
 
+- The reset time column on Overview and Limits is measured for the current language and font size, so Chinese countdowns such as "18 小時 29 分" or "25 天 15 小時" no longer wrap onto a second line.
 - The Overview board no longer ends its identity line with a stray " · " when the hub sends an empty plan label.
