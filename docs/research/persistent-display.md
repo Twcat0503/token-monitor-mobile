@@ -20,7 +20,7 @@ Every claim carries one of these labels. Upgrade a label only with new evidence,
 | **secondary** | News, forums, third-party vendor docs (for example cloud-push providers) |
 | **unknown** | Could not be confirmed; listed under open questions |
 
-Device-verified results so far: widgets on ColorOS (section 3). The verification backlog for the Find X8 is at the end.
+Device-verified results so far: widgets on ColorOS (section 3) and Live Updates in Fluid Cloud (section 5.1). The verification backlog for the Find X8 is at the end.
 
 ## Summary for a sideloaded app
 
@@ -28,7 +28,7 @@ Device-verified results so far: widgets on ColorOS (section 3). The verification
 | --- | --- | --- | --- |
 | Standard ongoing notification | Yes | `POST_NOTIFICATIONS` (API 33+); user can dismiss it on API 34+ | Universal fallback |
 | Android Live Update (promoted ongoing) | Yes | API 36+ (full support from 36.1); `POST_PROMOTED_NOTIFICATIONS`; eligibility rules; per-app user toggle | Primary surface during live mode |
-| OPPO / OnePlus Fluid Cloud, Live Alerts | Yes on ColorOS / OxygenOS 16+, through standard Live Updates | Per-app toggle that is off by default for sideloaded apps | Same code as Live Updates + guidance screen |
+| OPPO / OnePlus Fluid Cloud, Live Alerts | Yes on ColorOS / OxygenOS 16+, through standard Live Updates (device-verified on ColorOS 17, 2026-12-06) | Per-app toggle 「流體雲顯示即時活動」, off by default for sideloaded apps | Same code as Live Updates + guidance screen |
 | OPPO private Fluid Cloud / Seedling / Breeno cards | No | Partner status, OPPO push, store listing | Not implemented |
 | Samsung Now Bar / Live Notifications | Probably, through standard Live Updates (One UI 8+); MetricStyle reported to appear automatically on One UI 9 | Possibly a developer option on One UI 8 betas | Same code; guidance if not promoted |
 | Xiaomi focus notification / Super Island (private) | No | Developer verification, published app, scene review, OAID allowlist | Not implemented; rely on standard Live Updates if HyperOS maps them (unconfirmed) |
@@ -165,6 +165,7 @@ Observed on the primary test device, 2026-12-06, **device-verified** on OPPO Fin
 | Generated previews | The widget center measures a generated preview by its content: in the all-windows preview, rows that fill the width collapsed to nothing and the preview was 24 dp wide; the other previews shrank to their content |
 | Glance child limit | Not specific to ColorOS: a Glance `Column` with more than 10 children is truncated (logcat `Truncated Column container from 12 to 10 elements`), which dropped the all-windows footer once five rows fitted |
 | After an app update | After `adb install -r`, one 2×1 widget was found in a free cell on another page; the others kept their place. The cause was not isolated |
+| Quick Settings tile | ColorOS's control center editor (「編輯控制中心」 → 「新增快速開關」) lists third-party tiles under the app's name ("TMM probe-Token Monitor Mobile"). An added tile is a round icon with its label underneath; `Tile.subtitle` is not shown. `onStartListening` ran when the panel opened. The editor's remove badge reads 「刪除 null」 for the third-party tile |
 
 - Tiles: active mode via `META_DATA_ACTIVE_TILE` + `requestListeningState()`, one update per listening window; `setSubtitle`, `setStateDescription`, `TOGGLEABLE_TILE`; Google discourages purely informational tiles; `requestAddTileService()` from API 33 ([official-doc](https://developer.android.com/develop/ui/views/quicksettings-tiles)). Third-party tiles must be addable per the CDD.
 
@@ -195,6 +196,14 @@ Android 17 was released on 2026-06-16 ([official-doc](https://android-developers
 - ColorOS 16 adopted Android 16 Live Updates in a "dual-compatibility" approach agreed with Google (secondary: [163.com / IT Home](https://www.163.com/dy/article/KC3IMBH30511B8LM.html), 2025-10-17). OxygenOS 16 shows Live Updates from any third-party app in Live Alerts once the user enables "Show Live Updates on Live Alerts" for that app (secondary: [Android Authority](https://www.androidauthority.com/oxygenos-16-features-3607625/), 2025-10-16).
 - community-device: OPPO PLG110, ColorOS 16.0.7.204, SDK 36, sideloaded debug-signed APK. Only after enabling *Settings → Notifications & status bar → [app] → show live activities in Fluid Cloud* did `dumpsys notification` show `PROMOTED_ONGOING`. Implementation: `android.requestPromotedOngoing=true`, `android.shortCriticalText`, DEFAULT-importance channel, no RemoteViews; "no vendor scene ID required" ([issue](https://github.com/liguobao/ds-harness-remote/issues/597), [PR](https://github.com/liguobao/ds-harness-remote/pull/598), 2026-11-25).
 - community-device: OnePlus 13T on ColorOS 17 — with the toggle off, `hasPromotableCharacteristics()` was `true` but `canPostPromotedNotifications()` was `false`; opening `ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS` with `EXTRA_APP_PACKAGE` and enabling the toggle made the capsule appear ([notes](https://github.com/wangzan101/Mika/blob/main/docs/experience/patterns/promoted-task-notifications.md); the note is internally inconsistent about the OS version).
+- **device-verified** 2026-12-06 on the primary test device (OPPO Find X8, ColorOS 17.0.1, `CPH2651_17.0.1.200(EX01)`, API 37, `zh-TW`), with a sideloaded debug build. The debug-only `SurfaceProbeReceiver` posted a synthetic notification: ongoing, content title, `NotificationCompat.ProgressStyle` (androidx.core 1.19.1), `setRequestPromotedOngoing(true)`, `setShortCriticalText("58%")`, a `DEFAULT`-importance channel, no custom views, `setTimeoutAfter` 30 min.
+  - A freshly installed app has notifications off. Its page (Settings → notifications → app, `com.oplus.notificationmanager/.AppNotificationSettingsActivity`) shows only 「允許通知」 until they are allowed; then 「流體雲顯示即時活動」 appears second, captioned 「即時活動會以流體雲顯示，不受通知設定的影響」, **off by default**. It is the uid app-op `POST_PROMOTED_NOTIFICATIONS` (`ignore` by default, `allow` when on). `adb shell pm grant` of `POST_NOTIFICATIONS` is refused on this build.
+  - `ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS` with `EXTRA_APP_PACKAGE` opens that same app page, with the toggle second.
+  - Toggle off: `hasPromotableCharacteristics()` `true`, `canPostPromotedNotifications()` `false`, no `PROMOTED_ONGOING` flag and no capsule.
+  - Toggle on: the reposted notification carried `FLAG_PROMOTED_ONGOING` and showed as a Fluid Cloud capsule in the status bar: the small icon on the left and the short critical text on the right, in place of another app's capsule. The notification shade pinned it at the top as a large card with the title, text, icon and the progress bar. The capsule did not time out: it was back 11 min after posting, once the app left the foreground. While the app itself was in the foreground, no capsule was shown.
+  - Lock screen: the same card under the clock (title, text, icon, progress bar), with the default lock-screen notification setting. Always-on display (the user's AOD style): clock and battery only, no Live Update.
+  - `MetricStyle` (API 37, `NotificationCompat.MetricStyle`): also promoted. The capsule showed the short critical text, which takes precedence over the critical metric. The shade card laid the three metrics out side by side, **label large and value small underneath**, with the unit appended to the label in brackets ("Session (%" cut at the column edge). A `TimeDifference.forTimer` value ran as a countdown, "02:29:47". Keep metric labels very short and units out of them.
+  - Plain ongoing notification without a promotion request: no capsule and no status-bar icon (the status bar showed no notification icons for any app). It sat collapsed at the top of the shade (app icon, title, text, no progress bar in the collapsed card).
 
 **OPPO private channels — not usable.** OPPO's own Fluid Cloud integration (intent sharing via a `IntelligentIntent` content provider, Breeno suggestion card templates, Seedling cards) requires partner status, OPPO push credentials obtained after "confirming the requirement with OPPO", and fixed scenes (taxi, delivery, pickup, match, navigation, task); OS 15 capsules show for about 5 minutes (secondary: [Alibaba Cloud EMAS](https://help.aliyun.com/zh/document_detail/2997310.html); OPPO's own pages at open.oppomobile.com render client-side and could not be read). OPPO push notifications require a store listing (secondary: [Tencent Cloud](https://cloud.tencent.com/document/product/269/132303)). On ColorOS 15 only partner services (for example Amap, Meituan) used Fluid Cloud (secondary: [IT Home](https://www.ithome.com/0/815/879.htm), 2024-12-06).
 
@@ -250,14 +259,14 @@ From 2026-09-30, installs through participating stores in Brazil, Indonesia, Sin
 
 ## 7. Open questions and Find X8 verification backlog
 
-Record the device build (Settings → About) with every result, then update the labels above.
+Record the device build (Settings → About) with every result, then update the labels above. Debug builds carry a probe for the notification checks: `adb shell am broadcast -a tokenmonitor.mobile.debug.PROBE -n <package>/tokenmonitor.mobile.debug.SurfaceProbeReceiver --es cmd <command>`, with `live` (`ProgressStyle` Live Update), `metric` (`MetricStyle`), `ongoing` (no promotion request), `cancel` or `status`. It logs the outcome under `TMM/Surface`, and every notification it posts times out after 30 minutes. A Quick Settings tile named "TMM probe" comes with it.
 
 1. ~~Find X8 build on hand: ColorOS 16 (API 36 or 36.1?) or ColorOS 17 (API 37)?~~ Answered 2026-12-05: ColorOS 17.0.1, build `CPH2651_17.0.1.200(EX01)`, Android 17 (API 37.0), security patch 2026-11-01, so `MetricStyle` is in reach. The placeholder debug build installs and runs over USB; no surface has been tested yet.
-2. Exact name, path and default of the per-app Fluid Cloud toggle on the Find X8 international build; does `ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS` open it?
+2. ~~Exact name, path and default of the per-app Fluid Cloud toggle on the Find X8 international build; does `ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS` open it?~~ Answered 2026-12-06 (section 5.1): 「流體雲顯示即時活動」 on the app's notification page, off by default, shown once notifications are allowed; the action opens that page.
 3. Does a `specialUse` FGS notification itself get promoted, or must the Live Update be a separate notification?
-4. Fluid Cloud capsule behaviour: time limits, collapse after a few seconds, truncation of `setShortCriticalText`, `IMPORTANCE_LOW` channel eligibility.
-5. Does ColorOS 17 render `MetricStyle` and semantic colors in the capsule, lock-screen Live Space and AOD?
+4. Fluid Cloud capsule behaviour: time limits, collapse after a few seconds, truncation of `setShortCriticalText`, `IMPORTANCE_LOW` channel eligibility. Partly answered 2026-12-06 (section 5.1): no time limit seen within 11 min, hidden while the app is in the foreground, a 3-character short text shown in full. Truncation of longer texts and `IMPORTANCE_LOW` channels are still open.
+5. Does ColorOS 17 render `MetricStyle` and semantic colors in the capsule, lock-screen Live Space and AOD? Partly answered 2026-12-06 (section 5.1): `MetricStyle` renders in the shade (labels large, values small); the lock screen shows promoted notifications; the AOD did not. Semantic colors and `MetricStyle` on the lock screen are still open.
 6. Can a Quick Settings tile click start the live-mode FGS directly, or is `startActivityAndCollapse` needed?
 7. Does `ACCESS_LOCAL_NETWORK` apply to VPN / CGNAT hub addresses?
 8. How long does live mode survive with default battery settings versus "allow background activity"?
-9. Do third-party tiles and widgets work in ColorOS's editor and card stacks as expected? Partly answered 2026-12-06 (section 3): the widget center places all four widgets. Tiles and card stacks are still open.
+9. Do third-party tiles and widgets work in ColorOS's editor and card stacks as expected? Partly answered 2026-12-06 (section 3): the tile editor offers third-party tiles (no subtitle shown) and the widget center places all four widgets. Card stacks are still open.
