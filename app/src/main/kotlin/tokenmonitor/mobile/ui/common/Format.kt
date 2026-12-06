@@ -12,6 +12,7 @@ import tokenmonitor.mobile.R
 import tokenmonitor.mobile.core.format.Compact
 import tokenmonitor.mobile.core.format.DisplayCurrency
 import tokenmonitor.mobile.core.model.LimitWindow
+import tokenmonitor.mobile.core.summary.WindowLabels
 import tokenmonitor.mobile.data.DisplaySettings
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -54,16 +55,15 @@ fun providerName(resources: Resources, id: String?): String =
 @Composable
 fun windowName(window: LimitWindow): String = windowName(LocalResources.current, window)
 
-fun windowName(resources: Resources, window: LimitWindow): String {
-    val label = window.label?.trim()?.takeIf { it.isNotEmpty() }
-    return when (window.kind) {
+/** The hub's own label when it names the window ("Gemini 5-hour"), otherwise the kind in the user's language. */
+fun windowName(resources: Resources, window: LimitWindow): String = WindowLabels.explicit(window)
+    ?: when (window.kind) {
         "session" -> resources.getString(R.string.window_session)
         "daily" -> resources.getString(R.string.window_daily)
         "weekly" -> resources.getString(R.string.window_weekly)
-        "billing" -> label ?: resources.getString(R.string.window_billing)
-        else -> label ?: resources.getString(R.string.window_other)
+        "billing" -> resources.getString(R.string.window_billing)
+        else -> resources.getString(R.string.window_other)
     }
-}
 
 @Composable
 fun rateText(currency: DisplayCurrency, rate: Double): String =

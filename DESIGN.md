@@ -249,7 +249,7 @@ A white-and-ink page with a single navy field and two signal colors that each me
 
 **The Geist-Names-and-Counts Rule.** Display, headline and title styles and every figure are Geist; body and label styles stay on the platform sans with letter spacing 0. The platform sans is never the display voice.
 
-**The No-Eyebrow Rule.** Nothing is set small, uppercase and tracked above a heading. The line above the hero figure is a title-weight identity line in sentence case that carries data (provider, window, plan), not a decorative kicker.
+**The No-Eyebrow Rule.** Nothing is set small, uppercase and tracked above a heading. The line above the hero figure is a title-weight identity line in sentence case that carries data (provider and window, plus the account tag when needed), not a decorative kicker.
 
 ## Layout
 
@@ -303,7 +303,7 @@ Square. Controls (buttons, text fields, dialogs and menus through Material's sma
 - **Internal Padding:** 14dp vertical, 16dp horizontal.
 
 ### The Board (signature)
-The navy band under the top app bar on Overview, owned by the tightest window: an identity line (provider, window and plan joined by " · ", title-md, white), the hero figure with a muted "left" beside it on a shared baseline, a 10dp meter (white fill on shell-track, hand-red time tick), then "Resets" over the return time on the row step with the countdown right-aligned, and the critical line when the window is at 20% or less. TalkBack reads the board as one sentence. With no limits it shows a headline and a muted explanation instead.
+The navy band under the top app bar on Overview, owned by the tightest window: an identity line (provider and window joined by " · ", title-md, white, followed by the account tag in on-shell-muted when the provider reports several accounts), the hero figure with a muted "left" beside it on a shared baseline, a 10dp meter (white fill on shell-track, hand-red time tick), then "Resets" over the return time on the row step with the countdown right-aligned, and the critical line when the window is at 20% or less. TalkBack reads the board as one sentence. With no limits it shows a headline and a muted explanation instead.
 
 ### The Departure Row (signature)
 One quota window per row: reset time over countdown, then the window name with its meter, then what is left. A critical row turns its figure, meter fill and hand critical-red and adds an 8dp red square before the figure; a healthy row has an ink fill and an outline-grey hand. TalkBack reads the whole row as one description, including the critical state.
@@ -313,6 +313,10 @@ A flat bar where the fill is the share of quota left and the hand is a 2dp tick 
 
 ### Signal Line
 An 8dp square marker and one line of body-md text in the signal color, at least 48dp tall; tappable when it leads somewhere (the stale-device line opens Devices). Used for stale devices, a failed refresh and the hub's stale state.
+
+### Account Tag
+
+The note that tells several accounts of one provider apart: the account's plan, or its email (else account name) when the plans match, in body-md muted ink after the name it belongs to, separated by an en space and wrapping with it. Overview rows and the board carry it only when the provider reports more than one account; the Limits provider heading always carries the full note, plan and account joined by " · ", in body-md muted ink on the heading's baseline. Persistent surfaces carry the plan only, never an email or account name.
 
 ### Unknown value
 An absent value renders as an em dash ("—") on its normal style, and TalkBack reads it as "Unknown". Absent is never shown as zero.

@@ -30,6 +30,10 @@ data class PeriodSummary(
 
 data class Limits(val updatedAt: Instant?, val providers: List<ProviderLimit>?)
 
+/**
+ * One provider account's limits. [accountLabel], [accountName] and [accountEmail] are identity-bearing
+ * (docs/research/hub-api.md): screens may show them, persistent surfaces and logs never do.
+ */
 data class ProviderLimit(
     val provider: String?,
     val accountKey: Identity?,
@@ -38,6 +42,9 @@ data class ProviderLimit(
     val stale: Boolean?,
     val updatedAt: Instant?,
     val windows: List<LimitWindow>?,
+    val accountLabel: Identity? = null,
+    val accountName: Identity? = null,
+    val accountEmail: Identity? = null,
 ) {
     val isNotConfigured: Boolean get() = status == STATUS_NOT_CONFIGURED
 

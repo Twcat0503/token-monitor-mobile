@@ -13,6 +13,7 @@ import androidx.glance.appwidget.provideContent
 import kotlinx.coroutines.flow.first
 import tokenmonitor.mobile.R
 import tokenmonitor.mobile.core.sample.SampleSnapshot
+import tokenmonitor.mobile.core.summary.AccountLabels
 import tokenmonitor.mobile.core.summary.QuotaRow
 import tokenmonitor.mobile.core.summary.QuotaSummary
 import tokenmonitor.mobile.data.DisplaySettings
@@ -64,8 +65,12 @@ internal object AllWindowsViews {
             if (rows.isEmpty()) {
                 AllWindowsView.Message(WidgetMessages.noLimits(context))
             } else {
+                val providers = data.snapshot.limits?.providers.orEmpty()
                 AllWindowsView.Rows(
-                    rows.map { row(context, it, data.display, now) },
+                    rows.map {
+                        val plan = AccountLabels.distinguishing(it.provider, providers, withAccount = false)
+                        row(context, it, plan, data.display, now)
+                    },
                     Freshness.of(context, data, now, preview),
                 )
             }
@@ -74,12 +79,21 @@ internal object AllWindowsViews {
 
     /**
      * Rows keep the board's rule for a reset already behind: the refill is unknown, so the figure reads "—" and
-     * the meter shows only its track.
+     * the meter shows only its track. [plan] tells apart several accounts of one provider; a widget never shows
+     * the account name itself (privacy notes).
      */
-    private fun row(context: Context, row: QuotaRow, display: DisplaySettings, now: Instant): WindowRowView {
+    private fun row(
+        context: Context,
+        row: QuotaRow,
+        plan: String?,
+        display: DisplaySettings,
+        now: Instant,
+    ): WindowRowView {
         val resources = context.resources
         val provider = providerName(resources, row.provider.provider)
         val window = windowName(resources, row.window)
+        val name = listOfNotNull(context.getString(R.string.provider_window, provider, window), plan)
+            .joinToString(" · ")
         val resetsAt = row.window.resetsAt
         val passed = resetsAt != null && !resetsAt.isAfter(now)
         val clock = resetsAt?.let { clockText(context, it, now) }
@@ -88,7 +102,7 @@ internal object AllWindowsViews {
         val amount = amountSpoken(context, row, figure)
         val spoken = context.getString(
             R.string.widget_row_spoken,
-            "$provider $window",
+            listOfNotNull(provider, window, plan).joinToString(" "),
             amount,
             resetSpoken(context, clock, passed),
         ) +
@@ -97,7 +111,7 @@ internal object AllWindowsViews {
             time = resetsAt?.let { timeOfDayText(context, it) } ?: UNKNOWN,
             day = dayLine(context, resetsAt, passed, now),
             timeMuted = clock == null || passed,
-            name = context.getString(R.string.provider_window, provider, window),
+            name = name,
             figure = figure,
             remaining = row.remainingShare.takeUnless { passed },
             timeLeft = row.elapsedShare?.let { 1 - it }.takeUnless { passed },

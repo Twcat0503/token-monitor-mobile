@@ -68,6 +68,10 @@ class HubParserTest {
         assertEquals(2, providers.size)
         val claude = providers[0]
         assertEquals("Max", claude.planLabel)
+        assertEquals("user@example.com", claude.accountEmail?.value)
+        assertEquals("user", claude.accountName?.value)
+        assertEquals("Max", claude.accountLabel?.value)
+        assertFalse(claude.toString().contains("user@example.com"))
         assertFalse(claude.isNotConfigured)
         assertTrue(providers[1].isNotConfigured)
         assertNull(providers[1].windows)

@@ -108,6 +108,9 @@ object HubParser {
         stale = json.boolean("stale"),
         updatedAt = json.instant("updatedAt"),
         windows = json.array("windows")?.objects(::window),
+        accountLabel = json.string("accountLabel")?.let(::Identity),
+        accountName = json.string("accountName")?.let(::Identity),
+        accountEmail = json.string("accountEmail")?.let(::Identity),
     )
 
     private fun window(json: JsonObject) = LimitWindow(

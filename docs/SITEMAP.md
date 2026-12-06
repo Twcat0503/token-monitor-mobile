@@ -102,10 +102,12 @@ Pure Kotlin/JVM module with no Android imports, so it runs in plain JVM unit tes
 | `core/src/main/kotlin/tokenmonitor/mobile/core/parse/JsonReading.kt` | Per-field JSON readers: wrong type or missing key reads as `null`, never zero |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/parse/ParseResult.kt` | `Success` or `Malformed` result of parsing a body |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/sample/SampleSnapshot.kt` | Synthetic snapshot for sample mode and screenshots, with one critical window and one stale device |
+| `core/src/main/kotlin/tokenmonitor/mobile/core/summary/AccountLabels.kt` | Plan (`planLabel`, else `accountLabel`) and account (email, else name) of a provider row, the tag that tells several accounts of one provider apart, and a one-way account fingerprint for widget choices |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/summary/QuotaSummary.kt` | Quota rows sorted by reset, remaining and elapsed shares, tightest window, device freshness counts |
+| `core/src/main/kotlin/tokenmonitor/mobile/core/summary/WindowLabels.kt` | The hub's own window label when it says more than the window kind ("Gemini 5-hour"); generic labels are left to the app's translated kind names |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/surface/SurfaceReading.kt` | What a single-window surface shows from a saved snapshot: chosen or tightest window, gone or no limits, reset passed; windows a surface can follow; stale time and the next local redraw moment, including the day turn (ADR-0008) |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/surface/UsageReading.kt` | Today's and this month's totals from a saved snapshot, unknown once the phone's calendar has left the fetch's day or month; the next such local midnight |
-| `core/src/main/kotlin/tokenmonitor/mobile/core/surface/WindowKey.kt` | Provider, kind and label of a quota window, without the account key; encoded for widget state |
+| `core/src/main/kotlin/tokenmonitor/mobile/core/surface/WindowKey.kt` | Provider, kind, label and account fingerprint of a quota window (never the account key); encoded for widget state, older keys without an account still decode |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/HubProtocolTest.kt` | Guards the read-only endpoint set |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/cache/SnapshotRecordTest.kt` | Snapshot codec round trip, damaged and oversized input, hub digests, printing without the body |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/format/FormatTest.kt` | Token and amount formats, currency symbols, rates and fallbacks |
@@ -115,8 +117,9 @@ Pure Kotlin/JVM module with no Android imports, so it runs in plain JVM unit tes
 | `core/src/test/kotlin/tokenmonitor/mobile/core/log/LoggerTest.kt` | Level filtering, tags, redaction before the sink |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/log/RedactorTest.kt` | Redaction cases, including whole-token matching that keeps secrets from leaking through gaps |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/parse/HubParserTest.kt` | Parser behaviour: full payloads, absent and wrong-typed fields, legacy hubs, redaction |
+| `core/src/test/kotlin/tokenmonitor/mobile/core/summary/AccountLabelsTest.kt` | Plan fallback, account choice, heading text, tags for several accounts, fingerprints, window label rule |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/summary/QuotaSummaryTest.kt` | Row order, tightest window, absent values, critical threshold, elapsed share, device freshness |
-| `core/src/test/kotlin/tokenmonitor/mobile/core/surface/SurfaceReadingTest.kt` | Window choice, gone and no-limits readings, reset passed, stale and next-change times (with the day turn), choosable windows, window key encoding |
+| `core/src/test/kotlin/tokenmonitor/mobile/core/surface/SurfaceReadingTest.kt` | Window choice, gone and no-limits readings, reset passed, stale and next-change times (with the day turn), choosable windows, window key encoding, following one of several accounts |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/surface/UsageReadingTest.kt` | Day and month turns in the phone's time zone, kept month inside a turned day, next turn, snapshots without periods |
 | `core/src/test/resources/fixtures/` | Synthetic hub responses used by the parser tests |
 
@@ -145,8 +148,9 @@ Android application. Planned contents still to come: notifications, live-mode se
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/SetupFlow.kt` | Connection form state; tests address and secret and saves them only when the hub accepts them |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/StatusLine.kt` | Freshness line: updated time, sample data, refresh failure, hub data older than `staleAfterMs` |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/Tab.kt` | The three navigation bar destinations |
+| `app/src/main/kotlin/tokenmonitor/mobile/ui/common/AccountTag.kt` | A name followed by its account tag in smaller muted type |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/common/Components.kt` | Shared pieces: navy top app bar, figure column width, hairline, meter with the time hand, section heading, signal line, empty state |
-| `app/src/main/kotlin/tokenmonitor/mobile/ui/common/DepartureRow.kt` | One quota window as a departure-board row: reset time and countdown, name and meter, figure |
+| `app/src/main/kotlin/tokenmonitor/mobile/ui/common/DepartureRow.kt` | One quota window as a departure-board row: reset time and countdown, name with its optional account tag and meter, figure |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/common/Format.kt` | Percent, token, money and amount text; provider and window names (also from plain `Resources`, for widgets) |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/common/Messages.kt` | User-facing text for every address problem and connection outcome |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/common/Time.kt` | Minute-stepped clock, countdowns, window lengths, locale- and 12/24-hour-aware times (also from a plain `Context`, for widgets) |

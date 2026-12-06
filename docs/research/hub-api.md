@@ -142,19 +142,21 @@ Other top-level fields exist (`historyPreview`, `historyRevision`, `syncSettings
 | Field | Meaning |
 | --- | --- |
 | `provider`, `status` | Provider id; `ok`, or `notConfigured` for a provider no device has set up |
-| `planLabel` | Plan label (`Max`, `Plus`, …). Upstream readers fall back to `accountLabel` for older payloads; this app does not, because `accountLabel` may hold a profile name |
+| `planLabel` | Plan label (`Max`, `Plus`, …); may arrive as an empty string, which the app treats as absent |
+| `accountLabel` | Identity-bearing display label of the account. Collectors that leave `planLabel` empty put the plan here (seen on a real hub on 2026-12-06: every `planLabel` empty, `accountLabel` holding `Pro` / `Max`), and upstream readers fall back to it, so the app shows it as the plan when `planLabel` is empty |
+| `accountEmail`, `accountName` | Identity-bearing; the app shows the email (else the name) on its own screens to tell accounts apart, never on persistent surfaces |
 | `stale`, `updatedAt` | Freshness of the row |
-| `accountKey` | Stable hashed account id; identity-bearing, used only to tell rows apart |
+| `accountKey` | Stable hashed account id; identity-bearing, used only to tell rows apart. Widgets remember a one-way digest of it, never the key |
 | `windows[]` | Quota windows, below |
 
-The parser ignores the other provider fields (`accountEmail`, `accountName`, `accountLabel`, `accountKeyAliases`, `balance`, `balanceUsd`, `usageSummary`, `source`, `region`, …).
+The parser ignores the other provider fields (`accountKeyAliases`, `balance`, `balanceUsd`, `usageSummary`, `source`, `region`, …).
 
 `windows[]` fields:
 
 | Field | Meaning |
 | --- | --- |
 | `kind` | `session`, `daily`, `weekly` or `billing` |
-| `label` | Display-only text; never an identity signal |
+| `label` | Display-only text; never an identity signal. Upstream readers show it as the window's name when set (`src/shared/limits/windowLabels.js`), for example `Gemini 5-hour` and `Claude/GPT 5-hour` for two pools of one provider; the app does the same unless it only repeats the kind (`Session`, `5-hour`, `Daily`, `Weekly`, `Monthly`), which it translates |
 | `usedPercent`, `remainingPercent` | Percentage meters; absent for balances without a quota denominator |
 | `metric` | Optional role: `credits` (balance; headline is `remaining`) or `spend` (money already consumed) |
 | `used`, `limit`, `remaining`, `currency` | Absolute amounts in `currency` (money or points such as `CREDITS`) |

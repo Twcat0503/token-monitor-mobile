@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import tokenmonitor.mobile.R
 import tokenmonitor.mobile.core.model.PeriodSummary
 import tokenmonitor.mobile.core.model.StatsSnapshot
+import tokenmonitor.mobile.core.summary.AccountLabels
 import tokenmonitor.mobile.core.summary.QuotaRow
 import tokenmonitor.mobile.core.summary.QuotaSummary
 import tokenmonitor.mobile.data.DisplaySettings
@@ -54,6 +55,7 @@ import tokenmonitor.mobile.ui.common.spokenAs
 import tokenmonitor.mobile.ui.common.tokensText
 import tokenmonitor.mobile.ui.common.unknownSpoken
 import tokenmonitor.mobile.ui.common.windowName
+import tokenmonitor.mobile.ui.common.withAccountTag
 import tokenmonitor.mobile.ui.theme.Station
 import java.time.Duration
 import java.time.Instant
@@ -78,8 +80,10 @@ fun OverviewScreen(
     val rows = QuotaSummary.rows(snapshot, now)
     val tightest = QuotaSummary.tightest(rows)
     val devices = QuotaSummary.devices(snapshot)
+    val providers = snapshot.limits?.providers.orEmpty()
+    val tag = { row: QuotaRow -> AccountLabels.distinguishing(row.provider, providers, withAccount = true) }
     LazyColumn(modifier = modifier, contentPadding = contentPadding) {
-        item(key = "board") { Board(tightest, now) }
+        item(key = "board") { Board(tightest, tightest?.let(tag), now) }
         item(key = "status") { status() }
         if (devices.stale.isNotEmpty()) {
             item(key = "stale") {
@@ -105,7 +109,7 @@ fun OverviewScreen(
         }
         if (rows.isNotEmpty()) {
             item(key = "windows") { SectionHeading(stringResource(R.string.overview_windows)) }
-            departures(rows, now, display)
+            departures(rows, now, display, tag)
         }
         item(
             key = "today",
@@ -114,17 +118,22 @@ fun OverviewScreen(
     }
 }
 
-private fun LazyListScope.departures(rows: List<QuotaRow>, now: Instant, display: DisplaySettings) {
+private fun LazyListScope.departures(
+    rows: List<QuotaRow>,
+    now: Instant,
+    display: DisplaySettings,
+    tag: (QuotaRow) -> String?,
+) {
     items(rows.size, key = { "row-$it" }) { index ->
         Hairline(Modifier.padding(horizontal = PageMargin))
-        DepartureRow(rows[index], now, display, showProvider = true)
+        DepartureRow(rows[index], now, display, showProvider = true, tag = tag(rows[index]))
     }
     item(key = "rows-end") { Hairline(Modifier.padding(horizontal = PageMargin)) }
 }
 
 /** The navy board: the tightest window owns it, as one figure, one meter and one reset time. */
 @Composable
-private fun Board(row: QuotaRow?, now: Instant) {
+private fun Board(row: QuotaRow?, tag: String?, now: Instant) {
     val colors = Station.colors
     Column(
         Modifier
@@ -147,13 +156,13 @@ private fun Board(row: QuotaRow?, now: Instant) {
                 color = colors.onShellMuted,
             )
         } else {
-            BoardFigures(row, remaining, now)
+            BoardFigures(row, tag, remaining, now)
         }
     }
 }
 
 @Composable
-private fun BoardFigures(row: QuotaRow, remaining: Double, now: Instant) {
+private fun BoardFigures(row: QuotaRow, tag: String?, remaining: Double, now: Instant) {
     val provider = providerName(row.provider.provider)
     val window = windowName(row.window)
     val resetsAt = row.window.resetsAt
@@ -162,14 +171,18 @@ private fun BoardFigures(row: QuotaRow, remaining: Double, now: Instant) {
     val critical = stringResource(R.string.overview_critical).takeIf { row.isCritical }
     val description = stringResource(
         R.string.overview_board_description,
-        provider,
+        listOfNotNull(provider, tag).joinToString(" "),
         window,
         percentText(remaining),
         resetDescription(resetsAt, now),
     ) + critical?.let { " $it." }.orEmpty()
     Column(Modifier.clearAndSetSemantics { contentDescription = description }) {
         Text(
-            listOfNotNull(provider, window, row.provider.planLabel).joinToString(" · "),
+            withAccountTag(
+                stringResource(R.string.provider_window, provider, window),
+                tag,
+                Station.colors.onShellMuted,
+            ),
             style = MaterialTheme.typography.titleMedium,
             color = Station.colors.onShell,
         )

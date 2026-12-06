@@ -36,6 +36,7 @@ private object Columns {
 /**
  * One quota window as a departure-board row: reset time and countdown first, then what it is, then what is
  * left. The time column is sized in figures so it widens with the user's font scale instead of wrapping.
+ * [tag] tells the row apart from the same window of another account ([withAccountTag]).
  */
 @Composable
 fun DepartureRow(
@@ -44,10 +45,11 @@ fun DepartureRow(
     display: DisplaySettings,
     showProvider: Boolean,
     modifier: Modifier = Modifier,
+    tag: String? = null,
 ) {
     val critical = row.isCritical
     val colors = Station.colors
-    val description = rowDescription(row, now, display, showProvider)
+    val description = rowDescription(row, now, display, showProvider, tag)
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -61,7 +63,11 @@ fun DepartureRow(
             val name = windowName(row.window)
             val provider = providerName(row.provider.provider)
             Text(
-                text = if (showProvider) stringResource(R.string.provider_window, provider, name) else name,
+                text = withAccountTag(
+                    if (showProvider) stringResource(R.string.provider_window, provider, name) else name,
+                    tag,
+                    MaterialTheme.colorScheme.onSurfaceVariant,
+                ),
                 style = MaterialTheme.typography.bodyLarge,
             )
             if (!showProvider) DetailLine(row)
@@ -134,10 +140,19 @@ private fun DetailLine(row: QuotaRow) {
 
 /** What TalkBack reads for the whole row: name, what is left or spent, when it resets, and the critical state. */
 @Composable
-private fun rowDescription(row: QuotaRow, now: Instant, display: DisplaySettings, showProvider: Boolean): String {
+private fun rowDescription(
+    row: QuotaRow,
+    now: Instant,
+    display: DisplaySettings,
+    showProvider: Boolean,
+    tag: String?,
+): String {
     val name = windowName(row.window)
     val provider = providerName(row.provider.provider)
-    val title = if (showProvider) stringResource(R.string.provider_window, provider, name) else name
+    val title = listOfNotNull(
+        if (showProvider) stringResource(R.string.provider_window, provider, name) else name,
+        tag,
+    ).joinToString(", ")
     val figure = figureText(row, display)
     val amount = when {
         figure == UNKNOWN -> stringResource(R.string.value_unknown)
