@@ -11,7 +11,7 @@ Last updated: 2026-12-05.
 | `AGENTS.md` | Project rules for humans and coding agents; single source of truth |
 | `CLAUDE.md` | Imports `AGENTS.md` for Claude Code; holds no rules of its own |
 | `PRODUCT.md` | Product context for design work: users, purpose, principles, currency rule (Impeccable) |
-| `DESIGN.md` | Design system derived from the shipped screens: Station Clock colors, type, layout, components (Impeccable) |
+| `DESIGN.md` | Design system derived from the shipped screens and home-screen widgets: Station Clock colors, type, layout, components and the widgets' exceptions (Impeccable) |
 | `README.md` | Project overview in English |
 | `README.zh-TW.md` | Project overview in Traditional Chinese (kept in sync with `README.md`) |
 | `CHANGELOG.md` | User- and contributor-facing change log (Keep a Changelog) |
@@ -32,7 +32,7 @@ Design records written by the Impeccable design workflow. Its runtime folders (`
 | Path | Responsibility |
 | --- | --- |
 | `.impeccable/surfaces/app-src-main-kotlin-tokenmonitor-mobile-ui.md` | Surface brief and direction contract for the app screens |
-| `.impeccable/surfaces/app-src-main-kotlin-tokenmonitor-mobile-widget.md` | Surface brief for the Phase 4 home-screen widgets: widget set, states, Station Clock exceptions |
+| `.impeccable/surfaces/app-src-main-kotlin-tokenmonitor-mobile-widget.md` | Surface brief for the Phase 4 home-screen widgets: widget set, states, Station Clock exceptions, decisions and finish reviews |
 | `.impeccable/design.json` | Machine-readable sidecar of `DESIGN.md` |
 
 ## `.github/`

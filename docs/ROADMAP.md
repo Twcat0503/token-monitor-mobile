@@ -1,6 +1,6 @@
 # Roadmap
 
-Phases are sequential; items inside a phase can move. Each finished item is reflected in [CHANGELOG.md](../CHANGELOG.md). Last updated: 2026-12-06.
+Phases are sequential; items inside a phase can move. Each finished item is reflected in [CHANGELOG.md](../CHANGELOG.md). Last updated: 2026-12-07.
 
 Status: **Done** · **In progress** · **Planned**
 
@@ -47,7 +47,7 @@ Status: **Done** · **In progress** · **Planned**
   - Settings → Display: theme, in-app language, token units, used or left percentages, Restore defaults
   - Overview layout: models and tools sections, window order, style and count, the board's window, section order and visibility
 
-## Phase 4 — Offline snapshot and home-screen widgets · In progress
+## Phase 4 — Offline snapshot and home-screen widgets · Done
 
 Moved ahead of live data on 2026-12-05: widgets need no stream, only a persisted snapshot ([ADR-0008](adr/0008-last-snapshot-cache-for-surfaces.md)), which later surfaces reuse. Design brief: [`.impeccable/surfaces/`](../.impeccable/surfaces/app-src-main-kotlin-tokenmonitor-mobile-widget.md).
 
@@ -56,7 +56,8 @@ Moved ahead of live data on 2026-12-05: widgets need no stream, only a persisted
 - [x] Widget foundation and the single-window widget (tightest window, or one the user picks), with generated previews and local redraws at reset and staleness times
 - [x] All-windows, today's-usage and summary widgets
 - [x] Widget refresh action, and optional background refresh (off by default; every 15, 30 or 60 minutes; optionally unmetered only)
-- [ ] Verification on the primary test device, including ColorOS card stacks; finish review and the widget section of `DESIGN.md`
+- [x] Verification on the primary test device (2026-12-06 and 2026-12-07): text measured with the device's font, the narrow 2×2, the short cost form, Claude windows without a reported length; ColorOS card stacks refuse the app's widgets ([persistent display survey](research/persistent-display.md#3-widgets-and-quick-settings-tile))
+- [x] Finish review of the widget set and the widget section of `DESIGN.md` (2026-12-07). Left open in the [brief](../.impeccable/surfaces/app-src-main-kotlin-tokenmonitor-mobile-widget.md#unresolved): a re-check of ColorOS's widget center previews, dark-theme recaptures and two small fits seen on the test device
 
 ## Phase 5 — Hub content screens · Planned
 

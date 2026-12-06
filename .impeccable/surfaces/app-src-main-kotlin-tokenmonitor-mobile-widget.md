@@ -140,6 +140,19 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 - Build decision: generated previews carry their preview size, because ColorOS's widget center measures a preview by its content.
 - User-confirmed and built: where today's cost fits no arrangement, "Today's usage" and the summary strip switch it to a short form at two significant digits (`NT$5.8K`, or `NT$5.8千` with 萬 / 億 token units) instead of an ellipsis. The full amount is tried in every arrangement first, and TalkBack keeps reading it. Seen on the Find X8's 2×1 (2026-12-06): `600M  NT$6K`, where `NT$5…` was cut before.
 
+## Finish review of the widget set (2026-12-07): fix, all applied; re-check: ship
+
+Reviewed against every direction contract above, `phone.png` and the unit 6 device and emulator captures.
+
+- Today after midnight: once the saved data is from an earlier day, the stamp line reads "as of Dec 6" (「截至 12月6日」) on its own, never "Today · Dec 6", and the bare date is not offered as a shorter form. This amends unit 4's "every fallback keeps today": with the day turned, today's figures read "—" and the line dates the snapshot instead. A failed refresh keeps its short form "Couldn't refresh".
+- All windows: a name that does not fit is shortened by the app's compact-row priority, measured into one string: the provider gives way first ("Antigra… · Gemini 5-hour"), the window kind and plan stay, and the end is cut only when even those do not fit. Two windows of one provider no longer end in the same cut text (zh-TW at font scale 1.3).
+- Follow-up from the re-check: a provider cut below four characters ("Cl…", "Cla…") names nothing and made two rows of one provider look misaligned, so below that the provider is dropped ("Session · Max"); a provider of four characters or fewer is kept whole or dropped, never cut.
+- Quota window, narrow panel with height to spare (ColorOS 2×2): while the data is stale, the amber "as of" line replaces the row meter under the reset time and the square leaves the figure; with fresh data the meter stays. 2×1 keeps the square after the figure.
+- Kept as reviewed: the navy board's white fill under the overhanging red hand, the leading 8 dp squares, "—" for a past day, the navy band flowing into the paper strip, the short cost form, the refresh action beside the stamp it refreshes.
+
 ## Unresolved
 
-- ColorOS card stacks, a re-check of the widget center previews once the platform allows another publish, the finish review and the widget section of `DESIGN.md`.
+- A re-check of the ColorOS widget center previews once the platform allows another publish, and the widget section of `DESIGN.md`.
+- The re-check's ship covers the fixes above only. Not verified in it: the day-turned Today line on the Find X8 (emulator only), dark-theme recaptures and the widget center previews.
+- Seen in the re-check, not part of this batch: on the Find X8 the stale square after a full cost on the Today 2×1 bare arrangement did not show (likely clipped because the device draws the cost wider than estimated; the amber stamp line still says it); at zh-TW font scale 1.3 the 2×2 board cuts a passed-reset line as 「已於 12月7日 重…」 instead of switching to a shorter form.
+- ColorOS refuses card stacks for this app's widgets (「目前外掛程式不支援堆疊」, 2026-12-07); whether any third-party widget can join one is still open (persistent display survey, section 3).

@@ -165,6 +165,7 @@ Observed on the primary test device, 2026-12-06, **device-verified** on OPPO Fin
 | Generated previews | The widget center measures a generated preview by its content: in the all-windows preview, rows that fill the width collapsed to nothing and the preview was 24 dp wide; the other previews shrank to their content |
 | Glance child limit | Not specific to ColorOS: a Glance `Column` with more than 10 children is truncated (logcat `Truncated Column container from 12 to 10 elements`), which dropped the all-windows footer once five rows fitted |
 | After an app update | After `adb install -r`, one 2×1 widget was found in a free cell on another page; the others kept their place. The cause was not isolated |
+| Card stacks | Dragging one of the app's 2×1 widgets onto another of its 2×1 widgets showed 「目前外掛程式不支援堆疊」 ("this widget does not support stacking yet") and no stack was formed (2026-12-07, same device and build). Whether any third-party widget can join a stack, or what a provider would have to declare, is unknown: no public OPPO documentation was found |
 | Quick Settings tile | ColorOS's control center editor (「編輯控制中心」 → 「新增快速開關」) lists third-party tiles under the app's name ("TMM probe-Token Monitor Mobile"). An added tile is a round icon with its label underneath; `Tile.subtitle` is not shown. `onStartListening` ran when the panel opened. The editor's remove badge reads 「刪除 null」 for the third-party tile |
 
 - Tiles: active mode via `META_DATA_ACTIVE_TILE` + `requestListeningState()`, one update per listening window; `setSubtitle`, `setStateDescription`, `TOGGLEABLE_TILE`; Google discourages purely informational tiles; `requestAddTileService()` from API 33 ([official-doc](https://developer.android.com/develop/ui/views/quicksettings-tiles)). Third-party tiles must be addable per the CDD.
@@ -216,7 +217,7 @@ Android 17 was released on 2026-06-16 ([official-doc](https://android-developers
 
 | Surface | Sideloaded third-party app | Source |
 | --- | --- | --- |
-| Home-screen widgets | Yes (standard API); ColorOS 16 card stacks accept third-party widgets | secondary: [IT Home](https://www.ithome.com/0/964/299.htm) |
+| Home-screen widgets | Yes (standard API); ColorOS 17 card stacks refused this app's widgets (section 3). This row used to say ColorOS 16 card stacks accept third-party widgets, citing an IT Home article that does not mention stacks (re-checked 2026-12-07) | device-verified (section 3) |
 | Seedling cards | No (partner-only) | secondary: [Juejin](https://juejin.cn/post/7303126570322067466) |
 | Lock-screen widgets | No ("no support for third-party widgets", ColorOS 16) | secondary: [Smartprix](https://www.smartprix.com/bytes/coloros-16-vs-ios-26-who-did-lock-screen-customization-better) |
 | Lock-screen Live Space (16.1) | Shows Live Alerts and third-party notifications | secondary: [Beebom](https://gadgets.beebom.com/news/coloros-16-1-update-launched-with-live-space-lockscreen-five-window-multitasking-new-ai-features) |
@@ -269,4 +270,4 @@ Record the device build (Settings → About) with every result, then update the 
 6. Can a Quick Settings tile click start the live-mode FGS directly, or is `startActivityAndCollapse` needed?
 7. Does `ACCESS_LOCAL_NETWORK` apply to VPN / CGNAT hub addresses?
 8. How long does live mode survive with default battery settings versus "allow background activity"?
-9. Do third-party tiles and widgets work in ColorOS's editor and card stacks as expected? Partly answered 2026-12-06 (section 3): the tile editor offers third-party tiles (no subtitle shown) and the widget center places all four widgets. Card stacks are still open.
+9. ~~Do third-party tiles and widgets work in ColorOS's editor and card stacks as expected?~~ Answered 2026-12-06 and 2026-12-07 (section 3): the tile editor offers third-party tiles (no subtitle shown) and the widget center places all four widgets, but card stacks refuse the app's widgets (「目前外掛程式不支援堆疊」). Whether other third-party widgets can be stacked is still open.

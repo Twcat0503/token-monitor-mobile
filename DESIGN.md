@@ -115,6 +115,22 @@ typography:
     fontWeight: 500
     lineHeight: "16sp"
     letterSpacing: "0sp"
+  widget-figure-board:
+    fontFamily: "sans-serif"
+    fontSize: "48sp"
+    fontWeight: 500
+  widget-figure-compact:
+    fontFamily: "sans-serif"
+    fontSize: "36sp"
+    fontWeight: 500
+  widget-figure-strip:
+    fontFamily: "sans-serif"
+    fontSize: "22sp"
+    fontWeight: 500
+  widget-caption:
+    fontFamily: "sans-serif"
+    fontSize: "14sp"
+    fontWeight: 400
 rounded:
   none: "0dp"
   field: "2dp"
@@ -175,6 +191,45 @@ components:
     textColor: "{colors.ink}"
     typography: "{typography.body-lg}"
     rounded: "{rounded.field}"
+  widget-single-window:
+    backgroundColor: "{colors.navy-shell}"
+    textColor: "{colors.on-shell}"
+    typography: "{typography.widget-figure-board}"
+    padding: "16dp"
+  widget-single-window-compact:
+    backgroundColor: "{colors.navy-shell}"
+    textColor: "{colors.on-shell}"
+    typography: "{typography.widget-figure-compact}"
+    padding: "12dp"
+  widget-all-windows:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.widget-figure-strip}"
+    padding: "12dp"
+  widget-today:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.widget-figure-compact}"
+    padding: "12dp"
+  widget-summary-band:
+    backgroundColor: "{colors.navy-shell}"
+    textColor: "{colors.on-shell}"
+    typography: "{typography.widget-figure-compact}"
+    padding: "12dp"
+  widget-summary-strip:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.widget-figure-strip}"
+    padding: "12dp"
+  widget-stamp:
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.widget-caption}"
+  widget-stamp-stale:
+    textColor: "{colors.stale-amber}"
+    typography: "{typography.widget-caption}"
+  widget-stamp-stale-on-shell:
+    textColor: "{colors.stale-amber-night}"
+    typography: "{typography.widget-caption}"
 ---
 
 # Design System: Token Monitor Mobile
@@ -229,6 +284,12 @@ A white-and-ink page with a single navy field and two signal colors that each me
 
 **The Fixed Palette Rule.** No dynamic color. Navy, red and amber carry meaning, and wallpaper-derived colors would blur it.
 
+### Home-screen widgets
+
+The widgets add no colors. They take the app's roles as fixed day / night pairs instead of Glance's wallpaper-derived default theme. On navy (the single-window widget and the summary's top band): navy-shell (navy-shell-night at night), on-shell figures and identity line in both themes, on-shell-muted captions, and a board meter of on-shell fill on shell-track crossed by the hand-red hand. On paper (all windows, today's usage, the summary's strip): paper (night) ground, ink figures, muted-ink captions, hairline rules, and row meters with an ink fill on meter-track and an outline-grey hand; a window at or below the critical threshold turns its fill, hand, figure and 8dp square critical-red. Stale data and a failed refresh are amber with a square, as in the app. The pickers' static previews draw the same values from day and night color resources.
+
+**The Bright Amber on Navy Rule.** On navy, stale and a failed refresh use stale-amber-night in both themes, because stale-amber fails contrast on navy. On paper the amber keeps its day / night pair.
+
 ## Typography
 
 **Display Font:** Geist (bundled variable TTF, SIL OFL 1.1), weights 400, 500 and 600
@@ -253,6 +314,19 @@ A white-and-ink page with a single navy field and two signal colors that each me
 
 **The No-Eyebrow Rule.** Nothing is set small, uppercase and tracked above a heading. The line above the hero figure is a title-weight identity line in sentence case that carries data (provider and window, plus the account tag when needed), not a decorative kicker.
 
+### Home-screen widgets
+
+**Widget Font:** the device's default family (Roboto on stock Android), weights 400 and 500.
+
+Glance cannot load the bundled Geist, set letter spacing or turn on tabular figures, so widgets are the one place where the platform sans names and counts (a user-approved exception). Figures, the identity line, a departure row's reset time and this month's figures are medium (500); every other line is regular (400). Line heights are not fixed: each widget measures its texts ahead with the device's own font at the platform's sp conversion, never smaller than at the default font size, and picks the arrangement from those measurements.
+
+- **Board figure** (500, 48sp): the single-window board, and the summary's band when it is tall enough for the board.
+- **Compact figure** (500, 36sp): the single window one cell row high, the board when 48sp would drop its identity line, today's figures where they fit.
+- **Strip figure** (500, 22sp): the step below 36sp; departure-row figures on all windows, the summary's strip.
+- **Caption** (400, 14sp): every line of words: reset lines, stamps, "left", strip captions, "N more", message bodies. It is also the last figure step, where even 22sp does not fit.
+
+**The Widget Ladder Rule.** On widgets, figures step 48, 36 and 22sp over 14sp captions, and the step is chosen by what fits the widget's current size, never by a fixed cell count. No other sizes on widgets; the app keeps its own ladder.
+
 ## Layout
 
 A single compact column on a flush-left grid. Every screen shares one left edge: the 16dp page margin, which the top app bar title also uses. Content lists are lazy columns of full-width rows separated by inset hairlines (inset 16dp at both ends).
@@ -265,6 +339,19 @@ Figure columns are sized in inline figures, not fixed dp: the column width is th
 
 Tappable rows are at least 48dp tall (signal lines) or 56dp (settings and switch rows). The layout is edge-to-edge; the navy bar extends under the status bar.
 
+### Home-screen widgets
+
+Each widget fills its launcher cells as one tap target and one TalkBack sentence. Content sits inside 16dp padding on the single-window board and 12dp everywhere else. Every widget tries its fullest arrangement first and steps down until all its texts fit; a text that does not fit switches to a shorter form before anything is cut with an ellipsis, and optional texts (the identity line, "left", this month) drop out before figures shrink past their step. Widgets never scroll.
+
+Inside: 8dp between a figure and its square or its "left"; 6dp between a stamp's square and its text; 16dp between strip cells, with the cost cell taking 1.3 shares of the spare room as in the app's strip; on all windows, 12dp between the time, name and figure columns and 5dp above and below each row. The refresh action is a 48dp target in a corner, and text stops short of it.
+
+| Widget | Default | Smallest (dp) | Largest (dp) |
+| --- | --- | --- | --- |
+| Single window | 2×2 | 110 × 110 | 420 × 240 |
+| All windows | 4×2 | 250 × 180 | 520 × 480 |
+| Today's usage | 2×1 | 110 × 40 | 420 × 240 |
+| Summary | 4×2 | 250 × 180 | 520 × 360 |
+
 ## Elevation & Depth
 
 The system is flat. There are no shadows, no gradients and no tonal elevation: the navigation bar sets tonal elevation to 0 and sits on the page ground. Depth is replaced by one figure-ground contrast, the navy field against the white page, and by hairline rules.
@@ -274,12 +361,22 @@ The system is flat. There are no shadows, no gradients and no tonal elevation: t
 
 **The One Band Rule.** On Overview the navy top bar flows straight into the navy board with no rule or gap between them; they read as one field.
 
+### Home-screen widgets
+
+Widgets are flat too: one solid ground, no shadow of their own and no gradient. On the summary the navy band flows straight into the paper strip with no rule or gap, as the bar flows into the board on Overview.
+
 ## Shapes
 
 Square. Controls (buttons, text fields, dialogs and menus through Material's small and medium shapes) take a 2dp corner, the minimum that still reads as a control. Large and extra-large shapes are 0dp. Signal markers are 8dp filled squares, never dots. Meters are flat rectangles with square ends; the hand is a 2dp-wide rectangle that overhangs the bar above and below. Material's switch keeps its stock stadium track, the one rounded form on screen.
 
 ### Named Rules
 **The Square Field Rule.** No pills, no rounded cards, no circular badges. Corners are 2dp on controls and 0dp elsewhere.
+
+### Home-screen widgets
+
+A widget's outer edge takes the launcher's own widget radius (the platform's system widget background radius, from Android 12 on; older launchers draw widgets square). This is a user-approved exception and the only corner the system does not set. Everything inside stays square: meters, the hand, 8dp markers, hairlines and the summary's navy band. Layouts carry no bitmaps; meters are solid boxes sized from the widget's current size, and the refresh glyph is a vector drawable.
+
+**The System Edge Rule.** Only a widget's outer edge follows the launcher's radius; nothing inside it rounds.
 
 ## Components
 
@@ -334,6 +431,53 @@ An absent value renders as an em dash ("—") on its normal style, and TalkBack 
 ### Motion
 The countdown clock steps once a minute on the minute with no easing or transition. There are no custom animations; only Material's own pull-to-refresh and progress indicators move.
 
+### Home-screen widgets
+
+Four Glance widgets, each an existing component at widget scale. Times are absolute clock times; there are no countdowns and no relative ages, because widgets do not redraw every minute. Absent is "—", read as "Unknown", as in the app.
+
+#### Single window (the Board)
+
+- **Ground and tap:** navy; the whole widget opens Limits. It follows the tightest window by default, or a window the user picked; windows without a share (credits) are not offered in the picker. Several instances can follow different windows.
+- **Arrangements, tried in order:** the board with its identity line at 48sp, then at 36sp (which window this is outranks a large figure), then the board without the identity line at 48sp, then one cell row at 36sp, then at 22sp, then the strip.
+- **Board:** the identity line (provider and window joined by " · ", plus the plan when it fits) at 14sp medium on top; the figure anchored to the bottom with a muted "left" on its baseline when it fits beside "100%"; the 10dp board meter; then the reset line ("Resets 10:58 PM") and the stamp on one row, or on two lines when one row does not hold both.
+- **One cell row, wide** (content at least 240dp wide): the reset time, and the stamp under it where the height allows, beside the figure, with the 4dp meter across the bottom; the identity line joins on top when there is height to spare.
+- **One cell row, narrow:** the figure over the reset line. Height to spare goes first to the identity line, then to the 4dp meter between figure and reset line; while the data is stale the amber stamp takes the meter's place.
+- **Strip** (shorter than one cell row): the figure at 22sp and, if it fits, the reset clock time.
+- **Critical:** a hand-red 8dp square leads the white figure (the Red-Off-Navy Rule). **Stale:** the amber stamp with its square; where no stamp is shown, the amber square follows the figure instead.
+- **Reset passed:** the figure becomes "—" without "left", the meter loses its fill and hand, and the line reads "Reset at 10:55 PM · tap to refresh" (short form "Reset at 10:55 PM", never the bare clock). No reset time reads "No reset time reported" (short form "No reset time").
+
+#### All windows (Departure Rows)
+
+- **Ground and tap:** paper; the whole widget opens Limits.
+- **Rows:** every window in reset order. The time column holds the reset time (14sp medium) over its weekday or date when not today, or a muted "Reset" once it has passed; the middle holds the name (14sp) over the 4dp row meter, 3dp apart; the right column holds the figure at 22sp medium, or 14sp when the name column would fall below 64dp. All rows share one width per column, so times and figures line up. Hairlines between rows.
+- **Critical:** the 8dp critical-red square leads the figure, and the figure, fill and hand turn critical-red. **Passed:** the time is muted, the figure is "—" and the meter has no fill or hand.
+- **Overflow:** at most ten rows; rows that do not fit become "N more" at the left of a footer line, with the stamp at its right and the refresh action at the bottom right beside it.
+- **Name shortening:** "Provider · Window · Plan" when it fits. Otherwise the provider gives way first ("Antigra… · Gemini 5-hour"), while the window kind and plan keep their width; a provider cut below four characters names nothing, so it is dropped instead ("Session · Max"), and the end of the text is cut only when even that does not fit.
+
+#### Today's usage (the today strip)
+
+- **Ground and tap:** paper; the whole widget opens Overview.
+- **Arrangements, tried in order:** the board with this month (figures at 36sp, then 22sp), one row at 36sp, the board without this month (36sp, then 22sp), one row at 22sp, the board at 14sp, then the bare figures.
+- **Board:** two cells, tokens and cost, each a figure over its caption, then the stamp line 4dp below. Captions are full ("Tokens today", "Cost today") over the plain stamp, or short ("Tokens", "Cost") over "Today · as of 9:14 PM". With this month: 8dp, a hairline, 8dp, "This month" and its two figures at 14sp medium in the same columns.
+- **One row:** the cells with full captions, and the stamp at the row's end, shortened to the bare clock before the row gives up.
+- **Bare:** the two figures, whose units say what they are, over one line that keeps "Today" and as much of the stamp as fits; while stale, the amber square follows the cost.
+- **Day turned:** once the phone's date has moved past the fetch's, today's tokens and cost read "—" and the stamp line reads "as of Dec 6" on its own, never after "Today" and never the bare date. This month reads "—" the same way once the month has turned.
+- **Short cost form:** the full amount is tried in every arrangement first. Only where none fits does the cost switch to two significant digits (`NT$5.8K`, or `NT$5.8千` with 萬 / 億 token units); TalkBack still reads the full amount.
+
+#### Summary (the board flowing into the strip)
+
+- **Ground and tap:** a navy band over a paper strip with no seam; the whole widget opens Overview.
+- **Band:** the single-window panel in whichever arrangement fits the band's height (the board with its 48sp figure on a tall widget, the one-row arrangement with its identity line on a 4×2), with the refresh action in its corner.
+- **Strip:** tokens, cost and devices reporting at 22sp (14sp when they do not fit), captions full ("Tokens today", "Cost today", "Devices reporting") or short ("Reporting") as width allows, the cost cell taking 1.3 shares of the spare room. The cost uses the same short form as today's usage. While any device has stopped reporting, an amber square leads the reporting figure.
+- **Count line:** "2 devices stopped reporting" in amber with its square, a count only, joins the strip only where the band above still keeps its identity line.
+
+#### Shared parts
+
+- **Stamp:** "as of 9:14 PM" in muted captions; amber with a leading 8dp square once the data is older than the hub's threshold. A failed refresh reads "Couldn't refresh · as of 3:22 AM" (short form "Couldn't refresh") in amber with its square, and the figures stay. Sample mode shows "Sample data" in its place.
+- **Refresh action:** a 20dp vector refresh glyph centred in a 48dp target, white on navy and ink on paper, muted while a refresh runs. Top right on the board and on one-row arrangements with an identity line, on the summary's band and on today's board with this month; bottom right on all windows, beside the stamp it refreshes. It appears only where the content leaves the corner free (the identity line outranks it) and only for a hub snapshot, never on sample data or a message.
+- **Message states:** a 14sp medium title (two lines at most) and, when there is room for about three and a half caption lines, a body below it: "Connect a hub" / "Tap to set up the app", "No data yet" / "Open the app to load", the no-limits message, and on the single window "This window is no longer reported" / "Tap to pick another", whose tap opens the picker. Messages sit on the widget's own ground (navy for the single window and the summary, paper for the others).
+- **Picker previews:** synthetic sample data with no "as of" stamp, whose time would stay frozen, and no "Sample data" mark.
+
 ## Do's and Don'ts
 
 ### Do:
@@ -345,6 +489,11 @@ The countdown clock steps once a minute on the minute with no easing or transiti
 - **Do** render an absent value as "—" that TalkBack reads as "Unknown".
 - **Do** step time once a minute, on the minute, with no easing.
 - **Do** draw the meter fill as quota left and the hand as window time left.
+- **Do** keep widget figures on the widget ladder (48sp, 36sp, 22sp, captions 14sp) in the device's sans at medium weight, choosing the step by what fits.
+- **Do** switch a widget text that does not fit to its shorter form (the reset clock, "Couldn't refresh", the short cost `NT$5.8K`) before anything is cut with an ellipsis.
+- **Do** keep each widget one tap target and one TalkBack sentence; the 48dp refresh action is the only other target.
+- **Do** use stale-amber-night for stale and a failed refresh on navy, in both themes.
+- **Do** give a widget's outer edge the launcher's radius and keep everything inside it square.
 
 ### Don't:
 - **Don't** add shadows, gradients, tonal elevation or tinted cards.
@@ -356,3 +505,10 @@ The countdown clock steps once a minute on the minute with no easing or transiti
 - **Don't** show an absent value as 0 or 0%.
 - **Don't** animate figures, meters or countdowns to suggest liveness.
 - **Don't** use donut rings, gauges or tile grids for quota.
+- **Don't** show countdowns or relative ages on a widget; it shows clock times and an "as of" stamp.
+- **Don't** put bitmaps in widget layouts; meters are solid boxes sized from the widget's size.
+- **Don't** show device names, the hub address, account emails or account names on a widget; it carries the plan or the user's nickname, and stale devices only as a count.
+- **Don't** use red on a widget for anything but the hand and a window at or below the critical threshold, or amber for anything but stale data and a failed refresh.
+- **Don't** let a widget scroll; rows past what fits become "N more".
+- **Don't** label an earlier day's figures as today's; once the date has turned they read "—" and the stamp dates the snapshot.
+- **Don't** cut a provider name to fewer than four characters; drop it instead.

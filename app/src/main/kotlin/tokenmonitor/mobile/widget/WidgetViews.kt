@@ -42,6 +42,7 @@ internal data class Freshness(
     val stamp: String?,
     val short: String?,
     val amber: Boolean,
+    val failed: Boolean,
     val sample: Boolean,
     val spoken: String,
 ) {
@@ -71,7 +72,7 @@ internal data class Freshness(
                 },
                 context.getString(R.string.widget_stale_spoken).takeIf { stale },
             ).joinToString(" ")
-            return Freshness(stamp, short, stale || failed, data.sample, spoken)
+            return Freshness(stamp, short, stale || failed, failed, data.sample, spoken)
         }
     }
 }

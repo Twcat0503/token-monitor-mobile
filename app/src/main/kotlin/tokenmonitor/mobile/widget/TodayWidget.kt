@@ -44,12 +44,14 @@ internal sealed interface TodayView {
         override val tap = message.tap
     }
 
+    /** [dayTurned]: the snapshot is from an earlier day, so its stamp is a date that must not read as today's. */
     data class Usage(
         val today: UsageFigures,
         val month: UsageFigures,
         val freshness: Freshness,
         val todaySpoken: String,
         val monthSpoken: String,
+        val dayTurned: Boolean = false,
     ) : TodayView {
         override val tap = WidgetTap.OpenOverview
     }
@@ -71,6 +73,7 @@ internal object TodayViews {
                 freshness = Freshness.of(context, data, now, preview),
                 todaySpoken = spoken(context, R.string.widget_today_spoken, today),
                 monthSpoken = spoken(context, R.string.widget_month_spoken, month),
+                dayTurned = usage.dayTurned,
             )
         }
     }

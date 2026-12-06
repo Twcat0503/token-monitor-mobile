@@ -38,7 +38,10 @@ private object Today {
 
 private data class Cells(val tokens: Dp, val cost: Dp)
 
-/** The cells' captions and the line under them; one of the two always says the figures are today's. */
+/**
+ * The cells' captions and the line under them. One of the two says the figures are today's, except once the day has
+ * turned: today's figures are then unknown, and the line dates the snapshot instead.
+ */
 private data class Labels(val tokens: String, val cost: String, val stamp: String?)
 
 private sealed interface TodayLayout {
@@ -77,6 +80,19 @@ private class TodayFit(
     private val caption = fit.line(WidgetText.CAPTION)
     private val freshness = view.freshness
 
+    /**
+     * The stamps in the order they are tried. Once the day has turned the clock is a past date, which on its own
+     * or after "Today" would date today's figures, so only the "as of" stamp names it.
+     */
+    private val stamps = listOfNotNull(
+        freshness.stamp,
+        freshness.short.takeUnless { view.dayTurned && !freshness.failed && !freshness.sample },
+    ).distinct()
+
+    /** The stamp line under short captions, which carries "Today" while the clock is still today's. */
+    private val todayLines =
+        if (view.dayTurned) stamps else stamps.map { context.getString(R.string.widget_today_stamp, it) }
+
     /** The first arrangement whose figures all fit; null when even the bare figures do not. */
     fun layout(): TodayLayout? = Today.BOARD_STEPS.firstNotNullOfOrNull { board(it, month = true) }
         ?: line(WidgetText.COMPACT)
@@ -85,16 +101,10 @@ private class TodayFit(
         ?: board(WidgetText.CAPTION, month = false)
         ?: bare()
 
-    /**
-     * Full captions ("Tokens today") with the plain stamp under them first; otherwise short captions with the
-     * stamp line carrying "Today".
-     */
+    /** Full captions ("Tokens today") with the plain stamp under them first; otherwise short captions. */
     private fun labelOptions(): List<Labels> {
-        val stamps = listOfNotNull(freshness.stamp, freshness.short)
         val full = stamps.map { full(it) }.ifEmpty { listOf(full(null)) }
-        val todayLines = stamps.map { context.getString(R.string.widget_today_stamp, it) }
-            .ifEmpty { listOf(context.getString(R.string.widget_today_title)) }
-        val short = todayLines.map {
+        val short = todayLines.ifEmpty { listOf(context.getString(R.string.widget_today_title)) }.map {
             Labels(context.getString(R.string.widget_tokens), context.getString(R.string.widget_cost), it)
         }
         return full + short
@@ -153,9 +163,7 @@ private class TodayFit(
         val room = width - tokens - cost - Today.CELL_GAP * 2
         if (room < 0.dp) return null
         if (freshness.stamp == null) return TodayLayout.Line(figure, labels)
-        val stamp = listOfNotNull(freshness.stamp, freshness.short).firstOrNull {
-            stampWidth(it, freshness.amber, fit) <= room
-        } ?: return null
+        val stamp = stamps.firstOrNull { stampWidth(it, freshness.amber, fit) <= room } ?: return null
         return TodayLayout.Line(figure, labels.copy(stamp = stamp))
     }
 
@@ -174,8 +182,7 @@ private class TodayFit(
     }
 
     private fun bareLine(): String {
-        val texts = listOfNotNull(freshness.stamp, freshness.short)
-            .map { context.getString(R.string.widget_today_stamp, it) } + context.getString(R.string.widget_today_title)
+        val texts = todayLines + context.getString(R.string.widget_today_title)
         return fit.pick(width, WidgetText.CAPTION, *texts.toTypedArray())
     }
 }

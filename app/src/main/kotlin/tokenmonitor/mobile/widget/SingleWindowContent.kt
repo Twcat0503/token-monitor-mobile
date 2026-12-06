@@ -60,7 +60,8 @@ private sealed interface Layout {
 
     /**
      * [second]: the line under the figure when narrow, or the reset time beside it when [wide]. [identity] sits
-     * above either when there is height to spare; a narrow one then also fits its [meter] where it can.
+     * above either when there is height to spare; a narrow one then also fits its [meter] where it can, or, while
+     * the snapshot is stale, its [stamp] under [second] instead.
      */
     data class Compact(
         val figure: TextUnit,
@@ -142,7 +143,8 @@ private fun compact(
 
 /**
  * The figure over the reset time. Small square cells (ColorOS draws a 2×2 widget about 148 dp square) have height to
- * spare, which goes first to the identity line, since which window this is matters most, then to the meter.
+ * spare, which goes first to the identity line, since which window this is matters most, then to the meter; while
+ * the snapshot is stale, to the amber stamp instead, since a bare square after the figure does not say what it means.
  */
 private fun narrow(
     view: SingleWindowView.Window,
@@ -161,11 +163,14 @@ private fun narrow(
     val identityHeight = fit.line(WidgetText.CAPTION) + Space.IDENTITY_GAP
     val top = top(view, width, WidgetSpace.SHORT_PADDING, fit, refresh).takeIf { base + identityHeight <= height }
     val used = base + if (top != null) identityHeight else 0.dp
-    val meter = top != null && used + NARROW_METER_BLOCK <= height
+    val stamp = stampText(view, width, fit)
+        ?.takeIf { top != null && view.stale && used + fit.line(WidgetText.CAPTION) <= height }
+    val meter = stamp == null && top != null && used + NARROW_METER_BLOCK <= height
     return Layout.Compact(
         figure,
         wide = false,
         second = second,
+        stamp = stamp,
         identity = top?.identity,
         corner = top?.corner == true,
         meter = meter,
@@ -289,9 +294,10 @@ private fun Board(view: SingleWindowView.Window, layout: Layout.Board, width: Dp
 
 /**
  * One cell row high. Narrow: the figure over the reset time (over the sample mark in sample mode, since sample
- * resets mean nothing), with the meter between them where it fits. Wide: reset time and stamp beside the figure, and
- * the meter across the bottom. Without the stamp, staleness is reduced to its square after the figure. With an
- * identity line, it takes the top, beside the refresh corner, and the rest sits at the bottom, as on the board.
+ * resets mean nothing), with the meter between them where it fits, or the stamp under them while stale. Wide: reset
+ * time and stamp beside the figure, and the meter across the bottom. Without the stamp, staleness is reduced to its
+ * square after the figure. With an identity line, it takes the top, beside the refresh corner, and the rest sits at
+ * the bottom, as on the board.
  */
 @Composable
 private fun Compact(view: SingleWindowView.Window, layout: Layout.Compact, width: Dp) {
@@ -322,6 +328,7 @@ private fun Compact(view: SingleWindowView.Window, layout: Layout.Compact, width
         if (!layout.wide) {
             if (layout.meter) Spacer(GlanceModifier.height(Space.ABOVE_COMPACT_METER))
             Caption(layout.second, if (view.sample) WidgetColors.onShellMuted else WidgetColors.onShell)
+            Stamp(view, layout.stamp)
         }
     }
 }
