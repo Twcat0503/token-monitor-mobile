@@ -138,8 +138,8 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 - Build decision: a narrow single-window panel with height to spare (ColorOS's 2×2 is about 148 dp square) adds the identity line first, then the row meter between the figure and the reset line. The stamp stays off; staleness rides on the figure as its amber square.
 - Build decision: all-windows rows sit in a column of their own, at most ten, because Glance drops every child of a column past the tenth.
 - Build decision: generated previews carry their preview size, because ColorOS's widget center measures a preview by its content.
-- User-confirmed: where today's cost does not fit the smallest arrangement, it switches to a short form (such as `NT$5.8K`) instead of an ellipsis; not built yet.
+- User-confirmed and built: where today's cost fits no arrangement, "Today's usage" and the summary strip switch it to a short form at two significant digits (`NT$5.8K`, or `NT$5.8千` with 萬 / 億 token units) instead of an ellipsis. The full amount is tried in every arrangement first, and TalkBack keeps reading it. Seen on the Find X8's 2×1 (2026-12-06): `600M  NT$6K`, where `NT$5…` was cut before.
 
 ## Unresolved
 
-- ColorOS card stacks, a re-check of the widget center previews once the platform allows another publish, the short cost form, the finish review and the widget section of `DESIGN.md`.
+- ColorOS card stacks, a re-check of the widget center previews once the platform allows another publish, the finish review and the widget section of `DESIGN.md`.
