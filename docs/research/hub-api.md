@@ -162,7 +162,7 @@ The parser ignores the other provider fields (`accountKeyAliases`, `balance`, `b
 | `used`, `limit`, `remaining`, `currency` | Absolute amounts in `currency` (money or points such as `CREDITS`) |
 | `showMeter` | `false` means no meter percentage may be derived |
 | `additional` | `true` for separately metered extra buckets that compact views may skip |
-| `resetsAt`, `windowMinutes` | Window boundary and length |
+| `resetsAt`, `windowMinutes` | Window boundary and length. A real Node hub sent no `windowMinutes` for any Claude window (session and weekly), nor for Copilot and DeepSeek billing windows, while opencode and Antigravity windows carried it (2026-12-06; field presence only). Without it the share of window time left is unknown, so meters draw no hand |
 
 `devices[]` label: upstream resolves a device's name as the first non-blank of `displayName`, `deviceId`, `hostname`. All three are identity-bearing.
 

@@ -91,7 +91,7 @@ class TodayWidget : GlanceAppWidget() {
         val now = Instant.now()
         val data = WidgetData.Loaded(SampleSnapshot.create(now), fetchedAt = now, sample = false, DisplaySettings())
         val view = TodayViews.of(context, data, now, preview = true)
-        provideContent { TodayContent(view, tapAction(context, view.tap)) }
+        provideContent { PreviewFrame { TodayContent(view, tapAction(context, view.tap)) } }
     }
 
     private companion object {

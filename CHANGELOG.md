@@ -97,3 +97,8 @@ Each entry describes the change from a user's or contributor's point of view. Ad
 - This month's and all-time costs on Overview no longer wrap at large font sizes: their column is measured from the wider amount.
 - The reset time column on Overview and Limits is measured for the current language and font size, so Chinese countdowns such as "18 小時 29 分" or "25 天 15 小時" no longer wrap onto a second line.
 - The Overview board no longer ends its identity line with a stray " · " when the hub sends an empty plan label.
+- Widgets on the primary test device (OPPO Find X8, ColorOS 17):
+  - "All windows" shows its footer ("N more" and the "as of" stamp) again when five or more rows fit. Glance drops everything past the tenth element of a column, so the rows now sit in a column of their own.
+  - Widget text is measured with the device's own font instead of estimated from Roboto, and never below the default font size, because ColorOS draws widget text at the default size even with a smaller font setting. Times, amounts and captions are no longer cut with an ellipsis or clipped.
+  - "Quota window" on a small square cell (ColorOS draws a 2×2 widget about 148 dp square) keeps its identity line and meter above the reset time.
+  - Picker previews keep their size in pickers that measure a preview by its content; ColorOS's widget center showed the "All windows" preview as a thin strip.

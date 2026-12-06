@@ -20,7 +20,7 @@ Every claim carries one of these labels. Upgrade a label only with new evidence,
 | **secondary** | News, forums, third-party vendor docs (for example cloud-push providers) |
 | **unknown** | Could not be confirmed; listed under open questions |
 
-Nothing in this file is device-verified yet. The verification backlog for the Find X8 is at the end.
+Device-verified results so far: widgets on ColorOS (section 3). The verification backlog for the Find X8 is at the end.
 
 ## Summary for a sideloaded app
 
@@ -155,6 +155,17 @@ Observed while building the refresh action and background refresh, 2026-12-06, *
 | Refresh action | A Glance `actionRunCallback` enqueueing expedited one-time work (Android 12+, `RUN_AS_NON_EXPEDITED_WORK_REQUEST` on quota) fetched, saved and redrew two widgets about 0.5 s after the tap, with the app in the background; no foreground service is needed. On Android 8–11 expedited work would need a foreground notification, so it runs there as ordinary work (docs-only) |
 | Periodic work | The first run of a new `PeriodicWorkRequest` started at once when enabled (seen as a hub request); `ExistingPeriodicWorkPolicy.UPDATE` with a shorter interval did not start another run; a forced JobScheduler run before the period ended was declined by WorkManager ("executed before schedule") and rescheduled |
 
+Observed on the primary test device, 2026-12-06, **device-verified** on OPPO Find X8, ColorOS 17.0.1 (`CPH2651_17.0.1.200(EX01)`), API 37, default home screen grid, density 3.5, system font size 0.9, `zh-TW`, Glance 1.2.0, debug build installed over USB:
+
+| Topic | Finding |
+| --- | --- |
+| Widget picker | The home screen's edit mode → 「卡片」 opens ColorOS's widget center (`com.coloros.assistantscreen` `CardStoreActivity`). It lists the app's four widgets with their generated previews and a size label; 「新增」 places the widget at that size on the current page, or on a new page when it does not fit |
+| Cell sizes | Layout sizes the widgets received (`dumpsys activity top`): 2×2 148 × 148 dp and 2×1 147 × 83 dp, drawn at that size; 4×3 388 × 296 dp, drawn scaled by about 0.795 into a 309 × 235 dp cell. The host (`CustomLauncherAppWidgetHostView`, Launcher3-based) lays such views out larger and scales them down. The two widgets with `targetCellWidth` 4, `targetCellHeight` 2 and `minHeight` 180 dp were placed as 4×3 |
+| Text size | With the system font size at 0.9, widget text was drawn at the default size: a 22 sp figure line measured 103 px (22 × 1.34 × 3.5) and 14 sp caption lines 66 px. Layouts sized for 0.9 cut their texts with an ellipsis. Switching the font size to 1.3 for 6 s changed neither the widget text nor the launcher's own labels, so whether ColorOS widgets follow larger font sizes is unconfirmed |
+| Generated previews | The widget center measures a generated preview by its content: in the all-windows preview, rows that fill the width collapsed to nothing and the preview was 24 dp wide; the other previews shrank to their content |
+| Glance child limit | Not specific to ColorOS: a Glance `Column` with more than 10 children is truncated (logcat `Truncated Column container from 12 to 10 elements`), which dropped the all-windows footer once five rows fitted |
+| After an app update | After `adb install -r`, one 2×1 widget was found in a free cell on another page; the others kept their place. The cause was not isolated |
+
 - Tiles: active mode via `META_DATA_ACTIVE_TILE` + `requestListeningState()`, one update per listening window; `setSubtitle`, `setStateDescription`, `TOGGLEABLE_TILE`; Google discourages purely informational tiles; `requestAddTileService()` from API 33 ([official-doc](https://developer.android.com/develop/ui/views/quicksettings-tiles)). Third-party tiles must be addable per the CDD.
 
 ## 4. Android 17 (API 37) changes that matter
@@ -249,4 +260,4 @@ Record the device build (Settings → About) with every result, then update the 
 6. Can a Quick Settings tile click start the live-mode FGS directly, or is `startActivityAndCollapse` needed?
 7. Does `ACCESS_LOCAL_NETWORK` apply to VPN / CGNAT hub addresses?
 8. How long does live mode survive with default battery settings versus "allow background activity"?
-9. Do third-party tiles and widgets work in ColorOS's editor and card stacks as expected?
+9. Do third-party tiles and widgets work in ColorOS's editor and card stacks as expected? Partly answered 2026-12-06 (section 3): the widget center places all four widgets. Tiles and card stacks are still open.
