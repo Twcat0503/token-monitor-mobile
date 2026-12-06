@@ -172,7 +172,7 @@ class AllWindowsWidget : GlanceAppWidget() {
         val now = Instant.now()
         val data = WidgetData.Loaded(SampleSnapshot.create(now), fetchedAt = now, sample = false, DisplaySettings())
         val view = AllWindowsViews.of(context, data, now, preview = true)
-        provideContent { AllWindowsContent(view, tapAction(context, view.tap)) }
+        provideContent { PreviewFrame { AllWindowsContent(view, tapAction(context, view.tap)) } }
     }
 
     private companion object {

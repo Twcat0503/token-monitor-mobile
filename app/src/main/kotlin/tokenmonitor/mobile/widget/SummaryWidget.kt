@@ -104,7 +104,7 @@ class SummaryWidget : GlanceAppWidget() {
         val now = Instant.now()
         val data = WidgetData.Loaded(SampleSnapshot.create(now), fetchedAt = now, sample = false, DisplaySettings())
         val view = SummaryViews.of(context, data, now, preview = true)
-        provideContent { SummaryContent(view, tapAction(context, view.tap)) }
+        provideContent { PreviewFrame { SummaryContent(view, tapAction(context, view.tap)) } }
     }
 
     private companion object {

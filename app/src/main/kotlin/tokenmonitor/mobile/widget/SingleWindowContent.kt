@@ -34,6 +34,9 @@ private object Space {
 
 private val BOARD_METER: Dp = 10.dp
 
+/** A narrow panel's row meter with its gap to the figure above and to the reset line below. */
+private val NARROW_METER_BLOCK: Dp = Space.ABOVE_COMPACT_METER * 2 + meterHeight(WidgetMarks.ROW_METER)
+
 /** Which arrangement fits the panel's current size, and the texts chosen for it. */
 private sealed interface Layout {
     val padding: Dp
@@ -57,7 +60,7 @@ private sealed interface Layout {
 
     /**
      * [second]: the line under the figure when narrow, or the reset time beside it when [wide]. [identity] sits
-     * above a wide row when there is height to spare.
+     * above either when there is height to spare; a narrow one then also fits its [meter] where it can.
      */
     data class Compact(
         val figure: TextUnit,
@@ -66,6 +69,7 @@ private sealed interface Layout {
         val stamp: String? = null,
         val identity: String? = null,
         override val corner: Boolean = false,
+        val meter: Boolean = false,
     ) : Layout {
         override val padding = WidgetSpace.SHORT_PADDING
     }
@@ -122,13 +126,7 @@ private fun compact(
     val width = size.width - WidgetSpace.SHORT_PADDING * 2
     val height = size.height - WidgetSpace.SHORT_PADDING * 2
     val caption = fit.line(WidgetText.CAPTION)
-    if (width < Space.WIDE_MIN_WIDTH) {
-        val second = view.stamp?.takeIf { view.sample }
-            ?: fit.pick(width, WidgetText.CAPTION, view.resetLine, view.resetShort)
-        val fits = fit.line(figure) + caption <= height &&
-            figureWidth(WidgetText.WIDEST_FIGURE, view, figure, fit, staleMark = true) <= width
-        return Layout.Compact(figure, wide = false, second).takeIf { fits }
-    }
+    if (width < Space.WIDE_MIN_WIDTH) return narrow(view, width, height, fit, figure, refresh)
     val meter = Space.ABOVE_COMPACT_METER + meterHeight(WidgetMarks.ROW_METER)
     val stamp = view.stamp != null && maxOf(fit.line(figure), caption * 2) + meter <= height
     val body = maxOf(fit.line(figure), caption * (if (stamp) 2 else 1)) + meter
@@ -140,6 +138,38 @@ private fun compact(
         .takeIf { body + caption + Space.IDENTITY_GAP <= height }
     val stampText = if (stamp) stampText(view, column, fit) else null
     return Layout.Compact(figure, wide = true, reset, stampText, top?.identity, top?.corner == true)
+}
+
+/**
+ * The figure over the reset time. Small square cells (ColorOS draws a 2×2 widget about 148 dp square) have height to
+ * spare, which goes first to the identity line, since which window this is matters most, then to the meter.
+ */
+private fun narrow(
+    view: SingleWindowView.Window,
+    width: Dp,
+    height: Dp,
+    fit: TextFit,
+    figure: TextUnit,
+    refresh: Boolean,
+): Layout.Compact? {
+    val second = view.stamp?.takeIf { view.sample }
+        ?: fit.pick(width, WidgetText.CAPTION, view.resetLine, view.resetShort)
+    val base = fit.line(figure) + fit.line(WidgetText.CAPTION)
+    if (base > height || figureWidth(WidgetText.WIDEST_FIGURE, view, figure, fit, staleMark = true) > width) {
+        return null
+    }
+    val identityHeight = fit.line(WidgetText.CAPTION) + Space.IDENTITY_GAP
+    val top = top(view, width, WidgetSpace.SHORT_PADDING, fit, refresh).takeIf { base + identityHeight <= height }
+    val used = base + if (top != null) identityHeight else 0.dp
+    val meter = top != null && used + NARROW_METER_BLOCK <= height
+    return Layout.Compact(
+        figure,
+        wide = false,
+        second = second,
+        identity = top?.identity,
+        corner = top?.corner == true,
+        meter = meter,
+    )
 }
 
 private fun strip(view: SingleWindowView.Window, size: DpSize, fit: TextFit): Layout.Strip {
@@ -259,9 +289,9 @@ private fun Board(view: SingleWindowView.Window, layout: Layout.Board, width: Dp
 
 /**
  * One cell row high. Narrow: the figure over the reset time (over the sample mark in sample mode, since sample
- * resets mean nothing). Wide: reset time and stamp beside the figure, and the meter across the bottom. Without the
- * stamp, staleness is reduced to its square after the figure. With an identity line, it takes the top, beside the
- * refresh corner, and the row sits at the bottom, as on the board.
+ * resets mean nothing), with the meter between them where it fits. Wide: reset time and stamp beside the figure, and
+ * the meter across the bottom. Without the stamp, staleness is reduced to its square after the figure. With an
+ * identity line, it takes the top, beside the refresh corner, and the rest sits at the bottom, as on the board.
  */
 @Composable
 private fun Compact(view: SingleWindowView.Window, layout: Layout.Compact, width: Dp) {
@@ -285,10 +315,12 @@ private fun Compact(view: SingleWindowView.Window, layout: Layout.Compact, width
                 }
             }
         }
-        if (layout.wide) {
+        if (layout.wide || layout.meter) {
             Spacer(GlanceModifier.height(Space.ABOVE_COMPACT_METER))
             Meter(view.remaining, view.timeLeft, width, WidgetMarks.ROW_METER, WidgetColors.boardMeter)
-        } else {
+        }
+        if (!layout.wide) {
+            if (layout.meter) Spacer(GlanceModifier.height(Space.ABOVE_COMPACT_METER))
             Caption(layout.second, if (view.sample) WidgetColors.onShellMuted else WidgetColors.onShell)
         }
     }

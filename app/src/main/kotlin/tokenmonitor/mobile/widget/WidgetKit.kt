@@ -1,7 +1,11 @@
 package tokenmonitor.mobile.widget
 
 import android.content.Context
+import android.graphics.Paint
+import android.graphics.Typeface
 import android.os.Build
+import android.text.StaticLayout
+import android.text.TextPaint
 import android.util.TypedValue
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.Dp
@@ -35,6 +39,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
+import kotlin.math.ceil
 
 /**
  * Widget numeral steps, settled from emulator captures of a 4-column launcher (2×2 ≈ 180×210 dp, 2×1 ≈ 180×100
@@ -77,27 +82,37 @@ internal fun meterHeight(bar: Dp): Dp = bar + overhang(bar) * 2
 private fun overhang(bar: Dp): Dp = bar / 2 + 2.dp
 
 /**
- * Glance can neither measure text nor shrink it to fit, so layouts estimate. Sizes go through the platform's sp
- * conversion, which from Android 14 on scales large text less than small text. Widths add up Roboto's advance per
- * kind of character, rounded up, so the estimate errs towards a short form instead of an ellipsis; [medium] text
- * (figures, times, titles) is a little wider than regular.
+ * Glance can neither measure text nor shrink it to fit, so layouts measure ahead with the paint the launcher's text
+ * views end up with: the device's default family (Glance's text appearances inherit `TextAppearance.DeviceDefault`)
+ * at weight 400, or 500 for [medium] text, through the platform's sp conversion, which from Android 14 on scales
+ * large text less than small text. Text is never measured smaller than at the default font size, because a launcher
+ * may draw widgets at that size whatever the setting (ColorOS 17 did with font size 0.9). Widths round up with a
+ * small margin, so a tight fit picks the shorter form instead of an ellipsis.
  */
 internal class TextFit(context: Context) {
     private val metrics = context.resources.displayMetrics
     private val cjk = context.resources.configuration.locales[0].language in CJK_LANGUAGES
+    private val regular = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = deviceTypeface(context, medium = false) }
+    private val medium = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = deviceTypeface(context, medium = true) }
+    private val lines = HashMap<TextUnit, Dp>()
 
     /**
-     * A line containing Chinese, Japanese or Korean takes the taller line spacing of the fallback CJK font. Only
-     * captions carry words; figures are digits, so they keep Roboto's spacing in every language.
+     * A caption line in Chinese, Japanese or Korean takes the line spacing of the font that draws those characters,
+     * as text views do; figures are digits in every language.
      */
-    fun line(size: TextUnit): Dp =
-        (textDp(size) * (if (cjk && size == WidgetText.CAPTION) CJK_LINE_HEIGHT else LINE_HEIGHT)).dp
+    fun line(size: TextUnit): Dp = lines.getOrPut(size) {
+        val sample = if (cjk && size == WidgetText.CAPTION) CJK_SAMPLE else LATIN_SAMPLE
+        val builder = StaticLayout.Builder.obtain(sample, 0, sample.length, sized(regular, size), LAYOUT_WIDTH)
+            .setIncludePad(true)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) builder.setUseLineSpacingFromFallbacks(true)
+        toDp(builder.build().height.toFloat())
+    }
 
     fun width(text: String, size: TextUnit, medium: Boolean = false): Dp =
-        (ems(text) * textDp(size) * (if (medium) MEDIUM else 1f)).dp
+        toDp(ceil(sized(if (medium) this.medium else regular, size).measureText(text)) * WIDTH_MARGIN)
 
     /** From the baseline down to the bottom of the line box, which is how far a smaller text beside it must rise. */
-    fun descent(size: TextUnit): Dp = (textDp(size) * DESCENT).dp
+    fun descent(size: TextUnit): Dp = toDp(sized(regular, size).fontMetrics.bottom)
 
     fun fits(text: String, size: TextUnit, width: Dp, medium: Boolean = false): Boolean =
         width(text, size, medium) <= width
@@ -106,51 +121,39 @@ internal class TextFit(context: Context) {
     fun pick(width: Dp, size: TextUnit, vararg texts: String, medium: Boolean = false): String =
         texts.firstOrNull { fits(it, size, width, medium) } ?: texts.last()
 
-    private fun textDp(size: TextUnit): Float =
-        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, size.value, metrics) / metrics.density
-
-    private fun ems(text: String): Float = text.sumOf(::em).toFloat()
-
-    private fun em(char: Char): Double = when {
-        char.isWhitespace() -> SPACE_EM
-        char.code >= CJK_START -> CJK_EM
-        char in WIDE -> WIDE_EM
-        char.isDigit() -> DIGIT_EM
-        char.isUpperCase() -> UPPER_EM
-        char.isLowerCase() -> LOWER_EM
-        char in NARROW -> NARROW_EM
-        char == '%' -> PERCENT_EM
-        char == '—' -> DASH_EM
-        else -> OTHER_EM
+    private fun sized(paint: TextPaint, size: TextUnit): TextPaint = paint.apply {
+        val scaled = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, size.value, metrics)
+        textSize = maxOf(scaled, size.value * metrics.density)
     }
 
+    private fun toDp(px: Float): Dp = (px / metrics.density).dp
+
     private companion object {
-        /** Measured on the emulator for 14 sp and 48 sp system sans with font padding: 1.33–1.34. */
-        const val LINE_HEIGHT = 1.34f
-
-        /** Measured 1.43 for zh-TW captions at font scale 1.3 on the emulator; rounded up. */
-        const val CJK_LINE_HEIGHT = 1.46f
         val CJK_LANGUAGES = setOf("zh", "ja", "ko")
+        const val CJK_SAMPLE = "今天 0:00"
+        const val LATIN_SAMPLE = "0:00 Ag"
+        const val LAYOUT_WIDTH = 100_000
+        const val WIDTH_MARGIN = 1.02f
+        const val MEDIUM_WEIGHT = 500
 
-        /** Roboto's descent with font padding; lines "left" up with the 48 sp figure's baseline on the emulator. */
-        const val DESCENT = 0.271f
-
-        /** Roboto Medium runs about 3% wider than Regular; rounded up. */
-        const val MEDIUM = 1.04f
-
-        const val SPACE_EM = 0.28
-        const val CJK_EM = 1.0
-        const val CJK_START = 0x2E80
-        const val WIDE = "MWmw"
-        const val WIDE_EM = 0.9
-        const val DIGIT_EM = 0.57
-        const val UPPER_EM = 0.68
-        const val LOWER_EM = 0.53
-        const val NARROW = ".,:;'!|·"
-        const val NARROW_EM = 0.28
-        const val PERCENT_EM = 0.76
-        const val DASH_EM = 0.9
-        const val OTHER_EM = 0.6
+        /** Glance's text appearances: the device default family, weight 500 from Android 10 on and bold before. */
+        fun deviceTypeface(context: Context, medium: Boolean): Typeface {
+            val attributes = context.obtainStyledAttributes(
+                android.R.style.TextAppearance_DeviceDefault,
+                intArrayOf(android.R.attr.fontFamily),
+            )
+            val family = try {
+                attributes.getString(0)
+            } finally {
+                attributes.recycle()
+            }
+            val base = Typeface.create(family, Typeface.NORMAL)
+            return when {
+                !medium -> base
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q -> Typeface.create(base, MEDIUM_WEIGHT, false)
+                else -> Typeface.create(base, Typeface.BOLD)
+            }
+        }
     }
 }
 

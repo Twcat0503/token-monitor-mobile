@@ -54,7 +54,9 @@ class SingleWindowWidget : GlanceAppWidget() {
         val now = Instant.now()
         val data = WidgetData.Loaded(SampleSnapshot.create(now), fetchedAt = now, sample = false, DisplaySettings())
         val view = SingleWindowViews.of(context, data, choice = null, now = now, preview = true)
-        provideContent { SingleWindowContent(view, actionStartActivity(MainActivity.intent(context, Tab.Limits))) }
+        provideContent {
+            PreviewFrame { SingleWindowContent(view, actionStartActivity(MainActivity.intent(context, Tab.Limits))) }
+        }
     }
 
     companion object {

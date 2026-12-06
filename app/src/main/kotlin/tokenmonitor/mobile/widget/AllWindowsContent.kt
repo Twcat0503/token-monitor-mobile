@@ -35,6 +35,9 @@ private object Rows {
 
     /** Below this the window name has no room, so figures step down to the caption size. */
     val MIN_NAME: Dp = 64.dp
+
+    /** Glance drops every child of a Row or Column past the tenth, so rows sit in a column of their own. */
+    const val MAX_ROWS = 10
 }
 
 /** How many rows fit and the column widths every row shares, so times and figures line up. */
@@ -75,10 +78,10 @@ private fun plan(view: AllWindowsView.Rows, size: DpSize, fit: TextFit, refresh:
     fun fits(rows: Int, withMore: Boolean) = rowHeight * rows + 1.dp * (rows - 1) +
         (if (withMore || refresh || view.freshness.stamp != null) footer else 0.dp) <= height
     val total = view.rows.size
-    val shown = if (fits(total, withMore = false)) {
+    val shown = if (total <= Rows.MAX_ROWS && fits(total, withMore = false)) {
         total
     } else {
-        (total - 1 downTo 1).firstOrNull { fits(it, withMore = true) } ?: 1
+        (minOf(total - 1, Rows.MAX_ROWS) downTo 1).firstOrNull { fits(it, withMore = true) } ?: 1
     }
     return RowsPlan(
         shown,
@@ -105,13 +108,11 @@ internal fun AllWindowsContent(view: AllWindowsView, onTap: Action, refresh: Ref
             val plan = plan(view, size, TextFit(context), refresh != null)
             Box(widgetRoot(WidgetColors.paper, describe(context, view, plan), onTap)) {
                 Column(GlanceModifier.fillMaxSize().padding(Rows.PADDING)) {
-                    view.rows.take(plan.shown).forEachIndexed { index, row ->
-                        if (index > 0) Hairline()
-                        RowLine(row, plan)
+                    Column(GlanceModifier.fillMaxWidth()) {
+                        view.rows.take(plan.shown).forEachIndexed { index, row -> RowLine(row, plan, index > 0) }
                     }
                     if (plan.more > 0 || refresh != null || view.freshness.stamp != null) {
                         Spacer(GlanceModifier.defaultWeight())
-                        Spacer(GlanceModifier.height(Rows.ABOVE_FOOTER))
                         Footer(view, plan, context, refresh != null)
                     }
                 }
@@ -123,7 +124,10 @@ internal fun AllWindowsContent(view: AllWindowsView, onTap: Action, refresh: Ref
 
 @Composable
 private fun Footer(view: AllWindowsView.Rows, plan: RowsPlan, context: Context, refresh: Boolean) {
-    Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        GlanceModifier.fillMaxWidth().padding(top = Rows.ABOVE_FOOTER),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         if (plan.more > 0) {
             Caption(
                 context.resources.getQuantityString(R.plurals.widget_more, plan.more, plan.more),
@@ -143,8 +147,17 @@ private fun describe(context: Context, view: AllWindowsView.Rows, plan: RowsPlan
     view.freshness.spoken,
 ).joinToString(" ")
 
+/** One child of the rows column: the hairline above the row (except the first) travels with it. */
 @Composable
-private fun RowLine(row: WindowRowView, plan: RowsPlan) {
+private fun RowLine(row: WindowRowView, plan: RowsPlan, hairline: Boolean) {
+    Column(GlanceModifier.fillMaxWidth()) {
+        if (hairline) Hairline()
+        RowContent(row, plan)
+    }
+}
+
+@Composable
+private fun RowContent(row: WindowRowView, plan: RowsPlan) {
     Row(GlanceModifier.fillMaxWidth().height(plan.rowHeight).padding(vertical = Rows.ROW_PADDING)) {
         Column(GlanceModifier.width(plan.time)) {
             Text(

@@ -3,12 +3,18 @@ package tokenmonitor.mobile.widget
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import androidx.compose.runtime.Composable
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import androidx.glance.GlanceModifier
+import androidx.glance.LocalSize
 import androidx.glance.appwidget.GlanceAppWidgetManager
+import androidx.glance.layout.Box
+import androidx.glance.layout.height
+import androidx.glance.layout.width
 import kotlinx.coroutines.flow.first
 import tokenmonitor.mobile.core.log.LogArea
 import tokenmonitor.mobile.log.AppLog
@@ -46,4 +52,14 @@ object WidgetPreviews {
             AppLog.w(LogArea.Widget, "previews state unreadable", e)
         }
     }
+}
+
+/**
+ * A generated preview at the size it was made for. ColorOS's widget center measures a preview by its content, which
+ * collapses rows that fill the width to nothing; a fixed size keeps them.
+ */
+@Composable
+internal fun PreviewFrame(content: @Composable () -> Unit) {
+    val size = LocalSize.current
+    Box(GlanceModifier.width(size.width).height(size.height)) { content() }
 }
