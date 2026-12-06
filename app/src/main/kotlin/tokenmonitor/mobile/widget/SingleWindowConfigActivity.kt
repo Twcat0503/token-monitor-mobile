@@ -44,6 +44,7 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import tokenmonitor.mobile.R
 import tokenmonitor.mobile.core.model.ProviderLimit
+import tokenmonitor.mobile.core.prefs.ViewPrefs
 import tokenmonitor.mobile.core.summary.AccountLabels
 import tokenmonitor.mobile.core.summary.QuotaRow
 import tokenmonitor.mobile.core.surface.SurfaceReading
@@ -71,6 +72,7 @@ private data class Choices(
     val current: WindowKey?,
     val now: Instant,
     val providers: List<ProviderLimit>,
+    val prefs: ViewPrefs,
 )
 
 /**
@@ -98,10 +100,12 @@ class SingleWindowConfigActivity : ComponentActivity() {
     private suspend fun load(appWidgetId: Int): Choices {
         val now = Instant.now()
         val data = WidgetSource(this).load(now)
-        val snapshot = (data as? WidgetData.Loaded)?.snapshot
-        val windows = snapshot?.let { SurfaceReading.choices(it, now) }.orEmpty()
+        val loaded = data as? WidgetData.Loaded
+        val prefs = loaded?.display?.view ?: ViewPrefs()
+        val windows = loaded?.let { SurfaceReading.choices(it.snapshot, now, prefs) }.orEmpty()
         val current = SingleWindowWidget.choice(this, appWidgetId)
-        return Choices(windows, snapshot != null, current, now, snapshot?.limits?.providers.orEmpty())
+        val providers = loaded?.snapshot?.limits?.providers.orEmpty()
+        return Choices(windows, loaded != null, current, now, providers, prefs)
     }
 
     private fun pick(appWidgetId: Int, key: WindowKey?) {
@@ -149,8 +153,8 @@ private fun ConfigScreen(choices: Choices?, onPick: (WindowKey?) -> Unit, onClos
                     providerName(row.provider.provider),
                     windowName(row.window),
                 )
-                val account = AccountLabels.full(row.provider)
-                    .takeIf { AccountLabels.hasOtherAccounts(row.provider, choices.providers) }
+                val account = AccountLabels.full(row.provider, choices.prefs)
+                    .takeIf { AccountLabels.hasOtherAccounts(row.provider, choices.providers, choices.prefs) }
                 Hairline(Modifier.padding(horizontal = PageMargin))
                 Option(
                     title = withAccountTag(name, account, MaterialTheme.colorScheme.onSurfaceVariant),

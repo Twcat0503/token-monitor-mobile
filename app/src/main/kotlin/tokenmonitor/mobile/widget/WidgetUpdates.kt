@@ -111,7 +111,7 @@ class WidgetRedrawWorker(context: Context, params: WorkerParameters) : Coroutine
         val data = WidgetSource(applicationContext).load(now)
         val next = (data as? WidgetData.Loaded)
             ?.takeUnless { it.sample }
-            ?.let { SurfaceReading.nextChange(it.snapshot, it.fetchedAt, now, ZoneId.systemDefault()) }
+            ?.let { SurfaceReading.nextChange(it.snapshot, it.fetchedAt, now, ZoneId.systemDefault(), it.display.view) }
         if (next == null) {
             work.cancelUniqueWork(WidgetUpdates.LOCAL)
             return

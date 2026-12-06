@@ -16,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -24,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import tokenmonitor.mobile.R
 import tokenmonitor.mobile.core.model.ProviderLimit
 import tokenmonitor.mobile.core.model.StatsSnapshot
+import tokenmonitor.mobile.core.prefs.ViewPrefs
 import tokenmonitor.mobile.core.summary.AccountLabels
 import tokenmonitor.mobile.core.summary.QuotaRow
 import tokenmonitor.mobile.core.summary.QuotaSummary
@@ -47,14 +49,15 @@ fun LimitsScreen(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
-    val rows = QuotaSummary.rows(snapshot, now)
+    val rows = QuotaSummary.rows(snapshot, now, display.view)
+    val hidden = QuotaSummary.hiddenCount(snapshot, display.view)
     val groups = snapshot.limits?.providers.orEmpty()
-        .filterNot { it.isNotConfigured }
+        .filterNot { it.isNotConfigured || display.view.isHidden(it) }
         .map { provider -> provider to rows.filter { it.provider === provider } }
     val notConfigured = snapshot.limits?.providers.orEmpty().filter { it.isNotConfigured }
     LazyColumn(modifier = modifier, contentPadding = contentPadding) {
         item(key = "status") { status() }
-        if (groups.isEmpty()) {
+        if (groups.isEmpty() && hidden == 0) {
             item(key = "empty") {
                 EmptyState(
                     stringResource(R.string.overview_no_limits_title),
@@ -63,6 +66,7 @@ fun LimitsScreen(
             }
         }
         groups.forEachIndexed { index, (provider, providerRows) -> group(index, provider, providerRows, now, display) }
+        if (hidden > 0) item(key = "hidden") { HiddenAccounts(hidden) }
         if (notConfigured.isNotEmpty()) {
             item(key = "toggle") {
                 NotConfiguredToggle(notConfigured.size, display.showNotConfigured, onShowNotConfigured)
@@ -83,7 +87,7 @@ private fun LazyListScope.group(
     now: Instant,
     display: DisplaySettings,
 ) {
-    item(key = "provider-$index") { ProviderHeader(provider) }
+    item(key = "provider-$index") { ProviderHeader(provider, display.view) }
     rows.forEachIndexed { rowIndex, row ->
         item(key = "provider-$index-$rowIndex") {
             Hairline(Modifier.padding(horizontal = PageMargin))
@@ -94,7 +98,7 @@ private fun LazyListScope.group(
 }
 
 @Composable
-private fun ProviderHeader(provider: ProviderLimit) {
+private fun ProviderHeader(provider: ProviderLimit, prefs: ViewPrefs) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -108,7 +112,7 @@ private fun ProviderHeader(provider: ProviderLimit) {
                     .alignByBaseline()
                     .semantics { heading() },
             )
-            AccountLabels.full(provider)?.let {
+            AccountLabels.full(provider, prefs)?.let {
                 Text(
                     it,
                     style = MaterialTheme.typography.bodyMedium,
@@ -128,6 +132,17 @@ private fun ProviderHeader(provider: ProviderLimit) {
             )
         }
     }
+}
+
+/** Accounts hidden in Settings leave every list; this line says so, so a missing provider is not a surprise. */
+@Composable
+private fun HiddenAccounts(count: Int) {
+    Text(
+        pluralStringResource(R.plurals.limits_hidden_accounts, count, count),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = PageMargin, end = PageMargin, top = 20.dp),
+    )
 }
 
 @Composable

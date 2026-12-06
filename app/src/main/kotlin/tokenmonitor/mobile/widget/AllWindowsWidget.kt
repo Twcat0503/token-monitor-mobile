@@ -61,14 +61,19 @@ internal object AllWindowsViews {
         WidgetData.NoSnapshot -> AllWindowsView.Message(WidgetMessages.noSnapshot(context))
 
         is WidgetData.Loaded -> {
-            val rows = QuotaSummary.rows(data.snapshot, now)
+            val rows = QuotaSummary.rows(data.snapshot, now, data.display.view)
             if (rows.isEmpty()) {
                 AllWindowsView.Message(WidgetMessages.noLimits(context))
             } else {
                 val providers = data.snapshot.limits?.providers.orEmpty()
                 AllWindowsView.Rows(
                     rows.map {
-                        val plan = AccountLabels.distinguishing(it.provider, providers, withAccount = false)
+                        val plan = AccountLabels.distinguishing(
+                            it.provider,
+                            providers,
+                            data.display.view,
+                            onSurface = true,
+                        )
                         row(context, it, plan, data.display, now)
                     },
                     Freshness.of(context, data, now, preview),

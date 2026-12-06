@@ -75,7 +75,7 @@ internal object SingleWindowViews {
             WidgetTap.OpenApp,
         )
 
-        is WidgetData.Loaded -> when (val reading = SurfaceReading.window(data.snapshot, choice, now)) {
+        is WidgetData.Loaded -> when (val reading = reading(data, choice, now)) {
             WindowReading.NoLimits -> message(
                 context,
                 R.string.overview_no_limits_title,
@@ -94,6 +94,9 @@ internal object SingleWindowViews {
         }
     }
 
+    private fun reading(data: WidgetData.Loaded, choice: WindowKey?, now: Instant) =
+        SurfaceReading.window(data.snapshot, choice, now, data.display.view)
+
     private fun message(context: Context, title: Int, body: Int, tap: WidgetTap): SingleWindowView.Message {
         val titleText = context.getString(title)
         val bodyText = context.getString(body)
@@ -108,6 +111,8 @@ internal object SingleWindowViews {
         preview: Boolean,
     ): SingleWindowView.Window {
         val row = reading.row
+        val prefs = data.display.view
+        val providers = data.snapshot.limits?.providers.orEmpty()
         val provider = providerName(context.resources, row.provider.provider)
         val window = windowName(context.resources, row.window)
         val remaining = row.remainingShare.takeUnless { reading.resetPassed }
@@ -131,7 +136,8 @@ internal object SingleWindowViews {
         }
         return SingleWindowView.Window(
             identity = "$provider · $window",
-            plan = AccountLabels.plan(row.provider),
+            plan = AccountLabels.distinguishing(row.provider, providers, prefs, onSurface = true)
+                ?: AccountLabels.plan(row.provider, prefs),
             figure = remaining?.let(::percentText) ?: UNKNOWN,
             leftLabel = context.getString(R.string.overview_left).takeIf { remaining != null },
             remaining = remaining,

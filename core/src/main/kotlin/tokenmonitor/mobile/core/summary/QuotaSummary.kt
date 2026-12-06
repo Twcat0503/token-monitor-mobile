@@ -4,20 +4,25 @@ import tokenmonitor.mobile.core.model.DeviceSummary
 import tokenmonitor.mobile.core.model.LimitWindow
 import tokenmonitor.mobile.core.model.ProviderLimit
 import tokenmonitor.mobile.core.model.StatsSnapshot
+import tokenmonitor.mobile.core.prefs.ViewPrefs
 import java.time.Duration
 import java.time.Instant
 
-/** One quota window with the shares the screens draw. Shares are 0..1; null means the hub did not say. */
+/**
+ * One quota window with the shares the screens draw. Shares are 0..1; null means the hub did not say.
+ * [criticalShare] is the user's threshold (Settings), 20 % left unless changed.
+ */
 data class QuotaRow(
     val provider: ProviderLimit,
     val window: LimitWindow,
     val remainingShare: Double?,
     val elapsedShare: Double?,
+    val criticalShare: Double = CRITICAL_REMAINING,
 ) {
     val usedShare: Double? get() = remainingShare?.let { 1 - it }
 
-    /** At or below this share left, a window is shown as critical (the user's "over 80% used"). */
-    val isCritical: Boolean get() = remainingShare != null && remainingShare <= CRITICAL_REMAINING
+    /** At or below [criticalShare] left, a window is shown as critical. */
+    val isCritical: Boolean get() = remainingShare != null && remainingShare <= criticalShare
 
     /** Used faster than the window's time has passed. */
     val isAheadOfPace: Boolean get() = usedShare?.let { used -> elapsedShare?.let { used > it } } == true
@@ -34,13 +39,21 @@ data class DeviceHealth(val total: Int, val stale: List<DeviceSummary>, val unkn
 object QuotaSummary {
     /**
      * Every window of every configured provider, soonest reset first; windows without a reset time go last.
-     * Providers reported as `notConfigured` are left out unless asked for.
+     * Providers reported as `notConfigured` are left out unless asked for, and accounts the user hid always are.
      */
-    fun rows(snapshot: StatsSnapshot, now: Instant, includeNotConfigured: Boolean = false): List<QuotaRow> =
-        snapshot.limits?.providers.orEmpty()
-            .filter { includeNotConfigured || !it.isNotConfigured }
-            .flatMap { provider -> provider.windows.orEmpty().map { row(provider, it, now) } }
-            .sortedWith(compareBy(nullsLast()) { it.window.resetsAt })
+    fun rows(
+        snapshot: StatsSnapshot,
+        now: Instant,
+        prefs: ViewPrefs = ViewPrefs(),
+        includeNotConfigured: Boolean = false,
+    ): List<QuotaRow> = snapshot.limits?.providers.orEmpty()
+        .filter { (includeNotConfigured || !it.isNotConfigured) && !prefs.isHidden(it) }
+        .flatMap { provider -> provider.windows.orEmpty().map { row(provider, it, now, prefs.criticalShare) } }
+        .sortedWith(compareBy(nullsLast()) { it.window.resetsAt })
+
+    /** Configured accounts the user hid in Settings. */
+    fun hiddenCount(snapshot: StatsSnapshot, prefs: ViewPrefs): Int =
+        snapshot.limits?.providers.orEmpty().count { !it.isNotConfigured && prefs.isHidden(it) }
 
     /** The window with the least share left, ignoring separately metered extra buckets. */
     fun tightest(rows: List<QuotaRow>): QuotaRow? = rows
@@ -60,11 +73,12 @@ object QuotaSummary {
         )
     }
 
-    private fun row(provider: ProviderLimit, window: LimitWindow, now: Instant) = QuotaRow(
+    private fun row(provider: ProviderLimit, window: LimitWindow, now: Instant, criticalShare: Double) = QuotaRow(
         provider = provider,
         window = window,
         remainingShare = remainingPercent(window)?.let { (it / PERCENT).coerceIn(0.0, 1.0) },
         elapsedShare = elapsedShare(window, now),
+        criticalShare = criticalShare,
     )
 
     /** `showMeter = false` forbids deriving a meter even when percentages are present. */

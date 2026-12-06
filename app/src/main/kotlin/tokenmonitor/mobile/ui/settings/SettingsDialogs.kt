@@ -95,30 +95,73 @@ internal fun CurrencyDialog(current: DisplayCurrency, onSelect: (DisplayCurrency
 /** The background refresh interval, as a single-choice list like the currency dialog. */
 @Composable
 internal fun IntervalDialog(current: Int, onSelect: (Int) -> Unit, onDismiss: () -> Unit) {
+    ChoiceDialog(
+        title = stringResource(R.string.settings_interval),
+        options = BackgroundRefresh.INTERVALS,
+        current = current,
+        label = { intervalText(it) },
+        onSelect = onSelect,
+        onDismiss = onDismiss,
+    )
+}
+
+/**
+ * A short single-choice list: picking an option saves it and closes the dialog. [header] explains the choice
+ * above the list; [caption] adds a line under an option.
+ */
+@Composable
+internal fun <T> ChoiceDialog(
+    title: String,
+    options: List<T>,
+    current: T,
+    label: @Composable (T) -> String,
+    onSelect: (T) -> Unit,
+    onDismiss: () -> Unit,
+    header: String? = null,
+    caption: @Composable (T) -> String? = { null },
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = FieldShape,
-        title = { Text(stringResource(R.string.settings_interval)) },
+        title = { Text(title) },
         text = {
             Column(Modifier.selectableGroup()) {
-                BackgroundRefresh.INTERVALS.forEach { minutes ->
+                header?.let {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 8.dp),
+                    )
+                }
+                options.forEach { option ->
                     Row(
                         Modifier
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)
                             .selectable(
-                                selected = minutes == current,
+                                selected = option == current,
                                 role = Role.RadioButton,
                                 onClick = {
-                                    onSelect(minutes)
+                                    onSelect(option)
                                     onDismiss()
                                 },
-                            ),
+                            )
+                            .padding(vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        RadioButton(selected = minutes == current, onClick = null)
-                        Text(intervalText(minutes), style = MaterialTheme.typography.bodyLarge)
+                        RadioButton(selected = option == current, onClick = null)
+                        Column(Modifier.weight(1f)) {
+                            Text(label(option), style = MaterialTheme.typography.bodyLarge)
+                            caption(option)?.let {
+                                Text(
+                                    it,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
                     }
                 }
             }

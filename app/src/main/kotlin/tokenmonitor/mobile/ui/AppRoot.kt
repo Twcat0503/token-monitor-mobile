@@ -43,6 +43,7 @@ import tokenmonitor.mobile.ui.common.rememberMinuteClock
 import tokenmonitor.mobile.ui.devices.DevicesScreen
 import tokenmonitor.mobile.ui.limits.LimitsScreen
 import tokenmonitor.mobile.ui.overview.OverviewScreen
+import tokenmonitor.mobile.ui.settings.AccountsScreen
 import tokenmonitor.mobile.ui.settings.SettingsActions
 import tokenmonitor.mobile.ui.settings.SettingsScreen
 import tokenmonitor.mobile.ui.setup.SetupActions
@@ -50,7 +51,7 @@ import tokenmonitor.mobile.ui.setup.SetupScreen
 import tokenmonitor.mobile.ui.theme.FieldShape
 import tokenmonitor.mobile.ui.theme.Station
 
-private enum class Screen { Main, Settings, Setup }
+private enum class Screen { Main, Settings, Setup, Accounts }
 
 @Composable
 fun AppRoot(viewModel: AppViewModel) {
@@ -83,6 +84,7 @@ fun AppRoot(viewModel: AppViewModel) {
     val forcedSetup = source == Source.Unset
     BackHandler(enabled = !forcedSetup && screen == Screen.Setup) { screen = Screen.Settings }
     BackHandler(enabled = !forcedSetup && screen == Screen.Settings) { screen = Screen.Main }
+    BackHandler(enabled = !forcedSetup && screen == Screen.Accounts) { screen = Screen.Settings }
     BackHandler(enabled = !forcedSetup && screen == Screen.Main && tab != Tab.Overview) { tab = Tab.Overview }
 
     when {
@@ -96,7 +98,14 @@ fun AppRoot(viewModel: AppViewModel) {
             screen = Screen.Settings
         }
 
-        screen == Screen.Settings -> SettingsRoute(viewModel, state, onBack = { screen = Screen.Main }) {
+        screen == Screen.Accounts -> AccountsRoute(viewModel, state) { screen = Screen.Settings }
+
+        screen == Screen.Settings -> SettingsRoute(
+            viewModel,
+            state,
+            onBack = { screen = Screen.Main },
+            onAccounts = { screen = Screen.Accounts },
+        ) {
             viewModel.setup.start()
             screen = Screen.Setup
         }
@@ -122,7 +131,7 @@ private fun SetupRoute(viewModel: AppViewModel, setup: SetupState, editing: Bool
                 onSecret = viewModel.setup::onSecretChange,
                 validate = viewModel.setup::validateAddress,
                 test = viewModel.setup::testAndSave,
-                onTrySample = if (editing) null else ({ viewModel.setSampleMode(true) }),
+                onTrySample = if (editing) null else ({ viewModel.prefs.setSampleMode(true) }),
             ),
             contentPadding = padding,
         )
@@ -130,7 +139,13 @@ private fun SetupRoute(viewModel: AppViewModel, setup: SetupState, editing: Bool
 }
 
 @Composable
-private fun SettingsRoute(viewModel: AppViewModel, state: UiState, onBack: () -> Unit, onChangeHub: () -> Unit) {
+private fun SettingsRoute(
+    viewModel: AppViewModel,
+    state: UiState,
+    onBack: () -> Unit,
+    onAccounts: () -> Unit,
+    onChangeHub: () -> Unit,
+) {
     Scaffold(topBar = { StationTopBar(stringResource(R.string.action_settings), onBack = onBack) }) { padding ->
         SettingsScreen(
             source = state.source,
@@ -140,11 +155,26 @@ private fun SettingsRoute(viewModel: AppViewModel, state: UiState, onBack: () ->
             actions = SettingsActions(
                 onChangeHub = onChangeHub,
                 onDisconnect = viewModel::disconnect,
-                onSampleMode = { viewModel.setSampleMode(it) },
-                onCurrency = { viewModel.setCurrency(it) },
-                onRate = { viewModel.setRateOverride(it) },
+                onSampleMode = { viewModel.prefs.setSampleMode(it) },
+                onCurrency = { viewModel.prefs.setCurrency(it) },
+                onRate = { viewModel.prefs.setRateOverride(it) },
                 onBackground = { viewModel.setBackground(it) },
+                onAccounts = onAccounts,
+                onAccountNote = { viewModel.prefs.setAccountNote(it) },
+                onCriticalPercent = { viewModel.prefs.setCriticalPercent(it) },
             ),
+            contentPadding = padding,
+        )
+    }
+}
+
+@Composable
+private fun AccountsRoute(viewModel: AppViewModel, state: UiState, onBack: () -> Unit) {
+    Scaffold(topBar = { StationTopBar(stringResource(R.string.settings_accounts), onBack = onBack) }) { padding ->
+        AccountsScreen(
+            snapshot = state.snapshot,
+            prefs = state.display.view,
+            onChoice = { ref, choice -> viewModel.prefs.setAccountChoice(ref, choice) },
             contentPadding = padding,
         )
     }
@@ -223,7 +253,7 @@ private fun MainContent(
                     snapshot = snapshot,
                     now = now,
                     display = state.display,
-                    onShowNotConfigured = { viewModel.setShowNotConfigured(it) },
+                    onShowNotConfigured = { viewModel.prefs.setShowNotConfigured(it) },
                     status = status,
                     contentPadding = noPadding,
                 )
