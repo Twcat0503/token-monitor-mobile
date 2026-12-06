@@ -13,14 +13,18 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import tokenmonitor.mobile.R
 import tokenmonitor.mobile.core.summary.QuotaRow
@@ -28,9 +32,15 @@ import tokenmonitor.mobile.data.DisplaySettings
 import tokenmonitor.mobile.ui.theme.Station
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 
 private object Columns {
     const val TIME_FIGURES = 5.6f
+    const val LONGEST_DAYS = 28
+    const val LONGEST_HOURS = 23
+    const val LONGEST_MINUTES = 59
+    const val WIDEST_CLOCK_HOUR = 12
 }
 
 /**
@@ -58,7 +68,7 @@ fun DepartureRow(
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.Top,
     ) {
-        ResetColumn(row, now, Modifier.width(figureColumnWidth(Columns.TIME_FIGURES)))
+        ResetColumn(row, now, Modifier.width(timeColumnWidth()))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             val name = windowName(row.window)
             val provider = providerName(row.provider.provider)
@@ -100,6 +110,30 @@ fun DepartureRow(
                 textAlign = TextAlign.End,
             )
         }
+    }
+}
+
+/**
+ * Wide enough for the longest reset time and countdown in the user's language and font size, measured instead
+ * of fixed: Chinese countdowns ("23 小時 59 分") are wider than the figure count that fits English, and a
+ * wrapped countdown breaks the row's rhythm. Never narrower than [Columns.TIME_FIGURES] figures.
+ */
+@Composable
+private fun timeColumnWidth(): Dp {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val inline = Station.figures.inline
+    val noon = LocalDate.now().atTime(Columns.WIDEST_CLOCK_HOUR, Columns.LONGEST_MINUTES)
+        .atZone(ZoneId.systemDefault()).toInstant()
+    val samples = listOf(
+        timeOfDayText(noon) to inline.copy(fontWeight = FontWeight.Medium),
+        stringResource(R.string.duration_days_hours, Columns.LONGEST_DAYS, Columns.LONGEST_HOURS) to inline,
+        stringResource(R.string.duration_hours_minutes, Columns.LONGEST_HOURS, Columns.LONGEST_MINUTES) to inline,
+    )
+    val minimum = figureColumnWidth(Columns.TIME_FIGURES)
+    return remember(samples, density) {
+        val widest = samples.maxOf { (text, style) -> measurer.measure(text, style, maxLines = 1).size.width }
+        maxOf(with(density) { widest.toDp() }, minimum)
     }
 }
 
