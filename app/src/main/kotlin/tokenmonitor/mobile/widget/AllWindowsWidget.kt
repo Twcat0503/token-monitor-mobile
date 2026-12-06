@@ -34,7 +34,10 @@ internal data class WindowRowView(
     /** Under the time: its weekday or date when not today, or "Reset" once it has passed. */
     val day: String?,
     val timeMuted: Boolean,
-    val name: String,
+    val provider: String,
+    val window: String,
+    /** Tells apart several accounts of one provider; never the account name itself (privacy notes). */
+    val plan: String?,
     val figure: String,
     val remaining: Double?,
     val timeLeft: Double?,
@@ -98,8 +101,6 @@ internal object AllWindowsViews {
         val resources = context.resources
         val provider = providerName(resources, row.provider.provider)
         val window = windowName(resources, row.window)
-        val name = listOfNotNull(context.getString(R.string.provider_window, provider, window), plan)
-            .joinToString(" · ")
         val resetsAt = row.window.resetsAt
         val passed = resetsAt != null && !resetsAt.isAfter(now)
         val clock = resetsAt?.let { clockText(context, it, now) }
@@ -117,7 +118,9 @@ internal object AllWindowsViews {
             time = resetsAt?.let { timeOfDayText(context, it) } ?: UNKNOWN,
             day = dayLine(context, resetsAt, passed, now),
             timeMuted = clock == null || passed,
-            name = name,
+            provider = provider,
+            window = window,
+            plan = plan,
             figure = figure,
             remaining = row.remainingShare.takeUnless { passed },
             timeLeft = row.elapsedShare?.let { 1 - it }.takeUnless { passed },

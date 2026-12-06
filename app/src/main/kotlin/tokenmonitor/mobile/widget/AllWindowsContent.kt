@@ -38,6 +38,28 @@ private object Rows {
 
     /** Glance drops every child of a Row or Column past the tenth, so rows sit in a column of their own. */
     const val MAX_ROWS = 10
+
+    const val TAG_SEPARATOR = " · "
+    const val ELLIPSIS = "…"
+
+    /** A provider cut shorter than this ("Cl…") names nothing, so the row drops it instead. */
+    const val MIN_PROVIDER_KEPT = 4
+}
+
+/**
+ * The app's compact-row priority: the plan tag and the window kind keep their width and the provider gives way
+ * first ("Antigra… · Gemini 5-hour", then "Session · Max"), so two windows of one provider still read apart; the
+ * end is cut only when even the window kind and tag do not fit. One measured string, so no gap opens after the cut.
+ */
+private fun rowName(row: WindowRowView, width: Dp, fit: TextFit, context: Context): String {
+    val tag = row.plan?.let { Rows.TAG_SEPARATOR + it }.orEmpty()
+    val whole = context.getString(R.string.provider_window, row.provider, row.window) + tag
+    if (fit.fits(whole, WidgetText.CAPTION, width)) return whole
+    val rest = context.getString(R.string.window_after_provider, row.window) + tag
+    return (row.provider.length - 1 downTo Rows.MIN_PROVIDER_KEPT)
+        .map { row.provider.take(it).trimEnd() + Rows.ELLIPSIS + rest }
+        .firstOrNull { fit.fits(it, WidgetText.CAPTION, width) }
+        ?: (row.window + tag)
 }
 
 /** How many rows fit and the column widths every row shares, so times and figures line up. */
@@ -105,11 +127,14 @@ internal fun AllWindowsContent(view: AllWindowsView, onTap: Action, refresh: Ref
         }
 
         is AllWindowsView.Rows -> {
-            val plan = plan(view, size, TextFit(context), refresh != null)
+            val fit = TextFit(context)
+            val plan = plan(view, size, fit, refresh != null)
             Box(widgetRoot(WidgetColors.paper, describe(context, view, plan), onTap)) {
                 Column(GlanceModifier.fillMaxSize().padding(Rows.PADDING)) {
                     Column(GlanceModifier.fillMaxWidth()) {
-                        view.rows.take(plan.shown).forEachIndexed { index, row -> RowLine(row, plan, index > 0) }
+                        view.rows.take(plan.shown).forEachIndexed { index, row ->
+                            RowLine(row, rowName(row, plan.middle, fit, context), plan, index > 0)
+                        }
                     }
                     if (plan.more > 0 || refresh != null || view.freshness.stamp != null) {
                         Spacer(GlanceModifier.defaultWeight())
@@ -149,15 +174,15 @@ private fun describe(context: Context, view: AllWindowsView.Rows, plan: RowsPlan
 
 /** One child of the rows column: the hairline above the row (except the first) travels with it. */
 @Composable
-private fun RowLine(row: WindowRowView, plan: RowsPlan, hairline: Boolean) {
+private fun RowLine(row: WindowRowView, name: String, plan: RowsPlan, hairline: Boolean) {
     Column(GlanceModifier.fillMaxWidth()) {
         if (hairline) Hairline()
-        RowContent(row, plan)
+        RowContent(row, name, plan)
     }
 }
 
 @Composable
-private fun RowContent(row: WindowRowView, plan: RowsPlan) {
+private fun RowContent(row: WindowRowView, name: String, plan: RowsPlan) {
     Row(GlanceModifier.fillMaxWidth().height(plan.rowHeight).padding(vertical = Rows.ROW_PADDING)) {
         Column(GlanceModifier.width(plan.time)) {
             Text(
@@ -173,7 +198,7 @@ private fun RowContent(row: WindowRowView, plan: RowsPlan) {
         }
         Spacer(GlanceModifier.width(Rows.COLUMN_GAP))
         Column(GlanceModifier.width(plan.middle)) {
-            Caption(row.name, WidgetColors.ink)
+            Caption(name, WidgetColors.ink)
             if (row.meter) {
                 Spacer(GlanceModifier.height(Rows.NAME_TO_METER))
                 Meter(

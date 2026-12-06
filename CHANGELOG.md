@@ -93,6 +93,7 @@ Each entry describes the change from a user's or contributor's point of view. Ad
 ### Changed
 
 - Billing windows without a label of their own, such as opencode's, are named "Monthly" (「每月」) instead of "Billing" (「帳單」), as upstream readers name them and next to "Daily" and "Weekly".
+- Phase 4 (offline snapshot and home-screen widgets) is done: `DESIGN.md` gains the widgets' section with their Station Clock exceptions, the widget brief records the finish review, and the persistent display survey records that ColorOS card stacks refuse the app's widgets.
 
 ### Fixed
 
@@ -106,3 +107,7 @@ Each entry describes the change from a user's or contributor's point of view. Ad
   - "Quota window" on a small square cell (ColorOS draws a 2×2 widget about 148 dp square) keeps its identity line and meter above the reset time.
   - Picker previews keep their size in pickers that measure a preview by its content; ColorOS's widget center showed the "All windows" preview as a thin strip.
   - "Today's usage" and the strip of "Summary" switch a cost that fits no arrangement to a short form, such as `NT$5.8K` (or `NT$5.8千` with 萬 / 億 token units), instead of cutting it with an ellipsis. The full amount stays wherever it fits, and TalkBack still reads it.
+- Widgets, from the design review of the finished set:
+  - "Today's usage" after midnight no longer reads "Today · Dec 6" under figures it has already cleared: once the saved data is from an earlier day, the line says "as of Dec 6" and never joins "Today" to a past date.
+  - "All windows" shortens a name that does not fit as the app's compact rows do: the provider gives way first ("Antigra… · Gemini 5-hour"; dropped once fewer than four of its characters would fit, as in "Session · Max") and the window kind and plan stay, so two windows of one provider no longer end in the same cut text.
+  - "Quota window" on a small square cell shows the amber "as of" line in place of its meter while the data is stale, instead of a bare amber square after the figure; with fresh data it keeps the meter.

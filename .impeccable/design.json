@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-05T13:22:14.121Z",
+  "generatedAt": "2026-12-06T16:48:02.114Z",
   "title": "Design System: Token Monitor Mobile",
   "extensions": {
     "colorMeta": {
@@ -473,6 +473,22 @@
       "label-md": {
         "displayName": "Label medium",
         "purpose": "Navigation bar labels."
+      },
+      "widget-figure-board": {
+        "displayName": "Widget board figure",
+        "purpose": "The single-window widget's board, and the summary's band when it is tall enough."
+      },
+      "widget-figure-compact": {
+        "displayName": "Widget compact figure",
+        "purpose": "One-cell-row single window, the board when 48sp would drop its identity line, today's figures where they fit."
+      },
+      "widget-figure-strip": {
+        "displayName": "Widget strip figure",
+        "purpose": "The step below 36sp: departure-row figures on all windows, the summary strip."
+      },
+      "widget-caption": {
+        "displayName": "Widget caption",
+        "purpose": "Every line of words on a widget (reset lines, stamps, captions, \"N more\"), medium for the identity line and row reset times; also the last figure step."
       }
     },
     "shadows": [],
@@ -557,11 +573,43 @@
       "description": "Geist title-small in muted ink, 28dp above and 8dp below; sentence case, no tracking.",
       "html": "<h2 class=\"ds-section\">All windows</h2>",
       "css": ".ds-section { margin: 0; padding: 28px 16px 8px; font-family: Geist, sans-serif; font-size: 14px; line-height: 20px; font-weight: 600; color: #555A66; }"
+    },
+    {
+      "name": "Single Window Widget",
+      "kind": "custom",
+      "refersTo": "widget-single-window",
+      "description": "The navy board at widget scale (2×2 board arrangement): identity line, 48sp figure with \"left\", 10dp meter with the red hand, reset line and stamp.",
+      "html": "<div class=\"ds-wsw\"><div class=\"ds-wsw-id\">Claude · Session · Max</div><div class=\"ds-wsw-hero\"><span class=\"ds-wsw-fig\">62%</span><span class=\"ds-wsw-left\">left</span></div><div class=\"ds-wsw-meter\"><div class=\"ds-wsw-fill\" style=\"width:62%\"></div><div class=\"ds-wsw-hand\" style=\"left:40%\"></div></div><div class=\"ds-wsw-foot\"><span>Resets 10:58 PM</span><span class=\"ds-wsw-muted\">as of 9:14 PM</span></div></div>",
+      "css": ".ds-wsw { width: 220px; height: 180px; box-sizing: border-box; padding: 16px; display: flex; flex-direction: column; background: #1F2A6B; color: #FFFFFF; border-radius: 24px; font-family: Roboto, sans-serif; } .ds-wsw-id { font-size: 14px; line-height: 20px; font-weight: 500; } .ds-wsw-hero { margin-top: auto; display: flex; align-items: baseline; gap: 8px; } .ds-wsw-fig { font-size: 48px; line-height: 56px; font-weight: 500; } .ds-wsw-left { font-size: 14px; color: #B9C1E8; } .ds-wsw-meter { position: relative; height: 10px; margin: 11px 0 15px; background: #3A4690; } .ds-wsw-fill { height: 100%; background: #FFFFFF; } .ds-wsw-hand { position: absolute; top: -7px; width: 2px; height: 24px; background: #FF4B3E; } .ds-wsw-foot { display: flex; justify-content: space-between; font-size: 14px; line-height: 20px; } .ds-wsw-muted { color: #B9C1E8; } .ds-wsw:focus-visible { outline: 2px solid #111216; outline-offset: 2px; }"
+    },
+    {
+      "name": "All Windows Widget",
+      "kind": "custom",
+      "refersTo": "widget-all-windows",
+      "description": "Departure rows on paper in reset order: reset time over weekday, name over a 4dp meter, 22sp figure; \"N more\" and the stamp in the footer.",
+      "html": "<div class=\"ds-waw\"><div class=\"ds-waw-row\"><div class=\"ds-waw-time\"><b>10:58 PM</b></div><div class=\"ds-waw-mid\"><div>Claude · Session · Max</div><div class=\"ds-waw-meter\"><div class=\"ds-waw-fill\" style=\"width:62%\"></div><div class=\"ds-waw-hand\" style=\"left:40%\"></div></div></div><div class=\"ds-waw-fig\">62%</div></div><div class=\"ds-waw-row\"><div class=\"ds-waw-time\"><b>9:00 AM</b><span>Mon</span></div><div class=\"ds-waw-mid\"><div>Codex · Weekly</div><div class=\"ds-waw-meter\"><div class=\"ds-waw-fill is-crit\" style=\"width:12%\"></div><div class=\"ds-waw-hand is-crit\" style=\"left:30%\"></div></div></div><div class=\"ds-waw-fig is-crit\"><i></i>12%</div></div><div class=\"ds-waw-foot\"><span>1 more</span><span>as of 9:14 PM</span></div></div>",
+      "css": ".ds-waw { width: 320px; box-sizing: border-box; padding: 12px; background: #FFFFFF; color: #111216; border-radius: 24px; font-family: Roboto, sans-serif; font-size: 14px; line-height: 20px; } .ds-waw-row { display: flex; gap: 12px; padding: 5px 0; align-items: center; } .ds-waw-row + .ds-waw-row { border-top: 1px solid #DADCE2; } .ds-waw-time { width: 64px; display: flex; flex-direction: column; } .ds-waw-time b { font-weight: 500; } .ds-waw-time span, .ds-waw-foot { color: #555A66; } .ds-waw-mid { flex: 1; display: flex; flex-direction: column; gap: 3px; } .ds-waw-meter { position: relative; height: 4px; margin: 4px 0; background: #E4E6EB; } .ds-waw-fill { height: 100%; background: #111216; } .ds-waw-hand { position: absolute; top: -4px; width: 2px; height: 12px; background: #8A8F9C; } .ds-waw-fill.is-crit, .ds-waw-hand.is-crit { background: #C8201A; } .ds-waw-fig { display: flex; align-items: center; gap: 8px; font-size: 22px; line-height: 28px; font-weight: 500; } .ds-waw-fig.is-crit { color: #C8201A; } .ds-waw-fig i { width: 8px; height: 8px; background: #C8201A; } .ds-waw-foot { display: flex; justify-content: space-between; padding-top: 4px; }"
+    },
+    {
+      "name": "Today's Usage Widget",
+      "kind": "custom",
+      "refersTo": "widget-today",
+      "description": "The today strip on paper: tokens and cost cells over captions, the stamp line under them; this month under a hairline where there is height.",
+      "html": "<div class=\"ds-wtd\"><div class=\"ds-wtd-cells\"><div><div class=\"ds-wtd-fig\">1.84M</div><div class=\"ds-wtd-cap\">Tokens today</div></div><div><div class=\"ds-wtd-fig\">NT$129.78</div><div class=\"ds-wtd-cap\">Cost today</div></div></div><div class=\"ds-wtd-stamp is-stale\"><i></i>as of 9:14 PM</div></div>",
+      "css": ".ds-wtd { width: 260px; box-sizing: border-box; padding: 12px; background: #FFFFFF; color: #111216; border-radius: 24px; font-family: Roboto, sans-serif; } .ds-wtd-cells { display: grid; grid-template-columns: 1fr 1.3fr; gap: 16px; } .ds-wtd-fig { font-size: 22px; line-height: 28px; font-weight: 500; } .ds-wtd-cap { font-size: 14px; line-height: 20px; color: #555A66; } .ds-wtd-stamp { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 14px; line-height: 20px; color: #555A66; } .ds-wtd-stamp.is-stale { color: #A35200; } .ds-wtd-stamp i { width: 8px; height: 8px; background: #A35200; }"
+    },
+    {
+      "name": "Summary Widget",
+      "kind": "custom",
+      "refersTo": "widget-summary-band",
+      "description": "The navy band (single window, one-row arrangement) flowing into the paper strip of tokens, cost and devices reporting, with the amber count line when devices stop reporting.",
+      "html": "<div class=\"ds-wsm\"><div class=\"ds-wsm-band\"><div class=\"ds-wsm-row\"><span class=\"ds-wsm-fig\">62%</span><span class=\"ds-wsm-side\">Resets 10:58 PM<br><em><i></i>as of 9:14 PM</em></span></div><div class=\"ds-wsm-meter\"><div class=\"ds-wsm-fill\" style=\"width:62%\"></div><div class=\"ds-wsm-hand\" style=\"left:40%\"></div></div></div><div class=\"ds-wsm-strip\"><div><b>1.84M</b><span>Tokens today</span></div><div><b>NT$129.78</b><span>Cost today</span></div><div><b><i></i>2/3</b><span>Reporting</span></div></div></div>",
+      "css": ".ds-wsm { width: 320px; border-radius: 24px; overflow: hidden; background: #FFFFFF; color: #111216; font-family: Roboto, sans-serif; } .ds-wsm-band { background: #1F2A6B; color: #FFFFFF; padding: 12px; } .ds-wsm-row { display: flex; justify-content: space-between; align-items: center; } .ds-wsm-fig { font-size: 36px; line-height: 44px; font-weight: 500; } .ds-wsm-side { text-align: right; font-size: 14px; line-height: 20px; } .ds-wsm-side em { font-style: normal; color: #F2A93B; display: inline-flex; align-items: center; gap: 6px; } .ds-wsm-side i, .ds-wsm-strip i { display: inline-block; width: 8px; height: 8px; } .ds-wsm-side i { background: #F2A93B; } .ds-wsm-meter { position: relative; height: 4px; margin: 10px 0 4px; background: #3A4690; } .ds-wsm-fill { height: 100%; background: #FFFFFF; } .ds-wsm-hand { position: absolute; top: -4px; width: 2px; height: 12px; background: #FF4B3E; } .ds-wsm-strip { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 16px; padding: 12px; } .ds-wsm-strip b { display: flex; align-items: center; gap: 8px; font-size: 22px; line-height: 28px; font-weight: 500; } .ds-wsm-strip i { background: #A35200; } .ds-wsm-strip span { font-size: 14px; line-height: 20px; color: #555A66; }"
     }
   ],
   "narrative": {
     "northStar": "The Station Clock",
-    "overview": "Quota is read the way a traveller reads a departure board: every window states what is left and the minute it comes back. The system is Swiss railway clock and International Typographic Style carried onto Material 3: a white ground (near-black at night), black ink, one committed field of departure-board navy, and a single signal red that belongs to the clock's hand. It refuses the dashboard of donut rings, tile grids and tonal cards.\n\nDensity is calm, not sparse and not packed. One figure owns the top of the Overview, set very large on the navy board; everything below sits on a flush-left grid of hairline-ruled rows, where tabular figures line up in columns of reset times and percentages. Depth does not exist: no shadows, no gradients, no tonal elevation. Hierarchy comes only from the navy field, the numeral ladder and the hairlines.\n\nTime moves like a station clock. The countdown steps once a minute, on the minute, with no easing, and nothing on screen glides or pulses to suggest liveness. Freshness is stated in words and amber, never implied by motion.",
+    "overview": "Quota is read the way a traveller reads a departure board: every window states what is left and the minute it comes back. The system is Swiss railway clock and International Typographic Style carried onto Material 3: a white ground (near-black at night), black ink, one committed field of departure-board navy, and a single signal red that belongs to the clock's hand. It refuses the dashboard of donut rings, tile grids and tonal cards.\n\nDensity is calm, not sparse and not packed. One figure owns the top of the Overview, set very large on the navy board; everything below sits on a flush-left grid of hairline-ruled rows, where tabular figures line up in columns of reset times and percentages. Depth does not exist: no shadows, no gradients, no tonal elevation. Hierarchy comes only from the navy field, the numeral ladder and the hairlines.\n\nTime moves like a station clock. The countdown steps once a minute, on the minute, with no easing, and nothing on screen glides or pulses to suggest liveness. Freshness is stated in words and amber, never implied by motion.\n\nUser display settings never change the system: forcing light or dark swaps between the same two palettes, \"used\" percentages change only the figure and its label (meters keep filling with what is left, and critical still means little left), and 萬 / 億 token units stay on the numeral ladder.",
     "keyCharacteristics": [
       "One navy field: the top app bar and, on Overview, the board under it, as one continuous band.",
       "One numeral style on a three-step ladder (88sp, 26sp, 15sp), always tabular.",
@@ -587,6 +635,11 @@
         "section": "colors"
       },
       {
+        "name": "The Bright Amber on Navy Rule",
+        "body": "On navy, stale and a failed refresh use stale-amber-night in both themes, because stale-amber fails contrast on navy. On paper the amber keeps its day / night pair.",
+        "section": "colors"
+      },
+      {
         "name": "The Numeral Ladder Rule",
         "body": "Every figure uses one of three steps: hero 88sp, row 26sp, inline 15sp. All are Geist with tabular digits (\"tnum\"), so columns of times and percentages align. No fourth size, no proportional digits.",
         "section": "typography"
@@ -598,7 +651,12 @@
       },
       {
         "name": "The No-Eyebrow Rule",
-        "body": "Nothing is set small, uppercase and tracked above a heading. The line above the hero figure is a title-weight identity line in sentence case that carries data (provider, window, plan), not a decorative kicker.",
+        "body": "Nothing is set small, uppercase and tracked above a heading. The line above the hero figure is a title-weight identity line in sentence case that carries data (provider and window, plus the account tag when needed), not a decorative kicker.",
+        "section": "typography"
+      },
+      {
+        "name": "The Widget Ladder Rule",
+        "body": "On widgets, figures step 48, 36 and 22sp over 14sp captions, and the step is chosen by what fits the widget's current size, never by a fixed cell count. No other sizes on widgets; the app keeps its own ladder.",
         "section": "typography"
       },
       {
@@ -615,17 +673,27 @@
         "name": "The Square Field Rule",
         "body": "No pills, no rounded cards, no circular badges. Corners are 2dp on controls and 0dp elsewhere.",
         "section": "shapes"
+      },
+      {
+        "name": "The System Edge Rule",
+        "body": "Only a widget's outer edge follows the launcher's radius; nothing inside it rounds.",
+        "section": "shapes"
       }
     ],
     "dos": [
       "Do keep every figure on the numeral ladder (88sp, 26sp, 15sp) in Geist with tabular digits.",
       "Do start every screen's content on the 16dp page margin and separate rows with inset hairlines.",
       "Do size figure columns from the inline figure's font size, so they widen with the user's font scale.",
-      "Do reserve red for the hand, a window at 20% or less left, and blocking errors; use amber for anything stale.",
+      "Do reserve red for the hand, a window at or below the critical threshold (20% left by default), and blocking errors; use amber for anything stale.",
       "Do show critical on navy as white text led by a hand-red square.",
       "Do render an absent value as \"—\" that TalkBack reads as \"Unknown\".",
       "Do step time once a minute, on the minute, with no easing.",
-      "Do draw the meter fill as quota left and the hand as window time left."
+      "Do draw the meter fill as quota left and the hand as window time left.",
+      "Do keep widget figures on the widget ladder (48sp, 36sp, 22sp, captions 14sp) in the device's sans at medium weight, choosing the step by what fits.",
+      "Do switch a widget text that does not fit to its shorter form (the reset clock, \"Couldn't refresh\", the short cost `NT$5.8K`) before anything is cut with an ellipsis.",
+      "Do keep each widget one tap target and one TalkBack sentence; the 48dp refresh action is the only other target.",
+      "Do use stale-amber-night for stale and a failed refresh on navy, in both themes.",
+      "Do give a widget's outer edge the launcher's radius and keep everything inside it square."
     ],
     "donts": [
       "Don't add shadows, gradients, tonal elevation or tinted cards.",
@@ -636,7 +704,14 @@
       "Don't add small uppercase tracked eyebrows or kickers above headings.",
       "Don't show an absent value as 0 or 0%.",
       "Don't animate figures, meters or countdowns to suggest liveness.",
-      "Don't use donut rings, gauges or tile grids for quota."
+      "Don't use donut rings, gauges or tile grids for quota.",
+      "Don't show countdowns or relative ages on a widget; it shows clock times and an \"as of\" stamp.",
+      "Don't put bitmaps in widget layouts; meters are solid boxes sized from the widget's size.",
+      "Don't show device names, the hub address, account emails or account names on a widget; it carries the plan or the user's nickname, and stale devices only as a count.",
+      "Don't use red on a widget for anything but the hand and a window at or below the critical threshold, or amber for anything but stale data and a failed refresh.",
+      "Don't let a widget scroll; rows past what fits become \"N more\".",
+      "Don't label an earlier day's figures as today's; once the date has turned they read \"—\" and the stamp dates the snapshot.",
+      "Don't cut a provider name to fewer than four characters; drop it instead."
     ]
   }
 }
