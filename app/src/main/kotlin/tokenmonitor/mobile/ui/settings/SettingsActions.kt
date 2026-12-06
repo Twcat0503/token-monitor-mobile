@@ -21,4 +21,5 @@ class SettingsActions(
     val onUnits: (TokenUnits) -> Unit,
     val onShowUsed: (Boolean) -> Unit,
     val onReset: () -> Unit,
+    val onOverviewLayout: () -> Unit,
 )

@@ -174,7 +174,7 @@ private fun DetailLine(row: QuotaRow) {
 
 /** What TalkBack reads for the whole row: name, what is left or spent, when it resets, and the critical state. */
 @Composable
-private fun rowDescription(
+internal fun rowDescription(
     row: QuotaRow,
     now: Instant,
     display: DisplaySettings,

@@ -56,9 +56,9 @@ enum class AppLanguage(val tag: String?, val nativeName: String?) {
     }
 }
 
-/** Settings rows for the look of the app: theme, language (Android 13+), token units and percentages. */
+/** Settings rows for the look of the app: theme, language (Android 13+), units, percentages and the Overview layout. */
 @Composable
-internal fun DisplaySection(display: DisplaySettings, onPick: (DisplayChoice) -> Unit) {
+internal fun DisplaySection(display: DisplaySettings, onLayout: () -> Unit, onPick: (DisplayChoice) -> Unit) {
     val context = LocalContext.current
     Column {
         SectionHeading(stringResource(R.string.settings_display))
@@ -73,6 +73,12 @@ internal fun DisplaySection(display: DisplaySettings, onPick: (DisplayChoice) ->
         ValueRow(stringResource(R.string.settings_units), unitsText(display.units)) { onPick(DisplayChoice.Units) }
         Hairline(Modifier.padding(horizontal = PageMargin))
         ValueRow(stringResource(R.string.settings_share), shareText(display.showUsed)) { onPick(DisplayChoice.Share) }
+        Hairline(Modifier.padding(horizontal = PageMargin))
+        ValueRow(
+            stringResource(R.string.settings_overview_layout),
+            stringResource(R.string.settings_overview_layout_body),
+            onLayout,
+        )
         Hairline(Modifier.padding(horizontal = PageMargin))
     }
 }

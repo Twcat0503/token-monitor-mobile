@@ -73,7 +73,7 @@ fun SettingsScreen(
             )
         }
         item(key = "display") {
-            DisplaySection(display) {
+            DisplaySection(display, actions.onOverviewLayout) {
                 displayChoice = it
                 dialog = Dialog.Display
             }

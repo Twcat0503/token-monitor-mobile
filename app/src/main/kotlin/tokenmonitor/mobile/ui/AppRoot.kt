@@ -46,6 +46,7 @@ import tokenmonitor.mobile.ui.limits.LimitsScreen
 import tokenmonitor.mobile.ui.overview.OverviewScreen
 import tokenmonitor.mobile.ui.settings.AccountsScreen
 import tokenmonitor.mobile.ui.settings.AppLanguage
+import tokenmonitor.mobile.ui.settings.OverviewLayoutScreen
 import tokenmonitor.mobile.ui.settings.SettingsActions
 import tokenmonitor.mobile.ui.settings.SettingsScreen
 import tokenmonitor.mobile.ui.setup.SetupActions
@@ -53,7 +54,22 @@ import tokenmonitor.mobile.ui.setup.SetupScreen
 import tokenmonitor.mobile.ui.theme.FieldShape
 import tokenmonitor.mobile.ui.theme.Station
 
-private enum class Screen { Main, Settings, Setup, Accounts }
+/** [parent] is where system Back leads; the main screen has none (Back leaves the app or returns to Overview). */
+private enum class Screen {
+    Main,
+    Settings,
+    Setup,
+    Accounts,
+    OverviewLayout,
+    ;
+
+    val parent: Screen?
+        get() = when (this) {
+            Main -> null
+            Settings -> Main
+            Setup, Accounts, OverviewLayout -> Settings
+        }
+}
 
 @Composable
 fun AppRoot(viewModel: AppViewModel) {
@@ -84,9 +100,8 @@ fun AppRoot(viewModel: AppViewModel) {
 
     val source = state.source
     val forcedSetup = source == Source.Unset
-    BackHandler(enabled = !forcedSetup && screen == Screen.Setup) { screen = Screen.Settings }
-    BackHandler(enabled = !forcedSetup && screen == Screen.Settings) { screen = Screen.Main }
-    BackHandler(enabled = !forcedSetup && screen == Screen.Accounts) { screen = Screen.Settings }
+    val parent = screen.parent
+    BackHandler(enabled = !forcedSetup && parent != null) { parent?.let { screen = it } }
     BackHandler(enabled = !forcedSetup && screen == Screen.Main && tab != Tab.Overview) { tab = Tab.Overview }
 
     when {
@@ -102,11 +117,14 @@ fun AppRoot(viewModel: AppViewModel) {
 
         screen == Screen.Accounts -> AccountsRoute(viewModel, state) { screen = Screen.Settings }
 
+        screen == Screen.OverviewLayout -> OverviewLayoutRoute(viewModel, state) { screen = Screen.Settings }
+
         screen == Screen.Settings -> SettingsRoute(
             viewModel,
             state,
             onBack = { screen = Screen.Main },
             onAccounts = { screen = Screen.Accounts },
+            onOverviewLayout = { screen = Screen.OverviewLayout },
         ) {
             viewModel.setup.start()
             screen = Screen.Setup
@@ -146,6 +164,7 @@ private fun SettingsRoute(
     state: UiState,
     onBack: () -> Unit,
     onAccounts: () -> Unit,
+    onOverviewLayout: () -> Unit,
     onChangeHub: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -165,18 +184,19 @@ private fun SettingsRoute(
                 onAccounts = onAccounts,
                 onAccountNote = { note -> viewModel.prefs.update { setAccountNote(note) } },
                 onCriticalPercent = { percent -> viewModel.prefs.update { setCriticalPercent(percent) } },
-                onTheme = { theme -> viewModel.prefs.update { setTheme(theme) } },
+                onTheme = { theme -> viewModel.prefs.update { setLook(theme = theme) } },
                 onLanguage = {
                     AppLanguage.apply(context, it)
                     viewModel.prefs.languageChanged()
                 },
-                onUnits = { units -> viewModel.prefs.update { setUnits(units) } },
-                onShowUsed = { used -> viewModel.prefs.update { setShowUsed(used) } },
+                onUnits = { units -> viewModel.prefs.update { setLook(units = units) } },
+                onShowUsed = { used -> viewModel.prefs.update { setLook(showUsed = used) } },
                 onReset = {
                     viewModel.prefs.update { resetCustomizations() }
                     AppLanguage.apply(context, AppLanguage.System)
                     viewModel.prefs.languageChanged()
                 },
+                onOverviewLayout = onOverviewLayout,
             ),
             contentPadding = padding,
         )
@@ -190,6 +210,22 @@ private fun AccountsRoute(viewModel: AppViewModel, state: UiState, onBack: () ->
             snapshot = state.snapshot,
             prefs = state.display.view,
             onChoice = { ref, choice -> viewModel.prefs.update { setAccountChoice(ref, choice) } },
+            contentPadding = padding,
+        )
+    }
+}
+
+@Composable
+private fun OverviewLayoutRoute(viewModel: AppViewModel, state: UiState, onBack: () -> Unit) {
+    val now = rememberMinuteClock()
+    Scaffold(
+        topBar = { StationTopBar(stringResource(R.string.settings_overview_layout), onBack = onBack) },
+    ) { padding ->
+        OverviewLayoutScreen(
+            snapshot = state.snapshot,
+            now = now,
+            display = state.display,
+            onChange = { layout -> viewModel.prefs.update { setOverview(layout) } },
             contentPadding = padding,
         )
     }
@@ -262,7 +298,22 @@ private fun MainContent(
         else -> {
             val status = @Composable { StatusLine(state, now) }
             when (tab) {
-                Tab.Overview -> OverviewScreen(snapshot, now, state.display, status, { onTab(Tab.Devices) }, noPadding)
+                Tab.Overview -> OverviewScreen(
+                    snapshot = snapshot,
+                    now = now,
+                    display = state.display,
+                    status = status,
+                    onOpenDevices = { onTab(Tab.Devices) },
+                    contentPadding = noPadding,
+                    onRankPeriod = { section, period ->
+                        val layout = state.display.overview
+                        viewModel.prefs.update {
+                            setOverview(
+                                layout.copy(periods = layout.periods + (section to period)),
+                            )
+                        }
+                    },
+                )
 
                 Tab.Limits -> LimitsScreen(
                     snapshot = snapshot,
