@@ -65,7 +65,7 @@
     <string name="window_session">Session</string>
     <string name="window_daily">Daily</string>
     <string name="window_weekly">Weekly</string>
-    <string name="window_billing">Billing</string>
+    <string name="window_billing">Monthly</string>
     <string name="window_other">Window</string>
     <string name="window_length">%1$s window</string>
 

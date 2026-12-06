@@ -88,6 +88,10 @@ Each entry describes the change from a user's or contributor's point of view. Ad
   - Sections can be reordered and hidden; the board stays first. Without the board the freshness line opens the page.
   - Restore defaults now also restores the Overview layout.
 
+### Changed
+
+- Billing windows without a label of their own, such as opencode's, are named "Monthly" (「每月」) instead of "Billing" (「帳單」), as upstream readers name them and next to "Daily" and "Weekly".
+
 ### Fixed
 
 - This month's and all-time costs on Overview no longer wrap at large font sizes: their column is measured from the wider amount.
