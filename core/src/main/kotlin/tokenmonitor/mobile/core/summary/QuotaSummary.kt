@@ -11,7 +11,8 @@ import java.time.Instant
 
 /**
  * One quota window with the shares the screens draw. Shares are 0..1; null means the hub did not say.
- * [criticalShare] is the user's threshold (Settings), 20 % left unless changed.
+ * [criticalShare] is the user's threshold (Settings), 20 % left unless changed. [windowMinutes] is the window's
+ * length, the hub's or a known one ([QuotaSummary.windowMinutes]).
  */
 data class QuotaRow(
     val provider: ProviderLimit,
@@ -19,6 +20,7 @@ data class QuotaRow(
     val remainingShare: Double?,
     val elapsedShare: Double?,
     val criticalShare: Double = CRITICAL_REMAINING,
+    val windowMinutes: Long? = null,
 ) {
     val usedShare: Double? get() = remainingShare?.let { 1 - it }
 
@@ -84,13 +86,30 @@ object QuotaSummary {
         )
     }
 
-    private fun row(provider: ProviderLimit, window: LimitWindow, now: Instant, criticalShare: Double) = QuotaRow(
-        provider = provider,
-        window = window,
-        remainingShare = remainingPercent(window)?.let { (it / PERCENT).coerceIn(0.0, 1.0) },
-        elapsedShare = elapsedShare(window, now),
-        criticalShare = criticalShare,
-    )
+    private fun row(provider: ProviderLimit, window: LimitWindow, now: Instant, criticalShare: Double): QuotaRow {
+        val minutes = windowMinutes(provider, window)
+        return QuotaRow(
+            provider = provider,
+            window = window,
+            remainingShare = remainingPercent(window)?.let { (it / PERCENT).coerceIn(0.0, 1.0) },
+            elapsedShare = elapsedShare(window, minutes, now),
+            criticalShare = criticalShare,
+            windowMinutes = minutes,
+        )
+    }
+
+    /**
+     * The hub's `windowMinutes`, else a length known for the provider: Claude's session and weekly windows last
+     * 5 hours and 7 days. Upstream's Claude CLI reader sends those lengths, but its OAuth reader sends none
+     * (`src/shared/providers/claude/limits.js` at the pinned commit), so without them those meters lose their hand.
+     */
+    fun windowMinutes(provider: ProviderLimit, window: LimitWindow): Long? =
+        window.windowMinutes?.takeIf { it > 0 } ?: when {
+            !provider.provider.equals(CLAUDE, ignoreCase = true) -> null
+            window.kind == "session" -> CLAUDE_SESSION_MINUTES
+            window.kind == "weekly" -> CLAUDE_WEEKLY_MINUTES
+            else -> null
+        }
 
     /** `showMeter = false` forbids deriving a meter even when percentages are present. */
     private fun remainingPercent(window: LimitWindow): Double? = when {
@@ -98,12 +117,21 @@ object QuotaSummary {
         else -> window.remainingPercent ?: window.usedPercent?.let { PERCENT - it }
     }
 
-    private fun elapsedShare(window: LimitWindow, now: Instant): Double? {
+    /**
+     * Upstream's pace (`limitWindowPaceRemainingPercent`): only a window that resets rather than expires, with a
+     * known length, and whose reset lies ahead within one length; otherwise the length or the data is wrong.
+     */
+    private fun elapsedShare(window: LimitWindow, minutes: Long?, now: Instant): Double? {
+        if (window.boundaryKind?.trim()?.lowercase() in NO_PACE_BOUNDARIES) return null
         val resetsAt = window.resetsAt ?: return null
-        val minutes = window.windowMinutes?.takeIf { it > 0 } ?: return null
+        minutes ?: return null
         val left = Duration.between(now, resetsAt).toMillis().toDouble() / Duration.ofMinutes(minutes).toMillis()
-        return (1 - left).coerceIn(0.0, 1.0)
+        return if (left in 0.0..1.0) 1 - left else null
     }
 
     private const val PERCENT = 100.0
+    private const val CLAUDE = "claude"
+    private const val CLAUDE_SESSION_MINUTES = 5 * 60L
+    private const val CLAUDE_WEEKLY_MINUTES = 7 * 24 * 60L
+    private val NO_PACE_BOUNDARIES = setOf("expiry", "mixed")
 }

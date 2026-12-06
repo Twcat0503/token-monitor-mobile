@@ -34,7 +34,7 @@
         "windows": [
           { "kind": "session", "usedPercent": 42, "remainingPercent": 58, "resetsAt": "2026-01-15T10:00:00.000Z", "windowMinutes": 300 },
           { "kind": "weekly", "usedPercent": 20.5, "remainingPercent": 79.5, "resetsAt": "2026-01-19T00:00:00.000Z" },
-          { "kind": "billing", "metric": "credits", "label": "Usage credits", "remaining": 12.5, "currency": "USD", "showMeter": false }
+          { "kind": "billing", "metric": "credits", "label": "Usage credits", "remaining": 12.5, "currency": "USD", "showMeter": false, "boundaryKind": "expiry" }
         ]
       },
       {

@@ -127,6 +127,7 @@ object HubParser {
         additional = json.boolean("additional"),
         resetsAt = json.instant("resetsAt"),
         windowMinutes = json.long("windowMinutes"),
+        boundaryKind = json.string("boundaryKind"),
     )
 
     private fun device(json: JsonObject) = DeviceSummary(
