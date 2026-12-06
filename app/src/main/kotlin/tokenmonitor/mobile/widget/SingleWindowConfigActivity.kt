@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import tokenmonitor.mobile.R
@@ -49,6 +50,9 @@ import tokenmonitor.mobile.core.summary.AccountLabels
 import tokenmonitor.mobile.core.summary.QuotaRow
 import tokenmonitor.mobile.core.surface.SurfaceReading
 import tokenmonitor.mobile.core.surface.WindowKey
+import tokenmonitor.mobile.data.DisplaySettings
+import tokenmonitor.mobile.data.DisplaySettingsStore
+import tokenmonitor.mobile.data.displayDataStore
 import tokenmonitor.mobile.ui.common.Hairline
 import tokenmonitor.mobile.ui.common.PageMargin
 import tokenmonitor.mobile.ui.common.StationTopBar
@@ -56,10 +60,14 @@ import tokenmonitor.mobile.ui.common.UNKNOWN
 import tokenmonitor.mobile.ui.common.clockText
 import tokenmonitor.mobile.ui.common.percentText
 import tokenmonitor.mobile.ui.common.providerName
+import tokenmonitor.mobile.ui.common.shareLabel
+import tokenmonitor.mobile.ui.common.shareValue
+import tokenmonitor.mobile.ui.common.shown
 import tokenmonitor.mobile.ui.common.windowName
 import tokenmonitor.mobile.ui.common.withAccountTag
 import tokenmonitor.mobile.ui.theme.Station
 import tokenmonitor.mobile.ui.theme.TokenMonitorTheme
+import tokenmonitor.mobile.ui.theme.isDark
 import java.time.Instant
 
 /**
@@ -72,8 +80,10 @@ private data class Choices(
     val current: WindowKey?,
     val now: Instant,
     val providers: List<ProviderLimit>,
-    val prefs: ViewPrefs,
-)
+    val display: DisplaySettings,
+) {
+    val prefs: ViewPrefs get() = display.view
+}
 
 /**
  * Picks the window a single-window widget follows. Placement does not require it on Android 12+ (the widget
@@ -89,8 +99,10 @@ class SingleWindowConfigActivity : ComponentActivity() {
             return
         }
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
+        val settings = DisplaySettingsStore(applicationContext.displayDataStore).settings
         setContent {
-            TokenMonitorTheme {
+            val display by settings.collectAsStateWithLifecycle(DisplaySettings())
+            TokenMonitorTheme(darkTheme = isDark(display.theme)) {
                 val choices by produceState<Choices?>(null) { value = load(appWidgetId) }
                 ConfigScreen(choices, onPick = { pick(appWidgetId, it) }, onClose = ::finish)
             }
@@ -101,11 +113,11 @@ class SingleWindowConfigActivity : ComponentActivity() {
         val now = Instant.now()
         val data = WidgetSource(this).load(now)
         val loaded = data as? WidgetData.Loaded
-        val prefs = loaded?.display?.view ?: ViewPrefs()
-        val windows = loaded?.let { SurfaceReading.choices(it.snapshot, now, prefs) }.orEmpty()
+        val display = loaded?.display ?: DisplaySettings()
+        val windows = loaded?.let { SurfaceReading.choices(it.snapshot, now, display.view) }.orEmpty()
         val current = SingleWindowWidget.choice(this, appWidgetId)
         val providers = loaded?.snapshot?.limits?.providers.orEmpty()
-        return Choices(windows, loaded != null, current, now, providers, prefs)
+        return Choices(windows, loaded != null, current, now, providers, display)
     }
 
     private fun pick(appWidgetId: Int, key: WindowKey?) {
@@ -165,7 +177,7 @@ private fun ConfigScreen(choices: Choices?, onPick: (WindowKey?) -> Unit, onClos
                     },
                     selected = choices.current == key,
                     onClick = { onPick(key) },
-                ) { WindowFigure(row) }
+                ) { WindowFigure(row, choices.display) }
             }
             if (choices.windows.isEmpty()) {
                 item(key = "empty") {
@@ -215,12 +227,12 @@ private fun Option(
 
 /** The share left, marked as the app's rows mark it: a red square and red figure at the critical threshold. */
 @Composable
-private fun WindowFigure(row: QuotaRow) {
-    val share = row.remainingShare
+private fun WindowFigure(row: QuotaRow, display: DisplaySettings) {
+    val share = row.remainingShare?.let(display::shown)
     val critical = row.isCritical
     val color = if (critical) Station.colors.critical else MaterialTheme.colorScheme.onSurface
     val criticalText = stringResource(R.string.overview_critical)
-    val amount = share?.let { stringResource(R.string.value_left, percentText(it)) }
+    val amount = share?.let { stringResource(display.shareValue(), percentText(it)) }
         ?: stringResource(R.string.value_unknown)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (critical) {
@@ -243,7 +255,7 @@ private fun WindowFigure(row: QuotaRow) {
             )
             if (share != null) {
                 Text(
-                    stringResource(R.string.overview_left),
+                    stringResource(display.shareLabel()),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.alignByBaseline(),

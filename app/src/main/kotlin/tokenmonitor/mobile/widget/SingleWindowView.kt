@@ -7,9 +7,12 @@ import tokenmonitor.mobile.core.surface.SurfaceReading
 import tokenmonitor.mobile.core.surface.WindowKey
 import tokenmonitor.mobile.core.surface.WindowReading
 import tokenmonitor.mobile.ui.common.UNKNOWN
+import tokenmonitor.mobile.ui.common.boardDescription
 import tokenmonitor.mobile.ui.common.clockText
 import tokenmonitor.mobile.ui.common.percentText
 import tokenmonitor.mobile.ui.common.providerName
+import tokenmonitor.mobile.ui.common.shareLabel
+import tokenmonitor.mobile.ui.common.shown
 import tokenmonitor.mobile.ui.common.windowName
 import java.time.Instant
 
@@ -111,7 +114,8 @@ internal object SingleWindowViews {
         preview: Boolean,
     ): SingleWindowView.Window {
         val row = reading.row
-        val prefs = data.display.view
+        val display = data.display
+        val prefs = display.view
         val providers = data.snapshot.limits?.providers.orEmpty()
         val provider = providerName(context.resources, row.provider.provider)
         val window = windowName(context.resources, row.window)
@@ -127,10 +131,10 @@ internal object SingleWindowViews {
             remaining == null -> context.getString(R.string.widget_share_unknown_spoken, provider, window, resetLine)
 
             else -> context.getString(
-                R.string.overview_board_description,
+                display.boardDescription(),
                 provider,
                 window,
-                percentText(remaining),
+                percentText(display.shown(remaining)),
                 resetLine,
             )
         }
@@ -138,8 +142,8 @@ internal object SingleWindowViews {
             identity = "$provider · $window",
             plan = AccountLabels.distinguishing(row.provider, providers, prefs, onSurface = true)
                 ?: AccountLabels.plan(row.provider, prefs),
-            figure = remaining?.let(::percentText) ?: UNKNOWN,
-            leftLabel = context.getString(R.string.overview_left).takeIf { remaining != null },
+            figure = remaining?.let { percentText(display.shown(it)) } ?: UNKNOWN,
+            leftLabel = context.getString(display.shareLabel()).takeIf { remaining != null },
             remaining = remaining,
             timeLeft = row.elapsedShare?.let { 1 - it }.takeUnless { reading.resetPassed },
             critical = critical,

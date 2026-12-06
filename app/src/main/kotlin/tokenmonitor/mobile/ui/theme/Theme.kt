@@ -9,9 +9,19 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.unit.dp
+import tokenmonitor.mobile.data.ThemeMode
 
 /** Square fields: corners stay at the minimum that still reads as a control, never pills or cards. */
 val FieldShape = RoundedCornerShape(2.dp)
+
+/** Whether [theme] is dark here: the user's choice, or the system's when they follow it. */
+@Composable
+@ReadOnlyComposable
+fun isDark(theme: ThemeMode): Boolean = when (theme) {
+    ThemeMode.System -> isSystemInDarkTheme()
+    ThemeMode.Light -> false
+    ThemeMode.Dark -> true
+}
 
 private val StationShapes = Shapes(
     extraSmall = FieldShape,

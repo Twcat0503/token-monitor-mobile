@@ -1,0 +1,184 @@
+package tokenmonitor.mobile.ui.settings
+
+import android.app.LocaleManager
+import android.content.Context
+import android.os.Build
+import android.os.LocaleList
+import androidx.annotation.RequiresApi
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import tokenmonitor.mobile.R
+import tokenmonitor.mobile.core.format.TokenUnits
+import tokenmonitor.mobile.data.DisplaySettings
+import tokenmonitor.mobile.data.ThemeMode
+import tokenmonitor.mobile.ui.common.Hairline
+import tokenmonitor.mobile.ui.common.PageMargin
+import tokenmonitor.mobile.ui.common.SectionHeading
+import tokenmonitor.mobile.ui.theme.FieldShape
+
+/**
+ * The app's own language on Android 13+, through the platform's per-app language setting, so it matches
+ * Settings → Apps → Language and needs no AppCompat. Older versions follow the system language only.
+ */
+enum class AppLanguage(val tag: String?, val nativeName: String?) {
+    System(null, null),
+    English("en", "English"),
+    TraditionalChinese("zh-TW", "繁體中文"),
+    ;
+
+    companion object {
+        val supported: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+
+        @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+        fun current(context: Context): AppLanguage {
+            val locales = context.getSystemService(LocaleManager::class.java).applicationLocales
+            val language = if (locales.isEmpty) null else locales[0]
+            return entries.firstOrNull { entry ->
+                entry.tag != null && language != null && LocaleList.forLanguageTags(
+                    entry.tag,
+                )[0].language == language.language
+            } ?: System
+        }
+
+        /** Applying a language recreates the activity; the caller redraws widgets, which keep their old texts. */
+        fun apply(context: Context, language: AppLanguage) {
+            if (!supported) return
+            context.getSystemService(LocaleManager::class.java).applicationLocales =
+                language.tag?.let(LocaleList::forLanguageTags) ?: LocaleList.getEmptyLocaleList()
+        }
+    }
+}
+
+/** Settings rows for the look of the app: theme, language (Android 13+), token units and percentages. */
+@Composable
+internal fun DisplaySection(display: DisplaySettings, onPick: (DisplayChoice) -> Unit) {
+    val context = LocalContext.current
+    Column {
+        SectionHeading(stringResource(R.string.settings_display))
+        ValueRow(stringResource(R.string.settings_theme), themeText(display.theme)) { onPick(DisplayChoice.Theme) }
+        if (AppLanguage.supported) {
+            Hairline(Modifier.padding(horizontal = PageMargin))
+            ValueRow(stringResource(R.string.settings_language), languageText(AppLanguage.current(context))) {
+                onPick(DisplayChoice.Language)
+            }
+        }
+        Hairline(Modifier.padding(horizontal = PageMargin))
+        ValueRow(stringResource(R.string.settings_units), unitsText(display.units)) { onPick(DisplayChoice.Units) }
+        Hairline(Modifier.padding(horizontal = PageMargin))
+        ValueRow(stringResource(R.string.settings_share), shareText(display.showUsed)) { onPick(DisplayChoice.Share) }
+        Hairline(Modifier.padding(horizontal = PageMargin))
+    }
+}
+
+internal enum class DisplayChoice { Theme, Language, Units, Share }
+
+/** The single-choice dialog for one [DisplayChoice]. */
+@Composable
+internal fun DisplayDialog(
+    choice: DisplayChoice,
+    display: DisplaySettings,
+    actions: SettingsActions,
+    onDismiss: () -> Unit,
+) {
+    val context = LocalContext.current
+    when (choice) {
+        DisplayChoice.Theme -> ChoiceDialog(
+            title = stringResource(R.string.settings_theme),
+            options = ThemeMode.entries,
+            current = display.theme,
+            label = { themeText(it) },
+            header = stringResource(R.string.settings_theme_body),
+            onSelect = actions.onTheme,
+            onDismiss = onDismiss,
+        )
+
+        DisplayChoice.Language -> ChoiceDialog(
+            title = stringResource(R.string.settings_language),
+            options = AppLanguage.entries,
+            current = if (AppLanguage.supported) AppLanguage.current(context) else AppLanguage.System,
+            label = { languageText(it) },
+            onSelect = actions.onLanguage,
+            onDismiss = onDismiss,
+        )
+
+        DisplayChoice.Units -> ChoiceDialog(
+            title = stringResource(R.string.settings_units),
+            options = TokenUnits.entries,
+            current = display.units,
+            label = { unitsText(it) },
+            onSelect = actions.onUnits,
+            onDismiss = onDismiss,
+        )
+
+        DisplayChoice.Share -> ChoiceDialog(
+            title = stringResource(R.string.settings_share),
+            options = listOf(false, true),
+            current = display.showUsed,
+            label = { shareText(it) },
+            header = stringResource(R.string.settings_share_body),
+            onSelect = actions.onShowUsed,
+            onDismiss = onDismiss,
+        )
+    }
+}
+
+/** The last section before About: one row that opens [ResetDialog]. */
+@Composable
+internal fun ResetSection(onReset: () -> Unit) {
+    Column {
+        SectionHeading(stringResource(R.string.settings_reset))
+        ValueRow(stringResource(R.string.settings_reset_row), stringResource(R.string.settings_reset_body), onReset)
+        Hairline(Modifier.padding(horizontal = PageMargin))
+    }
+}
+
+/** Says exactly what is reset and what is kept before anything changes. */
+@Composable
+internal fun ResetDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        shape = FieldShape,
+        title = { Text(stringResource(R.string.settings_reset_title)) },
+        text = { Text(stringResource(R.string.settings_reset_text)) },
+        confirmButton = {
+            TextButton(onClick = {
+                onConfirm()
+                onDismiss()
+            }) { Text(stringResource(R.string.settings_reset_confirm)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
+}
+
+@Composable
+private fun themeText(theme: ThemeMode): String = stringResource(
+    when (theme) {
+        ThemeMode.System -> R.string.theme_system
+        ThemeMode.Light -> R.string.theme_light
+        ThemeMode.Dark -> R.string.theme_dark
+    },
+)
+
+/** Languages are named in their own language, as Android's language pickers do. */
+@Composable
+private fun languageText(language: AppLanguage): String =
+    language.nativeName ?: stringResource(R.string.language_system)
+
+@Composable
+private fun unitsText(units: TokenUnits): String = stringResource(
+    when (units) {
+        TokenUnits.Western -> R.string.units_western
+        TokenUnits.Chinese -> R.string.units_chinese
+    },
+)
+
+@Composable
+private fun shareText(showUsed: Boolean): String =
+    stringResource(if (showUsed) R.string.share_used else R.string.share_left)

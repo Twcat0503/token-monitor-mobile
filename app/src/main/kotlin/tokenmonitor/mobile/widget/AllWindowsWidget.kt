@@ -22,6 +22,7 @@ import tokenmonitor.mobile.ui.common.clockText
 import tokenmonitor.mobile.ui.common.dayText
 import tokenmonitor.mobile.ui.common.figureText
 import tokenmonitor.mobile.ui.common.providerName
+import tokenmonitor.mobile.ui.common.shareValue
 import tokenmonitor.mobile.ui.common.timeOfDayText
 import tokenmonitor.mobile.ui.common.windowName
 import java.time.Instant
@@ -104,7 +105,7 @@ internal object AllWindowsViews {
         val clock = resetsAt?.let { clockText(context, it, now) }
         val figure = if (passed) UNKNOWN else figureText(row, display)
         val critical = row.isCritical && !passed
-        val amount = amountSpoken(context, row, figure)
+        val amount = amountSpoken(context, row, figure, display)
         val spoken = context.getString(
             R.string.widget_row_spoken,
             listOfNotNull(provider, window, plan).joinToString(" "),
@@ -137,9 +138,16 @@ internal object AllWindowsViews {
         else -> resetsAt?.let { dayText(context, it, now) }
     }
 
-    private fun amountSpoken(context: Context, row: QuotaRow, figure: String): String = when {
+    private fun amountSpoken(context: Context, row: QuotaRow, figure: String, display: DisplaySettings): String = when {
         figure == UNKNOWN -> context.getString(R.string.value_unknown)
-        row.remainingShare == null && row.window.metric == "spend" -> context.getString(R.string.value_spent, figure)
+
+        row.remainingShare == null && row.window.metric == "spend" -> context.getString(
+            R.string.value_spent,
+            figure,
+        )
+
+        row.remainingShare != null -> context.getString(display.shareValue(), figure)
+
         else -> context.getString(R.string.value_left, figure)
     }
 }

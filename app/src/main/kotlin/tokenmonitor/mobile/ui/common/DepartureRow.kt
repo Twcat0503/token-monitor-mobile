@@ -191,6 +191,7 @@ private fun rowDescription(
     val amount = when {
         figure == UNKNOWN -> stringResource(R.string.value_unknown)
         row.remainingShare == null && row.window.metric == "spend" -> stringResource(R.string.value_spent, figure)
+        row.remainingShare != null -> stringResource(display.shareValue(), figure)
         else -> stringResource(R.string.value_left, figure)
     }
     val reset = resetDescription(row.window.resetsAt, now)
@@ -205,7 +206,7 @@ internal fun figureText(row: QuotaRow, display: DisplaySettings): String {
     val remaining = window.remaining
     val share = row.remainingShare
     return when {
-        share != null -> percentText(share)
+        share != null -> percentText(display.shown(share))
         window.metric == "spend" && used != null -> amountText(used, window.currency, display)
         remaining != null -> amountText(remaining, window.currency, display)
         else -> UNKNOWN

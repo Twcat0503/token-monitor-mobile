@@ -15,6 +15,7 @@
     <string name="provider_window">%1$s · %2$s</string>
 
     <string name="overview_left">left</string>
+    <string name="overview_used">used</string>
     <string name="overview_resets_at">Resets %1$s</string>
     <string name="overview_resets_label">Resets</string>
     <string name="strip_tokens_today">Tokens today</string>
@@ -22,6 +23,7 @@
     <string name="strip_reporting">Devices reporting</string>
     <string name="action_open_devices">Open devices</string>
     <string name="value_left">%1$s left</string>
+    <string name="value_used">%1$s used</string>
     <string name="value_spent">%1$s spent</string>
     <string name="overview_resets_in">in %1$s</string>
     <string name="overview_no_reset">No reset time reported</string>
@@ -30,6 +32,7 @@
     <string name="reset_passed_short">passed</string>
     <string name="overview_critical">Almost used up</string>
     <string name="overview_board_description">%1$s %2$s: %3$s left. %4$s.</string>
+    <string name="overview_board_description_used">%1$s %2$s: %3$s used. %4$s.</string>
     <string name="overview_no_limits_title">No quota windows yet</string>
     <string name="overview_no_limits_body">Limits appear here once a device reports them to the hub.</string>
     <string name="overview_windows">All windows</string>
@@ -132,6 +135,27 @@
     <string name="account_plan">Plan</string>
     <string name="account_plan_hint">Leave empty to use the hub\'s plan (%1$s).</string>
     <string name="account_plan_hint_none">Leave empty to show no plan.</string>
+    <string name="settings_display">Display</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_body">Widgets follow the system theme.</string>
+    <string name="theme_system">Follow system</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_language">Language</string>
+    <string name="language_system">Follow system</string>
+    <string name="settings_units">Token units</string>
+    <string name="units_western">K, M, B (1.84M)</string>
+    <string name="units_chinese">萬, 億 (184萬)</string>
+    <string name="settings_share">Percentages show</string>
+    <string name="settings_share_body">Meters always fill with what is left.</string>
+    <string name="share_left">What is left</string>
+    <string name="share_used">What is used</string>
+    <string name="settings_reset">Restore defaults</string>
+    <string name="settings_reset_row">Restore display defaults</string>
+    <string name="settings_reset_body">Account names and visibility, notes, threshold, theme, language, units, percentages and currency.</string>
+    <string name="settings_reset_title">Restore display defaults?</string>
+    <string name="settings_reset_text">This resets account nicknames, plans and hidden accounts, the account note, the almost used up threshold, theme, language, token units, percentages, the not-set-up providers switch, currency and exchange rate. Your hub, sample data, background refresh and each widget\'s window stay as they are.</string>
+    <string name="settings_reset_confirm">Restore</string>
     <plurals name="limits_hidden_accounts">
         <item quantity="one">%d account is hidden in Settings.</item>
         <item quantity="other">%d accounts are hidden in Settings.</item>

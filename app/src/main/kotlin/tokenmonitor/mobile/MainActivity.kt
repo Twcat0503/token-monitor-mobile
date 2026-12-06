@@ -9,6 +9,9 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import tokenmonitor.mobile.core.log.LogArea
@@ -17,6 +20,7 @@ import tokenmonitor.mobile.ui.AppRoot
 import tokenmonitor.mobile.ui.AppViewModel
 import tokenmonitor.mobile.ui.Tab
 import tokenmonitor.mobile.ui.theme.TokenMonitorTheme
+import tokenmonitor.mobile.ui.theme.isDark
 import tokenmonitor.mobile.widget.WidgetPreviews
 
 class MainActivity : ComponentActivity() {
@@ -29,10 +33,23 @@ class MainActivity : ComponentActivity() {
             openRequestedTab(intent)
             lifecycleScope.launch { WidgetPreviews.publishIfNeeded(this@MainActivity) }
         }
-        // Every screen opens on the navy shell, so the status bar always needs light icons.
-        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
         setContent {
-            TokenMonitorTheme {
+            val state by viewModel.state.collectAsStateWithLifecycle()
+            val dark = isDark(state.display.theme)
+            DisposableEffect(dark) {
+                // Every screen opens on the navy shell, so the status bar always needs light icons; the navigation
+                // bar sits on the page and follows the app's theme, which may differ from the system's.
+                enableEdgeToEdge(
+                    statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+                    navigationBarStyle = if (dark) {
+                        SystemBarStyle.dark(Color.TRANSPARENT)
+                    } else {
+                        SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                    },
+                )
+                onDispose {}
+            }
+            TokenMonitorTheme(darkTheme = dark) {
                 AppRoot(viewModel)
             }
         }

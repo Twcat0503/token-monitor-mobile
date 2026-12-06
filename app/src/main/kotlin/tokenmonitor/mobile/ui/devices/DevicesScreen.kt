@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import tokenmonitor.mobile.R
+import tokenmonitor.mobile.core.format.TokenUnits
 import tokenmonitor.mobile.core.model.DeviceSummary
 import tokenmonitor.mobile.core.model.StatsSnapshot
 import tokenmonitor.mobile.core.summary.QuotaSummary
@@ -46,6 +47,7 @@ fun DevicesScreen(
     status: @Composable () -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
+    units: TokenUnits = TokenUnits.Western,
 ) {
     val health = QuotaSummary.devices(snapshot)
     val devices = snapshot.devices.orEmpty().sortedByDescending { it.stale == true }
@@ -62,7 +64,7 @@ fun DevicesScreen(
             devices.forEachIndexed { index, device ->
                 item(key = "device-$index") {
                     Hairline(Modifier.padding(horizontal = PageMargin))
-                    DeviceRow(device, lastSeen(device, snapshot), now)
+                    DeviceRow(device, lastSeen(device, snapshot), now, units)
                 }
             }
             item(key = "end") { Hairline(Modifier.padding(horizontal = PageMargin)) }
@@ -75,7 +77,7 @@ private fun lastSeen(device: DeviceSummary, snapshot: StatsSnapshot): Instant? =
     device.receivedAt ?: device.updatedAt ?: device.ageMs?.let { age -> snapshot.updatedAt?.minusMillis(age) }
 
 @Composable
-private fun DeviceRow(device: DeviceSummary, lastSeen: Instant?, now: Instant) {
+private fun DeviceRow(device: DeviceSummary, lastSeen: Instant?, now: Instant, units: TokenUnits) {
     val stale = device.stale == true
     val colors = Station.colors
     Row(
@@ -111,7 +113,7 @@ private fun DeviceRow(device: DeviceSummary, lastSeen: Instant?, now: Instant) {
             )
         }
         Column(horizontalAlignment = Alignment.End) {
-            val tokens = tokensText(device.periods?.today?.totalTokens)
+            val tokens = tokensText(device.periods?.today?.totalTokens, units)
             Text(
                 tokens,
                 style = Station.figures.inline,
