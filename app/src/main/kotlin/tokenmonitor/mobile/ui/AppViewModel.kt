@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -25,6 +26,8 @@ import tokenmonitor.mobile.core.hub.StatsResult
 import tokenmonitor.mobile.core.hub.fetchStats
 import tokenmonitor.mobile.core.log.LogArea
 import tokenmonitor.mobile.core.model.StatsSnapshot
+import tokenmonitor.mobile.core.prefs.AccountChoice
+import tokenmonitor.mobile.core.prefs.AccountNote
 import tokenmonitor.mobile.core.sample.SampleSnapshot
 import tokenmonitor.mobile.data.BackgroundRefresh
 import tokenmonitor.mobile.data.DisplaySettings
@@ -105,6 +108,9 @@ class AppViewModel(
 
     val setup = SetupFlow(viewModelScope, hubStore, displayStore, http) { savedHub }
 
+    /** Display preference writes; [state] follows them through the store. */
+    val prefs = DisplayPrefs(viewModelScope, displayStore)
+
     init {
         viewModelScope.launch {
             combine(hubStore.settings, displayStore.settings, ::Pair).collect { (hub, display) ->
@@ -118,6 +124,7 @@ class AppViewModel(
                     else -> Source.Unset
                 }
                 val changed = source != mutableState.value.source
+                val shownChanged = mutableState.value.display.drawnDifferently(display)
                 val address = hub?.address?.baseUrl
                 mutableState.update {
                     if (changed) {
@@ -127,7 +134,7 @@ class AppViewModel(
                     }
                 }
                 if (changed && source is Source.Hub) restoreSaved(source)
-                if (changed && !firstRead) surfaces.dataChanged(urgent = true)
+                if ((changed || shownChanged) && !firstRead) surfaces.dataChanged(urgent = true)
                 if (changed && pollJob != null) restartPolling()
             }
         }
@@ -164,14 +171,6 @@ class AppViewModel(
             AppLog.i(LogArea.Storage, "hub settings cleared")
         }
     }
-
-    fun setSampleMode(enabled: Boolean) = viewModelScope.launch { displayStore.setSampleMode(enabled) }
-
-    fun setCurrency(currency: DisplayCurrency) = viewModelScope.launch { displayStore.setCurrency(currency) }
-
-    fun setRateOverride(rate: Double?) = viewModelScope.launch { displayStore.setRateOverride(rate) }
-
-    fun setShowNotConfigured(show: Boolean) = viewModelScope.launch { displayStore.setShowNotConfigured(show) }
 
     fun setBackground(background: BackgroundRefresh) = viewModelScope.launch { refreshStore.setBackground(background) }
 
@@ -285,4 +284,21 @@ class AppViewModel(
             }
         }
     }
+}
+
+/** Writes display preferences from the screens; each write is one DataStore edit. */
+class DisplayPrefs(private val scope: CoroutineScope, private val store: DisplaySettingsStore) {
+    fun setSampleMode(enabled: Boolean) = scope.launch { store.setSampleMode(enabled) }
+
+    fun setCurrency(currency: DisplayCurrency) = scope.launch { store.setCurrency(currency) }
+
+    fun setRateOverride(rate: Double?) = scope.launch { store.setRateOverride(rate) }
+
+    fun setShowNotConfigured(show: Boolean) = scope.launch { store.setShowNotConfigured(show) }
+
+    fun setAccountChoice(ref: String, choice: AccountChoice) = scope.launch { store.setAccountChoice(ref, choice) }
+
+    fun setAccountNote(note: AccountNote) = scope.launch { store.setAccountNote(note) }
+
+    fun setCriticalPercent(percent: Int) = scope.launch { store.setCriticalPercent(percent) }
 }

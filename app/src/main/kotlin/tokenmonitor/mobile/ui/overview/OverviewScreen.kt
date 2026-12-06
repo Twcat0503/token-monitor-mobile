@@ -77,11 +77,11 @@ fun OverviewScreen(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
-    val rows = QuotaSummary.rows(snapshot, now)
+    val rows = QuotaSummary.rows(snapshot, now, display.view)
     val tightest = QuotaSummary.tightest(rows)
     val devices = QuotaSummary.devices(snapshot)
     val providers = snapshot.limits?.providers.orEmpty()
-    val tag = { row: QuotaRow -> AccountLabels.distinguishing(row.provider, providers, withAccount = true) }
+    val tag = { row: QuotaRow -> AccountLabels.distinguishing(row.provider, providers, display.view) }
     LazyColumn(modifier = modifier, contentPadding = contentPadding) {
         item(key = "board") { Board(tightest, tightest?.let(tag), now) }
         item(key = "status") { status() }

@@ -206,7 +206,7 @@ A white-and-ink page with a single navy field and two signal colors that each me
 
 ### Secondary
 - **Clock-Hand Red** (hand-red): the hand. Drawn as the 2dp time tick on the board's meter and as the square marker beside the board's critical line. Tuned bright enough to read on navy; never used for text on the page ground.
-- **Signal Red** (critical-red): the critical state on the page ground. A critical row's figure, meter fill and hand, its 8dp marker, and blocking connection errors on setup. Mapped to Material's `error` slot. Critical means a window with 20% or less of its quota left.
+- **Signal Red** (critical-red): the critical state on the page ground. A critical row's figure, meter fill and hand, its 8dp marker, and blocking connection errors on setup. Mapped to Material's `error` slot. Critical means a window at or below the user's threshold (Settings: 10, 20 or 30% left; 20% by default).
 
 ### Tertiary
 - **Stale Amber** (stale-amber): data that stopped updating. Stale device lines and markers, a provider marked stale, a failed refresh, the hub's own stale state, and the cleartext-address note on setup.
@@ -303,7 +303,7 @@ Square. Controls (buttons, text fields, dialogs and menus through Material's sma
 - **Internal Padding:** 14dp vertical, 16dp horizontal.
 
 ### The Board (signature)
-The navy band under the top app bar on Overview, owned by the tightest window: an identity line (provider and window joined by " · ", title-md, white, followed by the account tag in on-shell-muted when the provider reports several accounts), the hero figure with a muted "left" beside it on a shared baseline, a 10dp meter (white fill on shell-track, hand-red time tick), then "Resets" over the return time on the row step with the countdown right-aligned, and the critical line when the window is at 20% or less. TalkBack reads the board as one sentence. With no limits it shows a headline and a muted explanation instead.
+The navy band under the top app bar on Overview, owned by the tightest window: an identity line (provider and window joined by " · ", title-md, white, followed by the account tag in on-shell-muted when the provider reports several accounts), the hero figure with a muted "left" beside it on a shared baseline, a 10dp meter (white fill on shell-track, hand-red time tick), then "Resets" over the return time on the row step with the countdown right-aligned, and the critical line when the window is at or below the critical threshold. TalkBack reads the board as one sentence. With no limits it shows a headline and a muted explanation instead.
 
 ### The Departure Row (signature)
 One quota window per row: reset time over countdown, then the window name with its meter, then what is left. A critical row turns its figure, meter fill and hand critical-red and adds an 8dp red square before the figure; a healthy row has an ink fill and an outline-grey hand. TalkBack reads the whole row as one description, including the critical state.
@@ -316,7 +316,7 @@ An 8dp square marker and one line of body-md text in the signal color, at least 
 
 ### Account Tag
 
-The note that tells several accounts of one provider apart: the account's plan, or its email (else account name) when the plans match, in body-md muted ink after the name it belongs to, separated by an en space and wrapping with it. Overview rows and the board carry it only when the provider reports more than one account; the Limits provider heading always carries the full note, plan and account joined by " · ", in body-md muted ink on the heading's baseline. Persistent surfaces carry the plan only, never an email or account name.
+The note that tells several accounts of one provider apart: the account's plan, or its email (else account name) when the plans match, in body-md muted ink after the name it belongs to, separated by an en space and wrapping with it. Overview rows and the board carry it only when the provider reports more than one account; the Limits provider heading always carries the full note, plan and account joined by " · ", in body-md muted ink on the heading's baseline. Persistent surfaces carry the plan, or a nickname the user typed, never an email or account name from the hub. The user's own plan and nickname replace the hub's everywhere, and Settings decides whether the note shows the account, only nicknames, or only the plan.
 
 ### Unknown value
 An absent value renders as an em dash ("—") on its normal style, and TalkBack reads it as "Unknown". Absent is never shown as zero.
@@ -330,7 +330,7 @@ The countdown clock steps once a minute on the minute with no easing or transiti
 - **Do** keep every figure on the numeral ladder (88sp, 26sp, 15sp) in Geist with tabular digits.
 - **Do** start every screen's content on the 16dp page margin and separate rows with inset hairlines.
 - **Do** size figure columns from the inline figure's font size, so they widen with the user's font scale.
-- **Do** reserve red for the hand, a window at 20% or less left, and blocking errors; use amber for anything stale.
+- **Do** reserve red for the hand, a window at or below the critical threshold (20% left by default), and blocking errors; use amber for anything stale.
 - **Do** show critical on navy as white text led by a hand-red square.
 - **Do** render an absent value as "—" that TalkBack reads as "Unknown".
 - **Do** step time once a minute, on the minute, with no easing.

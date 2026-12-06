@@ -41,7 +41,7 @@ class AccountLabelsTest {
         val claude = account(planLabel = "Max", email = "user@example.com")
         val codex = account(provider = "codex", planLabel = "Plus")
 
-        assertNull(AccountLabels.distinguishing(claude, listOf(claude, codex), withAccount = true))
+        assertNull(AccountLabels.distinguishing(claude, listOf(claude, codex)))
         assertFalse(AccountLabels.hasOtherAccounts(claude, listOf(claude, codex)))
     }
 
@@ -51,10 +51,10 @@ class AccountLabelsTest {
         val pro = account(planLabel = "Pro", email = "work@example.com", key = "b")
         val maxToo = account(planLabel = "Max", email = "work@example.com", key = "c")
 
-        assertEquals("Max", AccountLabels.distinguishing(max, listOf(max, pro), withAccount = true))
-        assertEquals("Pro", AccountLabels.distinguishing(pro, listOf(max, pro), withAccount = false))
-        assertEquals("user@example.com", AccountLabels.distinguishing(max, listOf(max, maxToo), withAccount = true))
-        assertEquals("Max", AccountLabels.distinguishing(max, listOf(max, maxToo), withAccount = false))
+        assertEquals("Max", AccountLabels.distinguishing(max, listOf(max, pro)))
+        assertEquals("Pro", AccountLabels.distinguishing(pro, listOf(max, pro), onSurface = true))
+        assertEquals("user@example.com", AccountLabels.distinguishing(max, listOf(max, maxToo)))
+        assertEquals("Max", AccountLabels.distinguishing(max, listOf(max, maxToo), onSurface = true))
         assertTrue(AccountLabels.hasOtherAccounts(max, listOf(max, maxToo)))
     }
 
@@ -63,7 +63,7 @@ class AccountLabelsTest {
         val claude = account(planLabel = "Max")
         val idle = account(status = ProviderLimit.STATUS_NOT_CONFIGURED)
 
-        assertNull(AccountLabels.distinguishing(claude, listOf(claude, idle), withAccount = true))
+        assertNull(AccountLabels.distinguishing(claude, listOf(claude, idle)))
     }
 
     @Test

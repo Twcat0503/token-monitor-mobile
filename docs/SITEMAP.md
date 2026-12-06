@@ -99,11 +99,12 @@ Pure Kotlin/JVM module with no Android imports, so it runs in plain JVM unit tes
 | `core/src/main/kotlin/tokenmonitor/mobile/core/model/StatsSnapshot.kt` | `/api/stats` model: periods, provider limits and windows, devices |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/model/Identity.kt` | Wrapper for identity-bearing values whose `toString()` is redacted |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/parse/HubParser.kt` | Tolerant parser from response bodies to the models; reads error codes |
+| `core/src/main/kotlin/tokenmonitor/mobile/core/prefs/ViewPrefs.kt` | The user's account choices (nickname, plan, hidden) keyed by provider and account digest, the account note and the critical threshold; JSON codec for the choices |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/parse/JsonReading.kt` | Per-field JSON readers: wrong type or missing key reads as `null`, never zero |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/parse/ParseResult.kt` | `Success` or `Malformed` result of parsing a body |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/sample/SampleSnapshot.kt` | Synthetic snapshot for sample mode and screenshots, with one critical window and one stale device |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/summary/AccountLabels.kt` | Plan (`planLabel`, else `accountLabel`) and account (email, else name) of a provider row, the tag that tells several accounts of one provider apart, and a one-way account fingerprint for widget choices |
-| `core/src/main/kotlin/tokenmonitor/mobile/core/summary/QuotaSummary.kt` | Quota rows sorted by reset, remaining and elapsed shares, tightest window, device freshness counts |
+| `core/src/main/kotlin/tokenmonitor/mobile/core/summary/QuotaSummary.kt` | Quota rows sorted by reset, without hidden accounts, remaining and elapsed shares, the critical threshold, tightest window, device freshness counts |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/summary/WindowLabels.kt` | The hub's own window label when it says more than the window kind ("Gemini 5-hour"); generic labels are left to the app's translated kind names |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/surface/SurfaceReading.kt` | What a single-window surface shows from a saved snapshot: chosen or tightest window, gone or no limits, reset passed; windows a surface can follow; stale time and the next local redraw moment, including the day turn (ADR-0008) |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/surface/UsageReading.kt` | Today's and this month's totals from a saved snapshot, unknown once the phone's calendar has left the fetch's day or month; the next such local midnight |
@@ -116,6 +117,7 @@ Pure Kotlin/JVM module with no Android imports, so it runs in plain JVM unit tes
 | `core/src/test/kotlin/tokenmonitor/mobile/core/hub/StatsResultTest.kt` | Stats fetch against MockWebServer: header, parsing, failure mapping |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/log/LoggerTest.kt` | Level filtering, tags, redaction before the sink |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/log/RedactorTest.kt` | Redaction cases, including whole-token matching that keeps secrets from leaking through gaps |
+| `core/src/test/kotlin/tokenmonitor/mobile/core/prefs/ViewPrefsTest.kt` | Account refs, nicknames and plans on screens and surfaces, note choices, hidden accounts, threshold, choice encoding |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/parse/HubParserTest.kt` | Parser behaviour: full payloads, absent and wrong-typed fields, legacy hubs, redaction |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/summary/AccountLabelsTest.kt` | Plan fallback, account choice, heading text, tags for several accounts, fingerprints, window label rule |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/summary/QuotaSummaryTest.kt` | Row order, tightest window, absent values, critical threshold, elapsed share, device freshness |
@@ -135,7 +137,7 @@ Android application. Planned contents still to come: notifications, live-mode se
 | `app/src/main/AndroidManifest.xml` | Application, launcher activity and icon, backup and transfer opt-out, network permissions, the four widget receivers (with language, time zone and clock broadcasts) and the single-window configuration activity |
 | `app/src/main/assets/licenses/Geist-OFL.txt` | SIL Open Font License for the bundled Geist font |
 | `app/src/main/kotlin/tokenmonitor/mobile/MainActivity.kt` | Entry activity: edge-to-edge with light status bar icons on the navy shell, hosts `AppRoot`; opens the tab a widget tap asks for; publishes widget previews |
-| `app/src/main/kotlin/tokenmonitor/mobile/data/DisplaySettingsStore.kt` | DataStore for display currency, manual exchange rate, sample mode and the not-set-up providers switch |
+| `app/src/main/kotlin/tokenmonitor/mobile/data/DisplaySettingsStore.kt` | DataStore for display currency, manual exchange rate, sample mode, the not-set-up providers switch, account choices, the account note and the critical threshold |
 | `app/src/main/kotlin/tokenmonitor/mobile/data/HubSettingsStore.kt` | DataStore for the hub address and encrypted secret; registers both with the log redactor |
 | `app/src/main/kotlin/tokenmonitor/mobile/data/HubRefresher.kt` | The single writer of the saved snapshot: records every fetch's outcome (snapshot or failure mark) and asks surfaces to redraw |
 | `app/src/main/kotlin/tokenmonitor/mobile/data/RefreshStore.kt` | DataStore for the background refresh settings and the last failed fetch (hub address digest and time) |
@@ -144,7 +146,7 @@ Android application. Planned contents still to come: notifications, live-mode se
 | `app/src/main/kotlin/tokenmonitor/mobile/log/AppLog.kt` | The app's only logging entry point; debug and verbose calls are compiled out of release builds |
 | `app/src/main/kotlin/tokenmonitor/mobile/log/AndroidLogSink.kt` | Writes redacted lines to logcat; the only file allowed to import `android.util.Log` |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/AppRoot.kt` | Top-level navigation: setup, tabs, settings, system Back, polling tied to the lifecycle, tabs requested from outside the app |
-| `app/src/main/kotlin/tokenmonitor/mobile/ui/AppViewModel.kt` | Data source (hub, sample or none), latest snapshot, polling `/api/stats` every 60 s while started (recorded through `HubRefresher`), display and background refresh settings; tells surfaces when the source changes |
+| `app/src/main/kotlin/tokenmonitor/mobile/ui/AppViewModel.kt` | Data source (hub, sample or none), latest snapshot, polling `/api/stats` every 60 s while started (recorded through `HubRefresher`), display and background refresh settings; tells surfaces when the source or anything widgets draw changes. `DisplayPrefs` writes display preferences |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/SetupFlow.kt` | Connection form state; tests address and secret and saves them only when the hub accepts them |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/StatusLine.kt` | Freshness line: updated time, sample data, refresh failure, hub data older than `staleAfterMs` |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/Tab.kt` | The three navigation bar destinations |
@@ -157,9 +159,10 @@ Android application. Planned contents still to come: notifications, live-mode se
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/devices/DevicesScreen.kt` | Devices, stale first, with last report time and today's tokens |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/limits/LimitsScreen.kt` | Every quota window grouped by provider; providers not set up behind a switch |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/overview/OverviewScreen.kt` | Navy board for the tightest window, stale-device line, all windows by reset time, today strip, month and all-time rows |
+| `app/src/main/kotlin/tokenmonitor/mobile/ui/settings/AccountSettings.kt` | Settings rows for accounts, the account note and threshold dialogs, and the accounts screen with each account's nickname, plan and visibility |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/settings/SettingsActions.kt` | Callbacks the settings screen needs |
-| `app/src/main/kotlin/tokenmonitor/mobile/ui/settings/SettingsDialogs.kt` | Disconnect confirmation, currency list, exchange rate and background refresh interval dialogs |
-| `app/src/main/kotlin/tokenmonitor/mobile/ui/settings/SettingsScreen.kt` | Hub, sample data, widget background refresh, currency and rate, version and third-party notices |
+| `app/src/main/kotlin/tokenmonitor/mobile/ui/settings/SettingsDialogs.kt` | Disconnect confirmation, currency list, exchange rate and background refresh interval dialogs, and the shared single-choice dialog |
+| `app/src/main/kotlin/tokenmonitor/mobile/ui/settings/SettingsScreen.kt` | Hub, sample data, accounts, widget background refresh, currency and rate, version and third-party notices |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/setup/SetupScreen.kt` | Hub address and secret form, connection test, local network permission request on Android 17+ |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/theme/StationColors.kt` | Fixed light and dark palettes and the extra roles: navy shell, signal red hand, critical, stale amber, meter |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/theme/Theme.kt` | Material 3 theme with the fixed palette (no dynamic color), square shapes, `Station` accessors |

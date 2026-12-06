@@ -69,6 +69,11 @@ Each entry describes the change from a user's or contributor's point of view. Ad
   - Widgets add the plan to the window's name; they never show an email or account name. The window picker lists the plan and account next to windows of providers with several accounts, and each widget keeps following the account it was set to (it remembers a one-way digest of the hub's account key, not the key). Widgets set up before this change follow the first matching account, as before.
   - Sample data gains a second Claude account (`work@example.com`) to show this.
 - Quota windows take the hub's own label when it names them, such as "Gemini 5-hour" and "Claude/GPT 5-hour", instead of showing both as "Session"; labels that only repeat the kind ("Session", "5-hour", "Weekly") are still shown translated.
+- Settings → Accounts, for your own names and choices (kept on the phone, never sent to the hub):
+  - Names, plans and visibility: every account the hub reports, with what the hub sends for it. Give an account a nickname, correct its plan, or hide it; hidden accounts leave Overview, Limits (which says how many are hidden), the widgets and the "least left" choice. Choices are keyed by a one-way digest of the account key.
+  - Account note: "Plan and account" (your nickname, else the hub's email or account name; the default), "Plan and nickname" (never the hub's email or name) or "Plan only". Widgets show a nickname but never an email.
+  - Almost used up: windows with 10, 20 (default) or 30 % or less left are marked in red, in the app and on widgets.
+  - Widgets redraw at once when any of these, the currency or the exchange rate change.
 
 ### Fixed
 

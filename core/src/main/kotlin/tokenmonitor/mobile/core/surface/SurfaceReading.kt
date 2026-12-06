@@ -1,6 +1,7 @@
 package tokenmonitor.mobile.core.surface
 
 import tokenmonitor.mobile.core.model.StatsSnapshot
+import tokenmonitor.mobile.core.prefs.ViewPrefs
 import tokenmonitor.mobile.core.summary.QuotaRow
 import tokenmonitor.mobile.core.summary.QuotaSummary
 import java.time.Instant
@@ -23,8 +24,13 @@ sealed interface WindowReading {
 
 object SurfaceReading {
     /** The window [choice] names, or the tightest window when there is no choice, as the board picks it. */
-    fun window(snapshot: StatsSnapshot, choice: WindowKey?, now: Instant): WindowReading {
-        val rows = QuotaSummary.rows(snapshot, now)
+    fun window(
+        snapshot: StatsSnapshot,
+        choice: WindowKey?,
+        now: Instant,
+        prefs: ViewPrefs = ViewPrefs(),
+    ): WindowReading {
+        val rows = QuotaSummary.rows(snapshot, now, prefs)
         val row = if (choice != null) {
             rows.firstOrNull(choice::matches) ?: return WindowReading.ChosenGone
         } else {
@@ -38,11 +44,14 @@ object SurfaceReading {
      * The windows a single-window surface can follow, one per [WindowKey], in the board's order. Windows the hub
      * marks `showMeter = false` (absolute-amount buckets such as credits) have no share to show and are left out.
      */
-    fun choices(snapshot: StatsSnapshot, now: Instant): List<Pair<WindowKey, QuotaRow>> =
-        QuotaSummary.rows(snapshot, now)
-            .filter { it.window.showMeter != false }
-            .mapNotNull { row -> WindowKey.of(row)?.let { it to row } }
-            .distinctBy { it.first }
+    fun choices(
+        snapshot: StatsSnapshot,
+        now: Instant,
+        prefs: ViewPrefs = ViewPrefs(),
+    ): List<Pair<WindowKey, QuotaRow>> = QuotaSummary.rows(snapshot, now, prefs)
+        .filter { it.window.showMeter != false }
+        .mapNotNull { row -> WindowKey.of(row)?.let { it to row } }
+        .distinctBy { it.first }
 
     /**
      * When saved data turns stale: the hub's own data time (or the fetch time when the hub sends none) plus the
@@ -59,8 +68,14 @@ object SurfaceReading {
      * stale switch, or the local midnight that ends the fetch's day or month ([UsageReading]). Surfaces schedule a
      * local redraw for it instead of redrawing every minute.
      */
-    fun nextChange(snapshot: StatsSnapshot, fetchedAt: Instant, now: Instant, zone: ZoneId): Instant? {
-        val resets = QuotaSummary.rows(snapshot, now).mapNotNull { it.window.resetsAt }
+    fun nextChange(
+        snapshot: StatsSnapshot,
+        fetchedAt: Instant,
+        now: Instant,
+        zone: ZoneId,
+        prefs: ViewPrefs = ViewPrefs(),
+    ): Instant? {
+        val resets = QuotaSummary.rows(snapshot, now, prefs).mapNotNull { it.window.resetsAt }
         val others = listOfNotNull(staleAt(snapshot, fetchedAt), UsageReading.nextTurn(snapshot, fetchedAt, now, zone))
         return (resets + others).filter { it.isAfter(now) }.minOrNull()
     }

@@ -36,7 +36,7 @@ import tokenmonitor.mobile.ui.common.SectionHeading
 import tokenmonitor.mobile.ui.common.rateText
 import tokenmonitor.mobile.ui.theme.Station
 
-private enum class Dialog { None, Disconnect, Currency, Rate, Interval }
+private enum class Dialog { None, Disconnect, Currency, Rate, Interval, Note, Critical }
 
 /** A text button's own horizontal padding, pulled back so its label starts on the page margin. */
 private val TextButtonInset = 12.dp
@@ -63,6 +63,14 @@ fun SettingsScreen(
                 onChange = actions.onSampleMode,
             )
         }
+        item(key = "accounts") {
+            AccountsSection(
+                display.view,
+                onAccounts = actions.onAccounts,
+                onNote = { dialog = Dialog.Note },
+                onCritical = { dialog = Dialog.Critical },
+            )
+        }
         item(key = "widgets") { WidgetsSection(background, actions.onBackground) { dialog = Dialog.Interval } }
         item(key = "currency") { CurrencySection(display, { dialog = Dialog.Currency }, { dialog = Dialog.Rate }) }
         item(key = "about") { AboutSection() }
@@ -75,6 +83,12 @@ fun SettingsScreen(
         Dialog.Currency -> CurrencyDialog(display.currency, actions.onCurrency) { dialog = Dialog.None }
 
         Dialog.Rate -> RateDialog(display.currency, display.rateOverride, actions.onRate) { dialog = Dialog.None }
+
+        Dialog.Note -> NoteDialog(display.view.note, actions.onAccountNote) { dialog = Dialog.None }
+
+        Dialog.Critical -> CriticalDialog(display.view.criticalPercent, actions.onCriticalPercent) {
+            dialog = Dialog.None
+        }
 
         Dialog.Interval -> IntervalDialog(
             background.intervalMinutes,
@@ -204,7 +218,7 @@ private fun WidgetsSection(
 }
 
 @Composable
-private fun ValueRow(title: String, body: String, onClick: () -> Unit) {
+internal fun ValueRow(title: String, body: String, onClick: () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
