@@ -31,12 +31,16 @@ private object Strip {
     const val COST_WEIGHT = 1.3f
 }
 
-/** One strip column: its figure, its full and short captions, its share of spare room, the stale mark. */
+/**
+ * One strip column: its figure, its full and short captions, its share of spare room, the stale mark.
+ * [shortFigure] replaces [figure] only where the strip fits no full figure (`NT$5.8K`).
+ */
 private data class StripColumn(
     val figure: String,
     val captions: List<String>,
     val weight: Float,
     val staleMark: Boolean,
+    val shortFigure: String = figure,
 )
 
 /** One strip cell: the figure, the caption that fits, and the cell's width. */
@@ -46,36 +50,42 @@ private data class SummaryPlan(val band: Dp, val cells: List<StripCell>, val fig
 
 /**
  * Cells as wide as their widest text, the spare room shared by weight as in the app's strip: full captions and
- * the larger figure first, then short captions that still say "today", then the caption-size figure.
+ * the larger figure first, then short captions that still say "today", then the caption-size figure; the short
+ * figures go through the same steps only once no full figure fits.
  */
 private fun cells(columns: List<StripColumn>, width: Dp, fit: TextFit): Pair<List<StripCell>, TextUnit> {
     val room = width - Strip.CELL_GAP * (columns.size - 1)
     val weights = columns.sumOf { it.weight.toDouble() }.toFloat()
-    for (caption in 0..1) {
-        for (step in listOf(WidgetText.STRIP, WidgetText.CAPTION)) {
-            val needs = columns.map {
-                val mark = if (it.staleMark) WidgetMarks.SQUARE + WidgetSpace.MARK_GAP else 0.dp
-                maxOf(
-                    fit.width(it.figure, step, medium = true) + mark,
-                    fit.width(it.captions[caption], WidgetText.CAPTION),
-                )
-            }
-            val spare = room - needs.fold(0.dp) { sum, need -> sum + need }
-            if (spare >= 0.dp) {
-                return columns.mapIndexed { index, column ->
-                    StripCell(
-                        column.figure,
-                        column.captions[caption],
-                        needs[index] + spare * (column.weight / weights),
-                        column.staleMark,
+    for (short in listOf(false, true)) {
+        for (caption in 0..1) {
+            for (step in listOf(WidgetText.STRIP, WidgetText.CAPTION)) {
+                val needs = columns.map {
+                    val mark = if (it.staleMark) WidgetMarks.SQUARE + WidgetSpace.MARK_GAP else 0.dp
+                    maxOf(
+                        fit.width(it.shown(short), step, medium = true) + mark,
+                        fit.width(it.captions[caption], WidgetText.CAPTION),
                     )
-                } to step
+                }
+                val spare = room - needs.fold(0.dp) { sum, need -> sum + need }
+                if (spare >= 0.dp) {
+                    return columns.mapIndexed { index, column ->
+                        StripCell(
+                            column.shown(short),
+                            column.captions[caption],
+                            needs[index] + spare * (column.weight / weights),
+                            column.staleMark,
+                        )
+                    } to step
+                }
             }
         }
     }
-    return columns.map { StripCell(it.figure, it.captions[1], room * (it.weight / weights), it.staleMark) } to
-        WidgetText.CAPTION
+    return columns.map {
+        StripCell(it.shortFigure, it.captions[1], room * (it.weight / weights), it.staleMark)
+    } to WidgetText.CAPTION
 }
+
+private fun StripColumn.shown(short: Boolean) = if (short) shortFigure else figure
 
 /**
  * The strip takes the height its figures need; the count line joins it only where the band above still keeps the
@@ -95,6 +105,7 @@ private fun plan(view: SummaryView.Summary, size: DpSize, fit: TextFit, context:
             listOf(context.getString(R.string.strip_cost_today), context.getString(R.string.widget_cost_today)),
             Strip.COST_WEIGHT,
             staleMark = false,
+            shortFigure = view.today.shortCost,
         ),
         view.reporting?.let {
             StripColumn(

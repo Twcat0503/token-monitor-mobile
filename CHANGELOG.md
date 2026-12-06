@@ -104,3 +104,4 @@ Each entry describes the change from a user's or contributor's point of view. Ad
   - Widget text is measured with the device's own font instead of estimated from Roboto, and never below the default font size, because ColorOS draws widget text at the default size even with a smaller font setting. Times, amounts and captions are no longer cut with an ellipsis or clipped.
   - "Quota window" on a small square cell (ColorOS draws a 2×2 widget about 148 dp square) keeps its identity line and meter above the reset time.
   - Picker previews keep their size in pickers that measure a preview by its content; ColorOS's widget center showed the "All windows" preview as a thin strip.
+  - "Today's usage" and the strip of "Summary" switch a cost that fits no arrangement to a short form, such as `NT$5.8K` (or `NT$5.8千` with 萬 / 億 token units), instead of cutting it with an ellipsis. The full amount stays wherever it fits, and TalkBack still reads it.
