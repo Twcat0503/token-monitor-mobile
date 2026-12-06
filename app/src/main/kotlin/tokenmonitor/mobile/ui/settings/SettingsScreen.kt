@@ -36,7 +36,7 @@ import tokenmonitor.mobile.ui.common.SectionHeading
 import tokenmonitor.mobile.ui.common.rateText
 import tokenmonitor.mobile.ui.theme.Station
 
-private enum class Dialog { None, Disconnect, Currency, Rate, Interval, Note, Critical }
+private enum class Dialog { None, Disconnect, Currency, Rate, Interval, Note, Critical, Display, Reset }
 
 /** A text button's own horizontal padding, pulled back so its label starts on the page margin. */
 private val TextButtonInset = 12.dp
@@ -52,6 +52,7 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
 ) {
     var dialog by rememberSaveable { mutableStateOf(Dialog.None) }
+    var displayChoice by rememberSaveable { mutableStateOf(DisplayChoice.Theme) }
     LazyColumn(modifier = modifier, contentPadding = contentPadding) {
         item(key = "hub") { HubSection(source, hubAddress, actions.onChangeHub) { dialog = Dialog.Disconnect } }
         item(key = "data") {
@@ -71,8 +72,15 @@ fun SettingsScreen(
                 onCritical = { dialog = Dialog.Critical },
             )
         }
+        item(key = "display") {
+            DisplaySection(display) {
+                displayChoice = it
+                dialog = Dialog.Display
+            }
+        }
         item(key = "widgets") { WidgetsSection(background, actions.onBackground) { dialog = Dialog.Interval } }
         item(key = "currency") { CurrencySection(display, { dialog = Dialog.Currency }, { dialog = Dialog.Rate }) }
+        item(key = "reset") { ResetSection { dialog = Dialog.Reset } }
         item(key = "about") { AboutSection() }
     }
     when (dialog) {
@@ -83,6 +91,10 @@ fun SettingsScreen(
         Dialog.Currency -> CurrencyDialog(display.currency, actions.onCurrency) { dialog = Dialog.None }
 
         Dialog.Rate -> RateDialog(display.currency, display.rateOverride, actions.onRate) { dialog = Dialog.None }
+
+        Dialog.Display -> DisplayDialog(displayChoice, display, actions) { dialog = Dialog.None }
+
+        Dialog.Reset -> ResetDialog(onConfirm = actions.onReset, onDismiss = { dialog = Dialog.None })
 
         Dialog.Note -> NoteDialog(display.view.note, actions.onAccountNote) { dialog = Dialog.None }
 

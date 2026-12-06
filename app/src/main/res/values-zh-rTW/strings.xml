@@ -15,6 +15,7 @@
     <string name="provider_window">%1$s · %2$s</string>
 
     <string name="overview_left">剩餘</string>
+    <string name="overview_used">已用</string>
     <string name="overview_resets_at">%1$s 重置</string>
     <string name="overview_resets_label">重置時間</string>
     <string name="strip_tokens_today">今天的 token</string>
@@ -22,6 +23,7 @@
     <string name="strip_reporting">回報中的裝置</string>
     <string name="action_open_devices">開啟裝置</string>
     <string name="value_left">剩餘 %1$s</string>
+    <string name="value_used">已用 %1$s</string>
     <string name="value_spent">已花費 %1$s</string>
     <string name="overview_resets_in">還有 %1$s</string>
     <string name="overview_no_reset">hub 未提供重置時間</string>
@@ -30,6 +32,7 @@
     <string name="reset_passed_short">已過</string>
     <string name="overview_critical">即將用完</string>
     <string name="overview_board_description">%1$s %2$s：剩餘 %3$s。%4$s。</string>
+    <string name="overview_board_description_used">%1$s %2$s：已用 %3$s。%4$s。</string>
     <string name="overview_no_limits_title">還沒有額度資料</string>
     <string name="overview_no_limits_body">裝置把額度回報到 hub 之後，就會顯示在這裡。</string>
     <string name="overview_windows">所有額度</string>
@@ -131,6 +134,27 @@
     <string name="account_plan">方案</string>
     <string name="account_plan_hint">留白就使用 hub 的方案（%1$s）。</string>
     <string name="account_plan_hint_none">留白就不顯示方案。</string>
+    <string name="settings_display">顯示</string>
+    <string name="settings_theme">主題</string>
+    <string name="settings_theme_body">Widget 會跟隨系統主題。</string>
+    <string name="theme_system">跟隨系統</string>
+    <string name="theme_light">淺色</string>
+    <string name="theme_dark">深色</string>
+    <string name="settings_language">語言</string>
+    <string name="language_system">跟隨系統</string>
+    <string name="settings_units">數字單位</string>
+    <string name="units_western">K、M、B（1.84M）</string>
+    <string name="units_chinese">萬、億（184萬）</string>
+    <string name="settings_share">百分比顯示</string>
+    <string name="settings_share_body">量表一律以填滿表示剩餘。</string>
+    <string name="share_left">剩餘</string>
+    <string name="share_used">已用</string>
+    <string name="settings_reset">恢復預設</string>
+    <string name="settings_reset_row">恢復預設顯示設定</string>
+    <string name="settings_reset_body">帳號暱稱與顯示、標註、門檻、主題、語言、單位、百分比與幣別。</string>
+    <string name="settings_reset_title">要恢復預設顯示設定嗎？</string>
+    <string name="settings_reset_text">會重設帳號暱稱、方案與隱藏、帳號標註、快用完門檻、主題、語言、數字單位、百分比顯示、「顯示尚未設定的服務」、幣別與匯率。hub 連線、範例資料、背景更新與各 widget 選的窗口不會變。</string>
+    <string name="settings_reset_confirm">恢復預設</string>
     <plurals name="limits_hidden_accounts">
         <item quantity="other">%d 個帳號已在設定中隱藏。</item>
     </plurals>

@@ -43,6 +43,7 @@ import tokenmonitor.mobile.ui.common.Meter
 import tokenmonitor.mobile.ui.common.PageMargin
 import tokenmonitor.mobile.ui.common.SectionHeading
 import tokenmonitor.mobile.ui.common.SignalLine
+import tokenmonitor.mobile.ui.common.boardDescription
 import tokenmonitor.mobile.ui.common.clockText
 import tokenmonitor.mobile.ui.common.countdownText
 import tokenmonitor.mobile.ui.common.durationText
@@ -51,6 +52,8 @@ import tokenmonitor.mobile.ui.common.moneyText
 import tokenmonitor.mobile.ui.common.percentText
 import tokenmonitor.mobile.ui.common.providerName
 import tokenmonitor.mobile.ui.common.resetDescription
+import tokenmonitor.mobile.ui.common.shareLabel
+import tokenmonitor.mobile.ui.common.shown
 import tokenmonitor.mobile.ui.common.spokenAs
 import tokenmonitor.mobile.ui.common.tokensText
 import tokenmonitor.mobile.ui.common.unknownSpoken
@@ -83,7 +86,7 @@ fun OverviewScreen(
     val providers = snapshot.limits?.providers.orEmpty()
     val tag = { row: QuotaRow -> AccountLabels.distinguishing(row.provider, providers, display.view) }
     LazyColumn(modifier = modifier, contentPadding = contentPadding) {
-        item(key = "board") { Board(tightest, tightest?.let(tag), now) }
+        item(key = "board") { Board(tightest, tightest?.let(tag), now, display) }
         item(key = "status") { status() }
         if (devices.stale.isNotEmpty()) {
             item(key = "stale") {
@@ -133,7 +136,7 @@ private fun LazyListScope.departures(
 
 /** The navy board: the tightest window owns it, as one figure, one meter and one reset time. */
 @Composable
-private fun Board(row: QuotaRow?, tag: String?, now: Instant) {
+private fun Board(row: QuotaRow?, tag: String?, now: Instant, display: DisplaySettings) {
     val colors = Station.colors
     Column(
         Modifier
@@ -156,13 +159,13 @@ private fun Board(row: QuotaRow?, tag: String?, now: Instant) {
                 color = colors.onShellMuted,
             )
         } else {
-            BoardFigures(row, tag, remaining, now)
+            BoardFigures(row, tag, remaining, now, display)
         }
     }
 }
 
 @Composable
-private fun BoardFigures(row: QuotaRow, tag: String?, remaining: Double, now: Instant) {
+private fun BoardFigures(row: QuotaRow, tag: String?, remaining: Double, now: Instant, display: DisplaySettings) {
     val provider = providerName(row.provider.provider)
     val window = windowName(row.window)
     val resetsAt = row.window.resetsAt
@@ -170,10 +173,10 @@ private fun BoardFigures(row: QuotaRow, tag: String?, remaining: Double, now: In
     val countdown = resetsAt?.let { countdownText(it, now) }
     val critical = stringResource(R.string.overview_critical).takeIf { row.isCritical }
     val description = stringResource(
-        R.string.overview_board_description,
+        display.boardDescription(),
         listOfNotNull(provider, tag).joinToString(" "),
         window,
-        percentText(remaining),
+        percentText(display.shown(remaining)),
         resetDescription(resetsAt, now),
     ) + critical?.let { " $it." }.orEmpty()
     Column(Modifier.clearAndSetSemantics { contentDescription = description }) {
@@ -187,7 +190,7 @@ private fun BoardFigures(row: QuotaRow, tag: String?, remaining: Double, now: In
             color = Station.colors.onShell,
         )
         Spacer(Modifier.height(4.dp))
-        Hero(remaining)
+        Hero(percentText(display.shown(remaining)), stringResource(display.shareLabel()))
         Spacer(Modifier.height(12.dp))
         Meter(
             remaining = remaining,
@@ -204,16 +207,16 @@ private fun BoardFigures(row: QuotaRow, tag: String?, remaining: Double, now: In
 }
 
 @Composable
-private fun Hero(remaining: Double) {
+private fun Hero(figure: String, label: String) {
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
-            percentText(remaining),
+            figure,
             style = Station.figures.hero,
             color = Station.colors.onShell,
             modifier = Modifier.alignByBaseline(),
         )
         Text(
-            stringResource(R.string.overview_left),
+            label,
             style = MaterialTheme.typography.titleMedium,
             color = Station.colors.onShellMuted,
             modifier = Modifier.alignByBaseline(),
@@ -278,7 +281,11 @@ private fun TodayStrip(today: PeriodSummary?, display: DisplaySettings, reportin
             .padding(horizontal = PageMargin, vertical = 18.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        StripCell(tokensText(today?.totalTokens), stringResource(R.string.strip_tokens_today), Modifier.weight(1f))
+        StripCell(
+            tokensText(today?.totalTokens, display.units),
+            stringResource(R.string.strip_tokens_today),
+            Modifier.weight(1f),
+        )
         StripCell(
             moneyText(today?.costUsd, display),
             stringResource(R.string.strip_cost_today),
@@ -328,7 +335,7 @@ private fun UsageRow(label: String, period: PeriodSummary?, display: DisplaySett
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        val tokens = tokensText(period?.totalTokens)
+        val tokens = tokensText(period?.totalTokens, display.units)
         val cost = moneyText(period?.costUsd, display)
         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         Text(

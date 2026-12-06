@@ -11,6 +11,7 @@ import androidx.compose.ui.text.AnnotatedString
 import tokenmonitor.mobile.R
 import tokenmonitor.mobile.core.format.Compact
 import tokenmonitor.mobile.core.format.DisplayCurrency
+import tokenmonitor.mobile.core.format.TokenUnits
 import tokenmonitor.mobile.core.model.LimitWindow
 import tokenmonitor.mobile.core.summary.WindowLabels
 import tokenmonitor.mobile.data.DisplaySettings
@@ -32,7 +33,8 @@ fun Modifier.spokenAs(spoken: String?): Modifier =
 
 fun percentText(share: Double): String = "${(share * PERCENT).roundToInt()}%"
 
-fun tokensText(count: Long?): String = count?.let(Compact::tokens) ?: UNKNOWN
+fun tokensText(count: Long?, units: TokenUnits = TokenUnits.Western): String =
+    count?.let { Compact.tokens(it, units) } ?: UNKNOWN
 
 fun moneyText(usd: Double?, display: DisplaySettings): String =
     usd?.let { display.currency.format(it, display.rateOverride) } ?: UNKNOWN

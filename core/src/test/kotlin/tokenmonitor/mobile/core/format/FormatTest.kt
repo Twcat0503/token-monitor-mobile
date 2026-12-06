@@ -13,6 +13,15 @@ class FormatTest {
     }
 
     @Test
+    fun `chinese units use 萬 and 億 without rounding the whole part`() {
+        assertEquals(
+            listOf("9999", "1.23萬", "184萬", "4123萬", "6.12億", "21億", "-1.5萬"),
+            listOf(9_999L, 12_345L, 1_842_000L, 41_230_000L, 612_400_000L, 2_100_000_000L, -15_000L)
+                .map { Compact.tokens(it, TokenUnits.Chinese) },
+        )
+    }
+
+    @Test
     fun `plain amounts keep at most two decimals`() {
         assertEquals(
             listOf("12.5", "1380", "0.82", "0.13", "0"),

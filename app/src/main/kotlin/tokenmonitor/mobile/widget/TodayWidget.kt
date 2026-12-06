@@ -25,7 +25,7 @@ import java.time.ZoneId
 internal data class UsageFigures(val tokens: String, val cost: String) {
     companion object {
         fun of(period: PeriodSummary?, display: DisplaySettings) =
-            UsageFigures(tokensText(period?.totalTokens), moneyText(period?.costUsd, display))
+            UsageFigures(tokensText(period?.totalTokens, display.units), moneyText(period?.costUsd, display))
     }
 }
 

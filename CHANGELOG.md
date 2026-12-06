@@ -74,6 +74,12 @@ Each entry describes the change from a user's or contributor's point of view. Ad
   - Account note: "Plan and account" (your nickname, else the hub's email or account name; the default), "Plan and nickname" (never the hub's email or name) or "Plan only". Widgets show a nickname but never an email.
   - Almost used up: windows with 10, 20 (default) or 30 % or less left are marked in red, in the app and on widgets.
   - Widgets redraw at once when any of these, the currency or the exchange rate change.
+- Settings → Display, and Restore defaults:
+  - Theme: follow the system (default), light or dark. Widgets keep following the system theme.
+  - Language (Android 13 and later): follow the system, English or 繁體中文, through Android's per-app language setting (the app now declares its languages, so Settings → Apps → Language lists it too).
+  - Token units: K, M, B (`1.84M`) or 萬, 億 (`184萬`, `3.41億`), in the app and on widgets.
+  - Percentages show what is left (default) or what is used; meters keep filling with what is left, and the "almost used up" mark still follows what is left.
+  - Restore display defaults: after a confirmation that lists what changes, account nicknames, plans and hidden accounts, the account note, the threshold, theme, language, token units, percentages, the not-set-up providers switch, currency and exchange rate go back to their defaults. The hub, sample data, background refresh and each widget's window stay.
 
 ### Fixed
 

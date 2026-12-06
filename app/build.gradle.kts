@@ -48,6 +48,11 @@ android {
         // AppLog gates debug logging on BuildConfig.DEBUG so release builds compile it out.
         buildConfig = true
     }
+
+    // Lists en and zh-TW for Android 13+ per-app language settings (system settings and the in-app picker).
+    androidResources {
+        generateLocaleConfig = true
+    }
 }
 
 dependencies {

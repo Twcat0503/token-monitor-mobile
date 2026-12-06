@@ -5,20 +5,42 @@ import java.math.MathContext
 import java.math.RoundingMode
 import kotlin.math.abs
 
+/** How token counts are shortened (Settings → Display). */
+enum class TokenUnits {
+    /** Thousands, millions and billions: `12.3K`, `1.84M`, `2.1B`. */
+    Western,
+
+    /** Chinese ten-thousands and hundred-millions: `1.23萬`, `184萬`, `21億`. */
+    Chinese,
+}
+
 /** Short number formats for figures: token counts and plain amounts. */
 object Compact {
-    /** Token counts at three significant digits: `999`, `12.3K`, `1.84M`, `2.1B`. */
-    fun tokens(count: Long): String {
+    /** Token counts at three significant digits: `999`, `12.3K`, `1.84M`, `2.1B`, or `184萬` in [TokenUnits.Chinese]. */
+    fun tokens(count: Long, units: TokenUnits = TokenUnits.Western): String {
         val magnitude = abs(count)
-        val (divisor, suffix) = when {
+        val (divisor, suffix) = unit(magnitude, units) ?: return count.toString()
+        // Never round inside the whole part: 4,123萬 stays 4123萬 instead of 4120萬.
+        val wholeDigits = (magnitude / divisor).toString().length
+        val scaled = BigDecimal.valueOf(count)
+            .divide(BigDecimal.valueOf(divisor), MathContext(maxOf(SIGNIFICANT, wholeDigits), RoundingMode.HALF_UP))
+        return scaled.stripTrailingZeros().toPlainString() + suffix
+    }
+
+    /** The divisor and suffix for [magnitude], or null when it is shown in full. */
+    private fun unit(magnitude: Long, units: TokenUnits): Pair<Long, String>? = when (units) {
+        TokenUnits.Western -> when {
             magnitude >= BILLION -> BILLION to "B"
             magnitude >= MILLION -> MILLION to "M"
             magnitude >= THOUSAND -> THOUSAND to "K"
-            else -> return count.toString()
+            else -> null
         }
-        val scaled = BigDecimal.valueOf(count)
-            .divide(BigDecimal.valueOf(divisor), MathContext(SIGNIFICANT, RoundingMode.HALF_UP))
-        return scaled.stripTrailingZeros().toPlainString() + suffix
+
+        TokenUnits.Chinese -> when {
+            magnitude >= YI -> YI to "億"
+            magnitude >= WAN -> WAN to "萬"
+            else -> null
+        }
     }
 
     /** At most two decimals, trailing zeros dropped: `12.5`, `1380`, `0.82`. */
@@ -28,5 +50,7 @@ object Compact {
     private const val THOUSAND = 1_000L
     private const val MILLION = 1_000_000L
     private const val BILLION = 1_000_000_000L
+    private const val WAN = 10_000L
+    private const val YI = 100_000_000L
     private const val SIGNIFICANT = 3
 }

@@ -13,12 +13,16 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import tokenmonitor.mobile.core.format.DisplayCurrency
+import tokenmonitor.mobile.core.format.TokenUnits
 import tokenmonitor.mobile.core.prefs.AccountChoice
 import tokenmonitor.mobile.core.prefs.AccountChoicesCodec
 import tokenmonitor.mobile.core.prefs.AccountNote
 import tokenmonitor.mobile.core.prefs.ViewPrefs
 
 internal val Context.displayDataStore: DataStore<Preferences> by preferencesDataStore(name = "display")
+
+/** The app's light or dark look; widgets always follow the system theme. */
+enum class ThemeMode { System, Light, Dark }
 
 data class DisplaySettings(
     val currency: DisplayCurrency = DisplayCurrency.USD,
@@ -28,10 +32,17 @@ data class DisplaySettings(
     val showNotConfigured: Boolean = false,
     /** Account nicknames, plans and visibility, the account note and the critical threshold. */
     val view: ViewPrefs = ViewPrefs(),
+    val theme: ThemeMode = ThemeMode.System,
+    val units: TokenUnits = TokenUnits.Western,
+    /** Percent figures show what is used instead of what is left; meters always fill with what is left. */
+    val showUsed: Boolean = false,
 ) {
     /** Whether widgets would draw [other] differently: amounts, account notes, hidden accounts or the threshold. */
-    fun drawnDifferently(other: DisplaySettings): Boolean =
-        currency != other.currency || rateOverride != other.rateOverride || view != other.view
+    fun drawnDifferently(other: DisplaySettings): Boolean = currency != other.currency ||
+        rateOverride != other.rateOverride ||
+        view != other.view ||
+        units != other.units ||
+        showUsed != other.showUsed
 }
 
 /**
@@ -54,6 +65,9 @@ class DisplaySettingsStore(private val dataStore: DataStore<Preferences>) {
                     } ?: AccountNote.PlanAndAccount,
                     criticalPercent = ViewPrefs.criticalPercentOrDefault(prefs[CRITICAL_PERCENT]),
                 ),
+                theme = ThemeMode.entries.firstOrNull { it.name == prefs[THEME] } ?: ThemeMode.System,
+                units = TokenUnits.entries.firstOrNull { it.name == prefs[UNITS] } ?: TokenUnits.Western,
+                showUsed = prefs[SHOW_USED] ?: false,
             )
         }
         .distinctUntilChanged()
@@ -95,6 +109,26 @@ class DisplaySettingsStore(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { it[CRITICAL_PERCENT] = ViewPrefs.criticalPercentOrDefault(percent) }
     }
 
+    suspend fun setTheme(theme: ThemeMode) {
+        dataStore.edit { it[THEME] = theme.name }
+    }
+
+    suspend fun setUnits(units: TokenUnits) {
+        dataStore.edit { it[UNITS] = units.name }
+    }
+
+    suspend fun setShowUsed(showUsed: Boolean) {
+        dataStore.edit { it[SHOW_USED] = showUsed }
+    }
+
+    /**
+     * Settings → Restore defaults: every display and account choice goes back to its default. The hub, sample
+     * mode, background refresh and each widget's window live elsewhere or are kept on purpose.
+     */
+    suspend fun resetCustomizations() {
+        dataStore.edit { prefs -> CUSTOMIZATIONS.forEach { prefs.remove(it) } }
+    }
+
     private companion object {
         val CURRENCY = stringPreferencesKey("currency")
         val RATE_OVERRIDE = doublePreferencesKey("rate_override")
@@ -103,5 +137,21 @@ class DisplaySettingsStore(private val dataStore: DataStore<Preferences>) {
         val ACCOUNTS = stringPreferencesKey("account_choices")
         val ACCOUNT_NOTE = stringPreferencesKey("account_note")
         val CRITICAL_PERCENT = intPreferencesKey("critical_percent")
+        val THEME = stringPreferencesKey("theme")
+        val UNITS = stringPreferencesKey("token_units")
+        val SHOW_USED = booleanPreferencesKey("show_used")
+
+        /** Everything Restore defaults clears; [SAMPLE_MODE] is kept. */
+        val CUSTOMIZATIONS = listOf(
+            CURRENCY,
+            RATE_OVERRIDE,
+            SHOW_NOT_CONFIGURED,
+            ACCOUNTS,
+            ACCOUNT_NOTE,
+            CRITICAL_PERCENT,
+            THEME,
+            UNITS,
+            SHOW_USED,
+        )
     }
 }

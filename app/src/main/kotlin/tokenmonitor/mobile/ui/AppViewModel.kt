@@ -26,8 +26,6 @@ import tokenmonitor.mobile.core.hub.StatsResult
 import tokenmonitor.mobile.core.hub.fetchStats
 import tokenmonitor.mobile.core.log.LogArea
 import tokenmonitor.mobile.core.model.StatsSnapshot
-import tokenmonitor.mobile.core.prefs.AccountChoice
-import tokenmonitor.mobile.core.prefs.AccountNote
 import tokenmonitor.mobile.core.sample.SampleSnapshot
 import tokenmonitor.mobile.data.BackgroundRefresh
 import tokenmonitor.mobile.data.DisplaySettings
@@ -109,7 +107,7 @@ class AppViewModel(
     val setup = SetupFlow(viewModelScope, hubStore, displayStore, http) { savedHub }
 
     /** Display preference writes; [state] follows them through the store. */
-    val prefs = DisplayPrefs(viewModelScope, displayStore)
+    val prefs = DisplayPrefs(viewModelScope, displayStore, surfaces)
 
     init {
         viewModelScope.launch {
@@ -286,19 +284,14 @@ class AppViewModel(
     }
 }
 
-/** Writes display preferences from the screens; each write is one DataStore edit. */
-class DisplayPrefs(private val scope: CoroutineScope, private val store: DisplaySettingsStore) {
-    fun setSampleMode(enabled: Boolean) = scope.launch { store.setSampleMode(enabled) }
+/** Writes display preferences from the screens; each [update] is one DataStore edit. */
+class DisplayPrefs(
+    private val scope: CoroutineScope,
+    private val store: DisplaySettingsStore,
+    private val surfaces: SurfaceUpdates,
+) {
+    fun update(change: suspend DisplaySettingsStore.() -> Unit) = scope.launch { store.change() }
 
-    fun setCurrency(currency: DisplayCurrency) = scope.launch { store.setCurrency(currency) }
-
-    fun setRateOverride(rate: Double?) = scope.launch { store.setRateOverride(rate) }
-
-    fun setShowNotConfigured(show: Boolean) = scope.launch { store.setShowNotConfigured(show) }
-
-    fun setAccountChoice(ref: String, choice: AccountChoice) = scope.launch { store.setAccountChoice(ref, choice) }
-
-    fun setAccountNote(note: AccountNote) = scope.launch { store.setAccountNote(note) }
-
-    fun setCriticalPercent(percent: Int) = scope.launch { store.setCriticalPercent(percent) }
+    /** The app language lives in the platform, not the store, so widgets are told about it here. */
+    fun languageChanged() = surfaces.dataChanged(urgent = true)
 }

@@ -189,6 +189,8 @@ Density is calm, not sparse and not packed. One figure owns the top of the Overv
 
 Time moves like a station clock. The countdown steps once a minute, on the minute, with no easing, and nothing on screen glides or pulses to suggest liveness. Freshness is stated in words and amber, never implied by motion.
 
+User display settings never change the system: forcing light or dark swaps between the same two palettes, "used" percentages change only the figure and its label (meters keep filling with what is left, and critical still means little left), and 萬 / 億 token units stay on the numeral ladder.
+
 **Key Characteristics:**
 - One navy field: the top app bar and, on Overview, the board under it, as one continuous band.
 - One numeral style on a three-step ladder (88sp, 26sp, 15sp), always tabular.
