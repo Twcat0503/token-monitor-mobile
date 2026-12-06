@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+
+    <application>
+        <receiver
+            android:name="tokenmonitor.mobile.debug.SurfaceProbeReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP"
+            tools:ignore="ExportedReceiver">
+            <intent-filter>
+                <action android:name="tokenmonitor.mobile.debug.PROBE" />
+            </intent-filter>
+        </receiver>
+
+        <service
+            android:name="tokenmonitor.mobile.debug.ProbeTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_schedule"
+            android:label="TMM probe"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            tools:ignore="HardcodedText">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

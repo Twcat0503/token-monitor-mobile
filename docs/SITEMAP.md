@@ -218,6 +218,9 @@ Android application. Planned contents still to come: notifications, live-mode se
 | `app/src/main/res/xml/widget_single_window_info.xml` | Single-window widget provider: sizes, resize range, optional reconfigurable configuration, previews |
 | `app/src/main/res/xml/widget_summary_info.xml` | Summary widget provider: 4×2 default, resizable to 4×3, previews |
 | `app/src/main/res/xml/widget_today_info.xml` | Today widget provider: 2×1 default, resizable to 4×2, previews |
+| `app/src/debug/AndroidManifest.xml` | Debug builds only: notification and promoted-notification permissions, the surface probe receiver (only the shell can send to it, through the `DUMP` permission) and the probe Quick Settings tile |
+| `app/src/debug/kotlin/tokenmonitor/mobile/debug/SurfaceProbeReceiver.kt` | Debug-only probe for the persistent display survey: posts synthetic Live Update, `MetricStyle` and plain ongoing notifications on an adb command and logs whether the system promoted them |
+| `app/src/debug/kotlin/tokenmonitor/mobile/debug/ProbeTileService.kt` | Debug-only Quick Settings tile with synthetic text, to see whether a device's tile editor offers it and how it is drawn |
 | `app/src/androidTest/kotlin/tokenmonitor/mobile/data/` | Instrumented tests for the Keystore cipher, the settings store, the snapshot store and the refresh store |
 
 Not tracked: `local.properties` (SDK path) and `build/` outputs, both ignored by `.gitignore`.
