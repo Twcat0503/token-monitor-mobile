@@ -21,7 +21,7 @@ Status: **Done** · **In progress** · **Planned**
 
 - [x] Hub API reference pinned to an upstream commit ([hub-api.md](research/hub-api.md))
 - [x] Survey of related open-source clients ([prior-art.md](research/prior-art.md))
-- [x] Persistent display survey across Android versions and OEMs, OPPO ColorOS first ([persistent-display.md](research/persistent-display.md)) — documentation only; device verification continues in Phases 4 and 6
+- [x] Persistent display survey across Android versions and OEMs, OPPO ColorOS first ([persistent-display.md](research/persistent-display.md)) — documentation only; device verification continues in Phases 4 and 7
 
 ## Phase 2 — Toolchain and project skeleton · Done
 
@@ -34,14 +34,18 @@ Status: **Done** · **In progress** · **Planned**
 - [x] Debug build runs on an emulator (API 37, light / dark, `en` / `zh-TW`)
 - [x] Debug build runs on the primary test device (OPPO Find X8, ColorOS 17.0.1, build `CPH2651_17.0.1.200(EX01)`, API 37)
 
-## Phase 3 — Hub client MVP · In progress
+## Phase 3 — Hub client MVP · Done
 
 - [x] `core`: models, tolerant parser, synthetic fixtures, unit tests
 - [x] Connection setup: hub URL + secret (Keystore-encrypted), health check, clear error states, runtime local network permission request for LAN hubs
 - [x] Screens: overview (today / month / all-time), limits, devices, settings; sample-data mode; display currency
-- [x] Logging wrapper and redactor ([ADR-0005](adr/0005-runtime-logging-and-redaction.md)); the in-memory diagnostics buffer comes with the Phase 5 export
+- [x] Logging wrapper and redactor ([ADR-0005](adr/0005-runtime-logging-and-redaction.md)); the in-memory diagnostics buffer comes with the Phase 6 export
 - [x] App icon, designed together with the screens
-- [ ] Verify the screens against a real hub on the primary test device
+- [x] Verify the screens against a real hub on the primary test device (2026-12-06). The findings led to:
+  - plan and account labels for providers with several accounts
+  - Settings → Accounts: nicknames, plan overrides, hidden accounts, the account note and the critical threshold
+  - Settings → Display: theme, in-app language, token units, used or left percentages, Restore defaults
+  - Overview layout: models and tools sections, window order, style and count, the board's window, section order and visibility
 
 ## Phase 4 — Offline snapshot and home-screen widgets · In progress
 
@@ -54,17 +58,26 @@ Moved ahead of live data on 2026-12-05: widgets need no stream, only a persisted
 - [x] Widget refresh action, and optional background refresh (off by default; every 15, 30 or 60 minutes; optionally unmetered only)
 - [ ] Verification on the primary test device, including ColorOS card stacks; finish review and the widget section of `DESIGN.md`
 
-## Phase 5 — Live data and baseline notification · Planned
+## Phase 5 — Hub content screens · Planned
 
-Was Phase 4 until 2026-12-05; [ADR-0007](adr/0007-hub-http-client-in-core.md)'s "Phase 4 SSE client" refers to this phase.
+Added on 2026-12-06 at the maintainer's request: the hub already sends more than Overview, Limits and Devices show. One pull request per screen, each reading only the endpoints allowed in `AGENTS.md` and documenting the fields it relies on in [hub-api.md](research/hub-api.md) first.
+
+- [ ] Tools and models: each tool's models (`clientModels`, `clientModelCosts`) and token components (output, cache read, cache write), beyond the ranking sections on Overview
+- [ ] Projects and sessions (`projects`; `sessions` for today and this month). Their labels are identity-bearing: shown on screen only, never on widgets, in logs or in exports
+- [ ] Trends from `/api/history`: daily tokens and cost over time, a calendar heatmap and the token rate
+- [ ] Credits, balances and subscriptions: credit and spend windows with their resets, and the shared subscription list from `/api/subscriptions`, re-read when `subscriptionsUpdatedAt` changes
+
+## Phase 6 — Live data and baseline notification · Planned
+
+Was Phase 4 until 2026-12-05 and Phase 5 until 2026-12-06. [ADR-0007](adr/0007-hub-http-client-in-core.md)'s "Phase 4 SSE client" and [ADR-0008](adr/0008-last-snapshot-cache-for-surfaces.md)'s "from Phase 5, the stream baseline" refer to this phase.
 
 - [ ] SSE client: v4 deltas, revision checks, atomic JSON Patch, backoff, polling fallback
 - [ ] Live mode: user-started, time-bounded foreground service with an ongoing notification and a Stop action
 - [ ] Redacted diagnostics export
 
-## Phase 6 — Persistent surfaces · Planned
+## Phase 7 — Persistent surfaces · Planned
 
-Order follows the research results and the primary test device:
+Was Phase 6 until 2026-12-06; ADR-0008's "Phase 6 surfaces" refers to this phase. Order follows the research results and the primary test device:
 
 - [ ] Standard ongoing notification (universal fallback)
 - [ ] Android 16+ Live Updates
@@ -73,7 +86,7 @@ Order follows the research results and the primary test device:
 - [ ] Quick Settings tile
 - [ ] Further OEM adapters as research and device reports allow
 
-## Phase 7 — Polish and first release · Planned
+## Phase 8 — Polish and first release · Planned
 
 - [ ] Design and accessibility review, `en` + `zh-TW` strings
 - [ ] Release signing outside the repository, `v0.1.0` GitHub Release with APK and checksums
@@ -85,6 +98,7 @@ Order follows the research results and the primary test device:
 - Wear OS tile
 - Scan-to-pair if upstream ships QR pairing ([PR #1596](https://github.com/Javis603/token-monitor/pull/1596))
 - In-app update check against GitHub Releases
+- Predictive back animations inside the app: going back to the home screen already animates (`targetSdk 37`), while in-app screens switch at once through `BackHandler`
 - Optional push relay for background updates (needs an ADR)
 
 ## Out of scope
