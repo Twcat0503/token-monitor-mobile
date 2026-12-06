@@ -85,7 +85,53 @@ class QuotaSummaryTest {
 
         assertEquals(0.75, row.elapsedShare)
         assertFalse(row.isAheadOfPace)
-        assertNull(QuotaSummary.rows(snapshot(window(remaining = 50.0, resetsAt = now)), now).single().elapsedShare)
+        assertNull(
+            QuotaSummary.rows(snapshot(window(remaining = 50.0, resetsAt = now), provider = "codex"), now)
+                .single().elapsedShare,
+        )
+    }
+
+    @Test
+    fun `claude session and weekly windows without a length last five hours and seven days`() {
+        val soon = now.plus(Duration.ofMinutes(75))
+        val rows = QuotaSummary.rows(
+            snapshot(
+                window(resetsAt = soon),
+                window(kind = "weekly", resetsAt = now.plus(Duration.ofDays(1))),
+                window(kind = "billing"),
+            ),
+            now,
+        )
+
+        assertEquals(listOf(300L, 10_080L, null), rows.map { it.windowMinutes })
+        assertEquals(0.75, rows[0].elapsedShare)
+        assertEquals(6.0 / 7, assertNotNull(rows[1].elapsedShare), 1e-9)
+        assertNull(rows[2].elapsedShare)
+    }
+
+    @Test
+    fun `the hub's window length wins and other providers get none`() {
+        val resetsAt = now.plus(Duration.ofMinutes(30))
+
+        val hub = QuotaSummary.rows(snapshot(window(resetsAt = resetsAt, minutes = 60)), now).single()
+        assertEquals(60L, hub.windowMinutes)
+        assertEquals(0.5, hub.elapsedShare)
+        val codex = QuotaSummary.rows(snapshot(window(resetsAt = resetsAt), provider = "codex"), now).single()
+        assertNull(codex.windowMinutes)
+        assertNull(codex.elapsedShare)
+    }
+
+    @Test
+    fun `no pace for expiring windows, a reset behind, or a reset beyond one window length`() {
+        fun elapsed(window: LimitWindow) = QuotaSummary.rows(snapshot(window), now).single().elapsedShare
+        val soon = now.plus(Duration.ofMinutes(75))
+
+        assertNull(elapsed(window(resetsAt = soon, minutes = 300, boundary = "expiry")))
+        assertNull(elapsed(window(resetsAt = soon, minutes = 300, boundary = " Mixed ")))
+        assertEquals(0.75, elapsed(window(resetsAt = soon, minutes = 300, boundary = "reset")))
+        assertEquals(0.75, elapsed(window(resetsAt = soon, minutes = 300, boundary = "unknown")))
+        assertNull(elapsed(window(resetsAt = now.minusSeconds(1), minutes = 300)))
+        assertNull(elapsed(window(resetsAt = now.plus(Duration.ofHours(6)), minutes = 300)))
     }
 
     @Test
@@ -98,11 +144,11 @@ class QuotaSummaryTest {
         assertEquals(0, health.unknown)
     }
 
-    private fun snapshot(vararg windows: LimitWindow) = StatsSnapshot(
+    private fun snapshot(vararg windows: LimitWindow, provider: String = "claude") = StatsSnapshot(
         updatedAt = now,
         staleAfterMs = null,
         periods = Periods(null, null, null),
-        limits = Limits(now, listOf(ProviderLimit("claude", null, null, "ok", false, now, windows.toList()))),
+        limits = Limits(now, listOf(ProviderLimit(provider, null, null, "ok", false, now, windows.toList()))),
         devices = null,
     )
 
@@ -114,8 +160,10 @@ class QuotaSummaryTest {
         showMeter: Boolean? = null,
         resetsAt: Instant? = null,
         minutes: Long? = null,
+        kind: String = "session",
+        boundary: String? = null,
     ) = LimitWindow(
-        kind = "session",
+        kind = kind,
         label = null,
         metric = null,
         usedPercent = used,
@@ -128,5 +176,6 @@ class QuotaSummaryTest {
         additional = additional,
         resetsAt = resetsAt,
         windowMinutes = minutes,
+        boundaryKind = boundary,
     )
 }

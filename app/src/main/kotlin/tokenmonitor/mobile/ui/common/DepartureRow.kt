@@ -163,7 +163,7 @@ private fun ResetColumn(row: QuotaRow, now: Instant, modifier: Modifier) {
 
 @Composable
 private fun DetailLine(row: QuotaRow) {
-    row.window.windowMinutes?.takeIf { it > 0 }?.let {
+    row.windowMinutes?.let {
         Text(
             stringResource(R.string.window_length, windowLengthText(it)),
             style = MaterialTheme.typography.bodySmall,

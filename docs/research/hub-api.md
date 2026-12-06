@@ -162,7 +162,8 @@ The parser ignores the other provider fields (`accountKeyAliases`, `balance`, `b
 | `used`, `limit`, `remaining`, `currency` | Absolute amounts in `currency` (money or points such as `CREDITS`) |
 | `showMeter` | `false` means no meter percentage may be derived |
 | `additional` | `true` for separately metered extra buckets that compact views may skip |
-| `resetsAt`, `windowMinutes` | Window boundary and length. A real Node hub sent no `windowMinutes` for any Claude window (session and weekly), nor for Copilot and DeepSeek billing windows, while opencode and Antigravity windows carried it (2026-12-06; field presence only). Without it the share of window time left is unknown, so meters draw no hand |
+| `resetsAt`, `windowMinutes` | Window boundary and length. A real Node hub sent no `windowMinutes` for any Claude window (session and weekly), nor for Copilot and DeepSeek billing windows, while opencode and Antigravity windows carried it (2026-12-06; field presence only). Upstream's Claude reader sets 300 and 10 080 minutes (`CLAUDE_SESSION_WINDOW_MINUTES`, `CLAUDE_WEEKLY_WINDOW_MINUTES`) only on its CLI path; its OAuth path (`five_hour`, `seven_day`) sends none (`src/shared/providers/claude/limits.js`). App-side rule: a Claude `session` or `weekly` window without a positive `windowMinutes` is taken as 5 hours or 7 days; any other window without it has an unknown length, so its meter draws no hand |
+| `boundaryKind` | `reset` (also when absent or unrecognised), `expiry` or `mixed`: whether `resetsAt` refills the window or ends it (`normalizeLimitBoundaryKind` in `src/shared/limits/core.js`) |
 
 `devices[]` label: upstream resolves a device's name as the first non-blank of `displayName`, `deviceId`, `hostname`. All three are identity-bearing.
 
@@ -172,6 +173,7 @@ The parser ignores the other provider fields (`accountKeyAliases`, `balance`, `b
 - *Absent* never becomes *zero*. Example: session `turnEnded` is three-state (`true`, `false`, absent) and only an explicit `false` may retire a held `true`.
 - Freshness comes from the payload: `staleAfterMs`, `devices[].stale`, `limits.providers[].stale`.
 - Multiple devices reporting the same provider account are already merged by the hub (freshest valid status wins).
+- The share of window time left (the meter hand) follows upstream's pace (`limitWindowPaceRemainingPercent` in `src/electron/renderer/homeOverview.js`): only for a window whose `boundaryKind` is not `expiry` or `mixed`, with a known length, and whose `resetsAt` lies ahead by no more than that length.
 
 ## `/api/stats/stream` — Server-Sent Events
 

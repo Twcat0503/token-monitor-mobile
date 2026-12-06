@@ -56,7 +56,8 @@ data class ProviderLimit(
 
 /**
  * One quota window. Percentage windows carry `usedPercent` / `remainingPercent`; `credits` and `spend`
- * metrics carry absolute amounts in `currency` and may set `showMeter = false`.
+ * metrics carry absolute amounts in `currency` and may set `showMeter = false`. [boundaryKind] says whether
+ * [resetsAt] is a reset (`reset`, also when absent), an expiry (`expiry`) or both (`mixed`).
  */
 data class LimitWindow(
     val kind: String?,
@@ -72,6 +73,7 @@ data class LimitWindow(
     val additional: Boolean?,
     val resetsAt: Instant?,
     val windowMinutes: Long?,
+    val boundaryKind: String? = null,
 )
 
 data class DeviceSummary(

@@ -79,10 +79,12 @@ class HubParserTest {
         val windows = assertNotNull(claude.windows)
         assertEquals(42.0, windows[0].usedPercent)
         assertEquals(300, windows[0].windowMinutes)
+        assertNull(windows[0].boundaryKind)
         assertEquals(20.5, windows[1].usedPercent)
         assertEquals("credits", windows[2].metric)
         assertEquals(12.5, windows[2].remaining)
         assertEquals(false, windows[2].showMeter)
+        assertEquals("expiry", windows[2].boundaryKind)
         assertNull(windows[2].usedPercent)
 
         val devices = assertNotNull(stats.devices)
