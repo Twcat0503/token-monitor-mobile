@@ -59,8 +59,30 @@ object SampleSnapshot {
         ),
     )
 
-    private fun period(tokens: Long, cost: Double) =
-        PeriodSummary(tokens, cost, tokens / 20, tokens * 3 / 4, tokens / 50, null, null, null, null)
+    /** Tools and models split the period by fixed shares, so the Overview rankings have synthetic rows. */
+    private fun period(tokens: Long, cost: Double) = PeriodSummary(
+        totalTokens = tokens,
+        costUsd = cost,
+        outputTokens = tokens / 20,
+        cacheReadTokens = tokens * 3 / 4,
+        cacheWriteTokens = tokens / 50,
+        clients = TOOLS.mapValues { (_, share) -> (tokens * share).toLong() },
+        clientCosts = TOOLS.mapValues { (_, share) -> cost * share },
+        models = MODELS.mapValues { (_, model) -> (tokens * model.share).toLong() },
+        modelCosts = MODELS.mapValues { (_, model) -> cost * model.share * model.price },
+    )
+
+    /** A synthetic model: its share of the tokens and its relative price, so ranking by cost reorders the list. */
+    private class Model(val share: Double, val price: Double)
+
+    private val TOOLS = mapOf("claude" to 0.58, "codex" to 0.31, "opencode" to 0.11)
+    private val MODELS = mapOf(
+        "model-a" to Model(0.46, 1.6),
+        "model-b" to Model(0.27, 0.5),
+        "model-c" to Model(0.14, 2.2),
+        "model-d" to Model(0.08, 0.3),
+        "model-e" to Model(0.05, 0.9),
+    )
 
     /** [index] makes each synthetic account key distinct, as real hubs' hashed keys are. */
     private class Account(val provider: String, val plan: String, val email: String, val index: Int)

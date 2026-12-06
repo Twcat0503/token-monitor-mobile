@@ -4,6 +4,7 @@ import tokenmonitor.mobile.core.model.DeviceSummary
 import tokenmonitor.mobile.core.model.LimitWindow
 import tokenmonitor.mobile.core.model.ProviderLimit
 import tokenmonitor.mobile.core.model.StatsSnapshot
+import tokenmonitor.mobile.core.prefs.QuotaSort
 import tokenmonitor.mobile.core.prefs.ViewPrefs
 import java.time.Duration
 import java.time.Instant
@@ -54,6 +55,16 @@ object QuotaSummary {
     /** Configured accounts the user hid in Settings. */
     fun hiddenCount(snapshot: StatsSnapshot, prefs: ViewPrefs): Int =
         snapshot.limits?.providers.orEmpty().count { !it.isNotConfigured && prefs.isHidden(it) }
+
+    /**
+     * [rows] in the order the user chose for the all-windows section: by reset time (as [rows] gives them), by
+     * least left (windows without a share last), or by provider and then reset time.
+     */
+    fun sorted(rows: List<QuotaRow>, sort: QuotaSort): List<QuotaRow> = when (sort) {
+        QuotaSort.ResetTime -> rows
+        QuotaSort.LeastLeft -> rows.sortedWith(compareBy(nullsLast()) { it.remainingShare })
+        QuotaSort.Provider -> rows.sortedBy { it.provider.provider.orEmpty() }
+    }
 
     /** The window with the least share left, ignoring separately metered extra buckets. */
     fun tightest(rows: List<QuotaRow>): QuotaRow? = rows

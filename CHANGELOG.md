@@ -80,8 +80,15 @@ Each entry describes the change from a user's or contributor's point of view. Ad
   - Token units: K, M, B (`1.84M`) or 萬, 億 (`184萬`, `3.41億`), in the app and on widgets.
   - Percentages show what is left (default) or what is used; meters keep filling with what is left, and the "almost used up" mark still follows what is left.
   - Restore display defaults: after a confirmation that lists what changes, account nicknames, plans and hidden accounts, the account note, the threshold, theme, language, token units, percentages, the not-set-up providers switch, currency and exchange rate go back to their defaults. The hub, sample data, background refresh and each widget's window stay.
+- Overview layout (Settings → Display → Overview layout):
+  - Models and Tools sections on Overview rank the hub's models and tools by tokens (or estimated cost), with today, this month and all time switched on the section itself; the choice is remembered. Five rows each by default, the rest behind "Show all".
+  - All windows: order by reset time (default), least left first or provider; style as the departure list (default), compact (one line with a short meter, figure and reset time) or text (one line with figure and reset time); show all rows or the first 3, 5 or 10.
+  - The board can follow the window with the least left (default) or a window you pick, with its account where a provider has several.
+  - Sections can be reordered and hidden; the board stays first. Without the board the freshness line opens the page.
+  - Restore defaults now also restores the Overview layout.
 
 ### Fixed
 
+- This month's and all-time costs on Overview no longer wrap at large font sizes: their column is measured from the wider amount.
 - The reset time column on Overview and Limits is measured for the current language and font size, so Chinese countdowns such as "18 小時 29 分" or "25 天 15 小時" no longer wrap onto a second line.
 - The Overview board no longer ends its identity line with a stray " · " when the hub sends an empty plan label.

@@ -17,6 +17,7 @@ import tokenmonitor.mobile.core.format.TokenUnits
 import tokenmonitor.mobile.core.prefs.AccountChoice
 import tokenmonitor.mobile.core.prefs.AccountChoicesCodec
 import tokenmonitor.mobile.core.prefs.AccountNote
+import tokenmonitor.mobile.core.prefs.OverviewPrefs
 import tokenmonitor.mobile.core.prefs.ViewPrefs
 
 internal val Context.displayDataStore: DataStore<Preferences> by preferencesDataStore(name = "display")
@@ -36,6 +37,8 @@ data class DisplaySettings(
     val units: TokenUnits = TokenUnits.Western,
     /** Percent figures show what is used instead of what is left; meters always fill with what is left. */
     val showUsed: Boolean = false,
+    /** Section order and visibility, the pinned board window and how windows and rankings are shown. */
+    val overview: OverviewPrefs = OverviewPrefs(),
 ) {
     /** Whether widgets would draw [other] differently: amounts, account notes, hidden accounts or the threshold. */
     fun drawnDifferently(other: DisplaySettings): Boolean = currency != other.currency ||
@@ -68,6 +71,7 @@ class DisplaySettingsStore(private val dataStore: DataStore<Preferences>) {
                 theme = ThemeMode.entries.firstOrNull { it.name == prefs[THEME] } ?: ThemeMode.System,
                 units = TokenUnits.entries.firstOrNull { it.name == prefs[UNITS] } ?: TokenUnits.Western,
                 showUsed = prefs[SHOW_USED] ?: false,
+                overview = OverviewStorage.read(prefs),
             )
         }
         .distinctUntilChanged()
@@ -109,16 +113,17 @@ class DisplaySettingsStore(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { it[CRITICAL_PERCENT] = ViewPrefs.criticalPercentOrDefault(percent) }
     }
 
-    suspend fun setTheme(theme: ThemeMode) {
-        dataStore.edit { it[THEME] = theme.name }
+    /** The look of figures and the app: each given value is stored, the others are kept. */
+    suspend fun setLook(theme: ThemeMode? = null, units: TokenUnits? = null, showUsed: Boolean? = null) {
+        dataStore.edit { prefs ->
+            theme?.let { prefs[THEME] = it.name }
+            units?.let { prefs[UNITS] = it.name }
+            showUsed?.let { prefs[SHOW_USED] = it }
+        }
     }
 
-    suspend fun setUnits(units: TokenUnits) {
-        dataStore.edit { it[UNITS] = units.name }
-    }
-
-    suspend fun setShowUsed(showUsed: Boolean) {
-        dataStore.edit { it[SHOW_USED] = showUsed }
+    suspend fun setOverview(overview: OverviewPrefs) {
+        dataStore.edit { OverviewStorage.write(it, overview) }
     }
 
     /**
@@ -152,6 +157,6 @@ class DisplaySettingsStore(private val dataStore: DataStore<Preferences>) {
             THEME,
             UNITS,
             SHOW_USED,
-        )
+        ) + OverviewStorage.KEYS
     }
 }

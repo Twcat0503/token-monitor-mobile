@@ -320,6 +320,14 @@ An 8dp square marker and one line of body-md text in the signal color, at least 
 
 The note that tells several accounts of one provider apart: the account's plan, or its email (else account name) when the plans match, in body-md muted ink after the name it belongs to, separated by an en space and wrapping with it. Overview rows and the board carry it only when the provider reports more than one account; the Limits provider heading always carries the full note, plan and account joined by " · ", in body-md muted ink on the heading's baseline. Persistent surfaces carry the plan, or a nickname the user typed, never an email or account name from the hub. The user's own plan and nickname replace the hub's everywhere, and Settings decides whether the note shows the account, only nicknames, or only the plan.
 
+### Ranking row and period switch
+
+A model or tool on one row: its name on body-lg (two lines at most), tokens and estimated cost in inline-figure columns on the right, hairlines between rows. The section heading carries the period switch on its right: three words in label-lg, the chosen one in ink over a 2dp ink rule, the others muted, each a 48dp target; no pills or segmented buttons. A capped section ends with a "Show all (N)" text row in primary.
+
+### Compact and text window rows
+
+The all-windows section's alternatives to the departure row. Compact: one line with provider, window kind and account tag, measured by priority (the tag keeps its width, then the window kind, and the provider ellipsizes first), a 4dp meter 48dp wide with its hand, the figure at inline medium and the reset as a clock time today or a weekday later. Text: the same line without the meter and with the full reset time (weekday and clock time); an 8dp red square leads the figure when critical, as on the departure row. In both, the figure and reset columns share one width per section, measured from the widest text, so figures line up. Both keep critical red on the figure (and the compact meter fill) and read as one sentence to TalkBack. Every Overview section, month and all time included, starts with its own heading, so any order keeps sections apart.
+
 ### Unknown value
 An absent value renders as an em dash ("—") on its normal style, and TalkBack reads it as "Unknown". Absent is never shown as zero.
 

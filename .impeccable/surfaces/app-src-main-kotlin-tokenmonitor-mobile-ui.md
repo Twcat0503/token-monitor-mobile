@@ -29,6 +29,33 @@ FORM: Station Clock, candidate 5 of 7 on the ordered list; seed:851e6da31a8ea5be
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
+## Direction contract: Overview layout (2026-12-06)
+
+Extension inside the established world (no concept round). User-confirmed: Models and Tools sections with an in-section period switch (today / month / all time, remembered), ranking metric (tokens or cost) in Settings; quota section styles list / compact / text, compact keeps the reset time; Settings → Overview layout: board window, quota sort (reset time / least left / provider), quota style, sections with order and show / hide, item counts with "show all"; the board stays first but can be hidden; Restore defaults covers all of it.
+
+THESIS: The Overview becomes the user's own departure hall: they choose which boards hang and in what order, without the hall turning into a dashboard of cards. Refuses widget-grid customisation, drag handles on cards and tabbed panels.
+
+OWN-WORLD: Unchanged Station Clock. New sections are hairline-ruled rows on the page ground with tabular Geist figures on the inline step; the period switch is three plain text options on the section heading's baseline, the chosen one in ink with a 2 dp ink rule under it, the others muted; no pills, no segmented buttons. Compact rows: name, 4 dp meter with hand, figure, reset time; text rows: name, figure, reset time.
+
+STORY: The user hides what they never read, moves today's usage above the windows, pins the window they care about to the board, and sees which models and tools spent today's tokens; one tap on "Show all" opens the rest in place.
+
+FIRST VIEWPORT: Unchanged by default: board, freshness, stale line, all windows (list), today strip, month and all time, then Models and Tools (5 rows each, today, by tokens). Ranking row: name left on body-lg, tokens right on the inline step, cost in a fixed column after it.
+
+FORM: seed: none (pinned) "總覽加入模型與工具區塊…區塊內切換…精簡樣式也保留重置時間"; extension of the Overview composition.
+
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+
+## Decisions from the Overview layout build (2026-12-06)
+
+- User-approved (shape round, the option "精簡樣式也保留重置時間" whose preview read "75%  8:50" and "29%  週五"): the compact style shows the reset as a clock time today and a weekday (or date) on other days. A weekday-plus-time attempt squeezed every compact name to "Claude · …"; the text style keeps the full weekday and time.
+- Build decision: compact and text rows lay out provider, window kind and account tag by priority (tag, then window kind, then provider, which ellipsizes first), and size their figure and reset columns from the section's widest texts with no fixed minimum. At large font sizes the compact meter is dropped when the name would keep fewer than seven body ems.
+- Build decision: every Overview section, month and all time included, starts with its own heading, so any order keeps sections apart.
+
+## Finish review of the Overview layout (2026-12-06): fix, then verdict
+
+- Round 1: eight material fixes (section separation, heading rhythm, one-line compact, reset column, text alignment, pinned-window state, count dialog titles, DESIGN.md meter width); all scored resolved in the verdict pass, the reset column as a cited adaptation of the user-approved form above.
+- Verdict pass found R1: at font scale 1.3 the compact rows lost the window kind; fixed by the priority layout above.
+
 ## Unresolved
 
 - None open.
