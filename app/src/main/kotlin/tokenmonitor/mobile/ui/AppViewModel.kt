@@ -23,6 +23,7 @@ import tokenmonitor.mobile.core.hub.ConnectionResult
 import tokenmonitor.mobile.core.hub.HubAddress
 import tokenmonitor.mobile.core.hub.HubClient
 import tokenmonitor.mobile.core.hub.StatsResult
+import tokenmonitor.mobile.core.hub.fetchHistory
 import tokenmonitor.mobile.core.hub.fetchStats
 import tokenmonitor.mobile.core.log.LogArea
 import tokenmonitor.mobile.core.model.StatsSnapshot
@@ -109,6 +110,11 @@ class AppViewModel(
     /** Display preference writes; [state] follows them through the store. */
     val prefs = DisplayPrefs(viewModelScope, displayStore, surfaces)
 
+    /** History for the Trends page, fetched only while it or a day is shown. */
+    val history = HistoryLoader(viewModelScope) { settings ->
+        withContext(Dispatchers.IO) { client(settings).fetchHistory() }
+    }
+
     init {
         viewModelScope.launch {
             combine(hubStore.settings, displayStore.settings, ::Pair).collect { (hub, display) ->
@@ -131,6 +137,7 @@ class AppViewModel(
                         it.copy(display = display, hubAddress = address)
                     }
                 }
+                if (changed) history.forget(source)
                 if (changed && source is Source.Hub) restoreSaved(source)
                 if ((changed || shownChanged) && !firstRead) surfaces.dataChanged(urgent = true)
                 if (changed && pollJob != null) restartPolling()

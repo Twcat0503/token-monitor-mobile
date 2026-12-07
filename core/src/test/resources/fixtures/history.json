@@ -1,0 +1,60 @@
+{
+  "daily": [
+    {
+      "date": "2026-01-15",
+      "tokens": 125000,
+      "cost": 1.25,
+      "messages": 30,
+      "activeTimeMs": 5400000,
+      "cacheReadTokens": 100000,
+      "cacheWriteTokens": 2000,
+      "outputTokens": 5000,
+      "unclassifiedTokens": 0,
+      "tokenComponentsAvailable": true,
+      "perClient": {
+        "claude": { "tokens": 100000, "cost": 1.0, "messages": 24, "unclassifiedTokens": 0 },
+        "codex": { "tokens": 20000, "cost": 0.2, "messages": 6, "unclassifiedTokens": 0 },
+        "broken": 3
+      },
+      "perModel": {
+        "model-a": { "tokens": 100000, "cost": 1.0, "unclassifiedTokens": 0 },
+        "model-b": { "tokens": 25000, "unclassifiedTokens": 0 }
+      },
+      "tokenIntensity": 4,
+      "costIntensity": 3,
+      "intensity": 3,
+      "unknownDayField": "ignored"
+    },
+    {
+      "date": "2026-01-12",
+      "tokens": 50000,
+      "cost": 0.5,
+      "messages": 10,
+      "activeTimeMs": 1200000,
+      "cacheReadTokens": 40000,
+      "cacheWriteTokens": 1000,
+      "outputTokens": 2000,
+      "tokenComponentsAvailable": false,
+      "perClient": { "claude": { "tokens": 50000, "cost": 0.5 } },
+      "tokenIntensity": 9,
+      "costIntensity": 2
+    },
+    {
+      "date": "2026-01-13",
+      "tokens": 30000,
+      "cost": 0.4,
+      "messages": 8,
+      "activeTimeMs": 900000,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "outputTokens": 0,
+      "unclassifiedTokens": 30000,
+      "tokenComponentsAvailable": false
+    },
+    { "date": "not-a-date", "tokens": 1 },
+    "not-an-object"
+  ],
+  "dailyTotals": [],
+  "monthly": [{ "month": "2026-01", "tokens": 205000, "cost": 2.15 }],
+  "summary": { "totalTokens": 205000, "totalCost": 2.15, "activeDays": 3, "activeDaysComplete": false }
+}

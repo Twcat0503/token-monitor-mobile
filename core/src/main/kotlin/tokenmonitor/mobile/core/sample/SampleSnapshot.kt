@@ -11,6 +11,7 @@ import tokenmonitor.mobile.core.model.ProjectSummary
 import tokenmonitor.mobile.core.model.ProviderLimit
 import tokenmonitor.mobile.core.model.SessionSummary
 import tokenmonitor.mobile.core.model.StatsSnapshot
+import tokenmonitor.mobile.core.model.TimedCounters
 import tokenmonitor.mobile.core.summary.Sessions
 import java.time.Duration
 import java.time.Instant
@@ -26,9 +27,9 @@ import kotlin.math.abs
 @Suppress("MagicNumber")
 object SampleSnapshot {
     fun create(now: Instant): StatsSnapshot {
-        val today = period(1_842_000, 4.12)
-        val month = period(41_230_000, 96.4)
-        val allTime = period(612_400_000, 1420.75)
+        val today = period(TODAY.tokens, TODAY.cost, pace = 1.1)
+        val month = period(MONTH.tokens, MONTH.cost)
+        val allTime = period(ALL_TIME.tokens, ALL_TIME.cost, pace = 0.92)
         val todaySessions = sessions(runs(today), TODAY_SESSIONS, now)
         val monthSessions = todaySessions + sessions(outside(runs(month), runs(today)), EARLIER_SESSIONS, now)
         val olderSessions = sessions(
@@ -84,10 +85,12 @@ object SampleSnapshot {
 
     /**
      * Each tool runs fixed shares of some models and leaves a little unattributed, every model has the same token
-     * composition, and model costs are scaled so they add up to the period's cost, as a hub's do.
+     * composition, and model costs are scaled so they add up to the period's cost, as a hub's do. Each model writes
+     * output at its own speed, scaled by [pace] so periods differ, and the period's speed is their duration-weighted
+     * mix.
      */
-    private fun period(tokens: Long, cost: Double): PeriodSummary {
-        val clients = TOOLS.mapValues { (_, tool) -> (tokens * tool.share).toLong() }
+    internal fun period(tokens: Long, cost: Double, pace: Double = 1.0): PeriodSummary {
+        val clients = split(tokens, TOOLS.mapValues { (_, tool) -> tool.share })
         val byTool = TOOLS.mapValues { (name, tool) -> split(clients.getValue(name), tool.models) }
         val unnamed = clients.mapValues { (name, count) -> count - byTool.getValue(name).values.sum() }
         val models = MODELS.keys.associateWith { name -> byTool.values.sumOf { it[name] ?: 0 } }
@@ -118,8 +121,23 @@ object SampleSnapshot {
             clientModelCosts = byTool.mapValues { (_, runs) ->
                 runs.mapValues { (name, count) -> modelCost(name, count) }
             },
+            throughput = timed(models, pace).values.let { all ->
+                TimedCounters(
+                    timedTokens = all.sumOf { it.timedTokens ?: 0 },
+                    timedOutputTokens = all.sumOf { it.timedOutputTokens ?: 0 },
+                    timedDurationMs = all.sumOf { it.timedDurationMs ?: 0 },
+                )
+            },
+            throughputReported = true,
+            modelThroughput = timed(models, pace),
         )
     }
+
+    private fun timed(models: Map<String, Long>, pace: Double): Map<String, TimedCounters> =
+        models.mapValues { (name, count) ->
+            val output = count / 20
+            TimedCounters(count, output, (output * 1000 / (OUTPUT_SPEEDS.getValue(name) * pace)).toLong())
+        }
 
     /** What one tool ran in a period: its tokens and cost, and its models' tokens and costs. */
     private class Runs(
@@ -403,12 +421,23 @@ object SampleSnapshot {
         "opencode" to Tool(0.11, mapOf("model-d" to 0.68, "model-b" to 0.32)),
     )
 
+    /** A period's totals; [SampleHistory]'s days add up to today's and all time's. */
+    internal class Totals(val tokens: Long, val cost: Double)
+
+    internal val TODAY = Totals(1_842_000, 4.12)
+    private val MONTH = Totals(41_230_000, 96.4)
+    internal val ALL_TIME = Totals(612_400_000, 1420.75)
+
     /** Relative price of the tokens a tool ran without a model name, so they carry a cost of their own. */
     private const val UNNAMED_PRICE = 1.2
     private const val WHOLE = 1e-9
 
     /** Relative prices, so ranking by cost reorders the models. */
     private val MODELS = mapOf("model-a" to 1.6, "model-b" to 0.5, "model-c" to 2.2, "model-d" to 0.3, "model-e" to 0.9)
+
+    /** Output tokens per second, so the models' speeds differ as real ones do. */
+    private val OUTPUT_SPEEDS =
+        mapOf("model-a" to 38L, "model-b" to 61L, "model-c" to 85L, "model-d" to 52L, "model-e" to 120L)
 
     /** [index] makes each synthetic account key distinct, as real hubs' hashed keys are. */
     private class Account(val provider: String, val plan: String, val email: String, val index: Int)

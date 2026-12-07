@@ -117,6 +117,43 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 - Verdict pass: every design finding resolved, no regression; the 1-token Unattributed row in sample session models was fixed with them. Accepted as decisions: the nested subagent and the four-line rows at 1.3.
 - TalkBack on the emulator (focus and activation; its speech engine failed, so nothing spoken was heard): project, session and subagent rows and the parent fact each focus as one node and open on double tap; the page and period switches mark the chosen word selected. The pass found fact rows merging inside their padding, apart from their click target; fixed, no regression. Spoken output and a real device are still owed, as with the Usage tab.
 
+## Direction contract: Usage trends (2026-12-07)
+
+Extension inside the established world (no concept round; one question round). User-confirmed: a fourth page, Trends, on the Usage tab's page switch, drawn from the hub's History (`/api/history`); daily bars in one ink with a range switch (7 / 30 / 90 days) and a Tokens | Cost switch, days without usage left blank, a tapped day opening its detail (figures, tools, models, its composition when known); a year calendar of twelve small months, three to a row, levels 0–4 and blank days without usage, a tapped day opening the same detail; average output speed for today, this month and all time (timed output tokens over timed duration), a sentence when the hub did not report it, and the speed on a model's detail.
+
+THESIS: Trends is the timetable's history: the same ledger laid out along the calendar, one mark per day, so the shape of the work shows before any figure is read. Refuses the analytics dashboard: line charts with gradient fills, multi-hue heatmaps, tooltips, KPI tiles.
+
+OWN-WORLD: Unchanged Station Clock. Bars are square-ended ink columns on the page ground over a hairline baseline, a hairline at the peak with its figure; the calendar's cells are squares on the composition bar's neutral ramp (level 4 is ink) with days without usage drawn as the empty meter track, today ringed in ink. No hue enters: red and amber keep their meanings, navy stays the shell. The range totals are the metric switch: tokens and cost as two figure cells, the chosen one in ink over the switch's 2 dp ink rule, the other muted.
+
+STORY: The user opens Usage, taps Trends, sees the last 30 days as columns, switches to Cost and notices one tall day, taps it and reads which tools and models spent it, goes back, scrolls to the year and sees the streak of busy weeks, then reads today's average output speed.
+
+FIRST VIEWPORT: Navy top bar "Usage"; the four-word page switch; the freshness line; the heading "Daily" with the range switch on its baseline; the tokens and cost cells for the range; the bars across the page margins with the first and last dates under the baseline. Below: the heading "Past 12 months", the calendar 3 × 4 with a Less–More key, active days and streaks as figure cells; then "Output speed" with Today, This month and All time. Day detail: navy bar with the date; tokens and cost, messages and active time; the composition or a sentence why it is missing; Tools and Models with Unattributed last; rows open nothing; on today, a sentence that History can trail the live figures.
+
+FORM: seed: none (pinned) "單色長條＋點一天看明細" · "12 個月小月曆 3×4" · "期間平均輸出速度"; extension of the Usage tab's switches, figure cells, composition ramp and details.
+
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+
+## Decisions from the trends build (2026-12-07)
+
+- Build decision: the page switch keeps its words on the page margins while they fit; when large text leaves no room for four (360 dp at font scale 1.3), the row scrolls sideways and brings the chosen word into view, rather than wrapping or shrinking the words.
+- Build decision: the range's tokens and cost cells are the metric switch (selectable tabs, the chosen figure in ink over a 2 dp ink rule); there is no second Tokens | Cost control.
+- Build decision: a bar's column is its target at the full chart height, with no ripple (it would not read on a column a few dp wide); a press shows the meter's empty track behind the bar. Columns and calendar days sit edge to edge, so they are exact touch targets: the platform's 48 dp widening would only reach into neighbours and drew TalkBack's focus a cell away from the day.
+- Build decision: days without a History row are neither focusable nor clickable; a day with a row stays a target even where the chosen metric draws it blank (tokens but no cost), and TalkBack reads it as "weekday, month day: figure" in that metric, "$0.00" included. A calendar day keeps the platform's bounded ripple, which reads on a 15 dp square; a column shows the meter track instead, since a ripple would not read a few dp wide.
+- Build decision: streak figures carry their unit ("6 days") and the captions stay short ("Current streak", "Longest streak") so the three cells fit one line at font scale 1.3.
+- Build decision: on today's (or a later) day detail, the note that History can trail the live figures sits above the heading, not between the totals and the composition.
+- Build decision: a day older than 30 days without a composition says that devices send components for the latest 30 days only, instead of the generic "not split" note.
+- Build decision: sample History adds up to the sample's today and all time but not to its month, because squeezing the month's tokens into its first days drew spikes no real month has.
+- Build decision (review): calendar days before History's first row are not drawn at all, and a muted line under the heading says when History begins; a day without a row after that is the empty track. Daily columns need no such mark, since an empty day is blank either way. A range without rows sums to 0 and $0.00 (no row means no recorded usage), while an empty `daily` is a note, not zeros.
+- Build decision (review): the day detail leads with two muted links, the previous and next days with usage ("‹ Mon, Nov 30", "Thu, Dec 3 ›"), 48 dp tall, each replacing the day in the detail stack so Back still returns to Trends. They give every day a reach of one wide 7-day column plus steps, since calendar days (about 15 dp) and 30- and 90-day columns stay exact and small. They sit in the page, not the navy bar, where a long date title would be cut beside two icons.
+- Build decision (review): the key line names the metric shaded ("Shaded by cost") on the left margin, with Less–More on the right; the first month shows its year, as January does.
+- Build decision (review): the range's tokens and cost keep the Usage totals' 1 : 1.3 split while the three-cell rows below use thirds; two cells cannot share a grid with three, and the totals match every other Usage page.
+
+## Finish review of trends (2026-12-07): fix, then verdict
+
+- Round 1 (SHIP AFTER FIXES): three material fixes (days before History began were drawn as days without usage; no way to reach a single day through a target of at least 24 dp; the day detail ranked tools and models by the Overview metric instead of the Trends metric), minor ones (a range without usage showed "—" totals; no year on the first month; the calendar did not name its metric; a two-to-three column grid mismatch, accepted above; the zh-TW speed note's wording) and ceiling notes (a press hidden under the finger at 90 days, the peak figure at the right edge rather than over the peak bar).
+- Verdict pass (SHIP): all eight findings resolved (the grid mismatch as a recorded decision), no material regression. Its one nit, the step links' chevrons sitting inside the page margin by their glyph's own inset, was fixed after the pass: the chevron side of each link gives back 7 dp, so the glyph edges meet the margins.
+- Not checked: TalkBack's spoken output and a real device (owed since the Usage tab); accessibility was judged from uiautomator semantics and bounds on the emulator.
+
 ## Unresolved
 
 - None open.

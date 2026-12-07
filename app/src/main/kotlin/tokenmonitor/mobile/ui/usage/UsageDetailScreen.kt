@@ -4,10 +4,12 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import tokenmonitor.mobile.R
@@ -16,11 +18,14 @@ import tokenmonitor.mobile.core.model.StatsSnapshot
 import tokenmonitor.mobile.core.prefs.RankMetric
 import tokenmonitor.mobile.core.prefs.RankPeriod
 import tokenmonitor.mobile.core.summary.Attribution
+import tokenmonitor.mobile.core.summary.OutputSpeed
 import tokenmonitor.mobile.core.summary.RankRow
 import tokenmonitor.mobile.core.summary.Rankings
 import tokenmonitor.mobile.core.summary.TokenComposition
 import tokenmonitor.mobile.core.summary.TokenCompositions
 import tokenmonitor.mobile.data.DisplaySettings
+import tokenmonitor.mobile.ui.common.Hairline
+import tokenmonitor.mobile.ui.common.PageMargin
 import tokenmonitor.mobile.ui.common.UNKNOWN
 import tokenmonitor.mobile.ui.common.providerName
 import tokenmonitor.mobile.ui.overview.RankingEmpty
@@ -40,21 +45,28 @@ fun UsageDetailScreen(
             UsageTarget.Kind.Tool, UsageTarget.Kind.Model -> rankDetail(page)
             UsageTarget.Kind.Project -> projectDetail(page)
             UsageTarget.Kind.Session -> sessionDetail(page)
+            UsageTarget.Kind.Day -> dayDetail(page)
         }
         item(key = "end") { Spacer(Modifier.height(16.dp)) }
     }
 }
 
 /**
- * The detail's title: a tool's provider name, a model's name, a project's label. A session's title is a sentence
- * that the bar would cut, so the bar says "Session" and the page leads with the title in full.
+ * The detail's title: a tool's provider name, a model's name, a project's label, a day's date. A session's title is
+ * a sentence that the bar would cut, so the bar says "Session" and the page leads with the title in full.
  */
 @Composable
 fun usageTitle(target: UsageTarget, snapshot: StatsSnapshot?): String = when (target.kind) {
     UsageTarget.Kind.Tool -> providerName(target.name)
+
     UsageTarget.Kind.Model -> target.name
+
     UsageTarget.Kind.Project -> projectTitle(target, snapshot)
+
     UsageTarget.Kind.Session -> stringResource(R.string.usage_session)
+
+    UsageTarget.Kind.Day -> dayOf(target)?.format(dateFormat(LocalConfiguration.current.locales[0], "yMMMEd"))
+        ?: target.name
 }
 
 /** The project's label in the target's period, else in any period that still lists it, else its key. */
@@ -86,6 +98,14 @@ private fun LazyListScope.rankDetail(page: DetailPage) {
             Totals(detail.tokens, detail.cost, periodShare(detail.tokens, summary?.totalTokens), display)
         }
         item(key = "composition") { CompositionBlock(detail.composition, display) }
+        if (!tool) {
+            OutputSpeed.model(summary, target.name)?.let { speed ->
+                item(key = "speed") {
+                    FactRow(Fact(R.string.usage_output_speed, speedText(speed), figure = true))
+                    Hairline(Modifier.padding(horizontal = PageMargin))
+                }
+            }
+        }
         rankingList(
             RankingList(
                 key = "rows",

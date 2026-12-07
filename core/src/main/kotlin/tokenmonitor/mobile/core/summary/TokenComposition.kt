@@ -1,6 +1,7 @@
 package tokenmonitor.mobile.core.summary
 
 import tokenmonitor.mobile.core.model.ComponentMaps
+import tokenmonitor.mobile.core.model.HistoryDay
 import tokenmonitor.mobile.core.model.PeriodSummary
 import tokenmonitor.mobile.core.model.SessionSummary
 
@@ -60,6 +61,15 @@ object TokenCompositions {
 
     fun model(summary: PeriodSummary?, model: String): TokenComposition? =
         summary?.let { compose(parts(it.models?.get(model), it.modelComponents, model), it.tokenComponentsExact) }
+
+    /**
+     * A History day's composition; null when none of its tokens are split, as on rows older than the 30 days
+     * devices upload components for.
+     */
+    fun day(day: HistoryDay): TokenComposition? = compose(
+        Parts(day.tokens, day.cacheReadTokens, day.cacheWriteTokens, day.outputTokens, day.unclassifiedTokens),
+        day.componentsExact,
+    )?.takeIf { it.unclassified < it.total }
 
     /**
      * The summed composition of [sessions], which send uncached input themselves. Any part a session lacks makes

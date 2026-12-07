@@ -13,6 +13,8 @@ data class StatsSnapshot(
     val limits: Limits?,
     val devices: List<DeviceSummary>?,
     val breakdowns: Breakdowns? = null,
+    /** Changes whenever the hub's aggregate History does; a signal to read `/api/history` again. */
+    val historyRevision: String? = null,
 )
 
 /**
@@ -49,12 +51,21 @@ data class PeriodSummary(
     val clientModelCosts: Map<String, Map<String, Double>>? = null,
     val projects: Map<String, ProjectSummary>? = null,
     val sessions: Map<String, SessionSummary>? = null,
+    val throughput: TimedCounters? = null,
+    val throughputReported: Boolean? = null,
+    val modelThroughput: Map<String, TimedCounters>? = null,
 ) {
     /** Project keys are canonical workspace labels, so only the counts of projects and sessions are printed. */
     override fun toString(): String =
         "PeriodSummary(totalTokens=$totalTokens, costUsd=$costUsd, clients=$clients, models=$models, " +
             "projects=${projects?.size}, sessions=${sessions?.size})"
 }
+
+/**
+ * Throughput counters (docs/research/hub-api.md, "Output speed"): raw sums over timed messages, divided only at
+ * display. [PeriodSummary.throughputReported] is the hub's `capabilities.throughput`.
+ */
+data class TimedCounters(val timedTokens: Long?, val timedOutputTokens: Long?, val timedDurationMs: Long?)
 
 /** One workspace's usage in a period, keyed in [PeriodSummary.projects] by its canonical project key. */
 data class ProjectSummary(

@@ -1,6 +1,7 @@
 {
   "updatedAt": "2026-01-15T08:00:00.000Z",
   "staleAfterMs": 600000,
+  "historyRevision": "0123456789abcdef",
   "unknownTopLevel": [1, 2, 3],
   "periods": {
     "today": {
@@ -15,6 +16,14 @@
       "modelCosts": { "model-a": 1.0, "model-b": 0.25 },
       "unclassifiedTokens": 0,
       "capabilities": { "tokenComponents": true, "throughput": true },
+      "timedTokens": 120000,
+      "timedOutputTokens": 4800,
+      "timedDurationMs": 96000,
+      "modelThroughput": {
+        "model-a": { "timedTokens": 100000, "timedOutputTokens": 4000, "timedDurationMs": 100000 },
+        "model-b": { "timedTokens": 20000, "timedOutputTokens": 800, "timedDurationMs": "fast" },
+        "model-x": 7
+      },
       "clientCacheReads": { "claude": 85000, "codex": 15000 },
       "clientCacheWrites": { "claude": 2000 },
       "clientOutputs": { "claude": 4000, "codex": 1000 },
@@ -59,7 +68,7 @@
         "codex:broken": "x"
       }
     },
-    "month": { "totalTokens": 3000000, "costUsd": 30.5 },
+    "month": { "totalTokens": 3000000, "costUsd": 30.5, "timedOutputTokens": 9000, "timedDurationMs": 100000 },
     "allTime": {
       "totalTokens": 90000000,
       "costUsd": 910.75,

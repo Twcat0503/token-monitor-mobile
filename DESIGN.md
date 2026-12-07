@@ -259,6 +259,30 @@ components:
   fact-label:
     textColor: "{colors.ink-muted}"
     typography: "{typography.body-md}"
+  metric-cell:
+    textColor: "{colors.ink}"
+    typography: "{typography.figure-row}"
+    height: "48dp"
+  metric-cell-unselected:
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.figure-row}"
+    height: "48dp"
+  daily-bar:
+    backgroundColor: "{colors.ink}"
+    rounded: "{rounded.none}"
+    height: "120dp"
+    padding: "8dp 16dp 0dp 16dp"
+  calendar-day:
+    backgroundColor: "{colors.meter-track}"
+    rounded: "{rounded.none}"
+  calendar-key-step:
+    backgroundColor: "{colors.pale-ink}"
+    rounded: "{rounded.none}"
+    size: "10dp"
+  day-step:
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.body-md}"
+    height: "48dp"
   widget-single-window:
     backgroundColor: "{colors.navy-shell}"
     textColor: "{colors.on-shell}"
@@ -310,7 +334,7 @@ Quota is read the way a traveller reads a departure board: every window states w
 
 Density is calm, not sparse and not packed. One figure owns the top of the Overview, set very large on the navy board; everything below sits on a flush-left grid of hairline-ruled rows, where tabular figures line up in columns of reset times and percentages. Depth does not exist: no shadows, no gradients, no tonal elevation. Hierarchy comes only from the navy field, the numeral ladder and the hairlines.
 
-Usage reads as the board's manifest: where a period's tokens went, itemised by what carried them, by workspace and by conversation, with every figure accounted for down to a named remainder ("Unattributed", "No project"). Every index stays a ledger of names and figures: no avatars, message bubbles, status pills or card stacks. Proportion is one flat bar cut on a neutral ramp, keyed by rows that carry the figures; there are no rings, stacked areas or KPI tiles.
+Usage reads as the board's manifest: where a period's tokens went, itemised by what carried them, by workspace and by conversation, with every figure accounted for down to a named remainder ("Unattributed", "No project"). Every index stays a ledger of names and figures: no avatars, message bubbles, status pills or card stacks. Proportion is one flat bar cut on a neutral ramp, keyed by rows that carry the figures; there are no rings, stacked areas or KPI tiles. Trends lays the same ledger along the calendar, one mark per day: an ink column for each day of a range and a square on the same neutral ramp for each day of the year, so the shape of the work shows before any figure is read. No line charts, gradient fills, multi-hue heatmaps or tooltips.
 
 Time moves like a station clock. The countdown steps once a minute, on the minute, with no easing, and nothing on screen glides or pulses to suggest liveness. Freshness is stated in words and amber, never implied by motion.
 
@@ -322,6 +346,7 @@ User display settings never change the system: forcing light or dark swaps betwe
 - One red, for the hand and for what is about to run out; amber for what stopped updating.
 - Hairline rules and 8dp square markers instead of cards, chips and badges.
 - Proportion as one flat neutral bar keyed by figure rows, never a ring or a hue.
+- Days as square-ended ink columns and neutral squares, never a line chart or a hue.
 - Square corners: 2dp on controls, 0dp everywhere else.
 - A fixed palette; no dynamic color.
 
@@ -341,12 +366,12 @@ A white-and-ink page with a single navy field and two signal colors that each me
 
 ### Neutral
 - **Paper** (paper) and **Night** (night): the page ground in light and dark.
-- **Ink** (ink) and **Night Ink** (night-ink): body text, figures and the meter fill of a healthy window.
-- **Muted Ink** (ink-muted, night-ink-muted): captions, countdowns, section headings, unselected navigation, notes where the hub sent no figures, the "Unattributed" row; on the composition bar, uncached input.
-- **Outline Grey** (outline-grey, night-outline): the time tick on a healthy row's meter, and Material outlines; on the composition bar, cache writes, and the 1dp edge of the unclassified marker.
-- **Pale Ink** (pale-ink, night-pale-ink): the lightest step of the composition ramp, cache reads, sitting between Outline Grey and Meter Track in both themes. Used nowhere else.
-- **Hairline** (hairline, night-hairline): every rule between rows and the line above the navigation bar.
-- **Meter Track** (meter-track, night-meter-track): the empty part of a row meter; on the composition bar, the unclassified part.
+- **Ink** (ink) and **Night Ink** (night-ink): body text, figures and the meter fill of a healthy window; on Trends, the daily columns, the calendar's top level and today's ring.
+- **Muted Ink** (ink-muted, night-ink-muted): captions, countdowns, section headings, unselected navigation, notes where the hub sent no figures, the "Unattributed" row, the unchosen metric figure; on the composition bar, uncached input; on the calendar, level 3.
+- **Outline Grey** (outline-grey, night-outline): the time tick on a healthy row's meter, and Material outlines; on the composition bar, cache writes, and the 1dp edge of the unclassified marker; the daily chart's 1dp baseline and the calendar's level 2.
+- **Pale Ink** (pale-ink, night-pale-ink): the lightest step of the composition ramp, cache reads, sitting between Outline Grey and Meter Track in both themes; the calendar's level 1. Used nowhere else.
+- **Hairline** (hairline, night-hairline): every rule between rows, the line above the navigation bar, and the daily chart's peak line.
+- **Meter Track** (meter-track, night-meter-track): the empty part of a row meter; on the composition bar, the unclassified part; a calendar day without usage, and a pressed daily column behind its bar.
 - **On-Shell White** (on-shell), **On-Shell Muted** (on-shell-muted) and **Shell Track** (shell-track): text, secondary text and the empty meter on navy.
 
 ### Named Rules
@@ -356,7 +381,7 @@ A white-and-ink page with a single navy field and two signal colors that each me
 
 **The Fixed Palette Rule.** No dynamic color. Navy, red and amber carry meaning, and wallpaper-derived colors would blur it.
 
-**The Neutral Ramp Rule.** Parts of a whole are told apart by lightness, never by hue: ink (output), muted ink (uncached input), outline grey (cache write), pale ink (cache read) and the empty track (unclassified). Red and amber stay reserved for critical and stale, and navy stays the shell.
+**The Neutral Ramp Rule.** Parts of a whole are told apart by lightness, never by hue: ink (output), muted ink (uncached input), outline grey (cache write), pale ink (cache read) and the empty track (unclassified). The year calendar's five levels climb the same ramp: meter track (0), pale ink (1), outline grey (2), muted ink (3), ink (4). Red and amber stay reserved for critical and stale, and navy stays the shell.
 
 ### Home-screen widgets
 
@@ -374,12 +399,12 @@ The widgets add no colors. They take the app's roles as fixed day / night pairs 
 
 ### Hierarchy
 - **Hero figure** (Geist 500, 88sp, line 88sp, tracking -2.5sp, tabular): the board's remaining percent. One per screen, only on Overview.
-- **Row figure** (Geist 500, 26sp, line 30sp, tracking -0.4sp, tabular): the figure that ends each departure row, the board's return time, and every figure cell: the today strip values and the Usage totals (auto-sized down to the inline step when a value is long).
+- **Row figure** (Geist 500, 26sp, line 30sp, tracking -0.4sp, tabular): the figure that ends each departure row, the board's return time, and every figure cell: the today strip values, the Usage totals and Trends' range totals, activity and speed cells (auto-sized down to the inline step when a value is long).
 - **Inline figure** (Geist 400, 15sp, line 20sp, tabular): reset times and countdowns in the row's time column (time of day at 500), month and all-time totals, device token counts, the board's "Resets" label and countdown, ranking tokens and costs, composition tokens and shares, and the cache-hit share.
 - **Headline** (Geist 500, 28sp/36sp on the setup intro; 24sp/32sp for provider names on Limits and the board's empty state).
 - **Title** (Geist, 22sp/28sp 500 for the top app bar title and a session's name at the head of its detail; 16sp/24sp 600 for the board identity line and empty-state titles; 14sp/20sp 600 for section headings).
-- **Body** (system sans 400, 16sp/24sp, 14sp/20sp, 12sp/16sp, tracking 0): window names, list titles, signal lines, captions and detail lines; a session row's caption is 12sp, a fact's label 14sp and its value 16sp.
-- **Label** (system sans 500, 14sp/20sp for buttons, the board's critical line and the words of the period and page switches; 12sp/16sp for navigation labels; tracking 0, sentence case).
+- **Body** (system sans 400, 16sp/24sp, 14sp/20sp, 12sp/16sp, tracking 0): window names, list titles, signal lines, captions and detail lines; a session row's caption is 12sp, a fact's label 14sp and its value 16sp; the daily chart's peak figure and dates, month labels and the calendar key are 12sp, the day steps 14sp.
+- **Label** (system sans 500, 14sp/20sp for buttons, the board's critical line and the words of the period, range and page switches; 12sp/16sp for navigation labels; tracking 0, sentence case).
 
 ### Named Rules
 **The Numeral Ladder Rule.** Every figure uses one of three steps: hero 88sp, row 26sp, inline 15sp. All are Geist with tabular digits ("tnum"), so columns of times and percentages align. No fourth size, no proportional digits.
@@ -411,9 +436,9 @@ A departure row is three columns with 16dp gaps: a time column (reset time over 
 
 Figure columns are sized in inline figures, not fixed dp: the column width is the inline figure's font size converted to dp times a figure count (4.3 for token totals). The time column is measured instead: as wide as the longest reset time and countdown in the user's language ("12:59 PM", "28 d 23 h", "23 小時 59 分"), and never narrower than 5.6 figures, because Chinese countdowns are wider than the figure count that fits English. Android 14 and later scale large text nonlinearly, so a fixed dp width would lag behind its text at large font scales.
 
-Usage has three pages, picked by the page switch pinned under the top app bar ("Tools & models | Projects | Sessions", a hairline under it); the page scrolls beneath it, and each page keeps its own scroll position. Every page then starts with the freshness line. Tools & models: the "Tokens" heading carrying the period switch, the period's figure cells (tokens, estimated cost), the composition bar across the page margins 20dp below the cells, then 12dp of space and the composition rows and the cache-hit line, then Tools and Models under their own headings. Projects: the "Projects" heading carrying the period switch, then the project rows with "No project" last. Sessions: the "Sessions" heading carrying the period switch, then the session rows, most recently used first.
+Usage has four pages, picked by the page switch pinned under the top app bar ("Tools & models | Projects | Sessions | Trends", a hairline under it); the page scrolls beneath it, and each page keeps its own scroll position. Every page then starts with the freshness line. Tools & models: the "Tokens" heading carrying the period switch, the period's figure cells (tokens, estimated cost), the composition bar across the page margins 20dp below the cells, then 12dp of space and the composition rows and the cache-hit line, then Tools and Models under their own headings. Projects: the "Projects" heading carrying the period switch, then the project rows with "No project" last. Sessions: the "Sessions" heading carrying the period switch, then the session rows, most recently used first. Trends: the "Daily" heading carrying the range switch (14dp above it, like every heading that carries a switch), the range's tokens and cost as the metric switch, the daily bars across the page margins; then "Past 12 months", the year calendar with its key, and the three activity cells 20dp below it; then "Output speed" with three cells and a note. Rows of three cells (activity, speed) split in thirds; the range's two cells keep the Usage totals' 1 : 1.3 split.
 
-A tool or model detail repeats the Tools & models order for its part of the period (three figure cells), then lists the other side: a tool's models, or a model's tools, with Unattributed last. A project detail has the heading and switch, three figure cells, then Tools, Models and the project's Sessions; it has no composition. A session detail leads with the session's name, then the "Tokens" heading with the period where the switch would be, three figure cells, the composition, "About this session", Models, and the Subagents list when the session started any.
+A tool or model detail repeats the Tools & models order for its part of the period (three figure cells), then lists the other side: a tool's models, or a model's tools, with Unattributed last. A project detail has the heading and switch, three figure cells, then Tools, Models and the project's Sessions; it has no composition. A session detail leads with the session's name, then the "Tokens" heading with the period where the switch would be, three figure cells, the composition, "About this session", Models, and the Subagents list when the session started any. A day detail leads with its day steps, then the today note on today, the "Tokens" heading, two figure cells (tokens, estimated cost), the composition, "About this day", Tools and Models.
 
 Tappable rows are at least 48dp tall (signal lines, ranking, session and fact rows) or 56dp (settings and switch rows). Composition and ranking rows pad 12dp vertically. The layout is edge-to-edge; the navy bar extends under the status bar.
 
@@ -439,7 +464,7 @@ The system is flat. There are no shadows, no gradients and no tonal elevation: t
 
 **The One Band Rule.** On Overview the navy top bar flows straight into the navy board with no rule or gap between them; they read as one field.
 
-A Usage detail (tool, model, project or session) does not float over the main screen: it replaces it whole, with no shadow, scrim or transition.
+A Usage detail (tool, model, project, session or day) does not float over the main screen: it replaces it whole, with no shadow, scrim or transition.
 
 ### Home-screen widgets
 
@@ -447,7 +472,7 @@ Widgets are flat too: one solid ground, no shadow of their own and no gradient. 
 
 ## Shapes
 
-Square. Controls (buttons, text fields, dialogs and menus through Material's small and medium shapes) take a 2dp corner, the minimum that still reads as a control. Large and extra-large shapes are 0dp. Signal markers are 8dp filled squares, never dots. Meters are flat rectangles with square ends; the hand is a 2dp-wide rectangle that overhangs the bar above and below. The composition bar is the same flat 10dp rectangle cut into square-ended segments with 2dp gaps of page ground. Material's switch keeps its stock stadium track, the one rounded form on screen.
+Square. Controls (buttons, text fields, dialogs and menus through Material's small and medium shapes) take a 2dp corner, the minimum that still reads as a control. Large and extra-large shapes are 0dp. Signal markers are 8dp filled squares, never dots. Meters are flat rectangles with square ends; the hand is a 2dp-wide rectangle that overhangs the bar above and below. The composition bar is the same flat 10dp rectangle cut into square-ended segments with 2dp gaps of page ground. Daily columns are square-ended rectangles standing on the baseline; calendar days are squares with 2dp gaps, and today's ring is a square 1.5dp ink border, not a circle. Material's switch keeps its stock stadium track, the one rounded form on screen.
 
 ### Named Rules
 **The Square Field Rule.** No pills, no rounded cards, no circular badges. Corners are 2dp on controls and 0dp elsewhere.
@@ -474,8 +499,8 @@ A widget's outer edge takes the launcher's own widget radius (the platform's sys
 ### Navigation
 - **Top app bar:** navy-shell container in every state (scrolled too), white title in Geist title-lg on one line (a title that does not fit ends in an ellipsis), white icons. Settings lives in the app bar as an icon button; sub-screens show a back arrow.
 - **Navigation bar:** four destinations (Overview, Usage, Limits, Devices) on the page ground with a hairline above, tonal elevation 0 and a transparent indicator. Icons are Material Symbols pairs (Usage takes `analytics`). The selected item shows its filled icon in primary navy and its label in ink; unselected items use outlined icons and muted ink.
-- **Usage page switch:** pinned under the top app bar on the Usage tab, on the page ground: "Tools & models", "Projects" and "Sessions" in the period switch's grammar at full width (see Ranking row and period switch), the first word on the left page margin and the last on the right, a full-width hairline under the row. The choice is remembered, like the period.
-- **Details:** tool, model, project and session details stack over the main screen with no navigation bar (see Usage detail).
+- **Usage page switch:** pinned under the top app bar on the Usage tab, on the page ground: "Tools & models", "Projects", "Sessions" and "Trends" in the period switch's grammar at full width (see Ranking row and period switch), the first word on the left page margin and the last on the right, a full-width hairline under the row. When large text leaves no room for all four (360dp at font scale 1.3), the row scrolls sideways and brings the chosen word into view; the words never wrap or shrink. The choice is remembered, like the period.
+- **Details:** tool, model, project, session and day details stack over the main screen with no navigation bar (see Usage detail).
 
 ### Lists and rows
 - **Corner Style:** none; rows are full width.
@@ -501,7 +526,7 @@ The note that tells several accounts of one provider apart: the account's plan, 
 
 ### Ranking row and period switch
 
-A model, tool or project on one row: its name on body-lg (two lines at most), tokens and estimated cost in inline-figure columns on the right, hairlines between rows. The section heading carries the period switch on its right: three words in label-lg, the chosen one in ink over a 2dp ink rule, the others muted, each a 48dp target announced as a tab; no pills or segmented buttons. The Usage page switch is the same word, at the width of the page. A capped section ends with a "Show all (N)" text row in primary.
+A model, tool or project on one row: its name on body-lg (two lines at most), tokens and estimated cost in inline-figure columns on the right, hairlines between rows. The section heading carries the period switch on its right: three words in label-lg, the chosen one in ink over a 2dp ink rule, the others muted, each a 48dp target announced as a tab; no pills or segmented buttons. The Usage page switch is the same word, at the width of the page, and Trends' range switch ("7 days", "30 days", "90 days") is the same switch on the "Daily" heading. A capped section ends with a "Show all (N)" text row in primary.
 
 - **Tappable:** every named row, on Overview, on Usage and on a detail, opens its detail for the section's period: a tool's, a model's or a project's. Session rows and the parent-session fact do the same (see Session row and Usage detail). The whole row is the target, at least 48dp tall with 12dp vertical padding, and TalkBack announces the action as "Show details" ("查看明細"). Nothing marks it as tappable: no chevron, no card, no tint. Rows that would open a view of something else open nothing: a project's own tools and models (their details show the whole period, not the project) and the "This session" row.
 - **Unattributed:** usage the hub counted but could not name ends the list as one "Unattributed" row in muted ink, after the ranked rows whatever the sort; on Projects the same remainder is "No project". It opens nothing.
@@ -520,6 +545,10 @@ A conversation as a ranking row with a second line: its name on body-lg (two lin
 
 A figure on the row step (Geist 500, 26sp, tabular, ink) over its caption in body-sm muted ink, read by TalkBack as one item. A long figure steps down toward the inline step on one line instead of wrapping; an absent figure is "—", read as "Unknown". Cells sit side by side with 16dp gaps, tokens taking one share of the width and cost 1.3 shares. Used by the today strip (tokens, cost, devices reporting) and by Usage totals: tokens and "Estimated cost" for a period, plus "Of the period" on a detail. That share is never rounded down to a false zero: anything above 0 and under 1% reads "<1%".
 
+- **Metric switch:** on Trends the range's tokens and estimated cost are the Tokens | Cost switch; there is no second control. Each cell is a selectable tab at least 48dp tall; the chosen figure is ink over a 2dp ink rule 4dp under its caption, the other figure muted, and both captions stay muted. The pair keeps the 1 : 1.3 split. A range without rows reads 0 and $0.00 (no row is no recorded usage).
+- **Activity:** "Active days", "Current streak" and "Longest streak" as three cells in thirds; streak figures carry their unit ("6 days") so the captions stay short enough for one line at font scale 1.3.
+- **Output speed:** "Today", "This month" and "All time" in thirds, the figure as "55 tok/s" (one decimal below 10, so a slow model does not read as a round figure; unknown is "—"), followed by a Note that says how it is measured. When the hub reported no speed for any period, one Note replaces the cells.
+
 ### Token composition bar
 
 How a period's (or one tool's or model's) tokens divide into kinds.
@@ -530,23 +559,46 @@ How a period's (or one tool's or model's) tokens divide into kinds.
 - **Accessibility:** the bar is silent to TalkBack; the rows carry every figure, each row read as one item.
 - **Absent:** when the hub did not split the tokens by kind, a note ("The hub did not split these tokens by kind.") takes the bar's place. An empty bar is never drawn.
 
+### Daily bars
+
+The range's days in the chosen metric, one column per day, scaled to the range's busiest day.
+
+- **Chart:** 120dp tall across the page margins, 8dp under the metric cells. Each column is ink, square-ended, standing on a 1dp outline-grey baseline, with 2dp of page ground between columns (1dp once a column is 6dp wide or less); a day with usage is never shorter than 1dp. A hairline across the top marks the peak, with the peak's figure in body-sm muted ink right-aligned above it. Under the baseline, after 6dp, the first and last dates in body-sm muted ink on the margins. No gridlines, axis labels, tooltips or fills.
+- **Target:** a column is its own target at the full chart height, so a short bar is as easy to hit as a tall one. There is no ripple, which would not read on a column a few dp wide; a press shows the meter track behind the bar. A tap opens the day's detail, announced as "Show details".
+- **Accessibility:** a column is read as "weekday, month day: figure" in the chosen metric; a day without a History row is blank, neither focusable nor clickable, while a day with a row stays a target even where the chosen metric draws it blank ("$0.00"). The peak figure is silent.
+- **Absent:** a range with no usage at all is a Note ("No usage in these days."), not an empty chart.
+
+### Year calendar
+
+The past twelve months as small month grids, each day a square shaded by the chosen metric.
+
+- **Grid:** three months to a row, 12dp between months and 16dp between rows; each month a body-sm ink label (the first month and every January carry the year, "Jan 2026") 4dp above its weeks, one week per line starting on the locale's first weekday, square cells with 2dp gaps.
+- **Levels:** five steps on the neutral ramp (see the Neutral Ramp Rule), the hub's own level when it sent one. A day inside History without usage, or at level 0 in the chosen metric, is the meter track. Today is ringed in a 1.5dp ink border with the fill inset inside it.
+- **Undrawn:** days before History's first row and after the last day covered are not drawn at all, since History holds no record for them, not a record of none; when History starts inside the calendar a muted line under the heading says "History begins on Mar 4, 2026." (a Note).
+- **Key:** under the grid, one line: the metric shaded ("Shaded by tokens", "Shaded by cost") in body-sm muted ink on the left margin, and on the right "Less", the five 10dp level squares 2dp apart, "More", in body-sm muted ink. The key is silent to TalkBack.
+- **Target:** a day with a row opens its detail; month labels are headings. Days are read like daily columns.
+
+Columns and calendar days sit edge to edge, so they are exact touch targets: the platform's 48dp widening is turned off for them, because it would only reach into the neighbours and draw TalkBack's focus a cell away from the day. Every day still has a wide path: a 7-day column, then the day detail's steps.
+
 ### Usage detail
 
-One tool's, model's, project's or session's part of a period, pushed over the main screen.
+One tool's, model's, project's or session's part of a period, or one History day, pushed over the main screen.
 
-- **Bar:** the navy top app bar with a back arrow and the tool or model name or the project label as its title; a session's bar says "Session", because a title is a sentence the bar would cut. No settings action and no navigation bar.
-- **Order:** the freshness line first, then the same "Tokens" heading and period switch, three figure cells (tokens, estimated cost, "Of the period"), the composition, then the other side's ranking rows (a tool's Models, a model's Tools) with Unattributed last. Pull to refresh works as on the main screen.
+- **Bar:** the navy top app bar with a back arrow and the tool or model name or the project label as its title; a session's bar says "Session", because a title is a sentence the bar would cut; a day's bar is its date ("Wed, Dec 2, 2026"). No settings action and no navigation bar.
+- **Order:** the freshness line first, then the same "Tokens" heading and period switch, three figure cells (tokens, estimated cost, "Of the period"), the composition, then the other side's ranking rows (a tool's Models, a model's Tools) with Unattributed last. Pull to refresh works as on the main screen. A model's detail adds one fact row after its composition, "Average output speed" in inline figures ("55 tok/s"), when the hub timed that model.
+- **Day:** the day steps first, then on today (or a later day) the Note "History can trail today's live figures by a few minutes." above the "Tokens" heading; two figure cells (tokens, estimated cost); the composition, or for a day older than 30 days without one the Note that the hub keeps the split for the latest 30 days only; "About this day" as fact rows (Messages, Active time; a zero the hub sends for unknown is left out); then Tools and Models ranked by the Trends metric, Unattributed last. These rows open nothing: a tool's or model's own detail shows a whole period, not the day.
+- **Day steps:** two muted links at the top of a day detail, the previous and next days with usage ("‹ Mon, Nov 30", "Thu, Dec 3 ›"), each body-md muted ink with a 20dp Material Symbols chevron in muted ink, 48dp tall, the glyph edges on the page margins. A step replaces the day in place, so Back still returns to Trends; it is announced as "Previous day with usage, Monday, November 30". They sit in the page, not the navy bar, where a long date would be cut beside two icons.
 - **Project:** the heading and switch, the three figure cells, then Tools and Models in tokens only (Unattributed last), then the project's Sessions as session rows. No composition.
 - **Session:** the full name first, in Geist title-lg on the page margin 12dp under the freshness line ("Background review" under it in body-md muted ink for a review); then the "Tokens" heading with the period as a muted label-lg word where the switch would be, since a session belongs to its period; the three figure cells; the composition; "About this session"; Models; and, when the session started others, "Subagents", "Background reviews" or "Subagents and reviews", listing "This session" first with its own figures, then each child as a session row.
 - **Facts:** "About this session" is a hairline-ruled list of label and value rows, at least 48dp tall with 12dp vertical padding: the label in body-md muted ink on the left, the value right-aligned on its baseline in body-lg ink, or in inline figures for counts ("Messages") and context ("118K of 200K · 59%"). The rows are Tool, Project ("No project" outside every project), Parent session, Started, Last used (the group's, matching the row), Messages, Latest model and Context; a fact the hub did not send is left out, never shown as "—". The parent-session fact opens the parent's detail; the other facts are read as one item each and open nothing.
 - **Following:** a row opens its detail on top of this one, so a model can be followed to every tool that ran it, a project to its sessions, and a subagent back to its parent.
-- **Period:** the switch moves every open detail at once except sessions, and the Usage tab's period too when the details were opened from Usage, so no screen Back returns to disagrees about the period.
+- **Period:** the switch moves every open detail at once except sessions and days, and the Usage tab's period too when the details were opened from Usage, so no screen Back returns to disagrees about the period.
 - **Back:** system Back or the arrow removes the top detail and returns to the screen below at the scroll position it was left at.
 - **Absent:** when the period has no tokens or cost for this tool, model or project, the note for an unsplit period ("The hub did not split this period by project.") or the plain line "Nothing in this period." replaces the figure cells and everything under them; no cells of "—" are drawn for a target the period does not list. A session the period no longer lists says so in a note.
 
 ### Note
 
-A muted sentence where figures would be, for something the hub did not send: body-md in muted ink on the page margin with 14dp vertical padding, no square, no icon and no empty-state title. It says what is missing ("The hub did not say which models this tool ran.") and never stands in a zero. A note also says why a list is short or empty when the hub's data is: sessions on All time ("The hub keeps sessions for today and this month only."), a project breakdown some devices did not send details for, sessions left out to fit the sync upload limit. Where the hub sent no project split at all, only that note shows, not the incomplete one beside it. A note is not a signal: amber stays for stale data.
+A muted sentence where figures would be, for something the hub did not send: body-md in muted ink on the page margin with 14dp vertical padding, no square, no icon and no empty-state title. It says what is missing ("The hub did not say which models this tool ran.") and never stands in a zero. A note also says why a list is short or empty when the hub's data is: sessions on All time ("The hub keeps sessions for today and this month only."), a project breakdown some devices did not send details for, sessions left out to fit the sync upload limit. Where the hub sent no project split at all, only that note shows, not the incomplete one beside it. On Trends a note stands for History that is loading, that this hub does not keep ("Update the hub to see trends."), that failed to load, that is empty, or that could not refresh ("showing the last copy", above the charts it leaves in place). A note is not a signal: amber stays for stale data.
 
 ### Compact and text window rows
 
@@ -620,6 +672,8 @@ Four Glance widgets, each an existing component at widget scale. Times are absol
 - **Do** make every named ranking row and session row open its detail with one tap, at least 48dp tall, announced as "Show details".
 - **Do** switch Usage pages with the period switch's words at full width (chosen in ink over a 2dp rule, 48dp targets), pinned under the bar, each page keeping its own scroll position.
 - **Do** keep a session row's caption parts whole, with " · " only between parts on one line.
+- **Do** draw a day as one square-ended ink column or one square on the neutral ramp's five levels, today ringed 1.5dp in ink.
+- **Do** make days set edge to edge exact touch targets, and give every day a wide path as well (a 7-day column, then the day detail's 48dp steps).
 - **Do** end an attributed list with "Unattributed" in muted ink, so the rows add up to the total.
 - **Do** write a muted Note where the hub sent no split, and "<1%" for a share above zero that rounds below 1%.
 - **Do** keep widget figures on the widget ladder (48sp, 36sp, 22sp, captions 14sp) in the device's sans at medium weight, choosing the step by what fits.
@@ -650,3 +704,5 @@ Four Glance widgets, each an existing component at widget scale. Times are absol
 - **Don't** cut a provider name to fewer than four characters; drop it instead.
 - **Don't** show session titles or project labels anywhere but the app's screens: never on widgets, notifications, logs or exports.
 - **Don't** fill a tokens-only breakdown's cost column with dashes; leave the slot empty at the width of the costs it lines up with.
+- **Don't** draw trends as line charts, gradient fills, multi-hue heatmaps or tooltips, or give a day a hue.
+- **Don't** draw a day History holds no record for as a day without usage; leave it undrawn and say when History begins.
