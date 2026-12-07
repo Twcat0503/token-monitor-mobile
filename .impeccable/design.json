@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-07T03:15:43.202Z",
+  "generatedAt": "2026-12-07T04:55:22.695Z",
   "title": "Design System: Token Monitor Mobile",
   "extensions": {
     "colorMeta": {
@@ -476,7 +476,7 @@
       },
       "title-lg": {
         "displayName": "Title large",
-        "purpose": "Top app bar title."
+        "purpose": "Top app bar title; a session's full name at the head of its detail."
       },
       "title-md": {
         "displayName": "Title medium",
@@ -492,15 +492,15 @@
       },
       "body-md": {
         "displayName": "Body medium",
-        "purpose": "Signal lines, explanations, notes where the hub sent no split, the cache-hit line."
+        "purpose": "Signal lines, explanations, notes where the hub sent no split, the cache-hit line, a fact's label."
       },
       "body-sm": {
         "displayName": "Body small",
-        "purpose": "Captions, detail lines, freshness line."
+        "purpose": "Captions, detail lines, freshness line, a session row's caption line."
       },
       "label-lg": {
         "displayName": "Label large",
-        "purpose": "Button labels; the board's critical line."
+        "purpose": "Button labels; the board's critical line; the words of the period and page switches."
       },
       "label-md": {
         "displayName": "Label medium",
@@ -626,9 +626,33 @@
       "name": "Ranking Row",
       "kind": "custom",
       "refersTo": "ranking-row",
-      "description": "A tool or model with tokens and cost in inline-figure columns; the whole row opens its detail (no chevron), Unattributed last in muted ink and not tappable.",
+      "description": "A tool, model or project with tokens and cost in inline-figure columns; the whole row opens its detail (no chevron), Unattributed (\"No project\" on Projects) last in muted ink and not tappable.",
       "html": "<div class=\"ds-rank\"><button class=\"ds-rank-row\"><span class=\"ds-rank-name\">Claude</span><span class=\"ds-rank-fig\">14.8M</span><span class=\"ds-rank-fig\">$45.37</span></button><button class=\"ds-rank-row\"><span class=\"ds-rank-name\">Codex</span><span class=\"ds-rank-fig\">3.71M</span><span class=\"ds-rank-fig\">$11.34</span></button><div class=\"ds-rank-row is-rest\"><span class=\"ds-rank-name\">Unattributed</span><span class=\"ds-rank-fig\">412K</span><span class=\"ds-rank-fig\">—</span></div></div>",
       "css": ".ds-rank { background: #FFFFFF; color: #111216; } .ds-rank-row { display: flex; align-items: center; gap: 16px; width: calc(100% - 32px); min-height: 48px; margin: 0 16px; padding: 12px 0; background: transparent; border: none; border-top: 1px solid #DADCE2; border-radius: 0; color: inherit; text-align: left; cursor: pointer; } .ds-rank-row:last-child { border-bottom: 1px solid #DADCE2; } .ds-rank-row:hover { background: rgba(17,18,22,0.04); } .ds-rank-row:focus-visible { outline: 2px solid #1F2A6B; outline-offset: -2px; } .ds-rank-row.is-rest { cursor: default; color: #555A66; } .ds-rank-name { flex: 1; font-family: Roboto, sans-serif; font-size: 16px; line-height: 24px; } .ds-rank-fig { width: 64px; text-align: right; font-family: Geist, sans-serif; font-size: 15px; line-height: 20px; font-variant-numeric: tabular-nums; color: #111216; }"
+    },
+    {
+      "name": "Usage Page Switch",
+      "kind": "nav",
+      "refersTo": "page-switch",
+      "description": "Pinned under the bar: the period switch's three words at full width, first and last on the page margins, the chosen one in ink over a 2dp rule, a hairline under the row; no pills.",
+      "html": "<div class=\"ds-pages\" role=\"tablist\"><button class=\"ds-pages-opt\" role=\"tab\" aria-selected=\"false\">Tools &amp; models</button><button class=\"ds-pages-opt\" role=\"tab\" aria-selected=\"false\">Projects</button><button class=\"ds-pages-opt is-on\" role=\"tab\" aria-selected=\"true\">Sessions</button></div>",
+      "css": ".ds-pages { display: flex; justify-content: space-between; padding: 0 8px; background: #FFFFFF; border-bottom: 1px solid #DADCE2; } .ds-pages-opt { min-height: 48px; padding: 0 8px; background: transparent; border: none; border-radius: 0; font-family: Roboto, sans-serif; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0; color: #555A66; cursor: pointer; } .ds-pages-opt.is-on { color: #111216; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; } .ds-pages-opt:hover { color: #111216; } .ds-pages-opt:focus-visible { outline: 2px solid #1F2A6B; outline-offset: -2px; }"
+    },
+    {
+      "name": "Session Row",
+      "kind": "custom",
+      "refersTo": "session-row",
+      "description": "A conversation as a ranking row: name over a muted body-small caption whose parts wrap whole, figures in the shared columns on the name's first baseline; the whole row opens the session.",
+      "html": "<div class=\"ds-sess\"><button class=\"ds-sess-row\"><span class=\"ds-sess-main\"><span class=\"ds-sess-name\">Fix the sync retry loop</span><span class=\"ds-sess-cap\">Claude · demo-app · 9:14 PM · 2 subagents</span></span><span class=\"ds-sess-fig\">1.2M</span><span class=\"ds-sess-fig\">$3.84</span></button><button class=\"ds-sess-row\"><span class=\"ds-sess-main\"><span class=\"ds-sess-name\">website · Codex</span><span class=\"ds-sess-cap\">8:02 PM</span></span><span class=\"ds-sess-fig\">640K</span><span class=\"ds-sess-fig\">$1.12</span></button></div>",
+      "css": ".ds-sess { background: #FFFFFF; color: #111216; } .ds-sess-row { display: flex; align-items: baseline; gap: 16px; width: calc(100% - 32px); min-height: 48px; margin: 0 16px; padding: 12px 0; background: transparent; border: none; border-top: 1px solid #DADCE2; border-radius: 0; text-align: left; color: inherit; cursor: pointer; } .ds-sess-row:last-child { border-bottom: 1px solid #DADCE2; } .ds-sess-main { flex: 1; display: flex; flex-direction: column; min-width: 0; } .ds-sess-name { font-family: Roboto, sans-serif; font-size: 16px; line-height: 24px; } .ds-sess-cap { font-family: Roboto, sans-serif; font-size: 12px; line-height: 16px; color: #555A66; } .ds-sess-fig { width: 4.3em; font-family: Geist, sans-serif; font-size: 15px; line-height: 20px; font-variant-numeric: tabular-nums; text-align: right; } .ds-sess-row:hover { background: rgba(17,18,22,0.04); } .ds-sess-row:focus-visible { outline: 2px solid #1F2A6B; outline-offset: -2px; }"
+    },
+    {
+      "name": "Fact Row",
+      "kind": "custom",
+      "refersTo": "fact-row",
+      "description": "\"About this session\": hairline-ruled label / value rows, 48dp minimum; label muted on the left, value right-aligned on its baseline, counts in inline figures; the parent-session fact opens the parent.",
+      "html": "<div class=\"ds-facts\"><div class=\"ds-fact\"><span class=\"ds-fact-label\">Tool</span><span class=\"ds-fact-value\">Claude</span></div><button class=\"ds-fact\"><span class=\"ds-fact-label\">Parent session</span><span class=\"ds-fact-value\">Fix the sync retry loop</span></button><div class=\"ds-fact\"><span class=\"ds-fact-label\">Latest model</span><span class=\"ds-fact-value\">model-a</span></div><div class=\"ds-fact\"><span class=\"ds-fact-label\">Context</span><span class=\"ds-fact-value is-fig\">118K of 200K · 59%</span></div></div>",
+      "css": ".ds-facts { background: #FFFFFF; color: #111216; } .ds-fact { display: flex; align-items: baseline; gap: 16px; width: calc(100% - 32px); min-height: 48px; margin: 0 16px; padding: 12px 0; background: transparent; border: none; border-top: 1px solid #DADCE2; border-radius: 0; color: inherit; text-align: left; } .ds-fact:last-child { border-bottom: 1px solid #DADCE2; } button.ds-fact { cursor: pointer; } button.ds-fact:hover { background: rgba(17,18,22,0.04); } button.ds-fact:focus-visible { outline: 2px solid #1F2A6B; outline-offset: -2px; } .ds-fact-label { font-family: Roboto, sans-serif; font-size: 14px; line-height: 20px; color: #555A66; } .ds-fact-value { flex: 1; text-align: right; font-family: Roboto, sans-serif; font-size: 16px; line-height: 24px; } .ds-fact-value.is-fig { font-family: Geist, sans-serif; font-size: 15px; line-height: 20px; font-variant-numeric: tabular-nums; }"
     },
     {
       "name": "Note",
@@ -673,7 +697,7 @@
   ],
   "narrative": {
     "northStar": "The Station Clock",
-    "overview": "Quota is read the way a traveller reads a departure board: every window states what is left and the minute it comes back. The system is Swiss railway clock and International Typographic Style carried onto Material 3: a white ground (near-black at night), black ink, one committed field of departure-board navy, and a single signal red that belongs to the clock's hand. It refuses the dashboard of donut rings, tile grids and tonal cards.\n\nDensity is calm, not sparse and not packed. One figure owns the top of the Overview, set very large on the navy board; everything below sits on a flush-left grid of hairline-ruled rows, where tabular figures line up in columns of reset times and percentages. Depth does not exist: no shadows, no gradients, no tonal elevation. Hierarchy comes only from the navy field, the numeral ladder and the hairlines.\n\nUsage reads as the board's manifest: where a period's tokens went, itemised by what carried them, with every figure accounted for down to a named remainder. Proportion is one flat bar cut on a neutral ramp, keyed by rows that carry the figures; there are no rings, stacked areas or KPI tiles.\n\nTime moves like a station clock. The countdown steps once a minute, on the minute, with no easing, and nothing on screen glides or pulses to suggest liveness. Freshness is stated in words and amber, never implied by motion.\n\nUser display settings never change the system: forcing light or dark swaps between the same two palettes, \"used\" percentages change only the figure and its label (meters keep filling with what is left, and critical still means little left), and 萬 / 億 token units stay on the numeral ladder.",
+    "overview": "Quota is read the way a traveller reads a departure board: every window states what is left and the minute it comes back. The system is Swiss railway clock and International Typographic Style carried onto Material 3: a white ground (near-black at night), black ink, one committed field of departure-board navy, and a single signal red that belongs to the clock's hand. It refuses the dashboard of donut rings, tile grids and tonal cards.\n\nDensity is calm, not sparse and not packed. One figure owns the top of the Overview, set very large on the navy board; everything below sits on a flush-left grid of hairline-ruled rows, where tabular figures line up in columns of reset times and percentages. Depth does not exist: no shadows, no gradients, no tonal elevation. Hierarchy comes only from the navy field, the numeral ladder and the hairlines.\n\nUsage reads as the board's manifest: where a period's tokens went, itemised by what carried them, by workspace and by conversation, with every figure accounted for down to a named remainder (\"Unattributed\", \"No project\"). Every index stays a ledger of names and figures: no avatars, message bubbles, status pills or card stacks. Proportion is one flat bar cut on a neutral ramp, keyed by rows that carry the figures; there are no rings, stacked areas or KPI tiles.\n\nTime moves like a station clock. The countdown steps once a minute, on the minute, with no easing, and nothing on screen glides or pulses to suggest liveness. Freshness is stated in words and amber, never implied by motion.\n\nUser display settings never change the system: forcing light or dark swaps between the same two palettes, \"used\" percentages change only the figure and its label (meters keep filling with what is left, and critical still means little left), and 萬 / 億 token units stay on the numeral ladder.",
     "keyCharacteristics": [
       "One navy field: the top app bar and, on Overview, the board under it, as one continuous band.",
       "One numeral style on a three-step ladder (88sp, 26sp, 15sp), always tabular.",
@@ -760,7 +784,9 @@
       "Do step time once a minute, on the minute, with no easing.",
       "Do draw the meter fill as quota left and the hand as window time left.",
       "Do show parts of a whole as one flat 10dp bar on the neutral ramp, keyed by hairline-ruled rows that carry the tokens and shares.",
-      "Do make every named ranking row open its detail with one tap, at least 48dp tall, announced as \"Show details\".",
+      "Do make every named ranking row and session row open its detail with one tap, at least 48dp tall, announced as \"Show details\".",
+      "Do switch Usage pages with the period switch's words at full width (chosen in ink over a 2dp rule, 48dp targets), pinned under the bar, each page keeping its own scroll position.",
+      "Do keep a session row's caption parts whole, with \" · \" only between parts on one line.",
       "Do end an attributed list with \"Unattributed\" in muted ink, so the rows add up to the total.",
       "Do write a muted Note where the hub sent no split, and \"<1%\" for a share above zero that rounds below 1%.",
       "Do keep widget figures on the widget ladder (48sp, 36sp, 22sp, captions 14sp) in the device's sans at medium weight, choosing the step by what fits.",
@@ -788,7 +814,9 @@
       "Don't use red on a widget for anything but the hand and a window at or below the critical threshold, or amber for anything but stale data and a failed refresh.",
       "Don't let a widget scroll; rows past what fits become \"N more\".",
       "Don't label an earlier day's figures as today's; once the date has turned they read \"—\" and the stamp dates the snapshot.",
-      "Don't cut a provider name to fewer than four characters; drop it instead."
+      "Don't cut a provider name to fewer than four characters; drop it instead.",
+      "Don't show session titles or project labels anywhere but the app's screens: never on widgets, notifications, logs or exports.",
+      "Don't fill a tokens-only breakdown's cost column with dashes; leave the slot empty at the width of the costs it lines up with."
     ]
   }
 }

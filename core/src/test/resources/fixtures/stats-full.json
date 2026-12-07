@@ -25,11 +25,50 @@
       "modelUnclassifiedTokens": { "model-b": 5000 },
       "clientModels": { "claude": { "model-a": 90000 }, "codex": { "model-b": 25000 }, "cline": "x" },
       "clientModelCosts": { "claude": { "model-a": 0.9 }, "codex": { "model-b": 0.25 } },
-      "sessions": { "claude:session-1": { "totalTokens": 100000 } }
+      "projects": {
+        "demo-app": { "label": "Demo-App", "tokens": 90000, "costUsd": 0.9, "clients": { "claude": 90000 }, "models": { "model-a": 90000 } },
+        "website": { "label": "Website", "tokens": 25000, "costUsd": 0.25, "clients": { "codex": 25000 }, "models": { "model-b": 20000 } },
+        "broken": "x"
+      },
+      "sessions": {
+        "claude:session-1": {
+          "client": "claude", "sessionId": "session-1", "title": "Fix the parser test", "projectLabel": "Demo-App",
+          "totalTokens": 60000, "costUsd": 0.6, "inputTokens": 9000, "outputTokens": 2500, "cacheReadTokens": 48000, "cacheWriteTokens": 500,
+          "reasoningTokens": 0, "messageCount": 12, "startedAt": "2026-01-15T06:00:00.000Z", "lastUsedAt": "2026-01-15T07:40:00.000Z",
+          "contextTokens": 52000, "contextWindow": 200000, "turnEnded": true,
+          "models": { "model-a": 60000 }, "modelCosts": { "model-a": 0.6 }, "latestModel": "model-a"
+        },
+        "claude:session-2": {
+          "client": "claude", "sessionId": "session-2", "title": "Read the call sites", "projectLabel": " demo-app ",
+          "totalTokens": 30000, "costUsd": 0.3, "inputTokens": 4000, "outputTokens": 1500, "cacheReadTokens": 24000, "cacheWriteTokens": 500,
+          "messageCount": 4, "startedAt": "2026-01-15T07:20:00.000Z", "lastUsedAt": "2026-01-15T07:55:00.000Z",
+          "contextTokens": 0, "contextWindow": 0, "parentSessionId": "session-1",
+          "models": { "model-a": 30000 }, "modelCosts": { "model-a": 0.3 }, "latestModel": "model-a"
+        },
+        "claude:session-3": {
+          "client": "claude", "sessionId": "session-3", "projectLabel": "",
+          "totalTokens": 10000, "costUsd": 0.1, "inputTokens": 2000, "outputTokens": 0, "cacheReadTokens": 8000, "cacheWriteTokens": 0,
+          "lastUsedAt": "2026-01-15T05:00:00.000Z"
+        },
+        "codex:session-9": {
+          "sessionId": "session-9", "title": "Review the changes", "projectLabel": "Website", "sessionKind": "background-review",
+          "parentSessionId": "session-gone",
+          "totalTokens": 25000, "costUsd": 0.25, "inputTokens": 9000, "outputTokens": 1000, "cacheReadTokens": 15000, "cacheWriteTokens": 0,
+          "lastUsedAt": "2026-01-15T07:10:00.000Z", "models": { "model-b": 25000 }, "modelCosts": { "model-b": 0.25 }
+        },
+        "codex:broken": "x"
+      }
     },
     "month": { "totalTokens": 3000000, "costUsd": 30.5 },
-    "allTime": { "totalTokens": 90000000, "costUsd": 910.75 }
+    "allTime": {
+      "totalTokens": 90000000,
+      "costUsd": 910.75,
+      "projects": { "demo-app": { "label": "Demo-App", "tokens": 60000000, "costUsd": 600.5, "clients": { "claude": 60000000 } } }
+    }
   },
+  "projectsIncomplete": true,
+  "periodProjectsOmitted": { "month": 2 },
+  "sessionDetailsOmitted": { "today": 0, "month": 3 },
   "limits": {
     "updatedAt": "2026-01-15T07:59:00.000Z",
     "providers": [

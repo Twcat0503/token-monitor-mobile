@@ -84,6 +84,39 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 - Round 1 (SHIP AFTER FIXES): three material fixes (details lacked the freshness line and pull to refresh; an unattributed remainder whose cost the named rows already spent read "$0.00" instead of unknown, and sample data showed it; a detail's period switch moved only the top detail) and two minor ones (a single missing component map read as zero; the Usage tab icon had no outlined form).
 - Verdict pass: all five resolved, no regression found; verdict SHIP. Screens checked on the emulator only; the device check and a TalkBack pass are owed with the next Phase 5 screen.
 
+## Direction contract: Usage projects and sessions (2026-12-07)
+
+Extension inside the established world (no concept round; one question round). User-confirmed: the Usage tab gains a segmented switch at its top, "Tools & models | Projects | Sessions", each its own page under the shared, remembered period; sessions are named by their conversation title, else "project · tool"; sessions list most recently used first, with subagent and review sessions folded under the session that started them (the parent row carries the group's total; the children are listed in its detail). Titles and project labels appear on screen only, never on widgets, in logs or exports.
+
+THESIS: The manifest gains two more indexes, by workspace and by conversation, and stays a ledger: every row is a name and its figures, and what is outside every project is a named row too. Refuses chat-app chrome: avatars, message bubbles, status pills, card stacks.
+
+OWN-WORLD: Unchanged Station Clock. The segmented switch is the period switch's grammar at full width: three words on the page ground, the chosen one in ink over a 2 dp rule, a hairline under the row; no pills, no tonal fills. Session rows are ranking rows with a second muted line (tool, project, last-used time, subagent count) in body small; figures stay in the shared measured columns.
+
+STORY: The user opens Usage, taps Sessions, sees today's conversations newest first with their tokens and cost, taps the one that ran long, reads its models, composition, context and the subagents it started, then switches to Projects to see which workspace the month went to and how much sat outside any project.
+
+FIRST VIEWPORT: Navy top bar "Usage"; the three-word segment row under it; the freshness line; the section heading ("Projects" or "Sessions") with the period switch on its baseline; then the rows. Sessions on All time say in a sentence that the hub keeps sessions for today and this month only. Project detail: navy bar with the project label, the period switch, tokens, cost and share, then Tools, Models (Unattributed last) and the project's sessions. Session detail: navy bar with the session name, the period as a heading (no switch: a session belongs to its period), tokens, cost and share, a short list of facts (tool, project, started, last used, messages, latest model, context when known), the composition with explicit uncached input, Models, then Subagents with "This session" first.
+
+FORM: seed: none (pinned) "對話標題，沒有時用專案" · "Usage 頂部加分段切換" · "最近使用在前，子代理收在父項下"; extension of the Usage tab, its ranking rows and its details.
+
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+
+## Decisions from the projects and sessions build (2026-12-07)
+
+- Build decision: the page switch stays pinned under the bar while the page scrolls, and each page keeps its own scroll position; its three words sit on the page margins (first left, last right) instead of equal thirds, because "Tools & models" does not fit a third at font scale 1.3.
+- Build decision: a session's detail bar says "Session" and the page leads with the full name in title size, because titles are sentences the bar would cut; tool, model and project names stay in the bar.
+- Build decision: the session detail keeps the order every detail opens with (figures, then the composition) and puts the facts after it, under "About this session"; the parent-session fact opens the parent.
+- Build decision: a project's tools and models are tokens only (the hub sends no costs for them), so their cost column is left empty, not filled with dashes, and keeps the width of the sessions' cost column below so every token figure lines up; those rows open nothing, since a tool's or model's own detail shows the whole period, not the project.
+- Build decision: a session row's caption counts subagents and background reviews apart ("1 subagent", "1 review"); a project's own session list leaves the project out of the captions; caption parts wrap as whole parts, so a time such as 上午11:53 never breaks, a line never ends in a separator, and the parts of a line share a baseline (Latin and CJK fallback faces differ in ascent).
+- Build decision: when the hub sent no project split for the period, the incomplete note is not shown next to the "did not split" note.
+- Build decision: a subagent that started its own subagent folds, with it, under the session that started the chain; opened from that list it shows its own figures only, and its parent-session fact leads to its direct parent.
+- Build decision: a session's "Last used" fact is the group's, so it matches the time on the session's row; the subagent heading names what the children are (Subagents, Background reviews, or both).
+
+## Finish review of projects and sessions (2026-12-07): fix, then verdict
+
+- Round 1 (SHIP AFTER FIXES): three material fixes (the subagent heading called background reviews subagents; a session's "Last used" fact was its own time, not the group's on its row; a project's tokens-only Tools and Models lists did not line up with its Sessions list), minor ones (an absent project or tool showed "—" totals next to "Nothing in this period"; a caption line could end in a separator; the facts heading repeated "Session"; a nested subagent opens alone; four-line rows at font scale 1.3) and a ceiling (the parent-session fact should open the parent).
+- Verdict pass: every design finding resolved, no regression; the 1-token Unattributed row in sample session models was fixed with them. Accepted as decisions: the nested subagent and the four-line rows at 1.3.
+- TalkBack on the emulator (focus and activation; its speech engine failed, so nothing spoken was heard): project, session and subagent rows and the parent fact each focus as one node and open on double tap; the page and period switches mark the chosen word selected. The pass found fact rows merging inside their padding, apart from their click target; fixed, no regression. Spoken output and a real device are still owed, as with the Usage tab.
+
 ## Unresolved
 
 - None open.

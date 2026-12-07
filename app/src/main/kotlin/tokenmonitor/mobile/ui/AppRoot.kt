@@ -42,7 +42,6 @@ import tokenmonitor.mobile.ui.common.Hairline
 import tokenmonitor.mobile.ui.common.PageMargin
 import tokenmonitor.mobile.ui.common.StationTopBar
 import tokenmonitor.mobile.ui.common.connectionMessage
-import tokenmonitor.mobile.ui.common.providerName
 import tokenmonitor.mobile.ui.common.rememberMinuteClock
 import tokenmonitor.mobile.ui.devices.DevicesScreen
 import tokenmonitor.mobile.ui.limits.LimitsScreen
@@ -56,9 +55,12 @@ import tokenmonitor.mobile.ui.setup.SetupActions
 import tokenmonitor.mobile.ui.setup.SetupScreen
 import tokenmonitor.mobile.ui.theme.FieldShape
 import tokenmonitor.mobile.ui.theme.Station
+import tokenmonitor.mobile.ui.usage.DetailPage
+import tokenmonitor.mobile.ui.usage.UsageActions
 import tokenmonitor.mobile.ui.usage.UsageDetailScreen
 import tokenmonitor.mobile.ui.usage.UsageScreen
 import tokenmonitor.mobile.ui.usage.UsageTarget
+import tokenmonitor.mobile.ui.usage.usageTitle
 
 /** [parent] is where system Back leads; the main screen has none (Back leaves the app or returns to Overview). */
 private enum class Screen {
@@ -147,7 +149,7 @@ fun AppRoot(viewModel: AppViewModel) {
     }
 }
 
-/** The main screen's place: its tab, and the tool and model details open over it, the last one on top. */
+/** The main screen's place: its tab, and the Usage details open over it, the last one on top. */
 private class MainNavigation(
     val tab: Tab,
     val details: List<UsageTarget>,
@@ -186,8 +188,8 @@ private fun MainOrDetail(viewModel: AppViewModel, state: UiState, nav: MainNavig
                     nav.onDetails(details.dropLast(1))
                 },
                 onPeriod = { period ->
-                    nav.onDetails(details.map { it.copy(period = period) })
-                    if (nav.tab == Tab.Usage) viewModel.prefs.update { setUsagePeriod(period) }
+                    nav.onDetails(details.map { it.inPeriod(period) })
+                    if (nav.tab == Tab.Usage) viewModel.prefs.update { setUsage(period = period) }
                 },
                 onOpen = { nav.onDetails(details + it) },
             )
@@ -293,8 +295,9 @@ private fun OverviewLayoutRoute(viewModel: AppViewModel, state: UiState, onBack:
 }
 
 /**
- * A tool's or model's detail. Its period switch moves every open detail, and the Usage tab's own when the stack
- * was opened there, so the screens Back returns to never disagree about the period.
+ * A tool's, model's, project's or session's detail. Its period switch moves every open detail but sessions, and
+ * the Usage tab's own when the stack was opened there, so the screens Back returns to never disagree about the
+ * period.
  */
 @Composable
 private fun DetailRoute(
@@ -305,7 +308,7 @@ private fun DetailRoute(
     onPeriod: (RankPeriod) -> Unit,
     onOpen: (UsageTarget) -> Unit,
 ) {
-    val title = if (target.kind == UsageTarget.Kind.Tool) providerName(target.name) else target.name
+    val title = usageTitle(target, state.snapshot)
     val now = rememberMinuteClock()
     BackHandler(onBack = onBack)
     Scaffold(topBar = { StationTopBar(title, onBack = onBack) }) { padding ->
@@ -319,12 +322,8 @@ private fun DetailRoute(
                 LoadingState()
             } else {
                 UsageDetailScreen(
-                    target = target,
-                    snapshot = snapshot,
-                    display = state.display,
+                    page = DetailPage(target, snapshot, state.display, now, onPeriod, onOpen),
                     status = { StatusLine(state, now) },
-                    onPeriod = onPeriod,
-                    onOpen = onOpen,
                     contentPadding = PaddingValues(0.dp),
                 )
             }
@@ -424,9 +423,13 @@ private fun MainContent(state: UiState, tab: Tab, viewModel: AppViewModel, actio
                 Tab.Usage -> UsageScreen(
                     snapshot = snapshot,
                     display = state.display,
+                    now = now,
                     status = status,
-                    onPeriod = { period -> viewModel.prefs.update { setUsagePeriod(period) } },
-                    onOpen = actions.onOpen,
+                    actions = UsageActions(
+                        onView = { view -> viewModel.prefs.update { setUsage(view = view) } },
+                        onPeriod = { period -> viewModel.prefs.update { setUsage(period = period) } },
+                        onOpen = actions.onOpen,
+                    ),
                     contentPadding = noPadding,
                 )
 

@@ -172,12 +172,46 @@ class HubParserTest {
     }
 
     @Test
+    fun `projects, sessions and their completeness flags are read`() {
+        val stats = stats(fixture("stats-full.json"))
+        val today = assertNotNull(stats.periods.today)
+
+        val projects = assertNotNull(today.projects)
+        assertEquals(setOf("demo-app", "website"), projects.keys, "a project that is not an object is skipped")
+        assertEquals(Identity("Demo-App"), projects.getValue("demo-app").label)
+        assertEquals(mapOf("model-b" to 20_000L), projects.getValue("website").models)
+
+        val sessions = assertNotNull(today.sessions)
+        assertEquals(4, sessions.size, "a session that is not an object is skipped")
+        val first = sessions.getValue("claude:session-1")
+        assertEquals(Identity("Fix the parser test"), first.title)
+        assertEquals(200_000L, first.contextWindow)
+        assertEquals(Instant.parse("2026-01-15T07:40:00Z"), first.lastUsedAt)
+        assertEquals("session-1", sessions.getValue("claude:session-2").parentSessionId)
+        val review = sessions.getValue("codex:session-9")
+        assertEquals("codex", review.client, "the key's client stands in for a missing one")
+        assertTrue(review.isBackgroundReview)
+        assertNull(sessions.getValue("claude:session-3").title)
+        assertNull(stats.periods.month?.sessions)
+
+        val breakdowns = assertNotNull(stats.breakdowns)
+        assertEquals(true, breakdowns.projectsIncomplete)
+        assertEquals(mapOf("month" to 2L), breakdowns.periodProjectsOmitted)
+        assertEquals(3L, breakdowns.sessionDetailsOmitted?.get("month"))
+    }
+
+    @Test
     fun `identity values never appear in string representations`() {
         val device = assertNotNull(stats(fixture("stats-full.json")).devices).first()
 
         assertEquals(Identity("device-a"), device.label)
         assertFalse("device-a" in device.toString())
         assertFalse("sha256:" in stats(fixture("stats-full.json")).limits.toString())
+        val today = stats(fixture("stats-full.json")).periods.today.toString()
+        assertFalse(
+            "Fix the parser test" in today || "demo-app" in today,
+            "titles and project labels are identity-bearing",
+        )
     }
 
     private fun health(body: String): HubHealth = assertIs<ParseResult.Success<HubHealth>>(

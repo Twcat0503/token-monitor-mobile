@@ -136,8 +136,8 @@ Redirects are never followed: a redirect would carry the `Authorization` header 
 | `models`, `modelCosts` | Tokens / cost per model |
 | `modelCacheReads`, `modelCacheWrites`, `modelOutputs`, `modelUnclassifiedTokens` | Token components per model |
 | `clientModels`, `clientModelCosts` | Per-tool model breakdown: `{ "<tool>": { "<model>": tokens } }` and the same shape for cost |
-| `projects` | Workspace-level rollup (labels are identity-bearing) |
-| `sessions` | `today` and `month` only, keyed `client:sessionId`; rich, fast-evolving optional fields |
+| `projects` | Workspace-level rollup keyed by the canonical project key (below); labels are identity-bearing |
+| `sessions` | `today` and `month` only, keyed `client:sessionId`; rich, fast-evolving optional fields (below) |
 
 ### Token components
 
@@ -151,6 +151,52 @@ Upstream `docs/API.md` (native periods, "capabilities.tokenComponents") and the 
 App-side rules (`TokenCompositions`, `Attribution` in `core`): each part is capped by what the earlier ones left (cache read, cache write, output). The remainder is uncached input only when cache read, cache write and output are all present and the unclassified count is sent (period field, or a present per-tool / per-model map) or `tokenComponents` is `true`; otherwise it is unclassified, never guessed to be input, and the cache hit rate is unknown because uncached input may hide in that part. With no component field at all there is no composition, and with neither `clientModels` nor `clientModelCosts` there is no per-tool model split; both read as unknown, not zero.
 
 Live check (2026-12-07, a self-hosted Node hub, field presence and counts only, no values recorded): all three periods carried `capabilities` with two keys, `unclassifiedTokens`, every per-tool and per-model component map, `clientModels` and `clientModelCosts`, and no period-level `inputTokens`. `clientOutputs` and `clientModels` named every tool, while `clientCacheReads`, `clientCacheWrites` and `clientCosts` named only some (positive counts only); `clientUnclassifiedTokens` was present and empty; per tool, the components never exceeded the total and the `clientModels` entries summed to `clients`.
+
+### Projects and sessions
+
+Upstream `docs/API.md` ("projects", "periods.today.sessions"), `src/shared/projectKey.js`, `src/electron/renderer/projectRows.js` and `src/electron/renderer/dashboard/dashboard.js` at the pinned commit.
+
+`projects.<key>` fields the app reads:
+
+| Field | Meaning |
+| --- | --- |
+| `label` | Display label of the workspace folder; identity-bearing |
+| `tokens`, `costUsd` | The project's totals for the period |
+| `clients` | Tokens per tool (no cost per tool) |
+| `models` | Optional tokens per model; tokens outside the map are unknown model usage, and older rollups omit it |
+
+The key is the canonical project key: the label trimmed, NFC-normalized and lower-cased (`canonicalProjectKey`). `today.projects` and `month.projects` are rebuilt by the hub from that period's sessions; `allTime.projects` is uploaded by each device because the hub keeps no all-time sessions.
+
+`sessions.<client:sessionId>` fields the app reads (all optional; others are ignored):
+
+| Field | Meaning |
+| --- | --- |
+| `client`, `sessionId` | The tool and its session id; the map key joins them |
+| `title` | Conversation title, sent only when the hub and the device both opted into title sync; identity-bearing |
+| `projectLabel` | The session's workspace label; identity-bearing. Its canonical key names the project it belongs to |
+| `totalTokens`, `costUsd` | The session's totals in the period |
+| `inputTokens`, `outputTokens`, `cacheReadTokens`, `cacheWriteTokens` | Token components; unlike periods, sessions send uncached input itself |
+| `messageCount` | Messages in the session |
+| `startedAt`, `lastUsedAt` | First and latest activity; upstream readers sort recent-first by `lastUsedAt` |
+| `contextTokens`, `contextWindow` | What the context window holds now and its size; both `0` when the device had no reading, which means unknown, not empty |
+| `models`, `modelCosts` | Tokens / cost per model within the session |
+| `latestModel` | The model of the latest activity |
+| `parentSessionId`, `parentClient` | Set on subagent and background-review sessions: the session that started this one, in `parentClient`'s id space (defaults to the child's `client`). The child keeps its own key and usage, so a group sums its members and never adds the parent twice |
+| `sessionKind` | `background-review` for non-interactive review runs; otherwise absent or empty |
+
+Incomplete breakdowns (top-level `stats` fields):
+
+| Field | Meaning |
+| --- | --- |
+| `projectsIncomplete` | `true` when a device omitted its all-time project rollup or does not track projects; upstream shows "the project breakdown may be incomplete" for All time |
+| `periodProjectsOmitted.<period>` | Rows omitted from that period's project rollup; above zero, the breakdown for today or the month is incomplete |
+| `sessionDetailsOmitted.<period>` | Session rows a device left out to fit the upload limit; the period's totals stay complete |
+
+Not read: `allTimeProjectRevisions` and `GET /api/all-time-projects` (outside the allowed endpoints), `nativeSessionId` and `t3ThreadId` (collapsing continuation files), `liveActivity`, `turnEnded`, `waitingForInput` and `promptCache` (live state, Phase 6), `modelTokenComponents`, `timed*` throughput counters and `unpricedTokens` (`costUsd` is then the known subtotal).
+
+App-side rules: a session belongs to the project whose key equals the canonical key of its `projectLabel`; a session with a blank label belongs to none. Sessions whose parent is present in the same period are folded under their top-most present ancestor, the group's figures summing every member once and its recency taken from the latest member; a child whose parent is absent stays a top-level row. A session is named by its `title`, else "project label · tool", else the tool. The project list ends with what the period's total leaves outside every project, as a "No project" row.
+
+Live check (2026-12-07, the same self-hosted Node hub, counts only): today 2 projects and 4 sessions, this month 14 and 74, all time 110 projects and no sessions. Every session sent the fields in the first table except `parentSessionId` (6 of 74, every parent present, all in the parent's project) and `sessionKind` (`background-review` twice). Each session's total equalled input + output + cache read + cache write; the sessions summed to the period total; each of the 14 month projects summed exactly to the sessions mapped to it by canonical key, and 6 sessions with a blank label mapped to none. `title` came with 62 of 74 sessions; `contextWindow` was positive for 2; `projectsIncomplete` was `true`, and no `periodProjectsOmitted` or `sessionDetailsOmitted` was sent.
 
 Other top-level fields exist (`historyPreview`, `historyRevision`, `syncSettingsRevisions`, omission markers, …). The parser ignores what the app does not use.
 
