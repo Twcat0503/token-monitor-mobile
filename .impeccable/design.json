@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-06T16:48:02.114Z",
+  "generatedAt": "2026-12-07T03:15:43.202Z",
   "title": "Design System: Token Monitor Mobile",
   "extensions": {
     "colorMeta": {
@@ -308,6 +308,22 @@
           "#EEEEEF"
         ]
       },
+      "pale-ink": {
+        "role": "neutral",
+        "displayName": "Pale Ink",
+        "canonical": "#B9BDC7",
+        "oklch": "oklch(79.8% 0.015 268.5)",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#202225",
+          "#383A3F",
+          "#52555C",
+          "#747780",
+          "#9C9EA5",
+          "#C5C7CC",
+          "#EDEEF0"
+        ]
+      },
       "night": {
         "role": "neutral",
         "displayName": "Night",
@@ -404,6 +420,22 @@
           "#EDEEF0"
         ]
       },
+      "night-pale-ink": {
+        "role": "neutral",
+        "displayName": "Night Pale Ink",
+        "canonical": "#484C57",
+        "oklch": "oklch(41.7% 0.019 269.7)",
+        "tonalRamp": [
+          "#0A0B0D",
+          "#202225",
+          "#383A41",
+          "#52555E",
+          "#737783",
+          "#9B9EA7",
+          "#C5C7CD",
+          "#EDEEF1"
+        ]
+      },
       "primary-night": {
         "role": "primary",
         "displayName": "Night Periwinkle Primary",
@@ -428,11 +460,11 @@
       },
       "figure-row": {
         "displayName": "Row figure",
-        "purpose": "The figure ending each departure row, the board's return time, today strip values."
+        "purpose": "The figure ending each departure row, the board's return time, and every figure cell (today strip, Usage totals)."
       },
       "figure-inline": {
         "displayName": "Inline figure",
-        "purpose": "Reset times, countdowns, period totals, device token counts; also the unit that sizes figure columns."
+        "purpose": "Reset times, countdowns, period totals, device token counts, ranking and composition figures; also the unit that sizes figure columns."
       },
       "headline-md": {
         "displayName": "Headline medium",
@@ -456,11 +488,11 @@
       },
       "body-lg": {
         "displayName": "Body large",
-        "purpose": "Window names, list item titles."
+        "purpose": "Window names, list item titles, ranking and composition row names."
       },
       "body-md": {
         "displayName": "Body medium",
-        "purpose": "Signal lines, explanations."
+        "purpose": "Signal lines, explanations, notes where the hub sent no split, the cache-hit line."
       },
       "body-sm": {
         "displayName": "Body small",
@@ -546,8 +578,8 @@
       "name": "Navigation Bar",
       "kind": "nav",
       "refersTo": "navigation-bar",
-      "description": "Three destinations on the page ground under a hairline; no indicator pill, selected icon filled in navy, selected label in ink.",
-      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-item is-selected\" href=\"#\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"10\" fill=\"currentColor\"/><path d=\"M12 7v5l3 3\" stroke=\"#FFFFFF\" stroke-width=\"2\" fill=\"none\"/></svg><span>Overview</span></a><a class=\"ds-nav-item\" href=\"#\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M4 3v18M8 8h12M8 14h7\"/></svg><span>Limits</span></a><a class=\"ds-nav-item\" href=\"#\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"4\" y=\"5\" width=\"16\" height=\"11\"/><path d=\"M2 19h20\"/></svg><span>Devices</span></a></nav>",
+      "description": "Four destinations (Overview, Usage, Limits, Devices) on the page ground under a hairline; no indicator pill, selected icon filled in navy, selected label in ink.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-item\" href=\"#\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 3\"/></svg><span>Overview</span></a><a class=\"ds-nav-item is-selected\" href=\"#\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" fill=\"currentColor\"/><path d=\"M7 17v-5M12 17v-3M12 11v-2M17 17V7\" stroke=\"#FFFFFF\" stroke-width=\"2\"/></svg><span>Usage</span></a><a class=\"ds-nav-item\" href=\"#\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M4 3v18M8 8h12M8 14h7\"/></svg><span>Limits</span></a><a class=\"ds-nav-item\" href=\"#\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"4\" y=\"5\" width=\"16\" height=\"11\"/><path d=\"M2 19h20\"/></svg><span>Devices</span></a></nav>",
       "css": ".ds-nav { display: flex; height: 80px; background: #FFFFFF; border-top: 1px solid #DADCE2; } .ds-nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: #555A66; font-family: Roboto, sans-serif; font-size: 12px; line-height: 16px; font-weight: 500; } .ds-nav-item.is-selected { color: #111216; } .ds-nav-item.is-selected svg { color: #1F2A6B; } .ds-nav-item:hover { color: #111216; } .ds-nav-item:focus-visible { outline: 2px solid #1F2A6B; outline-offset: -4px; }"
     },
     {
@@ -573,6 +605,38 @@
       "description": "Geist title-small in muted ink, 28dp above and 8dp below; sentence case, no tracking.",
       "html": "<h2 class=\"ds-section\">All windows</h2>",
       "css": ".ds-section { margin: 0; padding: 28px 16px 8px; font-family: Geist, sans-serif; font-size: 14px; line-height: 20px; font-weight: 600; color: #555A66; }"
+    },
+    {
+      "name": "Usage Totals (Figure Cells)",
+      "kind": "custom",
+      "refersTo": "figure-cell",
+      "description": "Figures on the row step over muted captions; tokens, estimated cost and, on a detail, the share of the period (\"<1%\" never rounds to 0%).",
+      "html": "<div class=\"ds-fig\"><div class=\"ds-fig-cell\"><b>18.5M</b><span>Tokens</span></div><div class=\"ds-fig-cell is-cost\"><b>$56.71</b><span>Estimated cost</span></div><div class=\"ds-fig-cell\"><b>45%</b><span>Of the period</span></div></div>",
+      "css": ".ds-fig { display: flex; gap: 16px; padding: 4px 16px 20px; background: #FFFFFF; color: #111216; } .ds-fig-cell { flex: 1; display: flex; flex-direction: column; min-width: 0; } .ds-fig-cell.is-cost { flex: 1.3; } .ds-fig-cell b { font-family: Geist, sans-serif; font-size: 26px; line-height: 30px; font-weight: 500; letter-spacing: -0.4px; font-variant-numeric: tabular-nums; white-space: nowrap; } .ds-fig-cell span { font-family: Roboto, sans-serif; font-size: 12px; line-height: 16px; color: #555A66; }"
+    },
+    {
+      "name": "Token Composition",
+      "kind": "custom",
+      "refersTo": "composition-bar",
+      "description": "One flat 10dp bar on the neutral ramp with 2dp gaps, keyed by hairline-ruled rows (8dp square, name, tokens, share) and the cache-hit line.",
+      "html": "<section class=\"ds-comp\"><div class=\"ds-comp-bar\" aria-hidden=\"true\"><i style=\"flex:75;background:#B9BDC7\"></i><i style=\"flex:2;background:#8A8F9C\"></i><i style=\"flex:18;background:#555A66\"></i><i style=\"flex:5;background:#111216\"></i></div><div class=\"ds-comp-row\"><span class=\"ds-comp-name\"><i style=\"background:#B9BDC7\"></i>Cache read</span><span class=\"ds-comp-fig\">1.38M</span><span class=\"ds-comp-share\">75%</span></div><div class=\"ds-comp-row\"><span class=\"ds-comp-name\"><i style=\"background:#8A8F9C\"></i>Cache write</span><span class=\"ds-comp-fig\">36.8K</span><span class=\"ds-comp-share\">2%</span></div><div class=\"ds-comp-row\"><span class=\"ds-comp-name\"><i style=\"background:#555A66\"></i>Uncached input</span><span class=\"ds-comp-fig\">332K</span><span class=\"ds-comp-share\">18%</span></div><div class=\"ds-comp-row\"><span class=\"ds-comp-name\"><i style=\"background:#111216\"></i>Output</span><span class=\"ds-comp-fig\">92.1K</span><span class=\"ds-comp-share\">5%</span></div><div class=\"ds-comp-row is-hit\"><span class=\"ds-comp-name\">Cache hits, of input</span><span class=\"ds-comp-share\">79%</span></div></section>",
+      "css": ".ds-comp { background: #FFFFFF; color: #111216; } .ds-comp-bar { display: flex; gap: 2px; height: 10px; margin: 0 16px 12px; } .ds-comp-bar i { min-width: 2px; } .ds-comp-row { display: flex; align-items: center; gap: 16px; margin: 0 16px; padding: 12px 0; border-top: 1px solid #DADCE2; } .ds-comp-row:last-child { border-bottom: 1px solid #DADCE2; } .ds-comp-name { flex: 1; display: flex; align-items: center; gap: 12px; font-family: Roboto, sans-serif; font-size: 16px; line-height: 24px; } .ds-comp-name i { width: 8px; height: 8px; } .ds-comp-fig, .ds-comp-share { text-align: right; font-family: Geist, sans-serif; font-size: 15px; line-height: 20px; font-variant-numeric: tabular-nums; } .ds-comp-fig { width: 66px; } .ds-comp-share { width: 46px; } .ds-comp-row.is-hit .ds-comp-name { font-size: 14px; line-height: 20px; color: #555A66; }"
+    },
+    {
+      "name": "Ranking Row",
+      "kind": "custom",
+      "refersTo": "ranking-row",
+      "description": "A tool or model with tokens and cost in inline-figure columns; the whole row opens its detail (no chevron), Unattributed last in muted ink and not tappable.",
+      "html": "<div class=\"ds-rank\"><button class=\"ds-rank-row\"><span class=\"ds-rank-name\">Claude</span><span class=\"ds-rank-fig\">14.8M</span><span class=\"ds-rank-fig\">$45.37</span></button><button class=\"ds-rank-row\"><span class=\"ds-rank-name\">Codex</span><span class=\"ds-rank-fig\">3.71M</span><span class=\"ds-rank-fig\">$11.34</span></button><div class=\"ds-rank-row is-rest\"><span class=\"ds-rank-name\">Unattributed</span><span class=\"ds-rank-fig\">412K</span><span class=\"ds-rank-fig\">—</span></div></div>",
+      "css": ".ds-rank { background: #FFFFFF; color: #111216; } .ds-rank-row { display: flex; align-items: center; gap: 16px; width: calc(100% - 32px); min-height: 48px; margin: 0 16px; padding: 12px 0; background: transparent; border: none; border-top: 1px solid #DADCE2; border-radius: 0; color: inherit; text-align: left; cursor: pointer; } .ds-rank-row:last-child { border-bottom: 1px solid #DADCE2; } .ds-rank-row:hover { background: rgba(17,18,22,0.04); } .ds-rank-row:focus-visible { outline: 2px solid #1F2A6B; outline-offset: -2px; } .ds-rank-row.is-rest { cursor: default; color: #555A66; } .ds-rank-name { flex: 1; font-family: Roboto, sans-serif; font-size: 16px; line-height: 24px; } .ds-rank-fig { width: 64px; text-align: right; font-family: Geist, sans-serif; font-size: 15px; line-height: 20px; font-variant-numeric: tabular-nums; color: #111216; }"
+    },
+    {
+      "name": "Note",
+      "kind": "custom",
+      "refersTo": "note",
+      "description": "A muted sentence where figures would be, when the hub sent no split; never a zero, never an empty state.",
+      "html": "<p class=\"ds-note\">The hub did not split these tokens by kind.</p>",
+      "css": ".ds-note { margin: 0; padding: 14px 16px; font-family: Roboto, sans-serif; font-size: 14px; line-height: 20px; color: #555A66; background: #FFFFFF; }"
     },
     {
       "name": "Single Window Widget",
@@ -609,12 +673,13 @@
   ],
   "narrative": {
     "northStar": "The Station Clock",
-    "overview": "Quota is read the way a traveller reads a departure board: every window states what is left and the minute it comes back. The system is Swiss railway clock and International Typographic Style carried onto Material 3: a white ground (near-black at night), black ink, one committed field of departure-board navy, and a single signal red that belongs to the clock's hand. It refuses the dashboard of donut rings, tile grids and tonal cards.\n\nDensity is calm, not sparse and not packed. One figure owns the top of the Overview, set very large on the navy board; everything below sits on a flush-left grid of hairline-ruled rows, where tabular figures line up in columns of reset times and percentages. Depth does not exist: no shadows, no gradients, no tonal elevation. Hierarchy comes only from the navy field, the numeral ladder and the hairlines.\n\nTime moves like a station clock. The countdown steps once a minute, on the minute, with no easing, and nothing on screen glides or pulses to suggest liveness. Freshness is stated in words and amber, never implied by motion.\n\nUser display settings never change the system: forcing light or dark swaps between the same two palettes, \"used\" percentages change only the figure and its label (meters keep filling with what is left, and critical still means little left), and 萬 / 億 token units stay on the numeral ladder.",
+    "overview": "Quota is read the way a traveller reads a departure board: every window states what is left and the minute it comes back. The system is Swiss railway clock and International Typographic Style carried onto Material 3: a white ground (near-black at night), black ink, one committed field of departure-board navy, and a single signal red that belongs to the clock's hand. It refuses the dashboard of donut rings, tile grids and tonal cards.\n\nDensity is calm, not sparse and not packed. One figure owns the top of the Overview, set very large on the navy board; everything below sits on a flush-left grid of hairline-ruled rows, where tabular figures line up in columns of reset times and percentages. Depth does not exist: no shadows, no gradients, no tonal elevation. Hierarchy comes only from the navy field, the numeral ladder and the hairlines.\n\nUsage reads as the board's manifest: where a period's tokens went, itemised by what carried them, with every figure accounted for down to a named remainder. Proportion is one flat bar cut on a neutral ramp, keyed by rows that carry the figures; there are no rings, stacked areas or KPI tiles.\n\nTime moves like a station clock. The countdown steps once a minute, on the minute, with no easing, and nothing on screen glides or pulses to suggest liveness. Freshness is stated in words and amber, never implied by motion.\n\nUser display settings never change the system: forcing light or dark swaps between the same two palettes, \"used\" percentages change only the figure and its label (meters keep filling with what is left, and critical still means little left), and 萬 / 億 token units stay on the numeral ladder.",
     "keyCharacteristics": [
       "One navy field: the top app bar and, on Overview, the board under it, as one continuous band.",
       "One numeral style on a three-step ladder (88sp, 26sp, 15sp), always tabular.",
       "One red, for the hand and for what is about to run out; amber for what stopped updating.",
       "Hairline rules and 8dp square markers instead of cards, chips and badges.",
+      "Proportion as one flat neutral bar keyed by figure rows, never a ring or a hue.",
       "Square corners: 2dp on controls, 0dp everywhere else.",
       "A fixed palette; no dynamic color."
     ],
@@ -632,6 +697,11 @@
       {
         "name": "The Fixed Palette Rule",
         "body": "No dynamic color. Navy, red and amber carry meaning, and wallpaper-derived colors would blur it.",
+        "section": "colors"
+      },
+      {
+        "name": "The Neutral Ramp Rule",
+        "body": "Parts of a whole are told apart by lightness, never by hue: ink (output), muted ink (uncached input), outline grey (cache write), pale ink (cache read) and the empty track (unclassified). Red and amber stay reserved for critical and stale, and navy stays the shell.",
         "section": "colors"
       },
       {
@@ -689,6 +759,10 @@
       "Do render an absent value as \"—\" that TalkBack reads as \"Unknown\".",
       "Do step time once a minute, on the minute, with no easing.",
       "Do draw the meter fill as quota left and the hand as window time left.",
+      "Do show parts of a whole as one flat 10dp bar on the neutral ramp, keyed by hairline-ruled rows that carry the tokens and shares.",
+      "Do make every named ranking row open its detail with one tap, at least 48dp tall, announced as \"Show details\".",
+      "Do end an attributed list with \"Unattributed\" in muted ink, so the rows add up to the total.",
+      "Do write a muted Note where the hub sent no split, and \"<1%\" for a share above zero that rounds below 1%.",
       "Do keep widget figures on the widget ladder (48sp, 36sp, 22sp, captions 14sp) in the device's sans at medium weight, choosing the step by what fits.",
       "Do switch a widget text that does not fit to its shorter form (the reset clock, \"Couldn't refresh\", the short cost `NT$5.8K`) before anything is cut with an ellipsis.",
       "Do keep each widget one tap target and one TalkBack sentence; the 48dp refresh action is the only other target.",
@@ -705,6 +779,9 @@
       "Don't show an absent value as 0 or 0%.",
       "Don't animate figures, meters or countdowns to suggest liveness.",
       "Don't use donut rings, gauges or tile grids for quota.",
+      "Don't give composition parts a hue, or use red, amber or navy in a breakdown.",
+      "Don't add chevrons, cards or tints to mark a row as tappable.",
+      "Don't let TalkBack read the composition bar; the rows say it.",
       "Don't show countdowns or relative ages on a widget; it shows clock times and an \"as of\" stamp.",
       "Don't put bitmaps in widget layouts; meters are solid boxes sized from the widget's size.",
       "Don't show device names, the hub address, account emails or account names on a widget; it carries the plan or the user's nickname, and stale devices only as a count.",

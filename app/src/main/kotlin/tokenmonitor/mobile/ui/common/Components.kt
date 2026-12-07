@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -155,6 +157,24 @@ fun SignalLine(
                 .background(color),
         )
         Text(text, style = MaterialTheme.typography.bodyMedium, color = color, modifier = Modifier.weight(1f))
+    }
+}
+
+/** A figure on the row step over its caption; a long figure steps down to the inline size instead of wrapping. */
+@Composable
+fun FigureCell(value: String, caption: String, modifier: Modifier = Modifier) {
+    Column(modifier.semantics(mergeDescendants = true) {}) {
+        BasicText(
+            value,
+            modifier = Modifier.spokenAs(unknownSpoken(value)),
+            style = Station.figures.row.copy(color = MaterialTheme.colorScheme.onSurface),
+            maxLines = 1,
+            autoSize = TextAutoSize.StepBased(
+                minFontSize = Station.figures.inline.fontSize,
+                maxFontSize = Station.figures.row.fontSize,
+            ),
+        )
+        Text(caption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

@@ -3,6 +3,7 @@
     <string name="app_name">Token Monitor Mobile</string>
 
     <string name="nav_overview">Overview</string>
+    <string name="nav_usage">Usage</string>
     <string name="nav_limits">Limits</string>
     <string name="nav_devices">Devices</string>
     <string name="action_settings">Settings</string>
@@ -165,6 +166,23 @@
     <string name="state_expanded">Expanded</string>
     <string name="state_collapsed">Collapsed</string>
     <string name="overview_rank_empty">Nothing in this period.</string>
+    <string name="usage_tokens">Tokens</string>
+    <string name="usage_caption_tokens">Tokens</string>
+    <string name="usage_caption_cost">Estimated cost</string>
+    <string name="usage_caption_share">Of the period</string>
+    <string name="usage_part_cache_read">Cache read</string>
+    <string name="usage_part_cache_write">Cache write</string>
+    <string name="usage_part_input">Uncached input</string>
+    <string name="usage_part_output">Output</string>
+    <string name="usage_part_unclassified">Unclassified</string>
+    <string name="usage_cache_hits">Cache hits, of input</string>
+    <string name="usage_not_split">The hub did not split these tokens by kind.</string>
+    <string name="usage_unattributed">Unattributed</string>
+    <string name="usage_models_unknown">The hub did not say which models this tool ran.</string>
+    <string name="usage_tools_unknown">The hub did not say which tools ran this model.</string>
+    <string name="usage_period_tools_unknown">The hub did not split this period by tool.</string>
+    <string name="usage_period_models_unknown">The hub did not split this period by model.</string>
+    <string name="action_open_detail">Show details</string>
     <string name="settings_overview_layout">Overview layout</string>
     <string name="settings_overview_layout_body">Sections and their order, the board\'s window and how windows are shown.</string>
     <string name="layout_board">Board</string>

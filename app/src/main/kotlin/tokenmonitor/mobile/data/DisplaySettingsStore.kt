@@ -18,6 +18,7 @@ import tokenmonitor.mobile.core.prefs.AccountChoice
 import tokenmonitor.mobile.core.prefs.AccountChoicesCodec
 import tokenmonitor.mobile.core.prefs.AccountNote
 import tokenmonitor.mobile.core.prefs.OverviewPrefs
+import tokenmonitor.mobile.core.prefs.RankPeriod
 import tokenmonitor.mobile.core.prefs.ViewPrefs
 
 internal val Context.displayDataStore: DataStore<Preferences> by preferencesDataStore(name = "display")
@@ -39,6 +40,8 @@ data class DisplaySettings(
     val showUsed: Boolean = false,
     /** Section order and visibility, the pinned board window and how windows and rankings are shown. */
     val overview: OverviewPrefs = OverviewPrefs(),
+    /** The period the Usage tab shows; switched on the tab and remembered. */
+    val usagePeriod: RankPeriod = RankPeriod.Today,
 ) {
     /** Whether widgets would draw [other] differently: amounts, account notes, hidden accounts or the threshold. */
     fun drawnDifferently(other: DisplaySettings): Boolean = currency != other.currency ||
@@ -72,6 +75,7 @@ class DisplaySettingsStore(private val dataStore: DataStore<Preferences>) {
                 units = TokenUnits.entries.firstOrNull { it.name == prefs[UNITS] } ?: TokenUnits.Western,
                 showUsed = prefs[SHOW_USED] ?: false,
                 overview = OverviewStorage.read(prefs),
+                usagePeriod = RankPeriod.entries.firstOrNull { it.name == prefs[USAGE_PERIOD] } ?: RankPeriod.Today,
             )
         }
         .distinctUntilChanged()
@@ -122,6 +126,10 @@ class DisplaySettingsStore(private val dataStore: DataStore<Preferences>) {
         }
     }
 
+    suspend fun setUsagePeriod(period: RankPeriod) {
+        dataStore.edit { it[USAGE_PERIOD] = period.name }
+    }
+
     suspend fun setOverview(overview: OverviewPrefs) {
         dataStore.edit { OverviewStorage.write(it, overview) }
     }
@@ -145,6 +153,7 @@ class DisplaySettingsStore(private val dataStore: DataStore<Preferences>) {
         val THEME = stringPreferencesKey("theme")
         val UNITS = stringPreferencesKey("token_units")
         val SHOW_USED = booleanPreferencesKey("show_used")
+        val USAGE_PERIOD = stringPreferencesKey("usage_period")
 
         /** Everything Restore defaults clears; [SAMPLE_MODE] is kept. */
         val CUSTOMIZATIONS = listOf(
@@ -157,6 +166,7 @@ class DisplaySettingsStore(private val dataStore: DataStore<Preferences>) {
             THEME,
             UNITS,
             SHOW_USED,
+            USAGE_PERIOD,
         ) + OverviewStorage.KEYS
     }
 }

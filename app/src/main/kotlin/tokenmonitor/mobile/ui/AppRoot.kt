@@ -25,6 +25,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -35,11 +36,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tokenmonitor.mobile.R
+import tokenmonitor.mobile.core.prefs.RankPeriod
 import tokenmonitor.mobile.ui.common.EmptyState
 import tokenmonitor.mobile.ui.common.Hairline
 import tokenmonitor.mobile.ui.common.PageMargin
 import tokenmonitor.mobile.ui.common.StationTopBar
 import tokenmonitor.mobile.ui.common.connectionMessage
+import tokenmonitor.mobile.ui.common.providerName
 import tokenmonitor.mobile.ui.common.rememberMinuteClock
 import tokenmonitor.mobile.ui.devices.DevicesScreen
 import tokenmonitor.mobile.ui.limits.LimitsScreen
@@ -53,6 +56,9 @@ import tokenmonitor.mobile.ui.setup.SetupActions
 import tokenmonitor.mobile.ui.setup.SetupScreen
 import tokenmonitor.mobile.ui.theme.FieldShape
 import tokenmonitor.mobile.ui.theme.Station
+import tokenmonitor.mobile.ui.usage.UsageDetailScreen
+import tokenmonitor.mobile.ui.usage.UsageScreen
+import tokenmonitor.mobile.ui.usage.UsageTarget
 
 /** [parent] is where system Back leads; the main screen has none (Back leaves the app or returns to Overview). */
 private enum class Screen {
@@ -78,6 +84,7 @@ fun AppRoot(viewModel: AppViewModel) {
     val tabRequest by viewModel.tabRequest.collectAsStateWithLifecycle()
     var screen by rememberSaveable { mutableStateOf(Screen.Main) }
     var tab by rememberSaveable { mutableStateOf(Tab.Overview) }
+    var details by rememberSaveable(stateSaver = UsageTarget.StackSaver) { mutableStateOf(emptyList<UsageTarget>()) }
 
     LifecycleStartEffect(viewModel) {
         viewModel.startPolling()
@@ -86,6 +93,7 @@ fun AppRoot(viewModel: AppViewModel) {
     LaunchedEffect(tabRequest) {
         tabRequest?.let {
             screen = Screen.Main
+            details = emptyList()
             tab = it
             viewModel.tabRequestShown()
         }
@@ -94,6 +102,7 @@ fun AppRoot(viewModel: AppViewModel) {
         if (setup.saved) {
             viewModel.setup.finish()
             screen = Screen.Main
+            details = emptyList()
             tab = Tab.Overview
         }
     }
@@ -102,7 +111,7 @@ fun AppRoot(viewModel: AppViewModel) {
     val forcedSetup = source == Source.Unset
     val parent = screen.parent
     BackHandler(enabled = !forcedSetup && parent != null) { parent?.let { screen = it } }
-    BackHandler(enabled = !forcedSetup && screen == Screen.Main && tab != Tab.Overview) { tab = Tab.Overview }
+    TabBack(!forcedSetup && screen == Screen.Main, tab, details) { tab = Tab.Overview }
 
     when {
         source == Source.Loading -> Box(
@@ -130,7 +139,59 @@ fun AppRoot(viewModel: AppViewModel) {
             screen = Screen.Setup
         }
 
-        else -> MainRoute(viewModel, state, tab, onTab = { tab = it }) { screen = Screen.Settings }
+        else -> MainOrDetail(
+            viewModel,
+            state,
+            MainNavigation(tab, details, onTab = { tab = it }, onDetails = { details = it }),
+        ) { screen = Screen.Settings }
+    }
+}
+
+/** The main screen's place: its tab, and the tool and model details open over it, the last one on top. */
+private class MainNavigation(
+    val tab: Tab,
+    val details: List<UsageTarget>,
+    val onTab: (Tab) -> Unit,
+    val onDetails: (List<UsageTarget>) -> Unit,
+)
+
+/** On the main screen Back returns to Overview before it leaves the app; an open detail handles Back itself. */
+@Composable
+private fun TabBack(onMain: Boolean, tab: Tab, details: List<UsageTarget>, onOverview: () -> Unit) {
+    BackHandler(enabled = onMain && details.isEmpty() && tab != Tab.Overview, onBack = onOverview)
+}
+
+/**
+ * The main screen, or the top detail over it. Each keeps its saved state (scroll position, expanded sections)
+ * while a detail covers it, so Back returns to where the user was.
+ */
+@Composable
+private fun MainOrDetail(viewModel: AppViewModel, state: UiState, nav: MainNavigation, onSettings: () -> Unit) {
+    val saved = rememberSaveableStateHolder()
+    val details = nav.details
+    val top = details.lastOrNull()
+    val key = { depth: Int, target: UsageTarget -> "detail-$depth-${target.kind}-${target.name}" }
+    if (top == null) {
+        saved.SaveableStateProvider("main") {
+            MainRoute(viewModel, state, nav.tab, nav.onTab, onOpen = { nav.onDetails(details + it) }, onSettings)
+        }
+    } else {
+        saved.SaveableStateProvider(key(details.size, top)) {
+            DetailRoute(
+                viewModel = viewModel,
+                state = state,
+                target = top,
+                onBack = {
+                    saved.removeState(key(details.size, top))
+                    nav.onDetails(details.dropLast(1))
+                },
+                onPeriod = { period ->
+                    nav.onDetails(details.map { it.copy(period = period) })
+                    if (nav.tab == Tab.Usage) viewModel.prefs.update { setUsagePeriod(period) }
+                },
+                onOpen = { nav.onDetails(details + it) },
+            )
+        }
     }
 }
 
@@ -231,8 +292,55 @@ private fun OverviewLayoutRoute(viewModel: AppViewModel, state: UiState, onBack:
     }
 }
 
+/**
+ * A tool's or model's detail. Its period switch moves every open detail, and the Usage tab's own when the stack
+ * was opened there, so the screens Back returns to never disagree about the period.
+ */
 @Composable
-private fun MainRoute(viewModel: AppViewModel, state: UiState, tab: Tab, onTab: (Tab) -> Unit, onSettings: () -> Unit) {
+private fun DetailRoute(
+    viewModel: AppViewModel,
+    state: UiState,
+    target: UsageTarget,
+    onBack: () -> Unit,
+    onPeriod: (RankPeriod) -> Unit,
+    onOpen: (UsageTarget) -> Unit,
+) {
+    val title = if (target.kind == UsageTarget.Kind.Tool) providerName(target.name) else target.name
+    val now = rememberMinuteClock()
+    BackHandler(onBack = onBack)
+    Scaffold(topBar = { StationTopBar(title, onBack = onBack) }) { padding ->
+        PullToRefreshBox(
+            isRefreshing = state.refreshing,
+            onRefresh = viewModel::refresh,
+            modifier = Modifier.padding(padding),
+        ) {
+            val snapshot = state.snapshot
+            if (snapshot == null) {
+                LoadingState()
+            } else {
+                UsageDetailScreen(
+                    target = target,
+                    snapshot = snapshot,
+                    display = state.display,
+                    status = { StatusLine(state, now) },
+                    onPeriod = onPeriod,
+                    onOpen = onOpen,
+                    contentPadding = PaddingValues(0.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MainRoute(
+    viewModel: AppViewModel,
+    state: UiState,
+    tab: Tab,
+    onTab: (Tab) -> Unit,
+    onOpen: (UsageTarget) -> Unit,
+    onSettings: () -> Unit,
+) {
     Scaffold(
         topBar = {
             StationTopBar(stringResource(tab.label)) {
@@ -248,7 +356,7 @@ private fun MainRoute(viewModel: AppViewModel, state: UiState, tab: Tab, onTab: 
             onRefresh = viewModel::refresh,
             modifier = Modifier.padding(padding),
         ) {
-            MainContent(state, tab, viewModel, onSettings, onTab)
+            MainContent(state, tab, viewModel, MainActions(onSettings, onTab, onOpen))
         }
     }
 }
@@ -279,19 +387,16 @@ private fun StationNavigationBar(tab: Tab, onTab: (Tab) -> Unit) {
     }
 }
 
+/** Where the main screen's tabs lead: Settings, another tab, or a tool's or model's detail. */
+private class MainActions(val onSettings: () -> Unit, val onTab: (Tab) -> Unit, val onOpen: (UsageTarget) -> Unit)
+
 @Composable
-private fun MainContent(
-    state: UiState,
-    tab: Tab,
-    viewModel: AppViewModel,
-    onSettings: () -> Unit,
-    onTab: (Tab) -> Unit,
-) {
+private fun MainContent(state: UiState, tab: Tab, viewModel: AppViewModel, actions: MainActions) {
     val now = rememberMinuteClock()
     val snapshot = state.snapshot
     val noPadding = PaddingValues(0.dp)
     when {
-        snapshot == null && state.failure != null -> FirstLoadFailed(state, viewModel::refresh, onSettings)
+        snapshot == null && state.failure != null -> FirstLoadFailed(state, viewModel::refresh, actions.onSettings)
 
         snapshot == null -> LoadingState()
 
@@ -303,7 +408,7 @@ private fun MainContent(
                     now = now,
                     display = state.display,
                     status = status,
-                    onOpenDevices = { onTab(Tab.Devices) },
+                    onOpenDevices = { actions.onTab(Tab.Devices) },
                     contentPadding = noPadding,
                     onRankPeriod = { section, period ->
                         val layout = state.display.overview
@@ -313,6 +418,16 @@ private fun MainContent(
                             )
                         }
                     },
+                    onOpen = actions.onOpen,
+                )
+
+                Tab.Usage -> UsageScreen(
+                    snapshot = snapshot,
+                    display = state.display,
+                    status = status,
+                    onPeriod = { period -> viewModel.prefs.update { setUsagePeriod(period) } },
+                    onOpen = actions.onOpen,
+                    contentPadding = noPadding,
                 )
 
                 Tab.Limits -> LimitsScreen(

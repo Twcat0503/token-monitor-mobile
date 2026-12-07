@@ -89,14 +89,22 @@ Each entry describes the change from a user's or contributor's point of view. Ad
   - The board can follow the window with the least left (default) or a window you pick, with its account where a provider has several.
   - Sections can be reordered and hidden; the board stays first. Without the board the freshness line opens the page.
   - Restore defaults now also restores the Overview layout.
+- A Usage tab between Overview and Limits, for where the tokens went (the hub's `clientModels`, `clientModelCosts` and token component fields):
+  - A period switch (today, this month, all time; remembered), the period's tokens and estimated cost, and its token composition: one flat bar in greys from pale to ink with a row per part (cache read, cache write, uncached input, output, unclassified) giving its tokens and share, then the share of prompt input served from the cache.
+  - Every tool and every model of the period. A tap opens its detail: the freshness line, tokens, cost and share of the period, its own composition, and the models the tool ran (or the tools that ran the model). Usage the hub counted but could not name ends the list as "Unattributed", its cost "—" when the named rows already account for the whole cost. A model or tool in the list opens its own detail, pull to refresh works there too, and Back returns to where you were, scroll position included. Switching the period in a detail switches every open detail, and the Usage tab when the detail was opened there.
+  - The Models and Tools rows on Overview open the same details.
+  - What the hub did not send says so in words instead of showing zero or an empty list: no token split, no per-tool models, or a period not split by tool or model. Without the hub's word that its components are complete, or with one of them missing, the part it did not classify stays "Unclassified" instead of being counted as uncached input, and the cache share is left out.
 
 ### Changed
 
+- `DESIGN.md` and its sidecar record the Usage tab: four navigation destinations, the token composition bar and its pale ink, figure cells, tappable ranking rows and the tool and model details. The app screens' surface brief records the Usage direction contract and its finish review.
+- Roadmap: Phase 5 is in progress, with tools and models done.
 - Billing windows without a label of their own, such as opencode's, are named "Monthly" (「每月」) instead of "Billing" (「帳單」), as upstream readers name them and next to "Daily" and "Weekly".
 - Phase 4 (offline snapshot and home-screen widgets) is done: `DESIGN.md` gains the widgets' section with their Station Clock exceptions, the widget brief records the finish review, and the persistent display survey records that ColorOS card stacks refuse the app's widgets.
 
 ### Fixed
 
+- Overview's Models and Tools sections say when the hub did not split a period by model or tool, instead of "Nothing in this period".
 - This month's and all-time costs on Overview no longer wrap at large font sizes: their column is measured from the wider amount.
 - The reset time column on Overview and Limits is measured for the current language and font size, so Chinese countdowns such as "18 小時 29 分" or "25 天 15 小時" no longer wrap onto a second line.
 - The Overview board no longer ends its identity line with a stray " · " when the hub sends an empty plan label.

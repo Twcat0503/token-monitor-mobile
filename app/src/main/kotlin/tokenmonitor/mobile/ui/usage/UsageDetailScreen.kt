@@ -1,0 +1,120 @@
+package tokenmonitor.mobile.ui.usage
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import tokenmonitor.mobile.R
+import tokenmonitor.mobile.core.model.PeriodSummary
+import tokenmonitor.mobile.core.model.StatsSnapshot
+import tokenmonitor.mobile.core.prefs.RankMetric
+import tokenmonitor.mobile.core.prefs.RankPeriod
+import tokenmonitor.mobile.core.summary.Attribution
+import tokenmonitor.mobile.core.summary.RankRow
+import tokenmonitor.mobile.core.summary.Rankings
+import tokenmonitor.mobile.core.summary.TokenComposition
+import tokenmonitor.mobile.core.summary.TokenCompositions
+import tokenmonitor.mobile.data.DisplaySettings
+import tokenmonitor.mobile.ui.common.UNKNOWN
+import tokenmonitor.mobile.ui.overview.RankingEmpty
+import tokenmonitor.mobile.ui.overview.RankingHeading
+
+/**
+ * One tool's or model's part of a period: its tokens, cost and share, its token composition, then the models the
+ * tool ran (or the tools that ran the model), ending with what the hub could not name. Rows open the other side's
+ * detail, so a model can be followed to every tool that used it.
+ */
+@Composable
+fun UsageDetailScreen(
+    target: UsageTarget,
+    snapshot: StatsSnapshot,
+    display: DisplaySettings,
+    status: @Composable () -> Unit,
+    onPeriod: (RankPeriod) -> Unit,
+    onOpen: (UsageTarget) -> Unit,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+) {
+    val summary = Rankings.period(snapshot.periods, target.period)
+    val detail = detail(target, summary, display.overview.metric)
+    val tool = target.kind == UsageTarget.Kind.Tool
+    LazyColumn(modifier = modifier, contentPadding = contentPadding) {
+        item(key = "status") { status() }
+        item(key = "heading") { RankingHeading(stringResource(R.string.usage_tokens), target.period, onPeriod) }
+        item(key = "totals") {
+            Totals(detail.tokens, detail.cost, periodShare(detail.tokens, summary?.totalTokens), display)
+        }
+        if (detail.tokens == null && detail.cost == null) {
+            item(key = "absent") { if (detail.split) RankingEmpty() else Note(stringResource(detail.unsplit)) }
+        } else {
+            item(key = "composition") { CompositionBlock(detail.composition, display) }
+            rankingList(
+                RankingList(
+                    key = "rows",
+                    title = if (tool) R.string.overview_models else R.string.overview_tools,
+                    tool = !tool,
+                    unknown = if (tool) R.string.usage_models_unknown else R.string.usage_tools_unknown,
+                ),
+                detail.rows?.let { visible(it, display) },
+                display,
+            ) { other ->
+                val kind = if (tool) UsageTarget.Kind.Model else UsageTarget.Kind.Tool
+                onOpen(UsageTarget(kind, other, target.period))
+            }
+        }
+        item(key = "end") { Spacer(Modifier.height(16.dp)) }
+    }
+}
+
+/**
+ * What the detail shows of [UsageTarget] in one period. [split] says whether the hub split the period by this kind
+ * at all, so a tool missing from an unsplit period is not shown as having no usage.
+ */
+private class Detail(
+    val tokens: Long?,
+    val cost: Double?,
+    val split: Boolean,
+    @StringRes val unsplit: Int,
+    val composition: TokenComposition?,
+    val rows: List<RankRow>?,
+)
+
+private fun detail(target: UsageTarget, summary: PeriodSummary?, metric: RankMetric): Detail {
+    val name = target.name
+    return when (target.kind) {
+        UsageTarget.Kind.Tool -> Detail(
+            tokens = summary?.clients?.get(name),
+            cost = summary?.clientCosts?.get(name),
+            split = summary.splitsTools(),
+            unsplit = R.string.usage_period_tools_unknown,
+            composition = TokenCompositions.tool(summary, name),
+            rows = Attribution.modelsOf(summary, name, metric),
+        )
+
+        UsageTarget.Kind.Model -> Detail(
+            tokens = summary?.models?.get(name),
+            cost = summary?.modelCosts?.get(name),
+            split = summary.splitsModels(),
+            unsplit = R.string.usage_period_models_unknown,
+            composition = TokenCompositions.model(summary, name),
+            rows = Attribution.toolsOf(summary, name, metric),
+        )
+    }
+}
+
+/** Without a remainder that has no tokens and a cost that rounds to nothing, as upstream hides it. */
+private fun visible(rows: List<RankRow>, display: DisplaySettings): List<RankRow> =
+    rows.filterNot { it.unattributed && (it.tokens ?: 0) == 0L && roundsToZero(it.costUsd, display) }
+
+/** The part of the period's tokens, or unknown when either figure is. */
+private fun periodShare(tokens: Long?, periodTokens: Long?): String =
+    if (tokens != null && periodTokens != null && periodTokens > 0) {
+        shareText(tokens.toDouble() / periodTokens)
+    } else {
+        UNKNOWN
+    }

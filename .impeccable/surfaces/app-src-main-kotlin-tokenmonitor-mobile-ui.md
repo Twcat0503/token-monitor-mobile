@@ -56,6 +56,34 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 - Round 1: eight material fixes (section separation, heading rhythm, one-line compact, reset column, text alignment, pinned-window state, count dialog titles, DESIGN.md meter width); all scored resolved in the verdict pass, the reset column as a cited adaptation of the user-approved form above.
 - Verdict pass found R1: at font scale 1.3 the compact rows lost the window kind; fixed by the priority layout above.
 
+
+## Direction contract: Usage tab, tools and models (2026-12-07)
+
+Extension inside the established world (no concept round; the structure was chosen in two question rounds). User-confirmed: a fourth destination, Usage, between Overview and Limits; one period switch for the tab (today / month / all time, remembered); the period's totals and token composition as a segmented bar plus detail rows and a cache-hit line; Tools and Models lists; a tool opens its detail (its models with an Unattributed remainder, its composition), a model opens the symmetric detail (the tools that used it); Overview's model and tool rows open the same details. Projects / sessions and trends join this tab in later pull requests.
+
+THESIS: Usage reads as the departure board's manifest: where the tokens went, itemised by what carried them, every figure accounted for down to a named remainder. Refuses the analytics dashboard: donut rings, stacked-area charts, KPI tiles.
+
+OWN-WORLD: Unchanged Station Clock. The composition is one flat 10 dp bar on the page ground, cut into square segments with 2 dp gaps, on a five-step neutral ramp from ink (output) to pale grey (cache read), with unclassified drawn as the empty meter track; under it legend rows with an 8 dp square swatch, the component's name, tokens and share in inline figures. No hue enters: red and amber keep their meanings, navy stays the shell.
+
+STORY: The user opens Usage, picks This month, sees that most tokens were cache reads and how often the cache hit, scans which tools and models spent them, taps a tool to see which models it ran and how much is unattributed, and returns with system Back.
+
+FIRST VIEWPORT: Navy top bar "Usage"; the freshness line; the heading "Tokens" with the period switch on its baseline; the period's tokens and cost on the row step, as the today strip sets them; the composition bar across the page margins; the legend rows and the cache-hit line; then the Tools heading and its ranking rows. Detail: navy bar with a back arrow and the tool or model name, the same period switch, its tokens and cost with its share of the period, its composition, then its Models (or Tools) rows with Unattributed last in muted ink. Signature interaction: every ranking row, here and on Overview, opens its detail with one tap.
+
+FORM: seed: none (pinned) "新增「用量」分頁" · "分段條 + 明細列" · "要，跟工具明細對稱"; extension of the Overview ranking rows and today strip.
+
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+
+## Decisions from the Usage build (2026-12-07)
+
+- Build decision: what the hub did not send is a muted sentence where the figures would be, never an empty state: no token split, no per-tool model split, or a period not split by tool or model (a tool missing from an unsplit period is unknown, not "Nothing in this period").
+- Build decision: without the hub's word that the components are complete, or with one part missing, the remainder is Unclassified and the cache-hit line is hidden, because uncached input may hide in it.
+- Build decision: the Usage tab icon is Material Symbols `analytics` (outlined / filled) instead of `stacked_bar_chart`, whose outlined and filled forms are identical, so the filled-when-selected rule holds.
+
+## Finish review of the Usage tab (2026-12-07): fix, then verdict
+
+- Round 1 (SHIP AFTER FIXES): three material fixes (details lacked the freshness line and pull to refresh; an unattributed remainder whose cost the named rows already spent read "$0.00" instead of unknown, and sample data showed it; a detail's period switch moved only the top detail) and two minor ones (a single missing component map read as zero; the Usage tab icon had no outlined form).
+- Verdict pass: all five resolved, no regression found; verdict SHIP. Screens checked on the emulator only; the device check and a TalkBack pass are owed with the next Phase 5 screen.
+
 ## Unresolved
 
 - None open.

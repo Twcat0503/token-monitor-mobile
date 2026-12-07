@@ -42,6 +42,13 @@ internal fun JsonObject.doubleMap(key: String): Map<String, Double>? = obj(key)?
     buildMap { map.forEach { (name, value) -> (value as? JsonPrimitive)?.asFiniteNumber()?.let { put(name, it) } } }
 }
 
+/** A JSON object of objects, such as `clientModels`; entries that are not objects are skipped. */
+internal fun <T> JsonObject.nested(
+    key: String,
+    read: JsonObject.(String) -> Map<String, T>?,
+): Map<String, Map<String, T>>? =
+    obj(key)?.let { outer -> buildMap { outer.keys.forEach { name -> outer.read(name)?.let { put(name, it) } } } }
+
 internal fun <T> JsonArray.objects(transform: (JsonObject) -> T): List<T> =
     filterIsInstance<JsonObject>().map(transform)
 

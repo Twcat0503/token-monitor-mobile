@@ -1,5 +1,6 @@
 package tokenmonitor.mobile.ui.overview
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -17,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -116,24 +118,39 @@ internal fun rankColumns(rows: List<RankRow>, display: DisplaySettings) = RankCo
 
 /**
  * One model or tool: its name (two lines at most), tokens and estimated cost in figure columns as wide as the
- * section's widest figures. Tools are hub ids such as `claude`, shown capitalized as providers are.
+ * section's widest figures. Tools are hub ids such as `claude`, shown capitalized as providers are. With
+ * [onClick] the row opens its detail; the unattributed remainder is named in muted ink and opens nothing.
  */
 @Composable
-internal fun RankingRow(row: RankRow, index: Int, columns: RankColumns, tool: Boolean) {
+internal fun RankingRow(row: RankRow, index: Int, columns: RankColumns, tool: Boolean, onClick: (() -> Unit)? = null) {
     val tokens = columns.tokens[index]
     val cost = columns.costs[index]
     val figures = Station.figures.inline
+    val open = onClick?.takeUnless { row.unattributed }
     Row(
         Modifier
             .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .then(
+                if (open != null) {
+                    Modifier.clickable(onClickLabel = stringResource(R.string.action_open_detail), onClick = open)
+                } else {
+                    Modifier
+                },
+            )
             .padding(horizontal = PageMargin, vertical = 12.dp)
             .semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
-            if (tool) providerName(row.name) else row.name,
+            when {
+                row.unattributed -> stringResource(R.string.usage_unattributed)
+                tool -> providerName(row.name)
+                else -> row.name
+            },
             style = MaterialTheme.typography.bodyLarge,
+            color = if (row.unattributed) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
