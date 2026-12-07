@@ -19,6 +19,7 @@ Your computers keep reporting usage to your own hub, as they do today. The app o
 ## Planned features
 
 - **Overview** — today, this month and all-time tokens with estimated cost.
+- **Usage** — where the tokens went: token composition, tools and models, projects, and today's and this month's sessions.
 - **Limits** — each provider account's usage windows (for example 5-hour and weekly) with reset times.
 - **Devices** — which machines are reporting and which have gone stale.
 - **Live mode** — real-time updates over the hub's SSE stream, shown in an ongoing notification for a time you choose.

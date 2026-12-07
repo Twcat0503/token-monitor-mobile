@@ -7,8 +7,11 @@ import tokenmonitor.mobile.core.model.LimitWindow
 import tokenmonitor.mobile.core.model.Limits
 import tokenmonitor.mobile.core.model.PeriodSummary
 import tokenmonitor.mobile.core.model.Periods
+import tokenmonitor.mobile.core.model.ProjectSummary
 import tokenmonitor.mobile.core.model.ProviderLimit
+import tokenmonitor.mobile.core.model.SessionSummary
 import tokenmonitor.mobile.core.model.StatsSnapshot
+import tokenmonitor.mobile.core.summary.Sessions
 import java.time.Duration
 import java.time.Instant
 import kotlin.math.abs
@@ -17,18 +20,36 @@ import kotlin.math.abs
  * Synthetic data for sample mode and screenshots (AGENTS.md § 7): `device-a` style names, zeroed account
  * hashes, `user@example.com` style addresses, and times relative to [now] so countdowns and staleness look
  * live. One window is critical, one device is stale and one provider has two accounts, the states the screens
- * must handle best.
+ * must handle best. Sessions include a subagent, a background review, one without a title and one outside every
+ * project.
  */
 @Suppress("MagicNumber")
 object SampleSnapshot {
-    fun create(now: Instant): StatsSnapshot = StatsSnapshot(
+    fun create(now: Instant): StatsSnapshot {
+        val today = period(1_842_000, 4.12)
+        val month = period(41_230_000, 96.4)
+        val allTime = period(612_400_000, 1420.75)
+        val todaySessions = sessions(runs(today), TODAY_SESSIONS, now)
+        val monthSessions = todaySessions + sessions(outside(runs(month), runs(today)), EARLIER_SESSIONS, now)
+        val olderSessions = sessions(
+            outside(runs(allTime), runs(month)),
+            EARLIER_SESSIONS,
+            now.minus(Duration.ofDays(30)),
+        )
+        return snapshot(
+            now,
+            Periods(
+                today = today.copy(projects = projects(todaySessions.values), sessions = todaySessions),
+                month = month.copy(projects = projects(monthSessions.values), sessions = monthSessions),
+                allTime = allTime.copy(projects = projects(monthSessions.values + olderSessions.values)),
+            ),
+        )
+    }
+
+    private fun snapshot(now: Instant, periods: Periods) = StatsSnapshot(
         updatedAt = now.minusSeconds(20),
         staleAfterMs = Duration.ofMinutes(10).toMillis(),
-        periods = Periods(
-            today = period(1_842_000, 4.12),
-            month = period(41_230_000, 96.4),
-            allTime = period(612_400_000, 1420.75),
-        ),
+        periods = periods,
         limits = Limits(
             updatedAt = now.minusSeconds(40),
             providers = listOf(
@@ -99,6 +120,264 @@ object SampleSnapshot {
             },
         )
     }
+
+    /** What one tool ran in a period: its tokens and cost, and its models' tokens and costs. */
+    private class Runs(
+        val tokens: Long,
+        val cost: Double,
+        val models: Map<String, Long>,
+        val costs: Map<String, Double>,
+    )
+
+    private fun runs(summary: PeriodSummary): Map<String, Runs> =
+        summary.clients.orEmpty().mapValues { (tool, tokens) ->
+            Runs(
+                tokens = tokens,
+                cost = summary.clientCosts?.get(tool) ?: 0.0,
+                models = summary.clientModels?.get(tool).orEmpty(),
+                costs = summary.clientModelCosts?.get(tool).orEmpty(),
+            )
+        }
+
+    /** What each tool ran in [whole] outside [part], a period it contains. */
+    private fun outside(whole: Map<String, Runs>, part: Map<String, Runs>): Map<String, Runs> =
+        whole.mapValues { (tool, runs) ->
+            val inside = part[tool] ?: return@mapValues runs
+            Runs(
+                tokens = runs.tokens - inside.tokens,
+                cost = runs.cost - inside.cost,
+                models = runs.models.mapValues { (name, count) -> count - (inside.models[name] ?: 0) },
+                costs = runs.costs.mapValues { (name, cost) -> cost - (inside.costs[name] ?: 0.0) },
+            )
+        }
+
+    /**
+     * [specs] filled in with their shares of each tool's [runs]: a session runs its tool's models in the tool's
+     * mix, so the sessions add up to the period's tools and models, as a hub's do. A session's tokens are its
+     * models' plus its cut of what the tool ran without a model, so its model split never leaves a rounding remainder.
+     */
+    private fun sessions(runs: Map<String, Runs>, specs: List<Spec>, now: Instant): Map<String, SessionSummary> =
+        specs.groupBy { it.tool }.flatMap { (tool, group) ->
+            val run = runs.getValue(tool)
+            val shares = group.map { it.share }
+            val unsplit = portions(run.tokens - run.models.values.sum(), shares)
+            val models = run.models.mapValues { (_, count) -> portions(count, shares) }
+            group.mapIndexed { index, spec ->
+                val counts = models.mapValues { it.value[index] }.filterValues { it > 0 }
+                val costs = counts.mapValues { (name, count) ->
+                    run.costs.getValue(name) * count / run.models.getValue(name)
+                }
+                val tokens = counts.values.sum() + unsplit[index]
+                spec.key to spec.session(tokens, run.cost * tokens / run.tokens, counts, costs, now)
+            }
+        }.toMap()
+
+    /** [total] cut by [shares], the last cut taking what rounding leaves. */
+    private fun portions(total: Long, shares: List<Double>): List<Long> {
+        val head = shares.dropLast(1).map { (total * it).toLong() }
+        return head + (total - head.sum())
+    }
+
+    /** The hub's rollup of [sessions] by project: what each project's sessions add up to. */
+    private fun projects(sessions: Collection<SessionSummary>): Map<String, ProjectSummary> = sessions
+        .mapNotNull { session -> Sessions.projectKey(session)?.let { it to session } }
+        .groupBy({ it.first }, { it.second })
+        .mapValues { (_, members) ->
+            ProjectSummary(
+                label = members.first().projectLabel,
+                tokens = members.sumOf { it.totalTokens ?: 0 },
+                costUsd = members.sumOf { it.costUsd ?: 0.0 },
+                clients = members.groupBy { it.client.orEmpty() }.mapValues { (_, runs) ->
+                    runs.sumOf {
+                        it.totalTokens
+                            ?: 0
+                    }
+                },
+                models = members.flatMap { it.models.orEmpty().entries }
+                    .groupBy({ it.key }, { it.value })
+                    .mapValues { (_, counts) -> counts.sum() },
+            )
+        }
+
+    /**
+     * A synthetic session filed under [key] (`tool:id`): its [share] of the tool's tokens (a tool's shares add up to
+     * one), when it last ran and for how long, and the session that started it when it is a subagent or review.
+     */
+    private class Spec(
+        val key: String,
+        val share: Double,
+        val title: String?,
+        val project: String?,
+        val idle: Duration,
+        val length: Duration,
+        val messages: Long,
+        val context: Long?,
+        val parent: String? = null,
+        val kind: String? = null,
+    ) {
+        val tool: String get() = key.substringBefore(':')
+
+        fun session(tokens: Long, cost: Double, models: Map<String, Long>, costs: Map<String, Double>, now: Instant) =
+            SessionSummary(
+                client = tool,
+                title = title?.let(::Identity),
+                projectLabel = project?.let(::Identity),
+                totalTokens = tokens,
+                costUsd = cost,
+                inputTokens = tokens - tokens * 3 / 4 - tokens / 50 - tokens / 20,
+                outputTokens = tokens / 20,
+                cacheReadTokens = tokens * 3 / 4,
+                cacheWriteTokens = tokens / 50,
+                messageCount = messages,
+                startedAt = now.minus(idle).minus(length),
+                lastUsedAt = now.minus(idle),
+                contextTokens = context,
+                contextWindow = context?.let { CONTEXT_WINDOWS[tool] },
+                models = models,
+                modelCosts = costs,
+                latestModel = models.keys.firstOrNull(),
+                parentSessionId = parent,
+                parentClient = null,
+                sessionKind = kind,
+            )
+    }
+
+    private val CONTEXT_WINDOWS = mapOf("claude" to 200_000L, "codex" to 400_000L)
+
+    private val TODAY_SESSIONS = listOf(
+        Spec(
+            "claude:s-101",
+            0.40,
+            "Fix the flaky parser test",
+            "demo-app",
+            Duration.ofMinutes(4),
+            Duration.ofMinutes(48),
+            messages = 46,
+            context = 118_000,
+        ),
+        Spec(
+            "claude:s-102", 0.12, "Map the parser fixtures", "demo-app",
+            Duration.ofMinutes(2), Duration.ofMinutes(14), messages = 9, context = 41_000, parent = "s-101",
+        ),
+        Spec(
+            "claude:s-103",
+            0.18,
+            null,
+            "notes",
+            Duration.ofMinutes(95),
+            Duration.ofMinutes(22),
+            messages = 14,
+            context = 36_000,
+        ),
+        Spec(
+            "claude:s-104",
+            0.30,
+            "Explain the build cache",
+            null,
+            Duration.ofMinutes(190),
+            Duration.ofMinutes(35),
+            messages = 20,
+            context = 64_000,
+        ),
+        Spec(
+            "codex:s-201",
+            0.62,
+            "Add the settings screen",
+            "demo-app",
+            Duration.ofMinutes(26),
+            Duration.ofMinutes(70),
+            messages = 38,
+            context = 151_000,
+        ),
+        Spec(
+            "codex:s-202", 0.14, null, "demo-app", Duration.ofMinutes(21), Duration.ofMinutes(5), messages = 3,
+            context = 22_000, parent = "s-201", kind = SessionSummary.KIND_BACKGROUND_REVIEW,
+        ),
+        Spec(
+            "codex:s-203",
+            0.24,
+            "Tidy the color tokens",
+            "website",
+            Duration.ofMinutes(140),
+            Duration.ofMinutes(31),
+            messages = 17,
+            context = 58_000,
+        ),
+        Spec(
+            "opencode:s-301",
+            1.0,
+            "Draft the release notes",
+            "website",
+            Duration.ofMinutes(58),
+            Duration.ofMinutes(25),
+            messages = 17,
+            context = null,
+        ),
+    )
+
+    /** Sessions of the month before today; shifted back a month, they also make up all time before this month. */
+    private val EARLIER_SESSIONS = listOf(
+        Spec(
+            "claude:s-091",
+            0.45,
+            "Plan the widget layouts",
+            "demo-app",
+            Duration.ofHours(27),
+            Duration.ofMinutes(130),
+            messages = 120,
+            context = 176_000,
+        ),
+        Spec(
+            "claude:s-092",
+            0.25,
+            "Review the hub client",
+            "website",
+            Duration.ofHours(53),
+            Duration.ofMinutes(64),
+            messages = 41,
+            context = 97_000,
+        ),
+        Spec(
+            "claude:s-093",
+            0.30,
+            null,
+            "notes",
+            Duration.ofHours(75),
+            Duration.ofMinutes(40),
+            messages = 26,
+            context = 70_000,
+        ),
+        Spec(
+            "codex:s-191",
+            0.70,
+            "Port the stream parser",
+            "demo-app",
+            Duration.ofHours(30),
+            Duration.ofMinutes(95),
+            messages = 52,
+            context = 233_000,
+        ),
+        Spec(
+            "codex:s-192",
+            0.30,
+            "Write the setup guide",
+            "notes",
+            Duration.ofHours(98),
+            Duration.ofMinutes(45),
+            messages = 22,
+            context = 88_000,
+        ),
+        Spec(
+            "opencode:s-291",
+            1.0,
+            "Sort the changelog",
+            "website",
+            Duration.ofHours(101),
+            Duration.ofMinutes(20),
+            messages = 11,
+            context = null,
+        ),
+    )
 
     /** [total] split by [shares]; when the shares cover it all, rounding leaves nothing unattributed. */
     private fun split(total: Long, shares: Map<String, Double>): Map<String, Long> {

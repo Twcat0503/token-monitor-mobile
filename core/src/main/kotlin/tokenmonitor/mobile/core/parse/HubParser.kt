@@ -3,6 +3,7 @@ package tokenmonitor.mobile.core.parse
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import tokenmonitor.mobile.core.model.Breakdowns
 import tokenmonitor.mobile.core.model.ComponentMaps
 import tokenmonitor.mobile.core.model.DeviceSummary
 import tokenmonitor.mobile.core.model.HubBuild
@@ -12,7 +13,9 @@ import tokenmonitor.mobile.core.model.LimitWindow
 import tokenmonitor.mobile.core.model.Limits
 import tokenmonitor.mobile.core.model.PeriodSummary
 import tokenmonitor.mobile.core.model.Periods
+import tokenmonitor.mobile.core.model.ProjectSummary
 import tokenmonitor.mobile.core.model.ProviderLimit
+import tokenmonitor.mobile.core.model.SessionSummary
 import tokenmonitor.mobile.core.model.StatsSnapshot
 
 /** Tolerant readers for hub responses. Unknown fields are ignored; see docs/research/hub-api.md. */
@@ -34,7 +37,14 @@ object HubParser {
         periods = json.obj("periods")?.let(::periods) ?: Periods(null, null, null),
         limits = json.obj("limits")?.let(::limits),
         devices = json.array("devices")?.objects(::device),
+        breakdowns = breakdowns(json),
     )
+
+    private fun breakdowns(json: JsonObject): Breakdowns? = Breakdowns(
+        projectsIncomplete = json.boolean("projectsIncomplete"),
+        periodProjectsOmitted = json.longMap("periodProjectsOmitted"),
+        sessionDetailsOmitted = json.longMap("sessionDetailsOmitted"),
+    ).takeIf { it.projectsIncomplete != null || it.periodProjectsOmitted != null || it.sessionDetailsOmitted != null }
 
     private fun <T> parseObject(body: String, read: (JsonObject) -> T): ParseResult<T> {
         val element = try {
@@ -100,7 +110,47 @@ object HubParser {
         modelComponents = components(json, "model"),
         clientModels = json.nested("clientModels") { longMap(it) },
         clientModelCosts = json.nested("clientModelCosts") { doubleMap(it) },
+        projects = json.objectMap("projects") { _, value -> project(value) },
+        sessions = json.objectMap("sessions", ::session),
     )
+
+    private fun project(json: JsonObject) = ProjectSummary(
+        label = json.string("label")?.let(::Identity),
+        tokens = json.long("tokens"),
+        costUsd = json.double("costUsd"),
+        clients = json.longMap("clients"),
+        models = json.longMap("models"),
+    )
+
+    /** [key] is `client:sessionId`; its client stands in when the session itself does not name one. */
+    private fun session(key: String, json: JsonObject) = SessionSummary(
+        client = json.string("client") ?: key.substringBefore(':', "").ifEmpty { null },
+        title = json.string("title")?.let(::Identity),
+        projectLabel = json.string("projectLabel")?.let(::Identity),
+        totalTokens = json.long("totalTokens"),
+        costUsd = json.double("costUsd"),
+        inputTokens = json.long("inputTokens"),
+        outputTokens = json.long("outputTokens"),
+        cacheReadTokens = json.long("cacheReadTokens"),
+        cacheWriteTokens = json.long("cacheWriteTokens"),
+        messageCount = json.long("messageCount"),
+        startedAt = json.instant("startedAt"),
+        lastUsedAt = json.instant("lastUsedAt"),
+        contextTokens = json.long("contextTokens"),
+        contextWindow = json.long("contextWindow"),
+        models = json.longMap("models"),
+        modelCosts = json.doubleMap("modelCosts"),
+        latestModel = json.string("latestModel"),
+        parentSessionId = json.string("parentSessionId"),
+        parentClient = json.string("parentClient"),
+        sessionKind = json.string("sessionKind"),
+    )
+
+    /** A JSON object of objects read whole, such as `sessions`; entries that are not objects are skipped. */
+    private fun <T> JsonObject.objectMap(key: String, read: (String, JsonObject) -> T): Map<String, T>? =
+        obj(key)?.let { outer ->
+            buildMap { outer.forEach { (name, value) -> (value as? JsonObject)?.let { put(name, read(name, it)) } } }
+        }
 
     /** `clientCacheReads` and its siblings for [prefix] `client`, `modelCacheReads` and so on for `model`. */
     private fun components(json: JsonObject, prefix: String): ComponentMaps? {

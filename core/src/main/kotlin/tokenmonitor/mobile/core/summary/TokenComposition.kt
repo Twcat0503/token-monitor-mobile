@@ -2,6 +2,7 @@ package tokenmonitor.mobile.core.summary
 
 import tokenmonitor.mobile.core.model.ComponentMaps
 import tokenmonitor.mobile.core.model.PeriodSummary
+import tokenmonitor.mobile.core.model.SessionSummary
 
 /** The kinds of token the hub tells apart, in the order the composition bar draws them. */
 enum class TokenPart { CacheRead, CacheWrite, Input, Output, Unclassified }
@@ -59,6 +60,33 @@ object TokenCompositions {
 
     fun model(summary: PeriodSummary?, model: String): TokenComposition? =
         summary?.let { compose(parts(it.models?.get(model), it.modelComponents, model), it.tokenComponentsExact) }
+
+    /**
+     * The summed composition of [sessions], which send uncached input themselves. Any part a session lacks makes
+     * the input share unknown, and what the parts leave of the total is unclassified.
+     */
+    fun sessions(sessions: List<SessionSummary>): TokenComposition? {
+        val total = sessions.map { it.totalTokens }.sumOrNull()?.takeIf { it >= 0 } ?: return null
+        val read = sessions.map { it.cacheReadTokens }.sumOrNull()
+        val write = sessions.map { it.cacheWriteTokens }.sumOrNull()
+        val out = sessions.map { it.outputTokens }.sumOrNull()
+        val input = sessions.map { it.inputTokens }.sumOrNull()
+        if (listOf(read, write, out, input).all { it == null }) return null
+        val cacheRead = (read ?: 0).coerceIn(0, total)
+        val cacheWrite = (write ?: 0).coerceIn(0, total - cacheRead)
+        val output = (out ?: 0).coerceIn(0, total - cacheRead - cacheWrite)
+        val left = total - cacheRead - cacheWrite - output
+        val uncached = (input ?: 0).coerceIn(0, left)
+        return TokenComposition(
+            total = total,
+            cacheRead = cacheRead,
+            cacheWrite = cacheWrite,
+            input = uncached,
+            output = output,
+            unclassified = left - uncached,
+            inputKnown = read != null && write != null && out != null && input != null,
+        )
+    }
 
     private class Parts(
         val total: Long?,

@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -69,17 +70,18 @@ internal fun RankingHeading(title: String, period: RankPeriod, onPeriod: (RankPe
         )
         Row(Modifier.selectableGroup()) {
             RankPeriod.entries.forEach { option ->
-                PeriodOption(periodLabel(option), option == period) { onPeriod(option) }
+                SwitchOption(periodLabel(option), option == period) { onPeriod(option) }
             }
         }
     }
 }
 
+/** One word of a switch: in ink over a 2 dp rule when chosen, muted otherwise, on a 48 dp target. */
 @Composable
-private fun PeriodOption(label: String, selected: Boolean, onClick: () -> Unit) {
+internal fun SwitchOption(label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val ink = MaterialTheme.colorScheme.onSurface
     Box(
-        Modifier
+        modifier
             .heightIn(min = 48.dp)
             .selectable(selected = selected, role = Role.Tab, onClick = onClick)
             .padding(horizontal = 8.dp),
@@ -108,24 +110,71 @@ internal fun periodLabel(period: RankPeriod): String = stringResource(
     },
 )
 
-/** The figure texts of every row in a ranking, so all rows share column widths sized to the widest. */
-internal class RankColumns(val tokens: List<String>, val costs: List<String>)
+/**
+ * The figure texts of every row in a ranking, so all rows share column widths sized to the widest. Without
+ * [showCost] the cost column is an empty slot as wide as [costs], for breakdowns the hub sends in tokens only, so
+ * their tokens still line up with the lists around them.
+ */
+internal class RankColumns(val tokens: List<String>, val costs: List<String>, val showCost: Boolean = true)
 
-internal fun rankColumns(rows: List<RankRow>, display: DisplaySettings) = RankColumns(
+/** [rows]' columns; without [showCost], [costSlot] holds the cost texts of the lists to line up with. */
+internal fun rankColumns(
+    rows: List<RankRow>,
+    display: DisplaySettings,
+    showCost: Boolean = true,
+    costSlot: List<String> = emptyList(),
+) = RankColumns(
     tokens = rows.map { tokensText(it.tokens, display.units) },
-    costs = rows.map { moneyText(it.costUsd, display) },
+    costs = if (showCost) rows.map { moneyText(it.costUsd, display) } else costSlot,
+    showCost = showCost,
 )
+
+/** Row [index]'s tokens and cost in the ranking's measured columns; [modifier] goes on each figure. */
+@Composable
+internal fun RankFigures(columns: RankColumns, index: Int, modifier: Modifier = Modifier) {
+    val figures = Station.figures.inline
+    val tokens = columns.tokens[index]
+    Text(
+        tokens,
+        style = figures,
+        textAlign = TextAlign.End,
+        maxLines = 1,
+        modifier = modifier
+            .width(widestWidth(columns.tokens, figures, figureColumnWidth(Ranking.TOKEN_FIGURES)))
+            .spokenAs(unknownSpoken(tokens)),
+    )
+    val costWidth = widestWidth(columns.costs, figures, figureColumnWidth(Ranking.COST_FIGURES))
+    if (columns.showCost) {
+        val cost = columns.costs[index]
+        Text(
+            cost,
+            style = figures,
+            textAlign = TextAlign.End,
+            maxLines = 1,
+            modifier = modifier
+                .width(costWidth)
+                .spokenAs(unknownSpoken(cost)),
+        )
+    } else {
+        Spacer(Modifier.width(costWidth))
+    }
+}
 
 /**
  * One model or tool: its name (two lines at most), tokens and estimated cost in figure columns as wide as the
- * section's widest figures. Tools are hub ids such as `claude`, shown capitalized as providers are. With
- * [onClick] the row opens its detail; the unattributed remainder is named in muted ink and opens nothing.
+ * section's widest figures. Tools are hub ids such as `claude`, shown capitalized as providers are; [name]
+ * replaces the shown name, such as a project's label. With [onClick] the row opens its detail; the unattributed
+ * remainder is named in muted ink and opens nothing.
  */
 @Composable
-internal fun RankingRow(row: RankRow, index: Int, columns: RankColumns, tool: Boolean, onClick: (() -> Unit)? = null) {
-    val tokens = columns.tokens[index]
-    val cost = columns.costs[index]
-    val figures = Station.figures.inline
+internal fun RankingRow(
+    row: RankRow,
+    index: Int,
+    columns: RankColumns,
+    tool: Boolean,
+    name: String? = null,
+    onClick: (() -> Unit)? = null,
+) {
     val open = onClick?.takeUnless { row.unattributed }
     Row(
         Modifier
@@ -145,6 +194,7 @@ internal fun RankingRow(row: RankRow, index: Int, columns: RankColumns, tool: Bo
     ) {
         Text(
             when {
+                name != null -> name
                 row.unattributed -> stringResource(R.string.usage_unattributed)
                 tool -> providerName(row.name)
                 else -> row.name
@@ -155,24 +205,7 @@ internal fun RankingRow(row: RankRow, index: Int, columns: RankColumns, tool: Bo
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
-        Text(
-            tokens,
-            style = figures,
-            textAlign = TextAlign.End,
-            maxLines = 1,
-            modifier = Modifier
-                .width(widestWidth(columns.tokens, figures, figureColumnWidth(Ranking.TOKEN_FIGURES)))
-                .spokenAs(unknownSpoken(tokens)),
-        )
-        Text(
-            cost,
-            style = figures,
-            textAlign = TextAlign.End,
-            maxLines = 1,
-            modifier = Modifier
-                .width(widestWidth(columns.costs, figures, figureColumnWidth(Ranking.COST_FIGURES)))
-                .spokenAs(unknownSpoken(cost)),
-        )
+        RankFigures(columns, index)
     }
 }
 

@@ -12,6 +12,17 @@ data class StatsSnapshot(
     val periods: Periods,
     val limits: Limits?,
     val devices: List<DeviceSummary>?,
+    val breakdowns: Breakdowns? = null,
+)
+
+/**
+ * Where the hub says a period's project or session breakdown is incomplete: [projectsIncomplete] for all time,
+ * [periodProjectsOmitted] and [sessionDetailsOmitted] per period name (`today`, `month`), as omitted row counts.
+ */
+data class Breakdowns(
+    val projectsIncomplete: Boolean?,
+    val periodProjectsOmitted: Map<String, Long>?,
+    val sessionDetailsOmitted: Map<String, Long>?,
 )
 
 data class Periods(val today: PeriodSummary?, val month: PeriodSummary?, val allTime: PeriodSummary?)
@@ -36,7 +47,57 @@ data class PeriodSummary(
     val modelComponents: ComponentMaps? = null,
     val clientModels: Map<String, Map<String, Long>>? = null,
     val clientModelCosts: Map<String, Map<String, Double>>? = null,
+    val projects: Map<String, ProjectSummary>? = null,
+    val sessions: Map<String, SessionSummary>? = null,
+) {
+    /** Project keys are canonical workspace labels, so only the counts of projects and sessions are printed. */
+    override fun toString(): String =
+        "PeriodSummary(totalTokens=$totalTokens, costUsd=$costUsd, clients=$clients, models=$models, " +
+            "projects=${projects?.size}, sessions=${sessions?.size})"
+}
+
+/** One workspace's usage in a period, keyed in [PeriodSummary.projects] by its canonical project key. */
+data class ProjectSummary(
+    val label: Identity?,
+    val tokens: Long?,
+    val costUsd: Double?,
+    val clients: Map<String, Long>?,
+    val models: Map<String, Long>?,
 )
+
+/**
+ * One tool session's usage in a period, keyed in [PeriodSummary.sessions] by `client:sessionId`. [title] and
+ * [projectLabel] are identity-bearing. A subagent or review session names the session that started it with
+ * [parentSessionId], in [parentClient]'s id space when set. [contextWindow] `0` means no reading.
+ */
+data class SessionSummary(
+    val client: String?,
+    val title: Identity?,
+    val projectLabel: Identity?,
+    val totalTokens: Long?,
+    val costUsd: Double?,
+    val inputTokens: Long?,
+    val outputTokens: Long?,
+    val cacheReadTokens: Long?,
+    val cacheWriteTokens: Long?,
+    val messageCount: Long?,
+    val startedAt: Instant?,
+    val lastUsedAt: Instant?,
+    val contextTokens: Long?,
+    val contextWindow: Long?,
+    val models: Map<String, Long>?,
+    val modelCosts: Map<String, Double>?,
+    val latestModel: String?,
+    val parentSessionId: String?,
+    val parentClient: String?,
+    val sessionKind: String?,
+) {
+    val isBackgroundReview: Boolean get() = sessionKind == KIND_BACKGROUND_REVIEW
+
+    companion object {
+        const val KIND_BACKGROUND_REVIEW = "background-review"
+    }
+}
 
 /**
  * Token components per tool (`clientCacheReads`, …) or per model (`modelCacheReads`, …). The hub keeps only

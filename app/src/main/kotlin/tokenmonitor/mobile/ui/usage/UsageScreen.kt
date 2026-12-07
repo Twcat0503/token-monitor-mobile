@@ -1,12 +1,18 @@
 package tokenmonitor.mobile.ui.usage
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -19,48 +25,116 @@ import tokenmonitor.mobile.core.summary.RankRow
 import tokenmonitor.mobile.core.summary.Rankings
 import tokenmonitor.mobile.core.summary.TokenCompositions
 import tokenmonitor.mobile.data.DisplaySettings
+import tokenmonitor.mobile.data.UsageView
 import tokenmonitor.mobile.ui.common.Hairline
 import tokenmonitor.mobile.ui.common.PageMargin
 import tokenmonitor.mobile.ui.common.SectionHeading
 import tokenmonitor.mobile.ui.overview.RankingEmpty
 import tokenmonitor.mobile.ui.overview.RankingHeading
 import tokenmonitor.mobile.ui.overview.RankingRow
+import tokenmonitor.mobile.ui.overview.SwitchOption
 import tokenmonitor.mobile.ui.overview.rankColumns
+import java.time.Instant
+
+/** What the Usage tab shows and where its controls lead. */
+class UsageActions(
+    val onView: (UsageView) -> Unit,
+    val onPeriod: (RankPeriod) -> Unit,
+    val onOpen: (UsageTarget) -> Unit,
+)
 
 /**
- * Where the tokens went in the chosen period: its totals and token composition, then every tool and every model,
- * each opening its detail. The period switch sits on the first heading and is remembered.
+ * Where the tokens went in the chosen period, on one of three pages picked at the top: tools and models (the
+ * period's totals and token composition, then every tool and model), projects, or sessions. Rows open their
+ * detail. The page and the period are remembered; each page keeps its own scroll position.
  */
 @Composable
 fun UsageScreen(
     snapshot: StatsSnapshot,
     display: DisplaySettings,
+    now: Instant,
     status: @Composable () -> Unit,
-    onPeriod: (RankPeriod) -> Unit,
-    onOpen: (UsageTarget) -> Unit,
+    actions: UsageActions,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
-    val period = display.usagePeriod
-    val summary = Rankings.period(snapshot.periods, period)
-    val metric = display.overview.metric
-    LazyColumn(modifier = modifier, contentPadding = contentPadding) {
-        item(key = "status") { status() }
-        item(key = "heading") { RankingHeading(stringResource(R.string.usage_tokens), period, onPeriod) }
-        item(key = "totals") { Totals(summary?.totalTokens, summary?.costUsd, share = null, display) }
-        item(key = "composition") { CompositionBlock(TokenCompositions.period(summary), display) }
-        rankingList(
-            RankingList("tools", R.string.overview_tools, tool = true, R.string.usage_period_tools_unknown),
-            Rankings.tools(summary, metric).takeIf { summary.splitsTools() },
-            display,
-        ) { onOpen(UsageTarget(UsageTarget.Kind.Tool, it, period)) }
-        rankingList(
-            RankingList("models", R.string.overview_models, tool = false, R.string.usage_period_models_unknown),
-            Rankings.models(summary, metric).takeIf { summary.splitsModels() },
-            display,
-        ) { onOpen(UsageTarget(UsageTarget.Kind.Model, it, period)) }
-        item(key = "end") { Spacer(Modifier.height(16.dp)) }
+    val view = display.usageView
+    val lists = UsageView.entries.associateWith { rememberLazyListState() }
+    Column(modifier) {
+        ViewSwitch(view, actions.onView)
+        LazyColumn(Modifier.weight(1f), state = lists.getValue(view), contentPadding = contentPadding) {
+            item(key = "status") { status() }
+            val page = UsagePage(snapshot, display, now, actions)
+            when (view) {
+                UsageView.ToolsModels -> toolsAndModels(page)
+                UsageView.Projects -> projectsPage(page)
+                UsageView.Sessions -> sessionsPage(page)
+            }
+            item(key = "end") { Spacer(Modifier.height(16.dp)) }
+        }
     }
+}
+
+/** What every page of the Usage tab draws from. */
+internal class UsagePage(
+    val snapshot: StatsSnapshot,
+    val display: DisplaySettings,
+    val now: Instant,
+    val actions: UsageActions,
+) {
+    val period: RankPeriod get() = display.usagePeriod
+    val summary: PeriodSummary? get() = Rankings.period(snapshot.periods, period)
+
+    fun open(kind: UsageTarget.Kind, name: String) = actions.onOpen(UsageTarget(kind, name, period))
+}
+
+/**
+ * The page switch: the period switch's words at the width of the page, the first on the left margin and the last
+ * on the right one, over a hairline.
+ */
+@Composable
+private fun ViewSwitch(view: UsageView, onView: (UsageView) -> Unit) {
+    Column {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .selectableGroup()
+                .padding(horizontal = PageMargin - 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            UsageView.entries.forEach { option ->
+                SwitchOption(stringResource(viewLabel(option)), option == view) { onView(option) }
+            }
+        }
+        Hairline()
+    }
+}
+
+@StringRes
+private fun viewLabel(view: UsageView): Int = when (view) {
+    UsageView.ToolsModels -> R.string.usage_view_tools_models
+    UsageView.Projects -> R.string.usage_view_projects
+    UsageView.Sessions -> R.string.usage_view_sessions
+}
+
+private fun LazyListScope.toolsAndModels(page: UsagePage) {
+    val summary = page.summary
+    val metric = page.display.overview.metric
+    item(key = "heading") {
+        RankingHeading(stringResource(R.string.usage_tokens), page.period, page.actions.onPeriod)
+    }
+    item(key = "totals") { Totals(summary?.totalTokens, summary?.costUsd, share = null, page.display) }
+    item(key = "composition") { CompositionBlock(TokenCompositions.period(summary), page.display) }
+    rankingList(
+        RankingList("tools", R.string.overview_tools, tool = true, R.string.usage_period_tools_unknown),
+        Rankings.tools(summary, metric).takeIf { summary.splitsTools() },
+        page.display,
+    ) { page.open(UsageTarget.Kind.Tool, it) }
+    rankingList(
+        RankingList("models", R.string.overview_models, tool = false, R.string.usage_period_models_unknown),
+        Rankings.models(summary, metric).takeIf { summary.splitsModels() },
+        page.display,
+    ) { page.open(UsageTarget.Kind.Model, it) }
 }
 
 /** Whether the hub split the period by tool at all; without it an empty list would wrongly read as no usage. */
@@ -69,29 +143,44 @@ internal fun PeriodSummary?.splitsTools(): Boolean = this?.clients != null || th
 /** Whether the hub split the period by model at all. */
 internal fun PeriodSummary?.splitsModels(): Boolean = this?.models != null || this?.modelCosts != null
 
-/** A list of tools or models under its own heading; [unknown] explains a null list (the hub sent no split). */
-internal class RankingList(val key: String, @StringRes val title: Int, val tool: Boolean, @StringRes val unknown: Int?)
+/**
+ * A list of tools, models or projects under its own heading ([title] null when the page heading names it already);
+ * [unknown] explains a null list (the hub sent no split), [remainder] names the unattributed row, [label] gives a
+ * row's shown name and [costs] whether the hub sends costs for this split at all; without them, [costSlot] sizes
+ * the empty cost column like the page's other lists.
+ */
+internal class RankingList(
+    val key: String,
+    @StringRes val title: Int?,
+    val tool: Boolean,
+    @StringRes val unknown: Int?,
+    @StringRes val remainder: Int = R.string.usage_unattributed,
+    val label: (String) -> String? = { null },
+    val costs: Boolean = true,
+    val costSlot: List<String> = emptyList(),
+)
 
-/** Every row of [rows], each opening its detail by name; the unattributed remainder opens nothing. */
+/** Every row of [rows], each opening its detail by name when [onOpen] is given; the remainder opens nothing. */
 internal fun LazyListScope.rankingList(
     list: RankingList,
     rows: List<RankRow>?,
     display: DisplaySettings,
-    onOpen: (String) -> Unit,
+    onOpen: ((String) -> Unit)? = null,
 ) {
     val key = list.key
-    item(key = "$key-heading") { SectionHeading(stringResource(list.title)) }
+    list.title?.let { title -> item(key = "$key-heading") { SectionHeading(stringResource(title)) } }
     when {
         rows == null -> item(key = "$key-unknown") { list.unknown?.let { Note(stringResource(it)) } }
 
         rows.isEmpty() -> item(key = "$key-empty") { RankingEmpty() }
 
         else -> {
-            val columns = rankColumns(rows, display)
+            val columns = rankColumns(rows, display, list.costs, list.costSlot)
             items(rows.size, key = { "$key-$it" }) { index ->
                 val row = rows[index]
+                val name = if (row.unattributed) stringResource(list.remainder) else list.label(row.name)
                 Hairline(Modifier.padding(horizontal = PageMargin))
-                RankingRow(row, index, columns, list.tool) { onOpen(row.name) }
+                RankingRow(row, index, columns, list.tool, name, onOpen?.let { open -> { open(row.name) } })
             }
             item(key = "$key-end") { Hairline(Modifier.padding(horizontal = PageMargin)) }
         }

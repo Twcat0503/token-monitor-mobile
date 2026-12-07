@@ -26,6 +26,9 @@ internal val Context.displayDataStore: DataStore<Preferences> by preferencesData
 /** The app's light or dark look; widgets always follow the system theme. */
 enum class ThemeMode { System, Light, Dark }
 
+/** The page the Usage tab shows: where the tokens went by tool and model, by project, or by session. */
+enum class UsageView { ToolsModels, Projects, Sessions }
+
 data class DisplaySettings(
     val currency: DisplayCurrency = DisplayCurrency.USD,
     /** Units of [currency] per US dollar; null uses the built-in rate. */
@@ -42,6 +45,8 @@ data class DisplaySettings(
     val overview: OverviewPrefs = OverviewPrefs(),
     /** The period the Usage tab shows; switched on the tab and remembered. */
     val usagePeriod: RankPeriod = RankPeriod.Today,
+    /** The Usage tab's page; switched at its top and remembered. */
+    val usageView: UsageView = UsageView.ToolsModels,
 ) {
     /** Whether widgets would draw [other] differently: amounts, account notes, hidden accounts or the threshold. */
     fun drawnDifferently(other: DisplaySettings): Boolean = currency != other.currency ||
@@ -76,6 +81,7 @@ class DisplaySettingsStore(private val dataStore: DataStore<Preferences>) {
                 showUsed = prefs[SHOW_USED] ?: false,
                 overview = OverviewStorage.read(prefs),
                 usagePeriod = RankPeriod.entries.firstOrNull { it.name == prefs[USAGE_PERIOD] } ?: RankPeriod.Today,
+                usageView = UsageView.entries.firstOrNull { it.name == prefs[USAGE_VIEW] } ?: UsageView.ToolsModels,
             )
         }
         .distinctUntilChanged()
@@ -126,8 +132,12 @@ class DisplaySettingsStore(private val dataStore: DataStore<Preferences>) {
         }
     }
 
-    suspend fun setUsagePeriod(period: RankPeriod) {
-        dataStore.edit { it[USAGE_PERIOD] = period.name }
+    /** The Usage tab's period and page: each given value is stored, the other is kept. */
+    suspend fun setUsage(period: RankPeriod? = null, view: UsageView? = null) {
+        dataStore.edit { prefs ->
+            period?.let { prefs[USAGE_PERIOD] = it.name }
+            view?.let { prefs[USAGE_VIEW] = it.name }
+        }
     }
 
     suspend fun setOverview(overview: OverviewPrefs) {
@@ -154,6 +164,7 @@ class DisplaySettingsStore(private val dataStore: DataStore<Preferences>) {
         val UNITS = stringPreferencesKey("token_units")
         val SHOW_USED = booleanPreferencesKey("show_used")
         val USAGE_PERIOD = stringPreferencesKey("usage_period")
+        val USAGE_VIEW = stringPreferencesKey("usage_view")
 
         /** Everything Restore defaults clears; [SAMPLE_MODE] is kept. */
         val CUSTOMIZATIONS = listOf(
@@ -167,6 +178,7 @@ class DisplaySettingsStore(private val dataStore: DataStore<Preferences>) {
             UNITS,
             SHOW_USED,
             USAGE_PERIOD,
+            USAGE_VIEW,
         ) + OverviewStorage.KEYS
     }
 }

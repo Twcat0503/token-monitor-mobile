@@ -64,7 +64,7 @@ Moved ahead of live data on 2026-12-05: widgets need no stream, only a persisted
 Added on 2026-12-06 at the maintainer's request: the hub already sends more than Overview, Limits and Devices show. One pull request per screen, each reading only the endpoints allowed in `AGENTS.md` and documenting the fields it relies on in [hub-api.md](research/hub-api.md) first.
 
 - [x] Tools and models: each tool's models (`clientModels`, `clientModelCosts`) and token components (output, cache read, cache write), beyond the ranking sections on Overview
-- [ ] Projects and sessions (`projects`; `sessions` for today and this month). Their labels are identity-bearing: shown on screen only, never on widgets, in logs or in exports
+- [x] Projects and sessions (`projects`; `sessions` for today and this month). Their labels are identity-bearing: shown on screen only, never on widgets, in logs or in exports
 - [ ] Trends from `/api/history`: daily tokens and cost over time, a calendar heatmap and the token rate
 - [ ] Credits, balances and subscriptions: credit and spend windows with their resets, and the shared subscription list from `/api/subscriptions`, re-read when `subscriptionsUpdatedAt` changes
 

@@ -225,6 +225,40 @@ components:
     textColor: "{colors.ink-muted}"
     typography: "{typography.body-md}"
     padding: "14dp 16dp"
+  page-switch:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.label-lg}"
+    padding: "0dp 8dp"
+    height: "48dp"
+  page-switch-unselected:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.label-lg}"
+    padding: "0dp 8dp"
+    height: "48dp"
+  session-row:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body-lg}"
+    padding: "12dp 16dp"
+    height: "48dp"
+  session-caption:
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.body-sm}"
+  session-name:
+    textColor: "{colors.ink}"
+    typography: "{typography.title-lg}"
+    padding: "12dp 16dp 0dp 16dp"
+  fact-row:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body-lg}"
+    padding: "12dp 16dp"
+    height: "48dp"
+  fact-label:
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.body-md}"
   widget-single-window:
     backgroundColor: "{colors.navy-shell}"
     textColor: "{colors.on-shell}"
@@ -276,7 +310,7 @@ Quota is read the way a traveller reads a departure board: every window states w
 
 Density is calm, not sparse and not packed. One figure owns the top of the Overview, set very large on the navy board; everything below sits on a flush-left grid of hairline-ruled rows, where tabular figures line up in columns of reset times and percentages. Depth does not exist: no shadows, no gradients, no tonal elevation. Hierarchy comes only from the navy field, the numeral ladder and the hairlines.
 
-Usage reads as the board's manifest: where a period's tokens went, itemised by what carried them, with every figure accounted for down to a named remainder. Proportion is one flat bar cut on a neutral ramp, keyed by rows that carry the figures; there are no rings, stacked areas or KPI tiles.
+Usage reads as the board's manifest: where a period's tokens went, itemised by what carried them, by workspace and by conversation, with every figure accounted for down to a named remainder ("Unattributed", "No project"). Every index stays a ledger of names and figures: no avatars, message bubbles, status pills or card stacks. Proportion is one flat bar cut on a neutral ramp, keyed by rows that carry the figures; there are no rings, stacked areas or KPI tiles.
 
 Time moves like a station clock. The countdown steps once a minute, on the minute, with no easing, and nothing on screen glides or pulses to suggest liveness. Freshness is stated in words and amber, never implied by motion.
 
@@ -343,9 +377,9 @@ The widgets add no colors. They take the app's roles as fixed day / night pairs 
 - **Row figure** (Geist 500, 26sp, line 30sp, tracking -0.4sp, tabular): the figure that ends each departure row, the board's return time, and every figure cell: the today strip values and the Usage totals (auto-sized down to the inline step when a value is long).
 - **Inline figure** (Geist 400, 15sp, line 20sp, tabular): reset times and countdowns in the row's time column (time of day at 500), month and all-time totals, device token counts, the board's "Resets" label and countdown, ranking tokens and costs, composition tokens and shares, and the cache-hit share.
 - **Headline** (Geist 500, 28sp/36sp on the setup intro; 24sp/32sp for provider names on Limits and the board's empty state).
-- **Title** (Geist, 22sp/28sp 500 for the top app bar title; 16sp/24sp 600 for the board identity line and empty-state titles; 14sp/20sp 600 for section headings).
-- **Body** (system sans 400, 16sp/24sp, 14sp/20sp, 12sp/16sp, tracking 0): window names, list titles, signal lines, captions and detail lines.
-- **Label** (system sans 500, 14sp/20sp for buttons and the board's critical line; 12sp/16sp for navigation labels; tracking 0, sentence case).
+- **Title** (Geist, 22sp/28sp 500 for the top app bar title and a session's name at the head of its detail; 16sp/24sp 600 for the board identity line and empty-state titles; 14sp/20sp 600 for section headings).
+- **Body** (system sans 400, 16sp/24sp, 14sp/20sp, 12sp/16sp, tracking 0): window names, list titles, signal lines, captions and detail lines; a session row's caption is 12sp, a fact's label 14sp and its value 16sp.
+- **Label** (system sans 500, 14sp/20sp for buttons, the board's critical line and the words of the period and page switches; 12sp/16sp for navigation labels; tracking 0, sentence case).
 
 ### Named Rules
 **The Numeral Ladder Rule.** Every figure uses one of three steps: hero 88sp, row 26sp, inline 15sp. All are Geist with tabular digits ("tnum"), so columns of times and percentages align. No fourth size, no proportional digits.
@@ -377,9 +411,11 @@ A departure row is three columns with 16dp gaps: a time column (reset time over 
 
 Figure columns are sized in inline figures, not fixed dp: the column width is the inline figure's font size converted to dp times a figure count (4.3 for token totals). The time column is measured instead: as wide as the longest reset time and countdown in the user's language ("12:59 PM", "28 d 23 h", "23 小時 59 分"), and never narrower than 5.6 figures, because Chinese countdowns are wider than the figure count that fits English. Android 14 and later scale large text nonlinearly, so a fixed dp width would lag behind its text at large font scales.
 
-Usage reads top to bottom: the freshness line, the "Tokens" heading carrying the period switch, the period's figure cells (tokens, estimated cost), the composition bar across the page margins 20dp below the cells, then 12dp of space and the composition rows and the cache-hit line, then Tools and Models under their own headings. A tool or model detail repeats the same order for its part of the period (three figure cells), then lists the other side: a tool's models, or a model's tools, with Unattributed last.
+Usage has three pages, picked by the page switch pinned under the top app bar ("Tools & models | Projects | Sessions", a hairline under it); the page scrolls beneath it, and each page keeps its own scroll position. Every page then starts with the freshness line. Tools & models: the "Tokens" heading carrying the period switch, the period's figure cells (tokens, estimated cost), the composition bar across the page margins 20dp below the cells, then 12dp of space and the composition rows and the cache-hit line, then Tools and Models under their own headings. Projects: the "Projects" heading carrying the period switch, then the project rows with "No project" last. Sessions: the "Sessions" heading carrying the period switch, then the session rows, most recently used first.
 
-Tappable rows are at least 48dp tall (signal lines and ranking rows) or 56dp (settings and switch rows). Composition and ranking rows pad 12dp vertically. The layout is edge-to-edge; the navy bar extends under the status bar.
+A tool or model detail repeats the Tools & models order for its part of the period (three figure cells), then lists the other side: a tool's models, or a model's tools, with Unattributed last. A project detail has the heading and switch, three figure cells, then Tools, Models and the project's Sessions; it has no composition. A session detail leads with the session's name, then the "Tokens" heading with the period where the switch would be, three figure cells, the composition, "About this session", Models, and the Subagents list when the session started any.
+
+Tappable rows are at least 48dp tall (signal lines, ranking, session and fact rows) or 56dp (settings and switch rows). Composition and ranking rows pad 12dp vertically. The layout is edge-to-edge; the navy bar extends under the status bar.
 
 ### Home-screen widgets
 
@@ -403,7 +439,7 @@ The system is flat. There are no shadows, no gradients and no tonal elevation: t
 
 **The One Band Rule.** On Overview the navy top bar flows straight into the navy board with no rule or gap between them; they read as one field.
 
-A tool or model detail does not float over the main screen: it replaces it whole, with no shadow, scrim or transition.
+A Usage detail (tool, model, project or session) does not float over the main screen: it replaces it whole, with no shadow, scrim or transition.
 
 ### Home-screen widgets
 
@@ -436,9 +472,10 @@ A widget's outer edge takes the launcher's own widget radius (the platform's sys
 - **Secret:** hidden by default, with a visibility toggle icon in the trailing slot.
 
 ### Navigation
-- **Top app bar:** navy-shell container in every state (scrolled too), white title in Geist title-lg, white icons. Settings lives in the app bar as an icon button; sub-screens show a back arrow.
+- **Top app bar:** navy-shell container in every state (scrolled too), white title in Geist title-lg on one line (a title that does not fit ends in an ellipsis), white icons. Settings lives in the app bar as an icon button; sub-screens show a back arrow.
 - **Navigation bar:** four destinations (Overview, Usage, Limits, Devices) on the page ground with a hairline above, tonal elevation 0 and a transparent indicator. Icons are Material Symbols pairs (Usage takes `analytics`). The selected item shows its filled icon in primary navy and its label in ink; unselected items use outlined icons and muted ink.
-- **Details:** tool and model details stack over the main screen with no navigation bar (see Usage detail).
+- **Usage page switch:** pinned under the top app bar on the Usage tab, on the page ground: "Tools & models", "Projects" and "Sessions" in the period switch's grammar at full width (see Ranking row and period switch), the first word on the left page margin and the last on the right, a full-width hairline under the row. The choice is remembered, like the period.
+- **Details:** tool, model, project and session details stack over the main screen with no navigation bar (see Usage detail).
 
 ### Lists and rows
 - **Corner Style:** none; rows are full width.
@@ -464,11 +501,20 @@ The note that tells several accounts of one provider apart: the account's plan, 
 
 ### Ranking row and period switch
 
-A model or tool on one row: its name on body-lg (two lines at most), tokens and estimated cost in inline-figure columns on the right, hairlines between rows. The section heading carries the period switch on its right: three words in label-lg, the chosen one in ink over a 2dp ink rule, the others muted, each a 48dp target; no pills or segmented buttons. A capped section ends with a "Show all (N)" text row in primary.
+A model, tool or project on one row: its name on body-lg (two lines at most), tokens and estimated cost in inline-figure columns on the right, hairlines between rows. The section heading carries the period switch on its right: three words in label-lg, the chosen one in ink over a 2dp ink rule, the others muted, each a 48dp target announced as a tab; no pills or segmented buttons. The Usage page switch is the same word, at the width of the page. A capped section ends with a "Show all (N)" text row in primary.
 
-- **Tappable:** every named row, on Overview, on Usage and on a detail, opens that tool's or model's detail for the section's period. The whole row is the target, at least 48dp tall with 12dp vertical padding, and TalkBack announces the action as "Show details". Nothing marks it as tappable: no chevron, no card, no tint.
-- **Unattributed:** usage the hub counted but could not name ends the list as one "Unattributed" row in muted ink, after the ranked rows whatever the sort. It opens nothing. When its tokens are known but no cost is left, its cost is unknown and reads "—", never a zero; a remainder with no tokens and a cost that rounds to nothing is not shown.
-- **Unknown split:** when the hub sent no split by tool or model at all, the list's heading stays and a note replaces the rows (see Note).
+- **Tappable:** every named row, on Overview, on Usage and on a detail, opens its detail for the section's period: a tool's, a model's or a project's. Session rows and the parent-session fact do the same (see Session row and Usage detail). The whole row is the target, at least 48dp tall with 12dp vertical padding, and TalkBack announces the action as "Show details" ("查看明細"). Nothing marks it as tappable: no chevron, no card, no tint. Rows that would open a view of something else open nothing: a project's own tools and models (their details show the whole period, not the project) and the "This session" row.
+- **Unattributed:** usage the hub counted but could not name ends the list as one "Unattributed" row in muted ink, after the ranked rows whatever the sort; on Projects the same remainder is "No project". It opens nothing.
+- **Tokens only:** where the hub sends a breakdown in tokens alone (a project's tools and models), the cost column stays an empty slot, never a column of dashes, as wide as the cost column of the sessions listed under it, so every token figure on the page lines up. When its tokens are known but no cost is left, its cost is unknown and reads "—", never a zero; a remainder with no tokens and a cost that rounds to nothing is not shown.
+- **Unknown split:** when the hub sent no split by tool, model or project at all, the list's heading stays and a note replaces the rows (see Note).
+
+### Session row
+
+A conversation as a ranking row with a second line: its name on body-lg (two lines at most) over a caption in body-sm muted ink, and its tokens and cost in the ranking's measured columns, on the name's first baseline. The name is the conversation's title, else its project and tool joined by " · " ("demo-app · Claude"). The caption says, in this order and only what is known: the tool and the project when a title does not already name them (a project's own list leaves its project out), "Background review" for a review, the clock time it was last used, and how many subagents and reviews it started, counted apart ("1 subagent · 1 review").
+
+- **Caption parts:** each part stays whole; lines break only between parts, the " · " separator sits only between two parts on one line, never at a line's end, and the parts of a line share a baseline (Latin and CJK fallback faces differ in ascent). TalkBack reads the parts as one list.
+- **Order and folding:** most recently used first; subagent and review sessions are folded under the session that started the chain, and the row carries the whole group's tokens, cost and last use.
+- **Screen only:** session titles and project labels appear on the app's screens and nowhere else: never on widgets, notifications, logs or exports.
 
 ### Figure cell
 
@@ -486,25 +532,28 @@ How a period's (or one tool's or model's) tokens divide into kinds.
 
 ### Usage detail
 
-One tool's or model's part of a period, pushed over the main screen.
+One tool's, model's, project's or session's part of a period, pushed over the main screen.
 
-- **Bar:** the navy top app bar with a back arrow and the tool or model name as its title; no settings action and no navigation bar.
+- **Bar:** the navy top app bar with a back arrow and the tool or model name or the project label as its title; a session's bar says "Session", because a title is a sentence the bar would cut. No settings action and no navigation bar.
 - **Order:** the freshness line first, then the same "Tokens" heading and period switch, three figure cells (tokens, estimated cost, "Of the period"), the composition, then the other side's ranking rows (a tool's Models, a model's Tools) with Unattributed last. Pull to refresh works as on the main screen.
-- **Following:** a row opens the other side's detail on top of this one, so a model can be followed to every tool that ran it.
-- **Period:** the switch moves every open detail at once, and the Usage tab's period too when the details were opened from Usage, so no screen Back returns to disagrees about the period.
+- **Project:** the heading and switch, the three figure cells, then Tools and Models in tokens only (Unattributed last), then the project's Sessions as session rows. No composition.
+- **Session:** the full name first, in Geist title-lg on the page margin 12dp under the freshness line ("Background review" under it in body-md muted ink for a review); then the "Tokens" heading with the period as a muted label-lg word where the switch would be, since a session belongs to its period; the three figure cells; the composition; "About this session"; Models; and, when the session started others, "Subagents", "Background reviews" or "Subagents and reviews", listing "This session" first with its own figures, then each child as a session row.
+- **Facts:** "About this session" is a hairline-ruled list of label and value rows, at least 48dp tall with 12dp vertical padding: the label in body-md muted ink on the left, the value right-aligned on its baseline in body-lg ink, or in inline figures for counts ("Messages") and context ("118K of 200K · 59%"). The rows are Tool, Project ("No project" outside every project), Parent session, Started, Last used (the group's, matching the row), Messages, Latest model and Context; a fact the hub did not send is left out, never shown as "—". The parent-session fact opens the parent's detail; the other facts are read as one item each and open nothing.
+- **Following:** a row opens its detail on top of this one, so a model can be followed to every tool that ran it, a project to its sessions, and a subagent back to its parent.
+- **Period:** the switch moves every open detail at once except sessions, and the Usage tab's period too when the details were opened from Usage, so no screen Back returns to disagrees about the period.
 - **Back:** system Back or the arrow removes the top detail and returns to the screen below at the scroll position it was left at.
-- **Absent:** when the period has no tokens or cost for this tool or model, the note for an unsplit period ("The hub did not split this period by tool.") or the plain empty line replaces the composition and the rows.
+- **Absent:** when the period has no tokens or cost for this tool, model or project, the note for an unsplit period ("The hub did not split this period by project.") or the plain line "Nothing in this period." replaces the figure cells and everything under them; no cells of "—" are drawn for a target the period does not list. A session the period no longer lists says so in a note.
 
 ### Note
 
-A muted sentence where figures would be, for something the hub did not send: body-md in muted ink on the page margin with 14dp vertical padding, no square, no icon and no empty-state title. It says what is missing ("The hub did not say which models this tool ran.") and never stands in a zero. A note is not a signal: amber stays for stale data.
+A muted sentence where figures would be, for something the hub did not send: body-md in muted ink on the page margin with 14dp vertical padding, no square, no icon and no empty-state title. It says what is missing ("The hub did not say which models this tool ran.") and never stands in a zero. A note also says why a list is short or empty when the hub's data is: sessions on All time ("The hub keeps sessions for today and this month only."), a project breakdown some devices did not send details for, sessions left out to fit the sync upload limit. Where the hub sent no project split at all, only that note shows, not the incomplete one beside it. A note is not a signal: amber stays for stale data.
 
 ### Compact and text window rows
 
 The all-windows section's alternatives to the departure row. Compact: one line with provider, window kind and account tag, measured by priority (the tag keeps its width, then the window kind, and the provider ellipsizes first), a 4dp meter 48dp wide with its hand, the figure at inline medium and the reset as a clock time today or a weekday later. Text: the same line without the meter and with the full reset time (weekday and clock time); an 8dp red square leads the figure when critical, as on the departure row. In both, the figure and reset columns share one width per section, measured from the widest text, so figures line up. Both keep critical red on the figure (and the compact meter fill) and read as one sentence to TalkBack. Every Overview section, month and all time included, starts with its own heading, so any order keeps sections apart.
 
 ### Unknown value
-An absent value renders as an em dash ("—") on its normal style, and TalkBack reads it as "Unknown". Absent is never shown as zero. A whole missing breakdown (no split by kind, tool or model) is a Note, not a row of dashes, an empty state or zeros.
+An absent value renders as an em dash ("—") on its normal style, and TalkBack reads it as "Unknown". Absent is never shown as zero. A whole missing breakdown (no split by kind, tool, model or project) is a Note, not a row of dashes, an empty state or zeros.
 
 ### Motion
 The countdown clock steps once a minute on the minute with no easing or transition. There are no custom animations; only Material's own pull-to-refresh and progress indicators move.
@@ -568,7 +617,9 @@ Four Glance widgets, each an existing component at widget scale. Times are absol
 - **Do** step time once a minute, on the minute, with no easing.
 - **Do** draw the meter fill as quota left and the hand as window time left.
 - **Do** show parts of a whole as one flat 10dp bar on the neutral ramp, keyed by hairline-ruled rows that carry the tokens and shares.
-- **Do** make every named ranking row open its detail with one tap, at least 48dp tall, announced as "Show details".
+- **Do** make every named ranking row and session row open its detail with one tap, at least 48dp tall, announced as "Show details".
+- **Do** switch Usage pages with the period switch's words at full width (chosen in ink over a 2dp rule, 48dp targets), pinned under the bar, each page keeping its own scroll position.
+- **Do** keep a session row's caption parts whole, with " · " only between parts on one line.
 - **Do** end an attributed list with "Unattributed" in muted ink, so the rows add up to the total.
 - **Do** write a muted Note where the hub sent no split, and "<1%" for a share above zero that rounds below 1%.
 - **Do** keep widget figures on the widget ladder (48sp, 36sp, 22sp, captions 14sp) in the device's sans at medium weight, choosing the step by what fits.
@@ -597,3 +648,5 @@ Four Glance widgets, each an existing component at widget scale. Times are absol
 - **Don't** let a widget scroll; rows past what fits become "N more".
 - **Don't** label an earlier day's figures as today's; once the date has turned they read "—" and the stamp dates the snapshot.
 - **Don't** cut a provider name to fewer than four characters; drop it instead.
+- **Don't** show session titles or project labels anywhere but the app's screens: never on widgets, notifications, logs or exports.
+- **Don't** fill a tokens-only breakdown's cost column with dashes; leave the slot empty at the width of the costs it lines up with.

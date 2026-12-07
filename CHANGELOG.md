@@ -94,11 +94,18 @@ Each entry describes the change from a user's or contributor's point of view. Ad
   - Every tool and every model of the period. A tap opens its detail: the freshness line, tokens, cost and share of the period, its own composition, and the models the tool ran (or the tools that ran the model). Usage the hub counted but could not name ends the list as "Unattributed", its cost "—" when the named rows already account for the whole cost. A model or tool in the list opens its own detail, pull to refresh works there too, and Back returns to where you were, scroll position included. Switching the period in a detail switches every open detail, and the Usage tab when the detail was opened there.
   - The Models and Tools rows on Overview open the same details.
   - What the hub did not send says so in words instead of showing zero or an empty list: no token split, no per-tool models, or a period not split by tool or model. Without the hub's word that its components are complete, or with one of them missing, the part it did not classify stays "Unclassified" instead of being counted as uncached input, and the cache share is left out.
+- Projects and sessions on the Usage tab (the hub's `projects` and `sessions`), on pages picked at the top of the tab: "Tools & models", "Projects" and "Sessions" (remembered, each keeping its scroll position):
+  - Projects: every project of the period with its tokens and estimated cost, then what sits outside every project as "No project". A project opens its detail: tokens, cost and share of the period, the tools that worked in it and the models it used (in tokens, as the hub sends them), and its sessions.
+  - Sessions: today's or this month's sessions, most recently used first, named by their conversation title, or by project and tool when untitled. Subagent and background-review sessions are folded under the session that started them, whose row carries their total and counts them. A session opens its detail: its full name, tokens, cost and share, token composition, tool, project, parent session, start and last use, messages, latest model and context, its models, and a row for itself and each session it started.
+  - The hub keeps no sessions for all time, and says when devices left project or session details out; the app says both in words. Session titles and project labels appear on these screens only, never on widgets, notifications, logs or exports.
 
 ### Changed
 
 - `DESIGN.md` and its sidecar record the Usage tab: four navigation destinations, the token composition bar and its pale ink, figure cells, tappable ranking rows and the tool and model details. The app screens' surface brief records the Usage direction contract and its finish review.
-- Roadmap: Phase 5 is in progress, with tools and models done.
+- Roadmap: Phase 5 is in progress, with tools and models, and projects and sessions done.
+- README lists the Usage tab among the features.
+- Sample data includes projects and sessions (a subagent, a background review, an untitled session and one outside every project) that add up to the sample's tools, models and totals.
+- `DESIGN.md` and its sidecar record projects and sessions: the Usage page switch, session rows with their caption line, the project and session details and the session facts. The app screens' surface brief records their direction contract, build decisions and finish review.
 - Billing windows without a label of their own, such as opencode's, are named "Monthly" (「每月」) instead of "Billing" (「帳單」), as upstream readers name them and next to "Daily" and "Weekly".
 - Phase 4 (offline snapshot and home-screen widgets) is done: `DESIGN.md` gains the widgets' section with their Station Clock exceptions, the widget brief records the finish review, and the persistent display survey records that ColorOS card stacks refuse the app's widgets.
 
