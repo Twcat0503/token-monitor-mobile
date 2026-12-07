@@ -73,6 +73,56 @@
     <string name="limits_show_not_configured">顯示尚未設定的服務（%1$d）</string>
     <string name="limits_not_configured">還沒有任何裝置設定</string>
 
+    <string name="window_expires">到期，不會重置</string>
+    <string name="window_resets_and_expires">重置或到期</string>
+    <string name="window_money_limit">上限 %1$s</string>
+    <string name="window_money_spent_of">已花費，上限 %1$s</string>
+    <string name="expires_at">%1$s 到期</string>
+    <string name="expired_at">已於 %1$s 到期</string>
+    <string name="balance_grant_until">%2$s到期 %1$s</string>
+    <string name="balance_grant_no_expiry">%1$s，不會到期</string>
+    <string name="balance_grant_expired">%1$s，已到期</string>
+    <string name="balance_spend_first">%2$s已花 %1$s</string>
+    <string name="balance_spend_more">%2$s %1$s</string>
+    <string name="spend_period_today">今日</string>
+    <string name="spend_period_week">本週</string>
+    <string name="spend_period_month">本月</string>
+    <string name="spend_period_all_time">累計</string>
+
+    <string name="subscription_title">訂閱</string>
+    <string name="subscription_topups_title">本月儲值</string>
+    <string name="subscription_renews">%1$s續訂</string>
+    <string name="subscription_cadence_month">每月</string>
+    <string name="subscription_cadence_year">每年</string>
+    <string name="subscription_cadence_months">每 %1$d 個月</string>
+    <string name="subscription_cadence_years">每 %1$d 年</string>
+    <string name="subscription_no_renew">不續訂</string>
+    <string name="subscription_ended">已結束</string>
+    <string name="subscription_not_started">尚未開始</string>
+    <string name="subscription_paid">已付 %1$s</string>
+    <string name="subscription_today">今天</string>
+    <string name="subscription_price_spoken">價格 %1$s</string>
+    <string name="subscription_next_charge_spoken">下次扣款 %1$s</string>
+    <string name="subscription_paid_until_spoken">付費至 %1$s</string>
+    <string name="subscription_ended_spoken">已於 %1$s 結束</string>
+    <string name="topup_last">上次 %2$s 儲值 %1$s</string>
+    <string name="topup_total">累計 %1$s</string>
+    <string name="topup_burn">每天約 %1$s</string>
+    <string name="topup_burn_until">每天約 %1$s，用到這天</string>
+    <string name="topup_runs_out">約 %1$s 用完</string>
+    <string name="topup_month_spoken">本月儲值 %1$s</string>
+    <string name="subscriptions_heading">訂閱</string>
+    <string name="subscriptions_per_month">每月，含進行中的方案與本月儲值</string>
+    <string name="subscriptions_monthly_spoken">每月 %1$s</string>
+    <string name="subscriptions_api_use">本月 API 用量約 %1$s</string>
+    <string name="subscriptions_multiple">價格的 %1$s 倍</string>
+    <string name="subscriptions_multiple_spoken">API 用量是價格的 %1$s 倍</string>
+    <string name="subscriptions_unbound">這些紀錄的帳號不在額度頁上</string>
+    <string name="subscriptions_note">API 用量是本月 token 以 API 價格計算的金額，只是估計，不是應付的錢。</string>
+    <string name="subscriptions_loading">正在載入訂閱…</string>
+    <string name="subscriptions_failed">無法載入訂閱。%1$s</string>
+    <string name="subscriptions_stale">無法更新訂閱；顯示上次的資料。</string>
+
     <string name="devices_summary">%2$d 部中有 %1$d 部在回報</string>
     <string name="devices_last_report">%1$s前回報</string>
     <string name="devices_last_report_now">剛剛回報</string>
@@ -289,6 +339,12 @@
     <string name="layout_section_periods">本月與累計</string>
     <string name="layout_move_up">將「%1$s」上移</string>
     <string name="layout_move_down">將「%1$s」下移</string>
+    <plurals name="subscription_for_months">
+        <item quantity="other">已訂 %d 個月</item>
+    </plurals>
+    <plurals name="subscription_for_days">
+        <item quantity="other">已訂 %d 天</item>
+    </plurals>
     <plurals name="limits_hidden_accounts">
         <item quantity="other">%d 個帳號已在設定中隱藏。</item>
     </plurals>

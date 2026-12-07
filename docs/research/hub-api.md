@@ -31,7 +31,7 @@ All `GET`. Everything except `/api/health` needs the secret.
 | `/api/stats/stream` | Server-Sent Events with snapshots, JSON Patch deltas and freshness updates |
 | `/api/history` | Aggregate daily history for trends (detailed tier capped to a rolling 370 days) |
 | `/api/devices` | Normalized per-device records |
-| `/api/subscriptions` | Shared subscription list (`version`, `updatedAt`, `subscriptions[]`) |
+| `/api/subscriptions` | Shared subscription list (`version`, `updatedAt`, `subscriptions[]`), shown on Limits; also the connection check below |
 
 Error shapes seen in the Node hub: `401 {"error":"unauthorized"}` (missing or wrong secret), `404 {"error":"not_found"}`, `503 {"error":"hub_stopping"}`.
 
@@ -97,7 +97,11 @@ Redirects are never followed: a redirect would carry the `Authorization` header 
           { "kind": "session", "usedPercent": 42, "remainingPercent": 58, "resetsAt": "…", "windowMinutes": 300 },
           { "kind": "weekly",  "usedPercent": 20, "remainingPercent": 80, "resetsAt": "…" },
           { "kind": "billing", "label": "Credits", "metric": "credits", "remaining": 12.5, "currency": "USD", "showMeter": false }
-        ]
+        ],
+        "balance": {                    // optional, native-currency balance block (below)
+          "amount": 12.5, "currency": "USD", "monthSpend": 7.5,
+          "tranches": [ { "amount": 10, "currency": "USD", "expiresAt": "…" } ]
+        }
       }
     ]
   },
@@ -225,7 +229,7 @@ Other top-level fields exist (`historyPreview`, `historyRevision`, `syncSettings
 | `accountKey` | Stable hashed account id; identity-bearing, used only to tell rows apart. Widgets remember a one-way digest of it, never the key |
 | `windows[]` | Quota windows, below |
 
-The parser ignores the other provider fields (`accountKeyAliases`, `balance`, `balanceUsd`, `usageSummary`, `source`, `region`, …).
+The parser also reads `balance` (below), and `webAccountKey` and `accountKeyAliases` (identity-bearing hashed keys, used only to bind a recorded subscription to its account). It ignores the other provider fields (`balanceUsd`, `usageSummary`, `resetCredits`, `source`, `region`, …).
 
 `windows[]` fields:
 
@@ -240,6 +244,31 @@ The parser ignores the other provider fields (`accountKeyAliases`, `balance`, `b
 | `additional` | `true` for separately metered extra buckets that compact views may skip |
 | `resetsAt`, `windowMinutes` | Window boundary and length. A real Node hub sent no `windowMinutes` for any Claude window (session and weekly), nor for Copilot and DeepSeek billing windows, while opencode and Antigravity windows carried it (2026-12-06; field presence only). Upstream's Claude reader sets 300 and 10 080 minutes (`CLAUDE_SESSION_WINDOW_MINUTES`, `CLAUDE_WEEKLY_WINDOW_MINUTES`) only on its CLI path; its OAuth path (`five_hour`, `seven_day`) sends none (`src/shared/providers/claude/limits.js`). App-side rule: a Claude `session` or `weekly` window without a positive `windowMinutes` is taken as 5 hours or 7 days; any other window without it has an unknown length, so its meter draws no hand |
 | `boundaryKind` | `reset` (also when absent or unrecognised), `expiry` or `mixed`: whether `resetsAt` refills the window or ends it (`normalizeLimitBoundaryKind` in `src/shared/limits/core.js`) |
+
+### Credits, balances and spend
+
+Upstream `docs/API.md` ("limits"), `src/shared/limits/balanceDisplay.js`, `src/shared/limits/windowText.js`, `src/electron/renderer/limits/windowsView.js` and `src/electron/renderer/providers/{claude,deepseek}/windows.js` at the pinned commit.
+
+`limits.providers[].balance`, the fields the app reads (all optional; other keys such as `cashBalance`, `giftBalance`, `quotaGroup`, `planStatus` or `trackingSince` are ignored):
+
+| Field | Meaning |
+| --- | --- |
+| `amount`, `currency` | Spendable balance in the account's own currency (`USD`, `CNY`, or points such as `CREDITS`); `null` amount means unknown or unlimited, never zero |
+| `todaySpend`, `weekSpend`, `monthSpend`, `allTimeSpend` | Money spent in those periods, in `currency`; DeepSeek, Z.ai and MiMo derive some of them from locally observed drawdown, so any may be missing |
+| `tranches[]` | Claude's prepaid credit grants `{ amount, currency, expiresAt }`, purchased and promotional merged, soonest expiry first, grants without an expiry last; absent when there are none |
+
+Upstream semantics the app follows:
+
+- A `credits` window's amount is its `remaining`, else `balance.amount`; its currency is the window's `currency`, else the balance's, else `USD` (codes are 3–8 uppercase letters). Hubs restore a `credits` window from `balance.amount` when a record has a balance but no such window, so a balance normally arrives as a window.
+- Meter of a `credits` window, only when `showMeter` is not `false`: `100 − usedPercent`, else `remainingPercent`, else derived as `amount / (amount + monthSpend)` (no money left is 0 %; a positive balance without observed spend is full). The derived figure is display-only and deliberately never on the wire. Claude sends its `credits` window with `showMeter: false`: a sum of independently expiring grants has no denominator.
+- A `spend` window is money already used: the headline is `used / limit` when `limit` is above zero, else `used` "spent". Hubs older than the `spend` metric drop it and keep the window, so a metric-less `billing` window labelled `Usage credits` is the same spend window. Claude sends it only when usage credits are switched on.
+- Money is shown in its own currency without conversion ("a balance renders in its own currency without conversion"); `CREDITS` amounts are points and are shown bare, since the window's label already names the unit.
+- `boundaryKind` changes the wording of `resetsAt` only: `expiry` reads "Expires", `mixed` "Changes in". A window with neither `resetsAt` nor `resetDescription` shows no reset line at all. `resetDescription` is provider-written English text, not read by the app.
+- Spend by period (DeepSeek and others): one row summarising Today and Month (else the first two known periods), all four in its detail; Claude's balance row lists each grant with its amount and expiry ("No expiry" without a date, "Expired" once passed).
+
+App-side rules: the derived balance meter is drawn in ink and never turns critical-red (it measures this month's inferred starting funds, not a quota), and it does not take part in the tightest window, the widgets or the critical count. A balance's grants and its spend by period are shown under its window row on Limits only.
+
+Live check (2026-12-07, the same self-hosted Node hub, key names only): a DeepSeek row sent a `billing` window with metric `credits`, `currency` `CNY`, `remaining`, `showMeter: true`, an empty `resetDescription`, no `resetsAt` and no percentages, beside a `balance` block carrying `amount`, `currency`, the four spend periods, `expiresAt: null` and no `tranches`; two Copilot `billing` windows carried percentages and no metric. No `spend` window and no Claude balance were present.
 
 `devices[]` label: upstream resolves a device's name as the first non-blank of `displayName`, `deviceId`, `hostname`. All three are identity-bearing.
 
@@ -295,6 +324,53 @@ App-side rules (`HistoryReading`, `Trends` in `core`): rows with a date that doe
 
 Live check (2026-12-07, the same self-hosted Node hub, key names and counts only): `200`, `daily` with 133 rows over 202 calendar days (23 gaps, no zero-token row, ascending, last row today), `dailyTotals` with the same 133 dates and tokens, `monthly` 8 rows, `summary` with the ten keys above. Every row had `tokenIntensity` 1–4 and `costIntensity` 0–4, `messages` and a positive `activeTimeMs`; `tokenComponentsAvailable` was `true` on the latest 29 rows only; `perClient` tokens summed to the row's tokens on every row. `/api/stats` carried `historyPreview` (30 daily rows, 8 monthly) and `historyRevision`, and all three periods sent the throughput counters, `modelThroughput` and `capabilities.throughput`.
 
+## `/api/subscriptions` — fields the app reads
+
+Upstream `docs/API.md` ("GET /api/subscriptions"), `src/hub/server.js`, `src/shared/subscriptionDisplay.js` (normalization and every derivation below), `src/shared/subscriptionText.js` (wording), `src/shared/limits/providers.js` (`limitProviderForClient`) and `src/electron/renderer/limits/windowsView.js` (the plan cell's card) at the pinned commit.
+
+```jsonc
+{
+  "ok": true,
+  "version": 1,
+  "updatedAt": "2026-08-02T09:14:11.204Z",   // "" until the list is first written
+  "subscriptions": [
+    {
+      "id": "sub_…",
+      "provider": "codex",
+      "kind": "subscription",                 // or "topup"
+      "binding": { "profileName": "", "accountKey": "sha256:…", "accountEmail": "user@example.com" },
+      "planName": "Plus",
+      "amountMinor": 9000,                    // integer hundredths of the record's currency
+      "currency": "HKD",
+      "interval": "month",                    // or "year"
+      "intervalCount": 1,
+      "startDate": "2026-05-31",              // calendar day of the first real charge
+      "topUps": [ { "id": "top_…", "date": "2026-07-01", "amountMinor": 2000 } ],   // newest first
+      "autoRenew": true,
+      "nextRenewalOverride": null,
+      "endDate": null,
+      "note": "",
+      "updatedAt": "…"
+    }
+  ]
+}
+```
+
+- One list per hub, shared by every device, never part of a device record. `GET` needs the secret; a hub older than the endpoint answers `404`. `PUT` exists for the desktop app and is outside this app's allowed requests.
+- `/api/stats` carries `subscriptionsUpdatedAt`: the list's `updatedAt`, or `""` when it has never been written. A device re-reads `/api/subscriptions` only when that value differs from the copy it holds; an absent field means "no news", not an empty list.
+- Dates are `YYYY-MM-DD` calendar days, never instants: "today" is the phone's own calendar day, and days between two dates are whole calendar days.
+- Normalization (applied by the hubs on write and again by every reader): a record needs a `provider`, and a `subscription` needs a valid `startDate` while a `topup` needs at least one dated entry; `kind` defaults to `subscription`, `interval` to `month`, `intervalCount` is clamped to 1–24, amounts to non-negative integers, `autoRenew` is `true` unless explicitly `false`, a currency outside the display-currency table reads as `USD`, invalid dates read as absent, and a repeated `id` is dropped.
+- Renewal: periods step from the anchor day (`startDate`), clamped to each month's last day but always returning to the anchor day (Jan 31 → Feb 28 → Mar 31). The scheduled date is the first period boundary on or after today; a `nextRenewalOverride` on or after today wins, and one that has passed is ignored. The next charge exists only while `autoRenew` is on. Coverage stops at `endDate`, or, without auto-renew, one period after the start; the plan then reads "valid until" that date, and once it has passed it is "ended".
+- Charges taken: one on the start date and one per elapsed boundary before the stop date; paid to date is the price times that count; subscribed time is whole months (days during the first month), frozen at the stop date.
+- Monthly figure: a plan's price over its interval in months; a top-up ledger's entries dated in the current calendar month. Ended plans drop out of every total but stay listed. Totals are converted through USD with the display-currency table's rates.
+- Top-up ledger: last top-up, added this month, total in. With a balance on the account, burn rate is (everything topped up, converted to the balance's currency, minus the balance) over the days since the first top-up, and the run-out date is today plus balance over burn rate; no burn is shown when nothing has been spent or the first top-up is today.
+- Binding a record to an account of its provider, in order: an exact `accountKey` match (also against `webAccountKey` and `accountKeyAliases`; for `workbuddy` a key that misses binds nothing), then `accountEmail` (case-insensitive; not for `devin`), then a `profileName` that names exactly one account's `accountName`, then the provider's only account. A record that binds to nothing stays a record; a provider with several accounts where none matches needs rebinding in the desktop app.
+- Value: the provider's active monthly total against this month's equivalent API cost of the tools that belong to it (`clientCosts` for the month, tool ids mapped through `limitProviderForClient`: the same id when it is a known provider, plus `droid` → `factory`, `zcode` → `zai`, `qodercn` → `qoder`, `dsh` → `deepseek`, `mcode` → `minimax`). Usage cost divided by the monthly total, shown as "4.2×", and the usage cost prefixed "≈" with the note that it is equivalent pricing, not money owed. Usage is per tool, never per account, so with several records for one provider the comparison is the provider's whole total.
+
+App-side rules: the list is fetched only while Limits is on screen, and again when `subscriptionsUpdatedAt` changes or on pull to refresh; with `""` nothing is fetched. It is kept in memory only. A record appears under the account it binds to (only accounts shown on Limits; hidden accounts keep theirs out of sight); records that bind to no shown account are listed at the end with the provider and plan name. The binding fields and `note` are never shown.
+
+Live check (2026-12-07, the same self-hosted Node hub, key names and counts only): `200` with `ok`, `version: 1`, an empty `updatedAt` and no records; `/api/stats` sent `subscriptionsUpdatedAt` as an empty string.
+
 ## `/api/stats/stream` — Server-Sent Events
 
 Request headers: `Authorization: Bearer <secret>`, `Accept: text/event-stream`, `x-token-monitor-stream: 4`. Browsers' `EventSource` cannot send headers, so the app uses OkHttp's SSE client.
@@ -320,6 +396,6 @@ App-side choices (not upstream requirements): treat roughly 75 s without any byt
 
 ## Identity-bearing fields
 
-Never log, never include in screenshots or fixtures, and redact in exported diagnostics: the hub URL, the secret, `accountKey`, `accountKeyAliases`, `accountEmail`, `accountName`, `accountLabel`, `hostname`, `displayName`, `deviceId` and `sourceDeviceId` values, project labels and session titles.
+Never log, never include in screenshots or fixtures, and redact in exported diagnostics: the hub URL, the secret, `accountKey`, `webAccountKey`, `accountKeyAliases`, `accountEmail`, `accountName`, `accountLabel`, `hostname`, `displayName`, `deviceId` and `sourceDeviceId` values, project labels and session titles, and a recorded subscription's `binding` (`profileName`, `accountKey`, `accountEmail`) and `note`.
 
 In `core`, identity-bearing values the app keeps are wrapped in `Identity`, whose `toString()` is redacted, so a model printed by accident never reveals them.

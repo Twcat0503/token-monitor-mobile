@@ -66,7 +66,8 @@ Added on 2026-12-06 at the maintainer's request: the hub already sends more than
 - [x] Tools and models: each tool's models (`clientModels`, `clientModelCosts`) and token components (output, cache read, cache write), beyond the ranking sections on Overview
 - [x] Projects and sessions (`projects`; `sessions` for today and this month). Their labels are identity-bearing: shown on screen only, never on widgets, in logs or in exports
 - [x] Trends from `/api/history`: daily tokens and cost over 7, 30 or 90 days, a 12-month calendar with active days and streaks, each day's detail, and each period's average output speed (also on a model's detail). History is fetched only while it is on screen
-- [ ] Credits, balances and subscriptions: credit and spend windows with their resets, and the shared subscription list from `/api/subscriptions`, re-read when `subscriptionsUpdatedAt` changes
+- [x] Credits, balances and subscriptions: credit and spend windows with their resets, grants and spend by period, each in its own currency, and the shared subscription list from `/api/subscriptions` under the accounts it belongs to, with monthly totals and their value at API prices. The list is fetched only while Limits is on screen and re-read when `subscriptionsUpdatedAt` changes
+- [ ] Check the four screens against a real hub on the primary test device, TalkBack speech included. So far they were checked on an emulator with sample data and, for History and the subscription list, a stand-in hub
 
 ## Phase 6 — Live data and baseline notification · Planned
 

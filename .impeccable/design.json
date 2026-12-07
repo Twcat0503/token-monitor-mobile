@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-07T06:10:01.964Z",
+  "generatedAt": "2026-12-07T11:14:48.000Z",
   "title": "Design System: Token Monitor Mobile",
   "extensions": {
     "colorMeta": {
@@ -460,11 +460,11 @@
       },
       "figure-row": {
         "displayName": "Row figure",
-        "purpose": "The figure ending each departure row, the board's return time, and every figure cell (today strip, Usage totals, Trends' range, activity and speed cells)."
+        "purpose": "The figure ending each departure row (a share, or a money window's left or spent), the board's return time, and every figure cell (today strip, Usage totals, Trends' range, activity and speed cells, the subscriptions' monthly total)."
       },
       "figure-inline": {
         "displayName": "Inline figure",
-        "purpose": "Reset times, countdowns, period totals, device token counts, ranking and composition figures; also the unit that sizes figure columns."
+        "purpose": "Reset times, countdowns, period totals, device token counts, ranking and composition figures; a subscription row's day, price or top-ups and each provider's monthly total; also the unit that sizes figure columns."
       },
       "headline-md": {
         "displayName": "Headline medium",
@@ -472,7 +472,7 @@
       },
       "headline-sm": {
         "displayName": "Headline small",
-        "purpose": "Provider names on Limits; the board's empty-state title."
+        "purpose": "Provider names on Limits and the Subscriptions heading as their peer; the board's empty-state title."
       },
       "title-lg": {
         "displayName": "Title large",
@@ -492,7 +492,7 @@
       },
       "body-md": {
         "displayName": "Body medium",
-        "purpose": "Signal lines, explanations, notes where the hub sent no split, the cache-hit line, a fact's label."
+        "purpose": "Signal lines, explanations, notes where the hub sent no split, the cache-hit line, a fact's label. State lines under the Subscriptions heading and its quiet lines."
       },
       "body-sm": {
         "displayName": "Body small",
@@ -565,6 +565,30 @@
       "description": "A window at 20% or less left: figure, fill and hand turn signal red and a red square leads the figure.",
       "html": "<div class=\"ds-depc\"><div class=\"ds-depc-time\"><div class=\"ds-depc-clock\">10:58 PM</div><div class=\"ds-depc-count\">1 h 43 min</div></div><div class=\"ds-depc-mid\"><div class=\"ds-depc-name\">Claude · Session</div><div class=\"ds-depc-meter\"><div class=\"ds-depc-fill\" style=\"width:18%\"></div><div class=\"ds-depc-hand\" style=\"left:35%\"></div></div></div><div class=\"ds-depc-fig\"><i></i>18%</div></div>",
       "css": ".ds-depc { display: flex; gap: 16px; align-items: flex-start; margin: 0 16px; padding: 14px 0; border-top: 1px solid #DADCE2; border-bottom: 1px solid #DADCE2; background: #FFFFFF; color: #111216; } .ds-depc-time { width: 84px; font-family: Geist, sans-serif; font-size: 15px; line-height: 20px; font-variant-numeric: tabular-nums; } .ds-depc-clock { font-weight: 500; } .ds-depc-count { color: #555A66; } .ds-depc-mid { flex: 1; display: flex; flex-direction: column; gap: 6px; } .ds-depc-name { font-family: Roboto, sans-serif; font-size: 16px; line-height: 24px; } .ds-depc-meter { position: relative; height: 4px; margin: 4px 0; background: #E4E6EB; } .ds-depc-fill { height: 100%; background: #C8201A; } .ds-depc-hand { position: absolute; top: -4px; width: 2px; height: 12px; background: #C8201A; } .ds-depc-fig { display: flex; align-items: center; gap: 8px; min-width: 56px; justify-content: flex-end; font-family: Geist, sans-serif; font-size: 26px; line-height: 30px; font-weight: 500; letter-spacing: -0.4px; font-variant-numeric: tabular-nums; color: #C8201A; } .ds-depc-fig i { width: 8px; height: 8px; background: #C8201A; }"
+    },
+    {
+      "name": "Departure Row, Money",
+      "kind": "custom",
+      "refersTo": "departure-row",
+      "description": "A balance: what is left in its own currency, a caption with its limit, grants and spend lines that wrap instead of cutting, and an ink-only derived meter without a hand.",
+      "html": "<div class=\"ds-dep\"><div class=\"ds-dep-time\"></div><div class=\"ds-dep-mid\"><div class=\"ds-dep-name\">Credits</div><div class=\"ds-dep-cap\">Limit $50.00</div><div class=\"ds-dep-cap\">$10.00 until Dec 31 &middot; $5.00, no expiry</div><div class=\"ds-dep-cap\">$1.20 spent today &middot; $8.40 this week</div><div class=\"ds-dep-meter\"><div class=\"ds-dep-fill\" style=\"width:42%\"></div></div></div><div class=\"ds-dep-fig\">$21.00</div></div>",
+      "css": ".ds-dep { display: flex; gap: 16px; align-items: flex-start; margin: 0 16px; padding: 14px 0; border-top: 1px solid #DADCE2; border-bottom: 1px solid #DADCE2; background: #FFFFFF; color: #111216; } .ds-dep-time { width: 84px; } .ds-dep-mid { flex: 1; display: flex; flex-direction: column; gap: 6px; } .ds-dep-name { font-family: Roboto, sans-serif; font-size: 16px; line-height: 24px; } .ds-dep-cap { font-family: Roboto, sans-serif; font-size: 12px; line-height: 16px; color: #555A66; } .ds-dep-meter { position: relative; height: 4px; margin: 4px 0; background: #E4E6EB; } .ds-dep-fill { height: 100%; background: #111216; } .ds-dep-fig { min-width: 56px; text-align: right; font-family: Geist, sans-serif; font-size: 26px; line-height: 30px; font-weight: 500; letter-spacing: -0.4px; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Subscription Row",
+      "kind": "custom",
+      "refersTo": "subscription-row",
+      "description": "A recorded plan on the departure grid: next charge over days left, title and caption parts, price on the inline figure; muted when ended, never red.",
+      "html": "<div class=\"ds-sub\"><div class=\"ds-sub-time\"><div class=\"ds-sub-day\">Dec 21</div><div class=\"ds-sub-left\">14 d</div></div><div class=\"ds-sub-mid\"><div class=\"ds-sub-name\">Subscription</div><div class=\"ds-sub-cap\">Max &middot; renews monthly &middot; for 5 months &middot; $500.00 paid</div></div><div class=\"ds-sub-fig\">$100.00</div></div><div class=\"ds-sub ds-sub-ended\"><div class=\"ds-sub-time\"><div class=\"ds-sub-day\">Nov 2</div><div class=\"ds-sub-left\">ended</div></div><div class=\"ds-sub-mid\"><div class=\"ds-sub-name\">Subscription</div><div class=\"ds-sub-cap\">Pro &middot; for 3 months</div></div><div class=\"ds-sub-fig\">$20.00</div></div>",
+      "css": ".ds-sub { display: flex; gap: 16px; align-items: flex-start; margin: 0 16px; padding: 14px 0; border-top: 1px solid #DADCE2; background: #FFFFFF; color: #111216; } .ds-sub + .ds-sub { border-bottom: 1px solid #DADCE2; } .ds-sub-time { width: 84px; font-family: Geist, sans-serif; font-size: 15px; line-height: 20px; font-variant-numeric: tabular-nums; } .ds-sub-day { font-weight: 500; } .ds-sub-left { color: #555A66; } .ds-sub-mid { flex: 1; display: flex; flex-direction: column; gap: 6px; } .ds-sub-name { font-family: Roboto, sans-serif; font-size: 16px; line-height: 24px; } .ds-sub-cap { font-family: Roboto, sans-serif; font-size: 12px; line-height: 16px; color: #555A66; } .ds-sub-fig { min-width: 56px; text-align: right; font-family: Geist, sans-serif; font-size: 15px; line-height: 20px; font-variant-numeric: tabular-nums; } .ds-sub-ended, .ds-sub-ended .ds-sub-fig { color: #555A66; }"
+    },
+    {
+      "name": "Subscriptions Section",
+      "kind": "custom",
+      "refersTo": "provider-total-row",
+      "description": "Closing block of Limits: headline-sm heading, a stale line under it, the monthly total as a figure cell, then provider totals on the inline figure and a closing note.",
+      "html": "<section class=\"ds-subs\"><h2 class=\"ds-subs-h\">Subscriptions</h2><p class=\"ds-subs-state\">Could not refresh subscriptions; showing the last copy.</p><div class=\"ds-subs-cell\"><div class=\"ds-subs-fig\">$120.00</div><div class=\"ds-subs-cap\">A month, for active plans and this month's top-ups</div></div><div class=\"ds-subs-row\"><div><div class=\"ds-subs-name\">Claude</div><div class=\"ds-subs-cap\">&asymp;$412.00 API use this month &middot; 4.1&times; price</div></div><div class=\"ds-subs-total\">$100.00</div></div><p class=\"ds-subs-quiet\">API use is what this month's tokens would cost at API prices. It is an estimate, not money owed.</p></section>",
+      "css": ".ds-subs { background: #FFFFFF; color: #111216; } .ds-subs-h { margin: 0; padding: 28px 16px 10px; font-family: Geist, sans-serif; font-size: 24px; line-height: 32px; font-weight: 500; } .ds-subs-state { margin: 0; padding: 0 16px 12px; font-family: Roboto, sans-serif; font-size: 14px; line-height: 20px; color: #A35200; } .ds-subs-cell { padding: 0 16px 12px; } .ds-subs-fig { font-family: Geist, sans-serif; font-size: 26px; line-height: 30px; font-weight: 500; letter-spacing: -0.4px; font-variant-numeric: tabular-nums; } .ds-subs-cap { font-family: Roboto, sans-serif; font-size: 12px; line-height: 16px; color: #555A66; } .ds-subs-row { display: flex; gap: 16px; align-items: baseline; margin: 0 16px; padding: 12px 0; border-top: 1px solid #DADCE2; border-bottom: 1px solid #DADCE2; } .ds-subs-row > div:first-child { flex: 1; } .ds-subs-name { font-family: Roboto, sans-serif; font-size: 16px; line-height: 24px; } .ds-subs-total { font-family: Geist, sans-serif; font-size: 15px; line-height: 20px; font-variant-numeric: tabular-nums; white-space: nowrap; } .ds-subs-quiet { margin: 0; padding: 16px 16px 4px; font-family: Roboto, sans-serif; font-size: 14px; line-height: 20px; color: #555A66; }"
     },
     {
       "name": "Stale Signal Line",
@@ -729,7 +753,7 @@
   ],
   "narrative": {
     "northStar": "The Station Clock",
-    "overview": "Quota is read the way a traveller reads a departure board: every window states what is left and the minute it comes back. The system is Swiss railway clock and International Typographic Style carried onto Material 3: a white ground (near-black at night), black ink, one committed field of departure-board navy, and a single signal red that belongs to the clock's hand. It refuses the dashboard of donut rings, tile grids and tonal cards.\n\nDensity is calm, not sparse and not packed. One figure owns the top of the Overview, set very large on the navy board; everything below sits on a flush-left grid of hairline-ruled rows, where tabular figures line up in columns of reset times and percentages. Depth does not exist: no shadows, no gradients, no tonal elevation. Hierarchy comes only from the navy field, the numeral ladder and the hairlines.\n\nUsage reads as the board's manifest: where a period's tokens went, itemised by what carried them, by workspace and by conversation, with every figure accounted for down to a named remainder (\"Unattributed\", \"No project\"). Every index stays a ledger of names and figures: no avatars, message bubbles, status pills or card stacks. Proportion is one flat bar cut on a neutral ramp, keyed by rows that carry the figures; there are no rings, stacked areas or KPI tiles. Trends lays the same ledger along the calendar, one mark per day: an ink column for each day of a range and a square on the same neutral ramp for each day of the year, so the shape of the work shows before any figure is read. No line charts, gradient fills, multi-hue heatmaps or tooltips.\n\nTime moves like a station clock. The countdown steps once a minute, on the minute, with no easing, and nothing on screen glides or pulses to suggest liveness. Freshness is stated in words and amber, never implied by motion.\n\nUser display settings never change the system: forcing light or dark swaps between the same two palettes, \"used\" percentages change only the figure and its label (meters keep filling with what is left, and critical still means little left), and 萬 / 億 token units stay on the numeral ladder.",
+    "overview": "Quota is read the way a traveller reads a departure board: every window states what is left and the minute it comes back. Money reads the same way: a balance states what is left and a spend window what it spent, each in its own currency, and a recorded plan states the day it next charges over the days left. The system is Swiss railway clock and International Typographic Style carried onto Material 3: a white ground (near-black at night), black ink, one committed field of departure-board navy, and a single signal red that belongs to the clock's hand. It refuses the dashboard of donut rings, tile grids and tonal cards.\n\nDensity is calm, not sparse and not packed. One figure owns the top of the Overview, set very large on the navy board; everything below sits on a flush-left grid of hairline-ruled rows, where tabular figures line up in columns of reset times and percentages. Depth does not exist: no shadows, no gradients, no tonal elevation. Hierarchy comes only from the navy field, the numeral ladder and the hairlines.\n\nUsage reads as the board's manifest: where a period's tokens went, itemised by what carried them, by workspace and by conversation, with every figure accounted for down to a named remainder (\"Unattributed\", \"No project\"). Every index stays a ledger of names and figures: no avatars, message bubbles, status pills or card stacks. Proportion is one flat bar cut on a neutral ramp, keyed by rows that carry the figures; there are no rings, stacked areas or KPI tiles. Trends lays the same ledger along the calendar, one mark per day: an ink column for each day of a range and a square on the same neutral ramp for each day of the year, so the shape of the work shows before any figure is read. No line charts, gradient fills, multi-hue heatmaps or tooltips.\n\nTime moves like a station clock. The countdown steps once a minute, on the minute, with no easing, and nothing on screen glides or pulses to suggest liveness. Freshness is stated in words and amber, never implied by motion.\n\nUser display settings never change the system: forcing light or dark swaps between the same two palettes, \"used\" percentages change only the figure and its label (meters keep filling with what is left, and critical still means little left), and 萬 / 億 token units stay on the numeral ladder.",
     "keyCharacteristics": [
       "One navy field: the top app bar and, on Overview, the board under it, as one continuous band.",
       "One numeral style on a three-step ladder (88sp, 26sp, 15sp), always tabular.",
@@ -743,7 +767,7 @@
     "rules": [
       {
         "name": "The One Red Rule",
-        "body": "Red means \"this runs out or stops you\" and nothing else: the board's hand, a critical window, a blocking error. No red decoration, no red brand accents, no red for merely negative numbers.",
+        "body": "Red means \"this runs out or stops you\" and nothing else: the board's hand, a critical window, a blocking error. No red decoration, no red brand accents, no red for merely negative numbers. An ended plan is muted and a balance's meter stays ink: neither is a quota running out.",
         "section": "colors"
       },
       {
@@ -769,6 +793,11 @@
       {
         "name": "The Numeral Ladder Rule",
         "body": "Every figure uses one of three steps: hero 88sp, row 26sp, inline 15sp. All are Geist with tabular digits (\"tnum\"), so columns of times and percentages align. No fourth size, no proportional digits.",
+        "section": "typography"
+      },
+      {
+        "name": "The Left-Outweighs-Price Rule",
+        "body": "What a window has left or spent takes the row figure; what something costs (a plan's price, this month's top-ups, a provider's monthly total) takes the inline figure, one step down, so a price never outweighs what is left. The one money figure on the row step outside a window is the subscriptions' monthly total, as a figure cell.",
         "section": "typography"
       },
       {
@@ -824,6 +853,10 @@
       "Do make days set edge to edge exact touch targets, and give every day a wide path as well (a 7-day column, then the day detail's 48dp steps).",
       "Do end an attributed list with \"Unattributed\" in muted ink, so the rows add up to the total.",
       "Do write a muted Note where the hub sent no split, and \"<1%\" for a share above zero that rounds below 1%.",
+      "Do show a money window's money in its own currency: what a balance has left, what a spend window spent, and say \"Spent of a … limit\" when the figure is spent.",
+      "Do set prices, top-ups and subscription totals on the inline figure, a step below what a window has left.",
+      "Do let a caption part that carries money wrap to three lines rather than cut it with an ellipsis.",
+      "Do say a section's stale, loading or failed state directly under its heading, before any figure.",
       "Do keep widget figures on the widget ladder (48sp, 36sp, 22sp, captions 14sp) in the device's sans at medium weight, choosing the step by what fits.",
       "Do switch a widget text that does not fit to its shorter form (the reset clock, \"Couldn't refresh\", the short cost `NT$5.8K`) before anything is cut with an ellipsis.",
       "Do keep each widget one tap target and one TalkBack sentence; the 48dp refresh action is the only other target.",
@@ -853,7 +886,9 @@
       "Don't show session titles or project labels anywhere but the app's screens: never on widgets, notifications, logs or exports.",
       "Don't fill a tokens-only breakdown's cost column with dashes; leave the slot empty at the width of the costs it lines up with.",
       "Don't draw trends as line charts, gradient fills, multi-hue heatmaps or tooltips, or give a day a hue.",
-      "Don't draw a day History holds no record for as a day without usage; leave it undrawn and say when History begins."
+      "Don't draw a day History holds no record for as a day without usage; leave it undrawn and say when History begins.",
+      "Don't turn an ended plan or a balance's derived meter red; an ended plan is muted, a balance meter is ink.",
+      "Don't convert a record's or a balance's money into another currency on its row, or repeat a subscription row's day in its caption."
     ]
   }
 }

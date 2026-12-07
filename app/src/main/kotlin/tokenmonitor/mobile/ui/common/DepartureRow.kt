@@ -27,6 +27,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import tokenmonitor.mobile.R
+import tokenmonitor.mobile.core.summary.Balances
 import tokenmonitor.mobile.core.summary.QuotaRow
 import tokenmonitor.mobile.data.DisplaySettings
 import tokenmonitor.mobile.ui.theme.Station
@@ -46,7 +47,8 @@ private object Columns {
 /**
  * One quota window as a departure-board row: reset time and countdown first, then what it is, then what is
  * left. The time column is sized in figures so it widens with the user's font scale instead of wrapping.
- * [tag] tells the row apart from the same window of another account ([withAccountTag]).
+ * [tag] tells the row apart from the same window of another account ([withAccountTag]). [captions] are further
+ * lines under the name, such as a balance's grants or its spend by period.
  */
 @Composable
 fun DepartureRow(
@@ -56,10 +58,14 @@ fun DepartureRow(
     showProvider: Boolean,
     modifier: Modifier = Modifier,
     tag: String? = null,
+    captions: List<List<String>> = emptyList(),
 ) {
     val critical = row.isCritical
     val colors = Station.colors
-    val description = rowDescription(row, now, display, showProvider, tag)
+    val details = if (showProvider) emptyList() else detailParts(row)
+    val description = listOf(rowDescription(row, now, display, showProvider, tag))
+        .plus((listOf(details) + captions).filter { it.isNotEmpty() }.map { it.joinToString(", ") })
+        .joinToString(". ")
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -80,16 +86,9 @@ fun DepartureRow(
                 ),
                 style = MaterialTheme.typography.bodyLarge,
             )
-            if (!showProvider) DetailLine(row)
-            if (row.remainingShare != null) {
-                Meter(
-                    remaining = row.remainingShare,
-                    timeLeft = row.elapsedShare?.let { 1 - it },
-                    track = colors.meterTrack,
-                    fill = if (critical) colors.critical else colors.meterFill,
-                    hand = if (critical) colors.critical else MaterialTheme.colorScheme.outline,
-                )
-            }
+            if (details.isNotEmpty()) CaptionLine(details, partMaxLines = Caption.MONEY_LINES)
+            captions.forEach { CaptionLine(it, partMaxLines = Caption.MONEY_LINES) }
+            RowMeter(row)
         }
         Row(
             Modifier.widthIn(min = 56.dp),
@@ -114,12 +113,34 @@ fun DepartureRow(
 }
 
 /**
+ * A quota's meter, critical-red at the threshold; or a balance's derived meter, in ink only because it measures this
+ * month's inferred funds, not a quota.
+ */
+@Composable
+private fun RowMeter(row: QuotaRow) {
+    val colors = Station.colors
+    val critical = row.isCritical
+    val outline = MaterialTheme.colorScheme.outline
+    when {
+        row.remainingShare != null -> Meter(
+            remaining = row.remainingShare,
+            timeLeft = row.elapsedShare?.let { 1 - it },
+            track = colors.meterTrack,
+            fill = if (critical) colors.critical else colors.meterFill,
+            hand = if (critical) colors.critical else outline,
+        )
+
+        row.balanceShare != null -> Meter(row.balanceShare, null, colors.meterTrack, colors.meterFill, outline)
+    }
+}
+
+/**
  * Wide enough for the longest reset time and countdown in the user's language and font size, measured instead
  * of fixed: Chinese countdowns ("23 小時 59 分") are wider than the figure count that fits English, and a
  * wrapped countdown breaks the row's rhythm. Never narrower than [Columns.TIME_FIGURES] figures.
  */
 @Composable
-private fun timeColumnWidth(): Dp {
+internal fun timeColumnWidth(): Dp {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val inline = Station.figures.inline
@@ -142,7 +163,7 @@ private fun ResetColumn(row: QuotaRow, now: Instant, modifier: Modifier) {
     val resetsAt = row.window.resetsAt
     Column(modifier) {
         if (resetsAt == null) {
-            UnknownMark(Station.figures.inline)
+            if (!Balances.isMoney(row.window)) UnknownMark(Station.figures.inline)
         } else {
             Text(
                 timeOfDayText(resetsAt),
@@ -161,15 +182,27 @@ private fun ResetColumn(row: QuotaRow, now: Instant, modifier: Modifier) {
     }
 }
 
+/**
+ * What the row says under its name on Limits: the window's length, whether its boundary ends the window rather than
+ * resetting it, and the limit a money figure is measured against, saying that a spent figure is spent.
+ */
 @Composable
-private fun DetailLine(row: QuotaRow) {
-    row.windowMinutes?.let {
-        Text(
-            stringResource(R.string.window_length, windowLengthText(it)),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+private fun detailParts(row: QuotaRow): List<String> {
+    val window = row.window
+    val limit = window.limit?.takeIf { it > 0 && Balances.isMoney(window) }
+    val spent = figureKind(row) == FigureKind.Spent
+    val limitText = if (spent) R.string.window_money_spent_of else R.string.window_money_limit
+    return listOfNotNull(
+        row.windowMinutes?.let { stringResource(R.string.window_length, windowLengthText(it)) },
+        when (window.boundaryKind?.trim()?.lowercase()) {
+            "expiry" -> stringResource(R.string.window_expires)
+            "mixed" -> stringResource(R.string.window_resets_and_expires)
+            else -> null
+        }?.takeIf { window.resetsAt != null },
+        limit?.let {
+            stringResource(limitText, amountText(it, Balances.currency(row.provider, window)))
+        },
+    )
 }
 
 /** What TalkBack reads for the whole row: name, what is left or spent, when it resets, and the critical state. */
@@ -190,26 +223,55 @@ internal fun rowDescription(
     val figure = figureText(row, display)
     val amount = when {
         figure == UNKNOWN -> stringResource(R.string.value_unknown)
-        row.remainingShare == null && row.window.metric == "spend" -> stringResource(R.string.value_spent, figure)
-        row.remainingShare != null -> stringResource(display.shareValue(), figure)
-        else -> stringResource(R.string.value_left, figure)
+
+        else -> when (figureKind(row)) {
+            FigureKind.Spent -> stringResource(R.string.value_spent, figure)
+            FigureKind.Share -> stringResource(display.shareValue(), figure)
+            FigureKind.Left -> stringResource(R.string.value_left, figure)
+        }
     }
-    val reset = resetDescription(row.window.resetsAt, now)
+    val reset = when {
+        row.window.resetsAt == null && Balances.isMoney(row.window) -> null
+
+        else -> resetDescription(
+            row.window.resetsAt,
+            now,
+            expiry = row.window.boundaryKind?.trim()?.lowercase() == "expiry",
+        )
+    }
     val critical = stringResource(R.string.overview_critical).takeIf { row.isCritical }
     return listOfNotNull(title, amount, reset, critical).joinToString(". ")
 }
 
-/** Percent left when the window has a meter; otherwise the absolute amount the window is about. */
+/** What a row's figure states, so it is spoken as what it is. */
+internal enum class FigureKind { Spent, Left, Share }
+
+/** Money a spend window used, money a balance has left, else the share left, else any amount left. */
+internal fun figureKind(row: QuotaRow): FigureKind = when {
+    Balances.isSpend(row.window) && row.window.used != null -> FigureKind.Spent
+    Balances.isCredits(row.window) && Balances.creditsAmount(row.provider, row.window) != null -> FigureKind.Left
+    row.remainingShare != null -> FigureKind.Share
+    else -> FigureKind.Left
+}
+
+/**
+ * Money windows show their money (docs/research/hub-api.md, "Credits, balances and spend"): what a spend window used
+ * and what a balance has left, in their own currency; other windows show the share left, or the amount left.
+ */
 internal fun figureText(row: QuotaRow, display: DisplaySettings): String {
     val window = row.window
-    val used = window.used
-    val remaining = window.remaining
     val share = row.remainingShare
-    return when {
-        share != null -> percentText(display.shown(share))
-        window.metric == "spend" && used != null -> amountText(used, window.currency, display)
-        remaining != null -> amountText(remaining, window.currency, display)
-        else -> UNKNOWN
+    return when (figureKind(row)) {
+        FigureKind.Spent -> amountText(requireNotNull(window.used), Balances.currency(row.provider, window))
+
+        FigureKind.Share -> percentText(display.shown(requireNotNull(share)))
+
+        FigureKind.Left -> when {
+            Balances.isCredits(window) -> Balances.creditsAmount(row.provider, window)
+                ?.let { amountText(it, Balances.currency(row.provider, window)) }
+
+            else -> window.remaining?.let { amountText(it, window.currency) }
+        } ?: UNKNOWN
     }
 }
 

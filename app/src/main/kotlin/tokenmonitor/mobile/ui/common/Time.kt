@@ -48,15 +48,18 @@ fun countdownText(resetsAt: Instant, now: Instant): String = if (hasPassed(reset
     stringResource(R.string.overview_resets_in, durationText(Duration.between(now, resetsAt)))
 }
 
-/** The reset as TalkBack reads it for a row or the board. */
+/** The reset as TalkBack reads it for a row or the board; [expiry] for a boundary that ends the window instead. */
 @Composable
-fun resetDescription(resetsAt: Instant?, now: Instant): String = when {
+fun resetDescription(resetsAt: Instant?, now: Instant, expiry: Boolean = false): String = when {
     resetsAt == null -> stringResource(R.string.overview_no_reset)
 
-    hasPassed(resetsAt, now) -> stringResource(R.string.overview_reset_passed_at, clockText(resetsAt, now))
+    hasPassed(resetsAt, now) -> stringResource(
+        if (expiry) R.string.expired_at else R.string.overview_reset_passed_at,
+        clockText(resetsAt, now),
+    )
 
-    else -> stringResource(R.string.overview_resets_at, clockText(resetsAt, now)) + " " +
-        stringResource(R.string.overview_resets_in, durationText(Duration.between(now, resetsAt)))
+    else -> stringResource(if (expiry) R.string.expires_at else R.string.overview_resets_at, clockText(resetsAt, now)) +
+        " " + stringResource(R.string.overview_resets_in, durationText(Duration.between(now, resetsAt)))
 }
 
 @Composable

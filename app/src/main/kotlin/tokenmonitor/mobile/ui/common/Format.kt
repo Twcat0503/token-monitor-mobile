@@ -11,6 +11,7 @@ import androidx.compose.ui.text.AnnotatedString
 import tokenmonitor.mobile.R
 import tokenmonitor.mobile.core.format.Compact
 import tokenmonitor.mobile.core.format.DisplayCurrency
+import tokenmonitor.mobile.core.format.Money
 import tokenmonitor.mobile.core.format.TokenUnits
 import tokenmonitor.mobile.core.model.LimitWindow
 import tokenmonitor.mobile.core.summary.WindowLabels
@@ -45,12 +46,9 @@ fun moneyText(usd: Double?, display: DisplaySettings, short: Boolean = false): S
     }
 } ?: UNKNOWN
 
-/** Absolute window amounts: USD converts like costs, anything else (points, other money) keeps its unit. */
-fun amountText(amount: Double, currency: String?, display: DisplaySettings): String = when {
-    currency.equals("USD", ignoreCase = true) -> display.currency.format(amount, display.rateOverride)
-    currency.isNullOrBlank() -> Compact.decimal(amount)
-    else -> "${Compact.decimal(amount)} $currency"
-}
+/** Absolute window amounts in their own unit: money in its currency, never converted, and bare counts without one. */
+fun amountText(amount: Double, currency: String?): String =
+    if (currency.isNullOrBlank()) Compact.decimal(amount) else Money.format(amount, currency)
 
 @Composable
 fun providerName(id: String?): String = providerName(LocalResources.current, id)

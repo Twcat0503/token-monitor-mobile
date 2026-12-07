@@ -1,6 +1,7 @@
 package tokenmonitor.mobile.core.sample
 
 import tokenmonitor.mobile.core.model.ComponentMaps
+import tokenmonitor.mobile.core.model.CreditGrant
 import tokenmonitor.mobile.core.model.DeviceSummary
 import tokenmonitor.mobile.core.model.Identity
 import tokenmonitor.mobile.core.model.LimitWindow
@@ -8,6 +9,7 @@ import tokenmonitor.mobile.core.model.Limits
 import tokenmonitor.mobile.core.model.PeriodSummary
 import tokenmonitor.mobile.core.model.Periods
 import tokenmonitor.mobile.core.model.ProjectSummary
+import tokenmonitor.mobile.core.model.ProviderBalance
 import tokenmonitor.mobile.core.model.ProviderLimit
 import tokenmonitor.mobile.core.model.SessionSummary
 import tokenmonitor.mobile.core.model.StatsSnapshot
@@ -22,7 +24,8 @@ import kotlin.math.abs
  * hashes, `user@example.com` style addresses, and times relative to [now] so countdowns and staleness look
  * live. One window is critical, one device is stale and one provider has two accounts, the states the screens
  * must handle best. Sessions include a subagent, a background review, one without a title and one outside every
- * project.
+ * project. Money windows cover a spend limit, prepaid grants with and without an expiry, points-free credits and a
+ * balance whose meter is derived from this month's spend ([SampleSubscriptions] records costs against them).
  */
 @Suppress("MagicNumber")
 object SampleSnapshot {
@@ -51,36 +54,68 @@ object SampleSnapshot {
         updatedAt = now.minusSeconds(20),
         staleAfterMs = Duration.ofMinutes(10).toMillis(),
         periods = periods,
-        limits = Limits(
-            updatedAt = now.minusSeconds(40),
-            providers = listOf(
-                provider(
-                    Account("claude", "Max", "user@example.com", 0),
-                    now,
-                    window("session", 82.0, now.plus(Duration.ofMinutes(104)), 300),
-                    window("weekly", 41.0, now.plus(Duration.ofHours(77)), 10_080),
-                ),
-                provider(
-                    Account("claude", "Pro", "work@example.com", 1),
-                    now,
-                    window("session", 55.0, now.plus(Duration.ofMinutes(151)), 300),
-                    window("weekly", 70.0, now.plus(Duration.ofHours(118)), 10_080),
-                ),
-                provider(
-                    Account("codex", "Plus", "user@example.com", 2),
-                    now,
-                    window("session", 34.0, now.plus(Duration.ofMinutes(212)), 300),
-                    window("weekly", 12.0, now.plus(Duration.ofHours(131)), 10_080),
-                    credits(12.5),
-                ),
-                ProviderLimit("gemini", null, null, ProviderLimit.STATUS_NOT_CONFIGURED, null, null, null),
-            ),
-        ),
+        limits = Limits(updatedAt = now.minusSeconds(40), providers = providers(now)),
+        subscriptionsUpdatedAt = SampleSubscriptions.UPDATED_AT,
         devices = listOf(
             device("device-a", "macOS", now, Duration.ofSeconds(28), stale = false, tokens = 1_210_000, cost = 2.71),
             device("device-b", "Windows", now, Duration.ofSeconds(51), stale = false, tokens = 632_000, cost = 1.41),
             device("device-c", "Linux", now, Duration.ofMinutes(134), stale = true, tokens = 0, cost = 0.0),
         ),
+    )
+
+    private fun providers(now: Instant) = listOf(
+        provider(
+            Account("claude", "Max", "user@example.com", 0),
+            now,
+            window("session", 82.0, now.plus(Duration.ofMinutes(104)), 300),
+            window("weekly", 41.0, now.plus(Duration.ofHours(77)), 10_080),
+            spend(used = 2.35, limit = 20.0),
+            credits(12.5),
+        ).copy(
+            balance = ProviderBalance(
+                amount = 12.5,
+                currency = "USD",
+                todaySpend = null,
+                weekSpend = null,
+                monthSpend = null,
+                allTimeSpend = null,
+                grants = listOf(
+                    CreditGrant(10.0, "USD", now.plus(Duration.ofDays(24)).plus(Duration.ofHours(5))),
+                    CreditGrant(2.5, "USD", null),
+                ),
+            ),
+        ),
+        provider(
+            Account("claude", "Pro", "work@example.com", 1),
+            now,
+            window("session", 55.0, now.plus(Duration.ofMinutes(151)), 300),
+            window("weekly", 70.0, now.plus(Duration.ofHours(118)), 10_080),
+        ),
+        provider(
+            Account("codex", "Plus", "user@example.com", 2),
+            now,
+            window("session", 34.0, now.plus(Duration.ofMinutes(212)), 300),
+            window("weekly", 12.0, now.plus(Duration.ofHours(131)), 10_080),
+            credits(12.5),
+        ),
+        provider(
+            Account("deepseek", "", "user@example.com", 3),
+            now,
+            credits(48.6, currency = "CNY", meter = true),
+        ).copy(
+            planLabel = null,
+            accountEmail = null,
+            balance = ProviderBalance(
+                amount = 48.6,
+                currency = "CNY",
+                todaySpend = 1.2,
+                weekSpend = 8.4,
+                monthSpend = 31.4,
+                allTimeSpend = 151.4,
+                grants = null,
+            ),
+        ),
+        ProviderLimit("gemini", null, null, ProviderLimit.STATUS_NOT_CONFIGURED, null, null, null),
     )
 
     /**
@@ -469,7 +504,7 @@ object SampleSnapshot {
         windowMinutes = minutes,
     )
 
-    private fun credits(remaining: Double) = LimitWindow(
+    private fun credits(remaining: Double, currency: String = "USD", meter: Boolean = false) = LimitWindow(
         kind = "billing",
         label = "Credits",
         metric = "credits",
@@ -478,8 +513,25 @@ object SampleSnapshot {
         used = null,
         limit = null,
         remaining = remaining,
+        currency = currency,
+        showMeter = meter,
+        additional = null,
+        resetsAt = null,
+        windowMinutes = null,
+    )
+
+    /** Claude's usage credits with a monthly spend limit set, so the window carries a percentage. */
+    private fun spend(used: Double, limit: Double) = LimitWindow(
+        kind = "billing",
+        label = "Usage credits",
+        metric = "spend",
+        usedPercent = used / limit * 100,
+        remainingPercent = 100 - used / limit * 100,
+        used = used,
+        limit = limit,
+        remaining = null,
         currency = "USD",
-        showMeter = false,
+        showMeter = null,
         additional = null,
         resetsAt = null,
         windowMinutes = null,

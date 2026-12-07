@@ -3,8 +3,10 @@ package tokenmonitor.mobile.core.parse
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import tokenmonitor.mobile.core.model.Breakdowns
 import tokenmonitor.mobile.core.model.ComponentMaps
+import tokenmonitor.mobile.core.model.CreditGrant
 import tokenmonitor.mobile.core.model.DeviceSummary
 import tokenmonitor.mobile.core.model.History
 import tokenmonitor.mobile.core.model.HubBuild
@@ -15,9 +17,11 @@ import tokenmonitor.mobile.core.model.Limits
 import tokenmonitor.mobile.core.model.PeriodSummary
 import tokenmonitor.mobile.core.model.Periods
 import tokenmonitor.mobile.core.model.ProjectSummary
+import tokenmonitor.mobile.core.model.ProviderBalance
 import tokenmonitor.mobile.core.model.ProviderLimit
 import tokenmonitor.mobile.core.model.SessionSummary
 import tokenmonitor.mobile.core.model.StatsSnapshot
+import tokenmonitor.mobile.core.model.SubscriptionList
 import tokenmonitor.mobile.core.model.TimedCounters
 
 /** Tolerant readers for hub responses. Unknown fields are ignored; see docs/research/hub-api.md. */
@@ -27,6 +31,9 @@ object HubParser {
     fun parseStats(body: String): ParseResult<StatsSnapshot> = parseObject(body) { stats(it) }
 
     fun parseHistory(body: String): ParseResult<History> = parseObject(body) { HistoryReading.history(it) }
+
+    fun parseSubscriptions(body: String): ParseResult<SubscriptionList> =
+        parseObject(body) { SubscriptionReading.list(it) }
 
     /** The `error` code of an error body such as `{"error":"unauthorized"}`, or null. */
     fun parseErrorCode(body: String): String? {
@@ -43,6 +50,7 @@ object HubParser {
         devices = json.array("devices")?.objects(::device),
         breakdowns = breakdowns(json),
         historyRevision = json.string("historyRevision"),
+        subscriptionsUpdatedAt = json.string("subscriptionsUpdatedAt"),
     )
 
     private fun breakdowns(json: JsonObject): Breakdowns? = Breakdowns(
@@ -189,7 +197,24 @@ object HubParser {
         accountLabel = json.string("accountLabel")?.let(::Identity),
         accountName = json.string("accountName")?.let(::Identity),
         accountEmail = json.string("accountEmail")?.let(::Identity),
+        balance = json.obj("balance")?.let(::balance),
+        webAccountKey = json.string("webAccountKey")?.let(::Identity),
+        accountKeyAliases = json.array("accountKeyAliases")?.mapNotNull { (it as? JsonPrimitive)?.identity() },
     )
+
+    private fun balance(json: JsonObject) = ProviderBalance(
+        amount = json.double("amount"),
+        currency = json.string("currency"),
+        todaySpend = json.double("todaySpend"),
+        weekSpend = json.double("weekSpend"),
+        monthSpend = json.double("monthSpend"),
+        allTimeSpend = json.double("allTimeSpend"),
+        grants = json.array("tranches")?.objects { grant ->
+            CreditGrant(grant.double("amount"), grant.string("currency"), grant.instant("expiresAt"))
+        },
+    )
+
+    private fun JsonPrimitive.identity(): Identity? = takeIf { it.isString }?.content?.let(::Identity)
 
     private fun window(json: JsonObject) = LimitWindow(
         kind = json.string("kind"),

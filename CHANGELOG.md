@@ -107,17 +107,27 @@ Each entry describes the change from a user's or contributor's point of view. Ad
   - TalkBack reads each day as its date and figure, and skips days without usage.
   - Sample data gains a year of History that adds up to the sample's today and all time, and output speeds for every period and model.
 - Hub API notes describe `/api/history` and the output speed counters.
+- Credits, balances and subscriptions on Limits (the hub's balance fields and `/api/subscriptions`):
+  - Balances and spend limits are departure rows like the quota windows. A balance shows what is left, with an ink meter for the share of this month's funds left (worked out from its spend, so never red); a spend window shows what was spent and the limit it counts against. Under a balance: its prepaid grants with their expiry, soonest first, and what was spent today, this week, this month and all time, as far as the hub reports them. Windows that expire instead of resetting say so.
+  - Subscriptions and top-up ledgers recorded on the hub sit under the account they belong to, matched as upstream does (account key, email, profile name, or the provider's only account): the next charge or the last day paid for with the days left, the plan, whether it renews, how long it has run and what has been paid, and the price in the record's own currency. A top-up ledger shows its last top-up, the total, the daily burn and the day the balance runs out. Ended plans stay, in grey.
+  - A "Subscriptions" section ends Limits: what the shown records cost a month, each provider's monthly total against its month of use at API prices and the value multiple, and records whose account the hub does not report. Records of hidden accounts are left out of both.
+  - The list is fetched only while Limits is on screen: again when the hub says it changed and on pull to refresh, never while the hub has none, and kept in memory only. A failed refresh keeps the last copy with a note; a hub without the list leaves the section out.
+  - TalkBack reads each record as one sentence with its price and its next charge or end.
+  - Sample data gains money windows (a spend limit, prepaid grants with and without an expiry, a balance with spend by period) and a subscription list for its accounts.
+- Hub API notes describe balances, prepaid grants, spend by period, the subscription list and how its records bind to accounts.
 
 ### Changed
 
 - `DESIGN.md` and its sidecar record the Usage tab: four navigation destinations, the token composition bar and its pale ink, figure cells, tappable ranking rows and the tool and model details. The app screens' surface brief records the Usage direction contract and its finish review.
-- Roadmap: Phase 5 is in progress, with tools and models, projects and sessions, and trends done.
-- README lists the Usage tab, trends included, among the features.
-- Privacy notes say when History is requested and that it is kept in memory only, and list the Usage tab's choices among the display settings.
+- Roadmap: Phase 5's four screens are built (tools and models, projects and sessions, trends, and credits and subscriptions); the phase stays in progress until they are checked against a real hub on the primary test device, TalkBack speech included.
+- README lists the Usage tab, trends included, and the balances and subscriptions on Limits among the features.
+- Privacy notes say when History and the subscription list are requested and that both are kept in memory only, and list the Usage tab's choices among the display settings.
 - Sample data includes projects and sessions (a subagent, a background review, an untitled session and one outside every project) that add up to the sample's tools, models and totals.
 - `DESIGN.md` and its sidecar record projects and sessions: the Usage page switch, session rows with their caption line, the project and session details and the session facts. The app screens' surface brief records their direction contract, build decisions and finish review.
 - `DESIGN.md` and its sidecar record trends: the four-word page switch that scrolls when it overflows, the range totals as the metric switch, daily bars, the year calendar and its key, exact touch targets for days, day steps, and activity and output speed cells. The app screens' surface brief records their direction contract, build decisions and finish review.
+- `DESIGN.md` and its sidecar record credits and subscriptions on Limits: money departure rows and the ink-only balance meter, money captions that wrap instead of being cut, subscription rows with their date over the days left, the closing Subscriptions section with its state lines under the heading, and the figure step that keeps prices below what is left. The app screens' surface brief records their direction contract, build decisions and finish review.
 - Billing windows without a label of their own, such as opencode's, are named "Monthly" (「每月」) instead of "Billing" (「帳單」), as upstream readers name them and next to "Daily" and "Weekly".
+- Money the hub reports in a currency of its own (balances, credits, spend limits) is shown in that currency, never converted to the display currency, in the app and on the widgets; provider points show as a plain number. Estimated usage costs still follow the display currency, and the subscription totals are converted to it through USD. A spend window's figure is the money spent, with its meter still showing the share left, and a balance without a reset time leaves the time column empty instead of showing "—".
 - Phase 4 (offline snapshot and home-screen widgets) is done: `DESIGN.md` gains the widgets' section with their Station Clock exceptions, the widget brief records the finish review, and the persistent display survey records that ColorOS card stacks refuse the app's widgets.
 
 ### Fixed

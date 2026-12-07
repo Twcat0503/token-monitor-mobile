@@ -174,7 +174,7 @@ private fun MainOrDetail(viewModel: AppViewModel, state: UiState, nav: MainNavig
     val details = nav.details
     val top = details.lastOrNull()
     val key = { depth: Int, target: UsageTarget -> "detail-$depth-${target.kind}-${target.name}" }
-    val shown = rememberShown(viewModel, state, showsHistory(state, nav))
+    val shown = rememberShown(viewModel, state, nav)
     if (top == null) {
         saved.SaveableStateProvider("main") {
             MainRoute(viewModel, state, shown, nav, onOpen = { nav.onDetails(details + it) }, onSettings)
@@ -211,21 +211,45 @@ private fun showsHistory(state: UiState, nav: MainNavigation): Boolean {
     return top.kind == UsageTarget.Kind.Day
 }
 
-/** History as the shown screen needs it, and the pull to refresh that reloads it too while it is shown. */
-private class Shown(val history: HistoryState, val refreshing: Boolean, val onRefresh: () -> Unit)
+/** Whether the shown screen reads the shared subscription list: Limits, with no detail over it. */
+private fun showsSubscriptions(nav: MainNavigation): Boolean = nav.tab == Tab.Limits && nav.details.isEmpty()
 
-/** Fetches History only while [reading] (docs/research/hub-api.md, "`/api/history`"), and again as it moves. */
+/** History and subscriptions as the shown screen needs them, and the pull to refresh that reloads what is shown. */
+private class Shown(
+    val history: HistoryState,
+    val subscriptions: SubscriptionsState,
+    val refreshing: Boolean,
+    val onRefresh: () -> Unit,
+)
+
+/**
+ * Fetches History and the subscription list only while a screen reads them (docs/research/hub-api.md), and again as
+ * the snapshot says they moved. Each poll asks for the list again, so a failed read is retried without a pull.
+ */
 @Composable
-private fun rememberShown(viewModel: AppViewModel, state: UiState, reading: Boolean): Shown {
+private fun rememberShown(viewModel: AppViewModel, state: UiState, nav: MainNavigation): Shown {
     val history by viewModel.history.state.collectAsStateWithLifecycle()
+    val subscriptions by viewModel.subscriptions.state.collectAsStateWithLifecycle()
+    val readingHistory = showsHistory(state, nav)
+    val readingSubscriptions = showsSubscriptions(nav)
     val source = state.source
     val revision = state.snapshot?.historyRevision
-    LaunchedEffect(reading, source, revision) {
-        if (reading) viewModel.history.want(source, revision) else viewModel.history.leave()
+    val updatedAt = state.snapshot?.subscriptionsUpdatedAt
+    LaunchedEffect(readingHistory, source, revision) {
+        if (readingHistory) viewModel.history.want(source, revision) else viewModel.history.leave()
     }
-    return Shown(history, state.refreshing || (reading && history.loading)) {
+    LaunchedEffect(readingSubscriptions, source, updatedAt, state.fetchedAt) {
+        if (readingSubscriptions) {
+            viewModel.subscriptions.want(source, updatedAt)
+        } else {
+            viewModel.subscriptions.leave()
+        }
+    }
+    val loading = (readingHistory && history.loading) || (readingSubscriptions && subscriptions.loading)
+    return Shown(history, subscriptions, state.refreshing || loading) {
         viewModel.refresh()
-        if (reading) viewModel.history.want(source, revision, force = true)
+        if (readingHistory) viewModel.history.want(source, revision, force = true)
+        if (readingSubscriptions) viewModel.subscriptions.want(source, updatedAt, force = true)
     }
 }
 
@@ -400,7 +424,7 @@ private fun MainRoute(
             onRefresh = shown.onRefresh,
             modifier = Modifier.padding(padding),
         ) {
-            MainContent(state, tab, viewModel, MainActions(onSettings, onTab, onOpen), shown.history)
+            MainContent(state, tab, viewModel, MainActions(onSettings, onTab, onOpen), shown)
         }
     }
 }
@@ -435,13 +459,7 @@ private fun StationNavigationBar(tab: Tab, onTab: (Tab) -> Unit) {
 private class MainActions(val onSettings: () -> Unit, val onTab: (Tab) -> Unit, val onOpen: (UsageTarget) -> Unit)
 
 @Composable
-private fun MainContent(
-    state: UiState,
-    tab: Tab,
-    viewModel: AppViewModel,
-    actions: MainActions,
-    history: HistoryState,
-) {
+private fun MainContent(state: UiState, tab: Tab, viewModel: AppViewModel, actions: MainActions, shown: Shown) {
     val now = rememberMinuteClock()
     val snapshot = state.snapshot
     val noPadding = PaddingValues(0.dp)
@@ -484,13 +502,14 @@ private fun MainContent(
                         onMetric = { metric -> viewModel.prefs.update { setUsage(metric = metric) } },
                     ),
                     contentPadding = noPadding,
-                    history = history,
+                    history = shown.history,
                 )
 
                 Tab.Limits -> LimitsScreen(
                     snapshot = snapshot,
                     now = now,
                     display = state.display,
+                    subscriptions = shown.subscriptions,
                     onShowNotConfigured = { show -> viewModel.prefs.update { setShowNotConfigured(show) } },
                     status = status,
                     contentPadding = noPadding,

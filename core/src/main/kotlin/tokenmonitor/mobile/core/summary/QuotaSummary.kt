@@ -12,7 +12,8 @@ import java.time.Instant
 /**
  * One quota window with the shares the screens draw. Shares are 0..1; null means the hub did not say.
  * [criticalShare] is the user's threshold (Settings), 20 % left unless changed. [windowMinutes] is the window's
- * length, the hub's or a known one ([QuotaSummary.windowMinutes]).
+ * length, the hub's or a known one ([QuotaSummary.windowMinutes]). [balanceShare] is a balance's display-only meter
+ * ([Balances.derivedShare]), set only when the hub sends no percentage; it is never critical.
  */
 data class QuotaRow(
     val provider: ProviderLimit,
@@ -21,6 +22,7 @@ data class QuotaRow(
     val elapsedShare: Double?,
     val criticalShare: Double = CRITICAL_REMAINING,
     val windowMinutes: Long? = null,
+    val balanceShare: Double? = null,
 ) {
     val usedShare: Double? get() = remainingShare?.let { 1 - it }
 
@@ -95,6 +97,7 @@ object QuotaSummary {
             elapsedShare = elapsedShare(window, minutes, now),
             criticalShare = criticalShare,
             windowMinutes = minutes,
+            balanceShare = Balances.derivedShare(provider, window),
         )
     }
 

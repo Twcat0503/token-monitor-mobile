@@ -20,7 +20,7 @@ Your computers keep reporting usage to your own hub, as they do today. The app o
 
 - **Overview** — today, this month and all-time tokens with estimated cost.
 - **Usage** — where the tokens went: token composition, tools and models, projects, today's and this month's sessions, and trends by day with a 12-month calendar and output speed.
-- **Limits** — each provider account's usage windows (for example 5-hour and weekly) with reset times.
+- **Limits** — each provider account's usage windows (for example 5-hour and weekly) with reset times, its balances and spend limits in their own currency, and the subscriptions recorded on your hub with their next charge and what they cost a month.
 - **Devices** — which machines are reporting and which have gone stale.
 - **Live mode** — real-time updates over the hub's SSE stream, shown in an ongoing notification for a time you choose.
 - **Persistent surfaces** — Android 16 Live Updates, OEM capsules where the system allows third-party apps, home-screen widgets and a Quick Settings tile, each with a fallback to a standard notification.

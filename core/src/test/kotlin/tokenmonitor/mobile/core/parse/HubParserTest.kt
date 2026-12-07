@@ -201,6 +201,26 @@ class HubParserTest {
     }
 
     @Test
+    fun `balances, binding keys and the subscription version are read`() {
+        val stats = stats(fixture("stats-full.json"))
+        val claude = assertNotNull(stats.limits?.providers).first()
+        val balance = assertNotNull(claude.balance)
+
+        assertEquals("", stats.subscriptionsUpdatedAt, "never written is an empty string, not absent")
+        assertEquals(12.5, balance.amount)
+        assertEquals("USD", balance.currency)
+        assertEquals(3.25, balance.monthSpend)
+        assertNull(balance.allTimeSpend, "a number sent as a string is not read")
+        assertNull(balance.todaySpend)
+        assertEquals(2, balance.grants?.size, "an entry that is not an object is skipped")
+        assertEquals(Instant.parse("2026-02-01T00:00:00Z"), balance.grants?.first()?.expiresAt)
+        assertNull(balance.grants?.last()?.expiresAt)
+        assertEquals("sha256:" + "0".repeat(63) + "1", claude.webAccountKey?.value)
+        assertEquals(listOf("sha256:" + "0".repeat(63) + "2"), claude.accountKeyAliases?.map { it.value })
+        assertNull(stats.limits?.providers?.last()?.balance)
+    }
+
+    @Test
     fun `identity values never appear in string representations`() {
         val device = assertNotNull(stats(fixture("stats-full.json")).devices).first()
 
