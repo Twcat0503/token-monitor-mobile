@@ -15,8 +15,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,6 +46,7 @@ import tokenmonitor.mobile.core.summary.QuotaSummary
 import tokenmonitor.mobile.core.summary.Rankings
 import tokenmonitor.mobile.data.DisplaySettings
 import tokenmonitor.mobile.ui.common.DepartureRow
+import tokenmonitor.mobile.ui.common.FigureCell
 import tokenmonitor.mobile.ui.common.Hairline
 import tokenmonitor.mobile.ui.common.Meter
 import tokenmonitor.mobile.ui.common.PageMargin
@@ -71,6 +70,10 @@ import tokenmonitor.mobile.ui.common.widestWidth
 import tokenmonitor.mobile.ui.common.windowName
 import tokenmonitor.mobile.ui.common.withAccountTag
 import tokenmonitor.mobile.ui.theme.Station
+import tokenmonitor.mobile.ui.usage.Note
+import tokenmonitor.mobile.ui.usage.UsageTarget
+import tokenmonitor.mobile.ui.usage.splitsModels
+import tokenmonitor.mobile.ui.usage.splitsTools
 import java.time.Duration
 import java.time.Instant
 
@@ -95,6 +98,7 @@ fun OverviewScreen(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     onRankPeriod: (OverviewSection, RankPeriod) -> Unit = { _, _ -> },
+    onOpen: (UsageTarget) -> Unit = {},
 ) {
     val layout = display.overview
     val rows = QuotaSummary.rows(snapshot, now, display.view)
@@ -140,6 +144,7 @@ fun OverviewScreen(
                     section in expanded,
                     onToggle = { toggle(section) },
                     onPeriod = { onRankPeriod(section, it) },
+                    onOpen = onOpen,
                 )
             }
         }
@@ -216,6 +221,7 @@ private fun LazyListScope.ranking(
     expanded: Boolean,
     onToggle: () -> Unit,
     onPeriod: (RankPeriod) -> Unit,
+    onOpen: (UsageTarget) -> Unit,
 ) {
     val layout = display.overview
     val period = layout.period(section)
@@ -234,15 +240,19 @@ private fun LazyListScope.ranking(
         )
         RankingHeading(title, period, onPeriod)
     }
+    val tool = section == OverviewSection.Tools
     if (rows.isEmpty()) {
-        item(key = "$key-empty") { RankingEmpty() }
+        val split = if (tool) summary.splitsTools() else summary.splitsModels()
+        val unsplit = if (tool) R.string.usage_period_tools_unknown else R.string.usage_period_models_unknown
+        item(key = "$key-empty") { if (split) RankingEmpty() else Note(stringResource(unsplit)) }
         return
     }
     val columns = rankColumns(rows, display)
-    val tool = section == OverviewSection.Tools
+    val kind = if (tool) UsageTarget.Kind.Tool else UsageTarget.Kind.Model
     items(shown.size, key = { "$key-$it" }) { index ->
+        val row = shown[index]
         Hairline(Modifier.padding(horizontal = PageMargin))
-        RankingRow(shown[index], index, columns, tool)
+        RankingRow(row, index, columns, tool) { onOpen(UsageTarget(kind, row.name, period)) }
     }
     item(key = "$key-end") { Hairline(Modifier.padding(horizontal = PageMargin)) }
     if (limit != null && rows.size > limit) {
@@ -397,36 +407,19 @@ private fun TodayStrip(today: PeriodSummary?, display: DisplaySettings, reportin
             .padding(horizontal = PageMargin, vertical = 18.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        StripCell(
+        FigureCell(
             tokensText(today?.totalTokens, display.units),
             stringResource(R.string.strip_tokens_today),
             Modifier.weight(1f),
         )
-        StripCell(
+        FigureCell(
             moneyText(today?.costUsd, display),
             stringResource(R.string.strip_cost_today),
             Modifier.weight(Columns.COST_WEIGHT),
         )
         if (total > 0) {
-            StripCell("$reporting/$total", stringResource(R.string.strip_reporting), Modifier.weight(1f))
+            FigureCell("$reporting/$total", stringResource(R.string.strip_reporting), Modifier.weight(1f))
         }
-    }
-}
-
-@Composable
-private fun StripCell(value: String, caption: String, modifier: Modifier) {
-    Column(modifier.semantics(mergeDescendants = true) {}) {
-        BasicText(
-            value,
-            modifier = Modifier.spokenAs(unknownSpoken(value)),
-            style = Station.figures.row.copy(color = MaterialTheme.colorScheme.onSurface),
-            maxLines = 1,
-            autoSize = TextAutoSize.StepBased(
-                minFontSize = Station.figures.inline.fontSize,
-                maxFontSize = Station.figures.row.fontSize,
-            ),
-        )
-        Text(caption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

@@ -21,12 +21,14 @@ colors:
   outline-grey: "#8A8F9C"
   hairline: "#DADCE2"
   meter-track: "#E4E6EB"
+  pale-ink: "#B9BDC7"
   night: "#0D0E12"
   night-ink: "#EEEFF2"
   night-ink-muted: "#A6AAB5"
   night-outline: "#6E7380"
   night-hairline: "#2B2E36"
   night-meter-track: "#2A2D35"
+  night-pale-ink: "#484C57"
   primary-night: "#B4BDF2"
 typography:
   figure-hero:
@@ -191,6 +193,38 @@ components:
     textColor: "{colors.ink}"
     typography: "{typography.body-lg}"
     rounded: "{rounded.field}"
+  figure-cell:
+    textColor: "{colors.ink}"
+    typography: "{typography.figure-row}"
+  ranking-row:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body-lg}"
+    padding: "12dp 16dp"
+    height: "48dp"
+  ranking-row-unattributed:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.body-lg}"
+    padding: "12dp 16dp"
+    height: "48dp"
+  composition-bar:
+    backgroundColor: "{colors.meter-track}"
+    rounded: "{rounded.none}"
+    height: "10dp"
+    padding: "0dp 16dp"
+  composition-row:
+    textColor: "{colors.ink}"
+    typography: "{typography.body-lg}"
+    padding: "12dp 16dp"
+  composition-marker:
+    backgroundColor: "{colors.pale-ink}"
+    rounded: "{rounded.none}"
+    size: "8dp"
+  note:
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.body-md}"
+    padding: "14dp 16dp"
   widget-single-window:
     backgroundColor: "{colors.navy-shell}"
     textColor: "{colors.on-shell}"
@@ -242,6 +276,8 @@ Quota is read the way a traveller reads a departure board: every window states w
 
 Density is calm, not sparse and not packed. One figure owns the top of the Overview, set very large on the navy board; everything below sits on a flush-left grid of hairline-ruled rows, where tabular figures line up in columns of reset times and percentages. Depth does not exist: no shadows, no gradients, no tonal elevation. Hierarchy comes only from the navy field, the numeral ladder and the hairlines.
 
+Usage reads as the board's manifest: where a period's tokens went, itemised by what carried them, with every figure accounted for down to a named remainder. Proportion is one flat bar cut on a neutral ramp, keyed by rows that carry the figures; there are no rings, stacked areas or KPI tiles.
+
 Time moves like a station clock. The countdown steps once a minute, on the minute, with no easing, and nothing on screen glides or pulses to suggest liveness. Freshness is stated in words and amber, never implied by motion.
 
 User display settings never change the system: forcing light or dark swaps between the same two palettes, "used" percentages change only the figure and its label (meters keep filling with what is left, and critical still means little left), and 萬 / 億 token units stay on the numeral ladder.
@@ -251,6 +287,7 @@ User display settings never change the system: forcing light or dark swaps betwe
 - One numeral style on a three-step ladder (88sp, 26sp, 15sp), always tabular.
 - One red, for the hand and for what is about to run out; amber for what stopped updating.
 - Hairline rules and 8dp square markers instead of cards, chips and badges.
+- Proportion as one flat neutral bar keyed by figure rows, never a ring or a hue.
 - Square corners: 2dp on controls, 0dp everywhere else.
 - A fixed palette; no dynamic color.
 
@@ -271,10 +308,11 @@ A white-and-ink page with a single navy field and two signal colors that each me
 ### Neutral
 - **Paper** (paper) and **Night** (night): the page ground in light and dark.
 - **Ink** (ink) and **Night Ink** (night-ink): body text, figures and the meter fill of a healthy window.
-- **Muted Ink** (ink-muted, night-ink-muted): captions, countdowns, section headings, unselected navigation.
-- **Outline Grey** (outline-grey, night-outline): the time tick on a healthy row's meter, and Material outlines.
+- **Muted Ink** (ink-muted, night-ink-muted): captions, countdowns, section headings, unselected navigation, notes where the hub sent no figures, the "Unattributed" row; on the composition bar, uncached input.
+- **Outline Grey** (outline-grey, night-outline): the time tick on a healthy row's meter, and Material outlines; on the composition bar, cache writes, and the 1dp edge of the unclassified marker.
+- **Pale Ink** (pale-ink, night-pale-ink): the lightest step of the composition ramp, cache reads, sitting between Outline Grey and Meter Track in both themes. Used nowhere else.
 - **Hairline** (hairline, night-hairline): every rule between rows and the line above the navigation bar.
-- **Meter Track** (meter-track, night-meter-track): the empty part of a row meter.
+- **Meter Track** (meter-track, night-meter-track): the empty part of a row meter; on the composition bar, the unclassified part.
 - **On-Shell White** (on-shell), **On-Shell Muted** (on-shell-muted) and **Shell Track** (shell-track): text, secondary text and the empty meter on navy.
 
 ### Named Rules
@@ -283,6 +321,8 @@ A white-and-ink page with a single navy field and two signal colors that each me
 **The Red-Off-Navy Rule.** Red text never sits on navy; it fails contrast. On the board the critical state is white text led by a hand-red square marker.
 
 **The Fixed Palette Rule.** No dynamic color. Navy, red and amber carry meaning, and wallpaper-derived colors would blur it.
+
+**The Neutral Ramp Rule.** Parts of a whole are told apart by lightness, never by hue: ink (output), muted ink (uncached input), outline grey (cache write), pale ink (cache read) and the empty track (unclassified). Red and amber stay reserved for critical and stale, and navy stays the shell.
 
 ### Home-screen widgets
 
@@ -300,8 +340,8 @@ The widgets add no colors. They take the app's roles as fixed day / night pairs 
 
 ### Hierarchy
 - **Hero figure** (Geist 500, 88sp, line 88sp, tracking -2.5sp, tabular): the board's remaining percent. One per screen, only on Overview.
-- **Row figure** (Geist 500, 26sp, line 30sp, tracking -0.4sp, tabular): the figure that ends each departure row, the board's return time, the today strip values (auto-sized down to the inline step when a value is long).
-- **Inline figure** (Geist 400, 15sp, line 20sp, tabular): reset times and countdowns in the row's time column (time of day at 500), month and all-time totals, device token counts, the board's "Resets" label and countdown.
+- **Row figure** (Geist 500, 26sp, line 30sp, tracking -0.4sp, tabular): the figure that ends each departure row, the board's return time, and every figure cell: the today strip values and the Usage totals (auto-sized down to the inline step when a value is long).
+- **Inline figure** (Geist 400, 15sp, line 20sp, tabular): reset times and countdowns in the row's time column (time of day at 500), month and all-time totals, device token counts, the board's "Resets" label and countdown, ranking tokens and costs, composition tokens and shares, and the cache-hit share.
 - **Headline** (Geist 500, 28sp/36sp on the setup intro; 24sp/32sp for provider names on Limits and the board's empty state).
 - **Title** (Geist, 22sp/28sp 500 for the top app bar title; 16sp/24sp 600 for the board identity line and empty-state titles; 14sp/20sp 600 for section headings).
 - **Body** (system sans 400, 16sp/24sp, 14sp/20sp, 12sp/16sp, tracking 0): window names, list titles, signal lines, captions and detail lines.
@@ -337,7 +377,9 @@ A departure row is three columns with 16dp gaps: a time column (reset time over 
 
 Figure columns are sized in inline figures, not fixed dp: the column width is the inline figure's font size converted to dp times a figure count (4.3 for token totals). The time column is measured instead: as wide as the longest reset time and countdown in the user's language ("12:59 PM", "28 d 23 h", "23 小時 59 分"), and never narrower than 5.6 figures, because Chinese countdowns are wider than the figure count that fits English. Android 14 and later scale large text nonlinearly, so a fixed dp width would lag behind its text at large font scales.
 
-Tappable rows are at least 48dp tall (signal lines) or 56dp (settings and switch rows). The layout is edge-to-edge; the navy bar extends under the status bar.
+Usage reads top to bottom: the freshness line, the "Tokens" heading carrying the period switch, the period's figure cells (tokens, estimated cost), the composition bar across the page margins 20dp below the cells, then 12dp of space and the composition rows and the cache-hit line, then Tools and Models under their own headings. A tool or model detail repeats the same order for its part of the period (three figure cells), then lists the other side: a tool's models, or a model's tools, with Unattributed last.
+
+Tappable rows are at least 48dp tall (signal lines and ranking rows) or 56dp (settings and switch rows). Composition and ranking rows pad 12dp vertically. The layout is edge-to-edge; the navy bar extends under the status bar.
 
 ### Home-screen widgets
 
@@ -361,13 +403,15 @@ The system is flat. There are no shadows, no gradients and no tonal elevation: t
 
 **The One Band Rule.** On Overview the navy top bar flows straight into the navy board with no rule or gap between them; they read as one field.
 
+A tool or model detail does not float over the main screen: it replaces it whole, with no shadow, scrim or transition.
+
 ### Home-screen widgets
 
 Widgets are flat too: one solid ground, no shadow of their own and no gradient. On the summary the navy band flows straight into the paper strip with no rule or gap, as the bar flows into the board on Overview.
 
 ## Shapes
 
-Square. Controls (buttons, text fields, dialogs and menus through Material's small and medium shapes) take a 2dp corner, the minimum that still reads as a control. Large and extra-large shapes are 0dp. Signal markers are 8dp filled squares, never dots. Meters are flat rectangles with square ends; the hand is a 2dp-wide rectangle that overhangs the bar above and below. Material's switch keeps its stock stadium track, the one rounded form on screen.
+Square. Controls (buttons, text fields, dialogs and menus through Material's small and medium shapes) take a 2dp corner, the minimum that still reads as a control. Large and extra-large shapes are 0dp. Signal markers are 8dp filled squares, never dots. Meters are flat rectangles with square ends; the hand is a 2dp-wide rectangle that overhangs the bar above and below. The composition bar is the same flat 10dp rectangle cut into square-ended segments with 2dp gaps of page ground. Material's switch keeps its stock stadium track, the one rounded form on screen.
 
 ### Named Rules
 **The Square Field Rule.** No pills, no rounded cards, no circular badges. Corners are 2dp on controls and 0dp elsewhere.
@@ -393,7 +437,8 @@ A widget's outer edge takes the launcher's own widget radius (the platform's sys
 
 ### Navigation
 - **Top app bar:** navy-shell container in every state (scrolled too), white title in Geist title-lg, white icons. Settings lives in the app bar as an icon button; sub-screens show a back arrow.
-- **Navigation bar:** three destinations (Overview, Limits, Devices) on the page ground with a hairline above, tonal elevation 0 and a transparent indicator. The selected item shows its filled icon in primary navy and its label in ink; unselected items use outlined icons and muted ink.
+- **Navigation bar:** four destinations (Overview, Usage, Limits, Devices) on the page ground with a hairline above, tonal elevation 0 and a transparent indicator. Icons are Material Symbols pairs (Usage takes `analytics`). The selected item shows its filled icon in primary navy and its label in ink; unselected items use outlined icons and muted ink.
+- **Details:** tool and model details stack over the main screen with no navigation bar (see Usage detail).
 
 ### Lists and rows
 - **Corner Style:** none; rows are full width.
@@ -421,12 +466,45 @@ The note that tells several accounts of one provider apart: the account's plan, 
 
 A model or tool on one row: its name on body-lg (two lines at most), tokens and estimated cost in inline-figure columns on the right, hairlines between rows. The section heading carries the period switch on its right: three words in label-lg, the chosen one in ink over a 2dp ink rule, the others muted, each a 48dp target; no pills or segmented buttons. A capped section ends with a "Show all (N)" text row in primary.
 
+- **Tappable:** every named row, on Overview, on Usage and on a detail, opens that tool's or model's detail for the section's period. The whole row is the target, at least 48dp tall with 12dp vertical padding, and TalkBack announces the action as "Show details". Nothing marks it as tappable: no chevron, no card, no tint.
+- **Unattributed:** usage the hub counted but could not name ends the list as one "Unattributed" row in muted ink, after the ranked rows whatever the sort. It opens nothing. When its tokens are known but no cost is left, its cost is unknown and reads "—", never a zero; a remainder with no tokens and a cost that rounds to nothing is not shown.
+- **Unknown split:** when the hub sent no split by tool or model at all, the list's heading stays and a note replaces the rows (see Note).
+
+### Figure cell
+
+A figure on the row step (Geist 500, 26sp, tabular, ink) over its caption in body-sm muted ink, read by TalkBack as one item. A long figure steps down toward the inline step on one line instead of wrapping; an absent figure is "—", read as "Unknown". Cells sit side by side with 16dp gaps, tokens taking one share of the width and cost 1.3 shares. Used by the today strip (tokens, cost, devices reporting) and by Usage totals: tokens and "Estimated cost" for a period, plus "Of the period" on a detail. That share is never rounded down to a false zero: anything above 0 and under 1% reads "<1%".
+
+### Token composition bar
+
+How a period's (or one tool's or model's) tokens divide into kinds.
+
+- **Bar:** one flat bar 10dp high across the page margins, segments in proportion with square ends and 2dp gaps of page ground. Parts with no tokens are left out; a part too small to see keeps a 2dp sliver, taken from the widest segment. Order and color follow the Neutral Ramp Rule: cache read (pale-ink), cache write (outline grey), uncached input (muted ink), output (ink), unclassified (meter track).
+- **Rows:** under the bar, after 12dp, one hairline-ruled row per part with 12dp vertical padding: an 8dp square marker in the part's color (unclassified, which is the empty track, gets a 1dp outline-grey edge so it shows), the part's name on body-lg, then tokens and share in inline figures. The token and share columns are measured from the widest text across all rows (at least 4.3 and 3 inline figures wide), so every row lines up. Shares use the same "<1%" rule as the figure cell.
+- **Cache-hit line:** a last ruled row, "Cache hits, of input", in body-md muted ink, with its share in ink in the share column.
+- **Accessibility:** the bar is silent to TalkBack; the rows carry every figure, each row read as one item.
+- **Absent:** when the hub did not split the tokens by kind, a note ("The hub did not split these tokens by kind.") takes the bar's place. An empty bar is never drawn.
+
+### Usage detail
+
+One tool's or model's part of a period, pushed over the main screen.
+
+- **Bar:** the navy top app bar with a back arrow and the tool or model name as its title; no settings action and no navigation bar.
+- **Order:** the freshness line first, then the same "Tokens" heading and period switch, three figure cells (tokens, estimated cost, "Of the period"), the composition, then the other side's ranking rows (a tool's Models, a model's Tools) with Unattributed last. Pull to refresh works as on the main screen.
+- **Following:** a row opens the other side's detail on top of this one, so a model can be followed to every tool that ran it.
+- **Period:** the switch moves every open detail at once, and the Usage tab's period too when the details were opened from Usage, so no screen Back returns to disagrees about the period.
+- **Back:** system Back or the arrow removes the top detail and returns to the screen below at the scroll position it was left at.
+- **Absent:** when the period has no tokens or cost for this tool or model, the note for an unsplit period ("The hub did not split this period by tool.") or the plain empty line replaces the composition and the rows.
+
+### Note
+
+A muted sentence where figures would be, for something the hub did not send: body-md in muted ink on the page margin with 14dp vertical padding, no square, no icon and no empty-state title. It says what is missing ("The hub did not say which models this tool ran.") and never stands in a zero. A note is not a signal: amber stays for stale data.
+
 ### Compact and text window rows
 
 The all-windows section's alternatives to the departure row. Compact: one line with provider, window kind and account tag, measured by priority (the tag keeps its width, then the window kind, and the provider ellipsizes first), a 4dp meter 48dp wide with its hand, the figure at inline medium and the reset as a clock time today or a weekday later. Text: the same line without the meter and with the full reset time (weekday and clock time); an 8dp red square leads the figure when critical, as on the departure row. In both, the figure and reset columns share one width per section, measured from the widest text, so figures line up. Both keep critical red on the figure (and the compact meter fill) and read as one sentence to TalkBack. Every Overview section, month and all time included, starts with its own heading, so any order keeps sections apart.
 
 ### Unknown value
-An absent value renders as an em dash ("—") on its normal style, and TalkBack reads it as "Unknown". Absent is never shown as zero.
+An absent value renders as an em dash ("—") on its normal style, and TalkBack reads it as "Unknown". Absent is never shown as zero. A whole missing breakdown (no split by kind, tool or model) is a Note, not a row of dashes, an empty state or zeros.
 
 ### Motion
 The countdown clock steps once a minute on the minute with no easing or transition. There are no custom animations; only Material's own pull-to-refresh and progress indicators move.
@@ -489,6 +567,10 @@ Four Glance widgets, each an existing component at widget scale. Times are absol
 - **Do** render an absent value as "—" that TalkBack reads as "Unknown".
 - **Do** step time once a minute, on the minute, with no easing.
 - **Do** draw the meter fill as quota left and the hand as window time left.
+- **Do** show parts of a whole as one flat 10dp bar on the neutral ramp, keyed by hairline-ruled rows that carry the tokens and shares.
+- **Do** make every named ranking row open its detail with one tap, at least 48dp tall, announced as "Show details".
+- **Do** end an attributed list with "Unattributed" in muted ink, so the rows add up to the total.
+- **Do** write a muted Note where the hub sent no split, and "<1%" for a share above zero that rounds below 1%.
 - **Do** keep widget figures on the widget ladder (48sp, 36sp, 22sp, captions 14sp) in the device's sans at medium weight, choosing the step by what fits.
 - **Do** switch a widget text that does not fit to its shorter form (the reset clock, "Couldn't refresh", the short cost `NT$5.8K`) before anything is cut with an ellipsis.
 - **Do** keep each widget one tap target and one TalkBack sentence; the 48dp refresh action is the only other target.
@@ -505,6 +587,9 @@ Four Glance widgets, each an existing component at widget scale. Times are absol
 - **Don't** show an absent value as 0 or 0%.
 - **Don't** animate figures, meters or countdowns to suggest liveness.
 - **Don't** use donut rings, gauges or tile grids for quota.
+- **Don't** give composition parts a hue, or use red, amber or navy in a breakdown.
+- **Don't** add chevrons, cards or tints to mark a row as tappable.
+- **Don't** let TalkBack read the composition bar; the rows say it.
 - **Don't** show countdowns or relative ages on a widget; it shows clock times and an "as of" stamp.
 - **Don't** put bitmaps in widget layouts; meters are solid boxes sized from the widget's size.
 - **Don't** show device names, the hub address, account emails or account names on a widget; it carries the plan or the user's nickname, and stale devices only as a count.

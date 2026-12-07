@@ -59,11 +59,11 @@ Moved ahead of live data on 2026-12-05: widgets need no stream, only a persisted
 - [x] Verification on the primary test device (2026-12-06 and 2026-12-07): text measured with the device's font, the narrow 2×2, the short cost form, Claude windows without a reported length; ColorOS card stacks refuse the app's widgets ([persistent display survey](research/persistent-display.md#3-widgets-and-quick-settings-tile))
 - [x] Finish review of the widget set and the widget section of `DESIGN.md` (2026-12-07). Left open in the [brief](../.impeccable/surfaces/app-src-main-kotlin-tokenmonitor-mobile-widget.md#unresolved): a re-check of ColorOS's widget center previews, dark-theme recaptures and two small fits seen on the test device
 
-## Phase 5 — Hub content screens · Planned
+## Phase 5 — Hub content screens · In progress
 
 Added on 2026-12-06 at the maintainer's request: the hub already sends more than Overview, Limits and Devices show. One pull request per screen, each reading only the endpoints allowed in `AGENTS.md` and documenting the fields it relies on in [hub-api.md](research/hub-api.md) first.
 
-- [ ] Tools and models: each tool's models (`clientModels`, `clientModelCosts`) and token components (output, cache read, cache write), beyond the ranking sections on Overview
+- [x] Tools and models: each tool's models (`clientModels`, `clientModelCosts`) and token components (output, cache read, cache write), beyond the ranking sections on Overview
 - [ ] Projects and sessions (`projects`; `sessions` for today and this month). Their labels are identity-bearing: shown on screen only, never on widgets, in logs or in exports
 - [ ] Trends from `/api/history`: daily tokens and cost over time, a calendar heatmap and the token rate
 - [ ] Credits, balances and subscriptions: credit and spend windows with their resets, and the shared subscription list from `/api/subscriptions`, re-read when `subscriptionsUpdatedAt` changes

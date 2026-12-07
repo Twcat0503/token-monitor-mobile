@@ -5,7 +5,7 @@
 | Upstream | [Javis603/token-monitor](https://github.com/Javis603/token-monitor) |
 | Pinned commit | [`2eef652`](https://github.com/Javis603/token-monitor/tree/2eef652975eddb8cf2a1d132081e263704107fd2) on `main` (2026-12-05), desktop release v0.105.0 |
 | Primary sources | `docs/API.md`, `worker/README.md`, `src/shared/hubProtocol.js`, `src/hub/server.js` at the pinned commit |
-| Last reviewed | 2026-12-05 |
+| Last reviewed | 2026-12-07 |
 | Live check | A self-hosted Node hub answered `GET /api/health` with `runtime: node-hub`, `hubBuild.coreRevision: 154`, `secretRequired: true` (2026-12-05). The same hub's `/api/health` and `/api/stats` responses were read by the app's `core` parser with every documented section present: all three periods, provider statuses `ok` and `notConfigured`, window kinds `session` / `weekly` / `billing` with metric `credits`, and devices without `displayName` (2026-12-05; only field presence and counts were inspected, no values were recorded). |
 
 This file summarizes only what this app relies on. It is not a copy of the upstream documentation: when they disagree, upstream at the pinned commit wins. When upstream changes the protocol, update this file (and the pinned commit) before changing code.
@@ -129,11 +129,28 @@ Redirects are never followed: a redirect would carry the `Authorization` header 
 | --- | --- |
 | `totalTokens`, `costUsd` | Sum across devices for the period |
 | `outputTokens`, `cacheReadTokens`, `cacheWriteTokens` | Token components of the total |
+| `unclassifiedTokens` | The part of the total the producer could not split into components |
+| `capabilities.tokenComponents` | `true` when every component was derived from individual rows; `false` when part of the period has only aggregate totals |
 | `clients`, `clientCosts` | Tokens / cost per tool (`claude`, `codex`, …) |
+| `clientCacheReads`, `clientCacheWrites`, `clientOutputs`, `clientUnclassifiedTokens` | Token components per tool |
 | `models`, `modelCosts` | Tokens / cost per model |
-| `clientModels`, `clientModelCosts` | Per-tool model breakdown |
+| `modelCacheReads`, `modelCacheWrites`, `modelOutputs`, `modelUnclassifiedTokens` | Token components per model |
+| `clientModels`, `clientModelCosts` | Per-tool model breakdown: `{ "<tool>": { "<model>": tokens } }` and the same shape for cost |
 | `projects` | Workspace-level rollup (labels are identity-bearing) |
 | `sessions` | `today` and `month` only, keyed `client:sessionId`; rich, fast-evolving optional fields |
+
+### Token components
+
+Upstream `docs/API.md` (native periods, "capabilities.tokenComponents") and the producer in `src/shared/usage.js` define how the parts relate:
+
+- The hub never sends prompt input that missed the cache. Upstream readers derive it as what is left of the total once cache reads, cache writes, output and unclassified are taken out (`computeTokenAnatomy` in `src/electron/renderer/dashboard/dashboardModel.js`, `liveComponentValues` in `src/electron/renderer/fixedPeriodRanges.js`). The cache hit rate is cache reads over cache reads + cache writes + uncached input.
+- Per-tool and per-model component maps hold only positive counts (`if (cacheRead > 0) period.clientCacheReads[client] = …`). A map that is present but lacks a name means none of that part for it; a map that is missing means the components are unknown.
+- When part of a period has only aggregate provenance, the producer carries the unsupported remainder in `unclassifiedTokens` and the per-tool and per-model unclassified maps, and readers show it as *Unclassified* instead of treating it as cache miss.
+- `clientModels` may not add up to `clients`: upstream's tool detail shows the difference as an *Unattributed* row (`attributionRows` in `src/electron/renderer/usageAttributionRows.js`), with the cost difference rounded to six decimals and hidden when it formats as zero. App-side, an unattributed remainder with tokens but no cost left shows its cost as unknown, not as free.
+
+App-side rules (`TokenCompositions`, `Attribution` in `core`): each part is capped by what the earlier ones left (cache read, cache write, output). The remainder is uncached input only when cache read, cache write and output are all present and the unclassified count is sent (period field, or a present per-tool / per-model map) or `tokenComponents` is `true`; otherwise it is unclassified, never guessed to be input, and the cache hit rate is unknown because uncached input may hide in that part. With no component field at all there is no composition, and with neither `clientModels` nor `clientModelCosts` there is no per-tool model split; both read as unknown, not zero.
+
+Live check (2026-12-07, a self-hosted Node hub, field presence and counts only, no values recorded): all three periods carried `capabilities` with two keys, `unclassifiedTokens`, every per-tool and per-model component map, `clientModels` and `clientModelCosts`, and no period-level `inputTokens`. `clientOutputs` and `clientModels` named every tool, while `clientCacheReads`, `clientCacheWrites` and `clientCosts` named only some (positive counts only); `clientUnclassifiedTokens` was present and empty; per tool, the components never exceeded the total and the `clientModels` entries summed to `clients`.
 
 Other top-level fields exist (`historyPreview`, `historyRevision`, `syncSettingsRevisions`, omission markers, …). The parser ignores what the app does not use.
 

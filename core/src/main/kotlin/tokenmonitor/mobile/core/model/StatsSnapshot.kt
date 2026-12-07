@@ -16,6 +16,10 @@ data class StatsSnapshot(
 
 data class Periods(val today: PeriodSummary?, val month: PeriodSummary?, val allTime: PeriodSummary?)
 
+/**
+ * One period's usage. [tokenComponentsExact] is the hub's `capabilities.tokenComponents`: `true` when every
+ * token of the period was classified, `false` when part of it has only a total.
+ */
 data class PeriodSummary(
     val totalTokens: Long?,
     val costUsd: Double?,
@@ -26,6 +30,23 @@ data class PeriodSummary(
     val clientCosts: Map<String, Double>?,
     val models: Map<String, Long>?,
     val modelCosts: Map<String, Double>?,
+    val unclassifiedTokens: Long? = null,
+    val tokenComponentsExact: Boolean? = null,
+    val clientComponents: ComponentMaps? = null,
+    val modelComponents: ComponentMaps? = null,
+    val clientModels: Map<String, Map<String, Long>>? = null,
+    val clientModelCosts: Map<String, Map<String, Double>>? = null,
+)
+
+/**
+ * Token components per tool (`clientCacheReads`, …) or per model (`modelCacheReads`, …). The hub keeps only
+ * positive counts, so a map that is present but lacks a name means none for that name; a missing map is unknown.
+ */
+data class ComponentMaps(
+    val cacheRead: Map<String, Long>?,
+    val cacheWrite: Map<String, Long>?,
+    val output: Map<String, Long>?,
+    val unclassified: Map<String, Long>?,
 )
 
 data class Limits(val updatedAt: Instant?, val providers: List<ProviderLimit>?)

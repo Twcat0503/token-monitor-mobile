@@ -3,6 +3,7 @@ package tokenmonitor.mobile.core.parse
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import tokenmonitor.mobile.core.model.ComponentMaps
 import tokenmonitor.mobile.core.model.DeviceSummary
 import tokenmonitor.mobile.core.model.HubBuild
 import tokenmonitor.mobile.core.model.HubHealth
@@ -93,7 +94,25 @@ object HubParser {
         clientCosts = json.doubleMap("clientCosts"),
         models = json.longMap("models"),
         modelCosts = json.doubleMap("modelCosts"),
+        unclassifiedTokens = json.long("unclassifiedTokens"),
+        tokenComponentsExact = json.obj("capabilities")?.boolean("tokenComponents"),
+        clientComponents = components(json, "client"),
+        modelComponents = components(json, "model"),
+        clientModels = json.nested("clientModels") { longMap(it) },
+        clientModelCosts = json.nested("clientModelCosts") { doubleMap(it) },
     )
+
+    /** `clientCacheReads` and its siblings for [prefix] `client`, `modelCacheReads` and so on for `model`. */
+    private fun components(json: JsonObject, prefix: String): ComponentMaps? {
+        val maps = ComponentMaps(
+            cacheRead = json.longMap("${prefix}CacheReads"),
+            cacheWrite = json.longMap("${prefix}CacheWrites"),
+            output = json.longMap("${prefix}Outputs"),
+            unclassified = json.longMap("${prefix}UnclassifiedTokens"),
+        )
+        val any = listOf(maps.cacheRead, maps.cacheWrite, maps.output, maps.unclassified).any { it != null }
+        return maps.takeIf { any }
+    }
 
     private fun limits(json: JsonObject) = Limits(
         updatedAt = json.instant("updatedAt"),

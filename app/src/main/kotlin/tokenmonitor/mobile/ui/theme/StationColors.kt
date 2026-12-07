@@ -24,6 +24,8 @@ data class StationColors(
     val meterTrack: Color,
     val meterFill: Color,
     val hairline: Color,
+    /** The lightest step of the token composition ramp, between the outline grey and the meter track. */
+    val paleInk: Color,
 )
 
 private val Navy = Color(0xFF1F2A6B)
@@ -44,6 +46,7 @@ internal val LightStation = StationColors(
     meterTrack = Color(0xFFE4E6EB),
     meterFill = Ink,
     hairline = Color(0xFFDADCE2),
+    paleInk = Color(0xFFB9BDC7),
 )
 
 internal val DarkStation = StationColors(
@@ -57,6 +60,7 @@ internal val DarkStation = StationColors(
     meterTrack = Color(0xFF2A2D35),
     meterFill = NightInk,
     hairline = Color(0xFF2B2E36),
+    paleInk = Color(0xFF484C57),
 )
 
 internal val LightScheme: ColorScheme = lightColorScheme(

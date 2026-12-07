@@ -61,7 +61,19 @@ class HubParserTest {
         assertEquals(1.25, today.costUsd)
         assertEquals(mapOf("claude" to 100_000L, "codex" to 25_000L), today.clients)
         assertEquals(mapOf("model-a" to 1.0, "model-b" to 0.25), today.modelCosts)
+        assertEquals(0, today.unclassifiedTokens)
+        assertEquals(true, today.tokenComponentsExact)
+        assertEquals(mapOf("claude" to 2_000L), today.clientComponents?.cacheWrite)
+        assertEquals(emptyMap(), today.clientComponents?.unclassified)
+        assertEquals(mapOf("model-b" to 5_000L), today.modelComponents?.unclassified)
+        assertEquals(
+            mapOf("claude" to mapOf("model-a" to 90_000L), "codex" to mapOf("model-b" to 25_000L)),
+            today.clientModels,
+        )
+        assertEquals(mapOf("model-a" to 0.9), today.clientModelCosts?.get("claude"))
         assertEquals(30.5, stats.periods.month?.costUsd)
+        assertNull(stats.periods.month?.clientComponents)
+        assertNull(stats.periods.month?.tokenComponentsExact)
         assertEquals(90_000_000, stats.periods.allTime?.totalTokens)
 
         val providers = assertNotNull(stats.limits?.providers)

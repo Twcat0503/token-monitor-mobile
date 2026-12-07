@@ -1,5 +1,6 @@
 package tokenmonitor.mobile.core.sample
 
+import tokenmonitor.mobile.core.model.ComponentMaps
 import tokenmonitor.mobile.core.model.DeviceSummary
 import tokenmonitor.mobile.core.model.Identity
 import tokenmonitor.mobile.core.model.LimitWindow
@@ -10,6 +11,7 @@ import tokenmonitor.mobile.core.model.ProviderLimit
 import tokenmonitor.mobile.core.model.StatsSnapshot
 import java.time.Duration
 import java.time.Instant
+import kotlin.math.abs
 
 /**
  * Synthetic data for sample mode and screenshots (AGENTS.md § 7): `device-a` style names, zeroed account
@@ -59,30 +61,75 @@ object SampleSnapshot {
         ),
     )
 
-    /** Tools and models split the period by fixed shares, so the Overview rankings have synthetic rows. */
-    private fun period(tokens: Long, cost: Double) = PeriodSummary(
-        totalTokens = tokens,
-        costUsd = cost,
-        outputTokens = tokens / 20,
-        cacheReadTokens = tokens * 3 / 4,
-        cacheWriteTokens = tokens / 50,
-        clients = TOOLS.mapValues { (_, share) -> (tokens * share).toLong() },
-        clientCosts = TOOLS.mapValues { (_, share) -> cost * share },
-        models = MODELS.mapValues { (_, model) -> (tokens * model.share).toLong() },
-        modelCosts = MODELS.mapValues { (_, model) -> cost * model.share * model.price },
+    /**
+     * Each tool runs fixed shares of some models and leaves a little unattributed, every model has the same token
+     * composition, and model costs are scaled so they add up to the period's cost, as a hub's do.
+     */
+    private fun period(tokens: Long, cost: Double): PeriodSummary {
+        val clients = TOOLS.mapValues { (_, tool) -> (tokens * tool.share).toLong() }
+        val byTool = TOOLS.mapValues { (name, tool) -> split(clients.getValue(name), tool.models) }
+        val unnamed = clients.mapValues { (name, count) -> count - byTool.getValue(name).values.sum() }
+        val models = MODELS.keys.associateWith { name -> byTool.values.sumOf { it[name] ?: 0 } }
+            .filterValues { it > 0 }
+        val priced = models.entries.sumOf { (name, count) -> count * MODELS.getValue(name) } +
+            unnamed.values.sum() * UNNAMED_PRICE
+        val weight = if (priced > 0) cost / priced else 0.0
+        val modelCost = { name: String, count: Long -> count * MODELS.getValue(name) * weight }
+        val toolCosts = byTool.mapValues { (name, runs) ->
+            val named = runs.entries.sumOf { (model, count) -> modelCost(model, count) }
+            named + unnamed.getValue(name) * UNNAMED_PRICE * weight
+        }
+        return PeriodSummary(
+            totalTokens = tokens,
+            costUsd = cost,
+            outputTokens = tokens / 20,
+            cacheReadTokens = tokens * 3 / 4,
+            cacheWriteTokens = tokens / 50,
+            clients = clients,
+            clientCosts = toolCosts,
+            models = models,
+            modelCosts = models.mapValues { (name, count) -> modelCost(name, count) },
+            unclassifiedTokens = 0,
+            tokenComponentsExact = true,
+            clientComponents = components(clients),
+            modelComponents = components(models),
+            clientModels = byTool.mapValues { (_, runs) -> runs.filterValues { it > 0 } },
+            clientModelCosts = byTool.mapValues { (_, runs) ->
+                runs.mapValues { (name, count) -> modelCost(name, count) }
+            },
+        )
+    }
+
+    /** [total] split by [shares]; when the shares cover it all, rounding leaves nothing unattributed. */
+    private fun split(total: Long, shares: Map<String, Double>): Map<String, Long> {
+        val counts = shares.mapValues { (_, share) -> (total * share).toLong() }
+        if (abs(shares.values.sum() - 1.0) > WHOLE) return counts
+        val first = counts.keys.first()
+        return counts + (first to counts.getValue(first) + total - counts.values.sum())
+    }
+
+    private fun components(totals: Map<String, Long>) = ComponentMaps(
+        cacheRead = totals.mapValues { it.value * 3 / 4 },
+        cacheWrite = totals.mapValues { it.value / 50 },
+        output = totals.mapValues { it.value / 20 },
+        unclassified = emptyMap(),
     )
 
-    /** A synthetic model: its share of the tokens and its relative price, so ranking by cost reorders the list. */
-    private class Model(val share: Double, val price: Double)
+    /** A synthetic tool: its share of the period and the shares of it each model ran; the rest is unattributed. */
+    private class Tool(val share: Double, val models: Map<String, Double>)
 
-    private val TOOLS = mapOf("claude" to 0.58, "codex" to 0.31, "opencode" to 0.11)
-    private val MODELS = mapOf(
-        "model-a" to Model(0.46, 1.6),
-        "model-b" to Model(0.27, 0.5),
-        "model-c" to Model(0.14, 2.2),
-        "model-d" to Model(0.08, 0.3),
-        "model-e" to Model(0.05, 0.9),
+    private val TOOLS = mapOf(
+        "claude" to Tool(0.58, mapOf("model-a" to 0.62, "model-c" to 0.24, "model-e" to 0.09)),
+        "codex" to Tool(0.31, mapOf("model-b" to 0.71, "model-a" to 0.29)),
+        "opencode" to Tool(0.11, mapOf("model-d" to 0.68, "model-b" to 0.32)),
     )
+
+    /** Relative price of the tokens a tool ran without a model name, so they carry a cost of their own. */
+    private const val UNNAMED_PRICE = 1.2
+    private const val WHOLE = 1e-9
+
+    /** Relative prices, so ranking by cost reorders the models. */
+    private val MODELS = mapOf("model-a" to 1.6, "model-b" to 0.5, "model-c" to 2.2, "model-d" to 0.3, "model-e" to 0.9)
 
     /** [index] makes each synthetic account key distinct, as real hubs' hashed keys are. */
     private class Account(val provider: String, val plan: String, val email: String, val index: Int)

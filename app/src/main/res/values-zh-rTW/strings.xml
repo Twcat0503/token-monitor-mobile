@@ -3,6 +3,7 @@
     <string name="app_name">Token Monitor Mobile</string>
 
     <string name="nav_overview">總覽</string>
+    <string name="nav_usage">用量</string>
     <string name="nav_limits">額度</string>
     <string name="nav_devices">裝置</string>
     <string name="action_settings">設定</string>
@@ -164,6 +165,23 @@
     <string name="state_expanded">已展開</string>
     <string name="state_collapsed">已收合</string>
     <string name="overview_rank_empty">這段期間沒有資料。</string>
+    <string name="usage_tokens">Token</string>
+    <string name="usage_caption_tokens">token</string>
+    <string name="usage_caption_cost">估計成本</string>
+    <string name="usage_caption_share">占此期間</string>
+    <string name="usage_part_cache_read">快取讀取</string>
+    <string name="usage_part_cache_write">快取寫入</string>
+    <string name="usage_part_input">未快取輸入</string>
+    <string name="usage_part_output">輸出</string>
+    <string name="usage_part_unclassified">未分類</string>
+    <string name="usage_cache_hits">快取命中（占輸入）</string>
+    <string name="usage_not_split">Hub 沒有提供這些 token 的組成。</string>
+    <string name="usage_unattributed">未歸屬</string>
+    <string name="usage_models_unknown">Hub 沒有提供這個工具用了哪些模型。</string>
+    <string name="usage_tools_unknown">Hub 沒有提供哪些工具用了這個模型。</string>
+    <string name="usage_period_tools_unknown">Hub 沒有提供此期間各工具的用量。</string>
+    <string name="usage_period_models_unknown">Hub 沒有提供此期間各模型的用量。</string>
+    <string name="action_open_detail">查看明細</string>
     <string name="settings_overview_layout">總覽排版</string>
     <string name="settings_overview_layout_body">區塊與順序、看板窗口與額度的顯示方式。</string>
     <string name="layout_board">看板</string>
