@@ -6,6 +6,7 @@ import kotlinx.serialization.json.JsonObject
 import tokenmonitor.mobile.core.model.Breakdowns
 import tokenmonitor.mobile.core.model.ComponentMaps
 import tokenmonitor.mobile.core.model.DeviceSummary
+import tokenmonitor.mobile.core.model.History
 import tokenmonitor.mobile.core.model.HubBuild
 import tokenmonitor.mobile.core.model.HubHealth
 import tokenmonitor.mobile.core.model.Identity
@@ -17,12 +18,15 @@ import tokenmonitor.mobile.core.model.ProjectSummary
 import tokenmonitor.mobile.core.model.ProviderLimit
 import tokenmonitor.mobile.core.model.SessionSummary
 import tokenmonitor.mobile.core.model.StatsSnapshot
+import tokenmonitor.mobile.core.model.TimedCounters
 
 /** Tolerant readers for hub responses. Unknown fields are ignored; see docs/research/hub-api.md. */
 object HubParser {
     fun parseHealth(body: String): ParseResult<HubHealth> = parseObject(body) { health(it) }
 
     fun parseStats(body: String): ParseResult<StatsSnapshot> = parseObject(body) { stats(it) }
+
+    fun parseHistory(body: String): ParseResult<History> = parseObject(body) { HistoryReading.history(it) }
 
     /** The `error` code of an error body such as `{"error":"unauthorized"}`, or null. */
     fun parseErrorCode(body: String): String? {
@@ -38,6 +42,7 @@ object HubParser {
         limits = json.obj("limits")?.let(::limits),
         devices = json.array("devices")?.objects(::device),
         breakdowns = breakdowns(json),
+        historyRevision = json.string("historyRevision"),
     )
 
     private fun breakdowns(json: JsonObject): Breakdowns? = Breakdowns(
@@ -112,7 +117,17 @@ object HubParser {
         clientModelCosts = json.nested("clientModelCosts") { doubleMap(it) },
         projects = json.objectMap("projects") { _, value -> project(value) },
         sessions = json.objectMap("sessions", ::session),
+        throughput = counters(json),
+        throughputReported = json.obj("capabilities")?.boolean("throughput"),
+        modelThroughput = json.objectMap("modelThroughput") { _, value -> counters(value) },
     )
+
+    /** Null when the object carries none of the three counters. */
+    private fun counters(json: JsonObject): TimedCounters? = TimedCounters(
+        timedTokens = json.long("timedTokens"),
+        timedOutputTokens = json.long("timedOutputTokens"),
+        timedDurationMs = json.long("timedDurationMs"),
+    ).takeIf { it.timedTokens != null || it.timedOutputTokens != null || it.timedDurationMs != null }
 
     private fun project(json: JsonObject) = ProjectSummary(
         label = json.string("label")?.let(::Identity),
@@ -145,12 +160,6 @@ object HubParser {
         parentClient = json.string("parentClient"),
         sessionKind = json.string("sessionKind"),
     )
-
-    /** A JSON object of objects read whole, such as `sessions`; entries that are not objects are skipped. */
-    private fun <T> JsonObject.objectMap(key: String, read: (String, JsonObject) -> T): Map<String, T>? =
-        obj(key)?.let { outer ->
-            buildMap { outer.forEach { (name, value) -> (value as? JsonObject)?.let { put(name, read(name, it)) } } }
-        }
 
     /** `clientCacheReads` and its siblings for [prefix] `client`, `modelCacheReads` and so on for `model`. */
     private fun components(json: JsonObject, prefix: String): ComponentMaps? {

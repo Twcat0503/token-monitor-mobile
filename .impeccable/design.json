@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-07T04:55:22.695Z",
+  "generatedAt": "2026-12-07T06:10:01.964Z",
   "title": "Design System: Token Monitor Mobile",
   "extensions": {
     "colorMeta": {
@@ -460,7 +460,7 @@
       },
       "figure-row": {
         "displayName": "Row figure",
-        "purpose": "The figure ending each departure row, the board's return time, and every figure cell (today strip, Usage totals)."
+        "purpose": "The figure ending each departure row, the board's return time, and every figure cell (today strip, Usage totals, Trends' range, activity and speed cells)."
       },
       "figure-inline": {
         "displayName": "Inline figure",
@@ -496,11 +496,11 @@
       },
       "body-sm": {
         "displayName": "Body small",
-        "purpose": "Captions, detail lines, freshness line, a session row's caption line."
+        "purpose": "Captions, detail lines, freshness line, a session row's caption line; the daily chart's peak figure and dates, month labels and the calendar key."
       },
       "label-lg": {
         "displayName": "Label large",
-        "purpose": "Button labels; the board's critical line; the words of the period and page switches."
+        "purpose": "Button labels; the board's critical line; the words of the period, range and page switches."
       },
       "label-md": {
         "displayName": "Label medium",
@@ -610,9 +610,17 @@
       "name": "Usage Totals (Figure Cells)",
       "kind": "custom",
       "refersTo": "figure-cell",
-      "description": "Figures on the row step over muted captions; tokens, estimated cost and, on a detail, the share of the period (\"<1%\" never rounds to 0%).",
+      "description": "Figures on the row step over muted captions; tokens, estimated cost and, on a detail, the share of the period (\"<1%\" never rounds to 0%); on Trends also active days and streaks (\"6 days\") and output speed (\"55 tok/s\") in thirds.",
       "html": "<div class=\"ds-fig\"><div class=\"ds-fig-cell\"><b>18.5M</b><span>Tokens</span></div><div class=\"ds-fig-cell is-cost\"><b>$56.71</b><span>Estimated cost</span></div><div class=\"ds-fig-cell\"><b>45%</b><span>Of the period</span></div></div>",
       "css": ".ds-fig { display: flex; gap: 16px; padding: 4px 16px 20px; background: #FFFFFF; color: #111216; } .ds-fig-cell { flex: 1; display: flex; flex-direction: column; min-width: 0; } .ds-fig-cell.is-cost { flex: 1.3; } .ds-fig-cell b { font-family: Geist, sans-serif; font-size: 26px; line-height: 30px; font-weight: 500; letter-spacing: -0.4px; font-variant-numeric: tabular-nums; white-space: nowrap; } .ds-fig-cell span { font-family: Roboto, sans-serif; font-size: 12px; line-height: 16px; color: #555A66; }"
+    },
+    {
+      "name": "Metric Switch (Range Totals)",
+      "kind": "nav",
+      "refersTo": "metric-cell",
+      "description": "On Trends the range's tokens and estimated cost are the Tokens | Cost switch: selectable tabs at least 48dp tall, the chosen figure in ink over a 2dp ink rule, the other muted, split 1 : 1.3.",
+      "html": "<div class=\"ds-metric\" role=\"tablist\"><button class=\"ds-metric-cell\" role=\"tab\" aria-selected=\"false\"><b>29.4M</b><span>Tokens</span></button><button class=\"ds-metric-cell is-cost is-on\" role=\"tab\" aria-selected=\"true\"><b>$91.22</b><span>Estimated cost</span></button></div>",
+      "css": ".ds-metric { display: flex; gap: 16px; padding: 4px 16px 0; background: #FFFFFF; } .ds-metric-cell { flex: 1; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; min-height: 48px; padding: 0 0 10px; background: transparent; border: none; border-radius: 0; text-align: left; cursor: pointer; } .ds-metric-cell.is-cost { flex: 1.3; } .ds-metric-cell b { font-family: Geist, sans-serif; font-size: 26px; line-height: 30px; font-weight: 500; letter-spacing: -0.4px; font-variant-numeric: tabular-nums; white-space: nowrap; color: #555A66; } .ds-metric-cell span { font-family: Roboto, sans-serif; font-size: 12px; line-height: 16px; color: #555A66; padding-bottom: 4px; } .ds-metric-cell.is-on b { color: #111216; } .ds-metric-cell.is-on span { box-shadow: 0 2px 0 #111216; padding-bottom: 4px; } .ds-metric-cell:hover b { color: #111216; } .ds-metric-cell:focus-visible { outline: 2px solid #1F2A6B; outline-offset: -2px; }"
     },
     {
       "name": "Token Composition",
@@ -621,6 +629,22 @@
       "description": "One flat 10dp bar on the neutral ramp with 2dp gaps, keyed by hairline-ruled rows (8dp square, name, tokens, share) and the cache-hit line.",
       "html": "<section class=\"ds-comp\"><div class=\"ds-comp-bar\" aria-hidden=\"true\"><i style=\"flex:75;background:#B9BDC7\"></i><i style=\"flex:2;background:#8A8F9C\"></i><i style=\"flex:18;background:#555A66\"></i><i style=\"flex:5;background:#111216\"></i></div><div class=\"ds-comp-row\"><span class=\"ds-comp-name\"><i style=\"background:#B9BDC7\"></i>Cache read</span><span class=\"ds-comp-fig\">1.38M</span><span class=\"ds-comp-share\">75%</span></div><div class=\"ds-comp-row\"><span class=\"ds-comp-name\"><i style=\"background:#8A8F9C\"></i>Cache write</span><span class=\"ds-comp-fig\">36.8K</span><span class=\"ds-comp-share\">2%</span></div><div class=\"ds-comp-row\"><span class=\"ds-comp-name\"><i style=\"background:#555A66\"></i>Uncached input</span><span class=\"ds-comp-fig\">332K</span><span class=\"ds-comp-share\">18%</span></div><div class=\"ds-comp-row\"><span class=\"ds-comp-name\"><i style=\"background:#111216\"></i>Output</span><span class=\"ds-comp-fig\">92.1K</span><span class=\"ds-comp-share\">5%</span></div><div class=\"ds-comp-row is-hit\"><span class=\"ds-comp-name\">Cache hits, of input</span><span class=\"ds-comp-share\">79%</span></div></section>",
       "css": ".ds-comp { background: #FFFFFF; color: #111216; } .ds-comp-bar { display: flex; gap: 2px; height: 10px; margin: 0 16px 12px; } .ds-comp-bar i { min-width: 2px; } .ds-comp-row { display: flex; align-items: center; gap: 16px; margin: 0 16px; padding: 12px 0; border-top: 1px solid #DADCE2; } .ds-comp-row:last-child { border-bottom: 1px solid #DADCE2; } .ds-comp-name { flex: 1; display: flex; align-items: center; gap: 12px; font-family: Roboto, sans-serif; font-size: 16px; line-height: 24px; } .ds-comp-name i { width: 8px; height: 8px; } .ds-comp-fig, .ds-comp-share { text-align: right; font-family: Geist, sans-serif; font-size: 15px; line-height: 20px; font-variant-numeric: tabular-nums; } .ds-comp-fig { width: 66px; } .ds-comp-share { width: 46px; } .ds-comp-row.is-hit .ds-comp-name { font-size: 14px; line-height: 20px; color: #555A66; }"
+    },
+    {
+      "name": "Daily Bars",
+      "kind": "custom",
+      "refersTo": "daily-bar",
+      "description": "One square-ended ink column per day, 120dp tall, 2dp gaps, on a 1dp outline-grey baseline; a hairline at the peak with its figure, first and last dates below. The full-height column is the target; a press shows the meter track, no ripple.",
+      "html": "<figure class=\"ds-bars\"><div class=\"ds-bars-peak\">$5.58</div><div class=\"ds-bars-plot\"><button style=\"--h:34%\" aria-label=\"Sunday, November 8: $1.90\"></button><button style=\"--h:100%\" aria-label=\"Monday, November 9: $5.58\"></button><button style=\"--h:85%\" aria-label=\"Tuesday, November 10: $4.74\"></button><button style=\"--h:70%\" aria-label=\"Wednesday, November 11: $3.91\"></button><span></span><button style=\"--h:48%\" aria-label=\"Friday, November 13: $2.68\"></button><button style=\"--h:20%\" aria-label=\"Saturday, November 14: $1.12\"></button><button style=\"--h:95%\" aria-label=\"Sunday, November 15: $5.30\"></button></div><figcaption><span>Nov 8</span><span>Nov 15</span></figcaption></figure>",
+      "css": ".ds-bars { margin: 0; padding: 8px 16px 0; background: #FFFFFF; } .ds-bars-peak { text-align: right; font-family: Roboto, sans-serif; font-size: 12px; line-height: 16px; color: #555A66; border-bottom: 1px solid #DADCE2; } .ds-bars-plot { display: flex; height: 120px; border-bottom: 1px solid #8A8F9C; } .ds-bars-plot > * { flex: 1; position: relative; padding: 0; background: transparent; border: none; border-radius: 0; } .ds-bars-plot button { cursor: pointer; } .ds-bars-plot button::after { content: ''; position: absolute; left: 1px; right: 1px; bottom: 0; height: var(--h); min-height: 1px; background: #111216; } .ds-bars-plot button:active { background: linear-gradient(#E4E6EB, #E4E6EB) 1px 0 / calc(100% - 2px) 100% no-repeat; } .ds-bars-plot button:focus-visible { outline: 2px solid #1F2A6B; outline-offset: -2px; } .ds-bars figcaption { display: flex; justify-content: space-between; padding-top: 6px; font-family: Roboto, sans-serif; font-size: 12px; line-height: 16px; color: #555A66; }"
+    },
+    {
+      "name": "Year Calendar",
+      "kind": "custom",
+      "refersTo": "calendar-day",
+      "description": "Twelve small months, three to a row, 12dp apart; square days with 2dp gaps on the five-step neutral ramp, today ringed 1.5dp in ink, days before History began left undrawn; key line \"Shaded by cost\" with Less, five 10dp squares, More.",
+      "html": "<section class=\"ds-cal\"><div class=\"ds-cal-months\"><div class=\"ds-cal-month\"><h4>Jan 2026</h4><div class=\"ds-cal-grid\"><i></i><i></i><i></i><i></i><i class=\"l0\"></i><i class=\"l1\"></i><i class=\"l2\"></i><i class=\"l0\"></i><i class=\"l3\"></i><i class=\"l4\"></i><i class=\"l2\"></i><i class=\"l1\"></i><i class=\"l0\"></i><i class=\"l0\"></i></div></div><div class=\"ds-cal-month\"><h4>Feb</h4><div class=\"ds-cal-grid\"><i class=\"l2\"></i><i class=\"l3\"></i><i class=\"l1\"></i><i class=\"l0\"></i><i class=\"l0\"></i><i class=\"l4\"></i><i class=\"l2\"></i><i class=\"l1\"></i><i class=\"l0\"></i><i class=\"l3\"></i><i class=\"l2 today\"></i></div></div><div class=\"ds-cal-month\"><h4>Mar</h4><div class=\"ds-cal-grid\"></div></div></div><div class=\"ds-cal-key\"><span>Shaded by cost</span><span class=\"ds-cal-steps\" aria-hidden=\"true\">Less <i class=\"l0\"></i><i class=\"l1\"></i><i class=\"l2\"></i><i class=\"l3\"></i><i class=\"l4\"></i> More</span></div></section>",
+      "css": ".ds-cal { padding: 0 16px; background: #FFFFFF; color: #111216; } .ds-cal-months { display: flex; gap: 12px; } .ds-cal-month { flex: 1; min-width: 0; } .ds-cal-month h4 { margin: 0 0 6px; font-family: Roboto, sans-serif; font-size: 12px; line-height: 16px; font-weight: 400; } .ds-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; } .ds-cal-grid i { aspect-ratio: 1; } .ds-cal i.l0 { background: #E4E6EB; } .ds-cal i.l1 { background: #B9BDC7; } .ds-cal i.l2 { background: #8A8F9C; } .ds-cal i.l3 { background: #555A66; } .ds-cal i.l4 { background: #111216; } .ds-cal-grid i.today { box-shadow: inset 0 0 0 1.5px #111216, inset 0 0 0 3px #FFFFFF; } .ds-cal-key { display: flex; align-items: center; gap: 8px; margin-top: 16px; font-family: Roboto, sans-serif; font-size: 12px; line-height: 16px; color: #555A66; } .ds-cal-key > span:first-child { flex: 1; } .ds-cal-steps { display: flex; align-items: center; gap: 2px; } .ds-cal-steps i { width: 10px; height: 10px; } .ds-cal-steps i:first-of-type { margin-left: 4px; } .ds-cal-steps i:last-of-type { margin-right: 4px; }"
     },
     {
       "name": "Ranking Row",
@@ -634,9 +658,9 @@
       "name": "Usage Page Switch",
       "kind": "nav",
       "refersTo": "page-switch",
-      "description": "Pinned under the bar: the period switch's three words at full width, first and last on the page margins, the chosen one in ink over a 2dp rule, a hairline under the row; no pills.",
-      "html": "<div class=\"ds-pages\" role=\"tablist\"><button class=\"ds-pages-opt\" role=\"tab\" aria-selected=\"false\">Tools &amp; models</button><button class=\"ds-pages-opt\" role=\"tab\" aria-selected=\"false\">Projects</button><button class=\"ds-pages-opt is-on\" role=\"tab\" aria-selected=\"true\">Sessions</button></div>",
-      "css": ".ds-pages { display: flex; justify-content: space-between; padding: 0 8px; background: #FFFFFF; border-bottom: 1px solid #DADCE2; } .ds-pages-opt { min-height: 48px; padding: 0 8px; background: transparent; border: none; border-radius: 0; font-family: Roboto, sans-serif; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0; color: #555A66; cursor: pointer; } .ds-pages-opt.is-on { color: #111216; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; } .ds-pages-opt:hover { color: #111216; } .ds-pages-opt:focus-visible { outline: 2px solid #1F2A6B; outline-offset: -2px; }"
+      "description": "Pinned under the bar: the period switch's four words at full width, first and last on the page margins, the chosen one in ink over a 2dp rule, a hairline under the row; scrolls sideways when large text leaves no room, bringing the chosen word into view; no pills.",
+      "html": "<div class=\"ds-pages\" role=\"tablist\"><button class=\"ds-pages-opt\" role=\"tab\" aria-selected=\"false\">Tools &amp; models</button><button class=\"ds-pages-opt\" role=\"tab\" aria-selected=\"false\">Projects</button><button class=\"ds-pages-opt\" role=\"tab\" aria-selected=\"false\">Sessions</button><button class=\"ds-pages-opt is-on\" role=\"tab\" aria-selected=\"true\">Trends</button></div>",
+      "css": ".ds-pages { display: flex; justify-content: space-between; overflow-x: auto; white-space: nowrap; padding: 0 8px; background: #FFFFFF; border-bottom: 1px solid #DADCE2; } .ds-pages-opt { min-height: 48px; padding: 0 8px; background: transparent; border: none; border-radius: 0; font-family: Roboto, sans-serif; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0; color: #555A66; cursor: pointer; } .ds-pages-opt.is-on { color: #111216; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; } .ds-pages-opt:hover { color: #111216; } .ds-pages-opt:focus-visible { outline: 2px solid #1F2A6B; outline-offset: -2px; }"
     },
     {
       "name": "Session Row",
@@ -653,6 +677,14 @@
       "description": "\"About this session\": hairline-ruled label / value rows, 48dp minimum; label muted on the left, value right-aligned on its baseline, counts in inline figures; the parent-session fact opens the parent.",
       "html": "<div class=\"ds-facts\"><div class=\"ds-fact\"><span class=\"ds-fact-label\">Tool</span><span class=\"ds-fact-value\">Claude</span></div><button class=\"ds-fact\"><span class=\"ds-fact-label\">Parent session</span><span class=\"ds-fact-value\">Fix the sync retry loop</span></button><div class=\"ds-fact\"><span class=\"ds-fact-label\">Latest model</span><span class=\"ds-fact-value\">model-a</span></div><div class=\"ds-fact\"><span class=\"ds-fact-label\">Context</span><span class=\"ds-fact-value is-fig\">118K of 200K · 59%</span></div></div>",
       "css": ".ds-facts { background: #FFFFFF; color: #111216; } .ds-fact { display: flex; align-items: baseline; gap: 16px; width: calc(100% - 32px); min-height: 48px; margin: 0 16px; padding: 12px 0; background: transparent; border: none; border-top: 1px solid #DADCE2; border-radius: 0; color: inherit; text-align: left; } .ds-fact:last-child { border-bottom: 1px solid #DADCE2; } button.ds-fact { cursor: pointer; } button.ds-fact:hover { background: rgba(17,18,22,0.04); } button.ds-fact:focus-visible { outline: 2px solid #1F2A6B; outline-offset: -2px; } .ds-fact-label { font-family: Roboto, sans-serif; font-size: 14px; line-height: 20px; color: #555A66; } .ds-fact-value { flex: 1; text-align: right; font-family: Roboto, sans-serif; font-size: 16px; line-height: 24px; } .ds-fact-value.is-fig { font-family: Geist, sans-serif; font-size: 15px; line-height: 20px; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Day Steps",
+      "kind": "nav",
+      "refersTo": "day-step",
+      "description": "At the top of a day detail: the previous and next days with usage as muted body-md links with 20dp Material Symbols chevrons, 48dp tall, glyph edges on the page margins; each replaces the day in place.",
+      "html": "<nav class=\"ds-steps\"><button class=\"ds-step\" aria-label=\"Previous day with usage, Monday, November 30\"><svg viewBox=\"0 -960 960 960\" width=\"20\" height=\"20\" aria-hidden=\"true\"><path d=\"M560-240 320-480l240-240 56 56-184 184 184 184-56 56Z\"/></svg>Mon, Nov 30</button><button class=\"ds-step\" aria-label=\"Next day with usage, Thursday, December 3\">Thu, Dec 3<svg viewBox=\"0 -960 960 960\" width=\"20\" height=\"20\" aria-hidden=\"true\"><path d=\"M400-240 344-296l184-184-184-184 56-56 240 240-240 240Z\"/></svg></button></nav>",
+      "css": ".ds-steps { display: flex; justify-content: space-between; padding: 0 4px; background: #FFFFFF; } .ds-step { display: flex; align-items: center; min-height: 48px; padding: 0 12px 0 5px; background: transparent; border: none; border-radius: 0; font-family: Roboto, sans-serif; font-size: 14px; line-height: 20px; color: #555A66; cursor: pointer; } .ds-step:last-child { padding: 0 5px 0 12px; } .ds-step svg { fill: #555A66; } .ds-step:hover { color: #111216; } .ds-step:hover svg { fill: #111216; } .ds-step:focus-visible { outline: 2px solid #1F2A6B; outline-offset: -2px; }"
     },
     {
       "name": "Note",
@@ -697,13 +729,14 @@
   ],
   "narrative": {
     "northStar": "The Station Clock",
-    "overview": "Quota is read the way a traveller reads a departure board: every window states what is left and the minute it comes back. The system is Swiss railway clock and International Typographic Style carried onto Material 3: a white ground (near-black at night), black ink, one committed field of departure-board navy, and a single signal red that belongs to the clock's hand. It refuses the dashboard of donut rings, tile grids and tonal cards.\n\nDensity is calm, not sparse and not packed. One figure owns the top of the Overview, set very large on the navy board; everything below sits on a flush-left grid of hairline-ruled rows, where tabular figures line up in columns of reset times and percentages. Depth does not exist: no shadows, no gradients, no tonal elevation. Hierarchy comes only from the navy field, the numeral ladder and the hairlines.\n\nUsage reads as the board's manifest: where a period's tokens went, itemised by what carried them, by workspace and by conversation, with every figure accounted for down to a named remainder (\"Unattributed\", \"No project\"). Every index stays a ledger of names and figures: no avatars, message bubbles, status pills or card stacks. Proportion is one flat bar cut on a neutral ramp, keyed by rows that carry the figures; there are no rings, stacked areas or KPI tiles.\n\nTime moves like a station clock. The countdown steps once a minute, on the minute, with no easing, and nothing on screen glides or pulses to suggest liveness. Freshness is stated in words and amber, never implied by motion.\n\nUser display settings never change the system: forcing light or dark swaps between the same two palettes, \"used\" percentages change only the figure and its label (meters keep filling with what is left, and critical still means little left), and 萬 / 億 token units stay on the numeral ladder.",
+    "overview": "Quota is read the way a traveller reads a departure board: every window states what is left and the minute it comes back. The system is Swiss railway clock and International Typographic Style carried onto Material 3: a white ground (near-black at night), black ink, one committed field of departure-board navy, and a single signal red that belongs to the clock's hand. It refuses the dashboard of donut rings, tile grids and tonal cards.\n\nDensity is calm, not sparse and not packed. One figure owns the top of the Overview, set very large on the navy board; everything below sits on a flush-left grid of hairline-ruled rows, where tabular figures line up in columns of reset times and percentages. Depth does not exist: no shadows, no gradients, no tonal elevation. Hierarchy comes only from the navy field, the numeral ladder and the hairlines.\n\nUsage reads as the board's manifest: where a period's tokens went, itemised by what carried them, by workspace and by conversation, with every figure accounted for down to a named remainder (\"Unattributed\", \"No project\"). Every index stays a ledger of names and figures: no avatars, message bubbles, status pills or card stacks. Proportion is one flat bar cut on a neutral ramp, keyed by rows that carry the figures; there are no rings, stacked areas or KPI tiles. Trends lays the same ledger along the calendar, one mark per day: an ink column for each day of a range and a square on the same neutral ramp for each day of the year, so the shape of the work shows before any figure is read. No line charts, gradient fills, multi-hue heatmaps or tooltips.\n\nTime moves like a station clock. The countdown steps once a minute, on the minute, with no easing, and nothing on screen glides or pulses to suggest liveness. Freshness is stated in words and amber, never implied by motion.\n\nUser display settings never change the system: forcing light or dark swaps between the same two palettes, \"used\" percentages change only the figure and its label (meters keep filling with what is left, and critical still means little left), and 萬 / 億 token units stay on the numeral ladder.",
     "keyCharacteristics": [
       "One navy field: the top app bar and, on Overview, the board under it, as one continuous band.",
       "One numeral style on a three-step ladder (88sp, 26sp, 15sp), always tabular.",
       "One red, for the hand and for what is about to run out; amber for what stopped updating.",
       "Hairline rules and 8dp square markers instead of cards, chips and badges.",
       "Proportion as one flat neutral bar keyed by figure rows, never a ring or a hue.",
+      "Days as square-ended ink columns and neutral squares, never a line chart or a hue.",
       "Square corners: 2dp on controls, 0dp everywhere else.",
       "A fixed palette; no dynamic color."
     ],
@@ -725,7 +758,7 @@
       },
       {
         "name": "The Neutral Ramp Rule",
-        "body": "Parts of a whole are told apart by lightness, never by hue: ink (output), muted ink (uncached input), outline grey (cache write), pale ink (cache read) and the empty track (unclassified). Red and amber stay reserved for critical and stale, and navy stays the shell.",
+        "body": "Parts of a whole are told apart by lightness, never by hue: ink (output), muted ink (uncached input), outline grey (cache write), pale ink (cache read) and the empty track (unclassified). The year calendar's five levels climb the same ramp: meter track (0), pale ink (1), outline grey (2), muted ink (3), ink (4). Red and amber stay reserved for critical and stale, and navy stays the shell.",
         "section": "colors"
       },
       {
@@ -787,6 +820,8 @@
       "Do make every named ranking row and session row open its detail with one tap, at least 48dp tall, announced as \"Show details\".",
       "Do switch Usage pages with the period switch's words at full width (chosen in ink over a 2dp rule, 48dp targets), pinned under the bar, each page keeping its own scroll position.",
       "Do keep a session row's caption parts whole, with \" · \" only between parts on one line.",
+      "Do draw a day as one square-ended ink column or one square on the neutral ramp's five levels, today ringed 1.5dp in ink.",
+      "Do make days set edge to edge exact touch targets, and give every day a wide path as well (a 7-day column, then the day detail's 48dp steps).",
       "Do end an attributed list with \"Unattributed\" in muted ink, so the rows add up to the total.",
       "Do write a muted Note where the hub sent no split, and \"<1%\" for a share above zero that rounds below 1%.",
       "Do keep widget figures on the widget ladder (48sp, 36sp, 22sp, captions 14sp) in the device's sans at medium weight, choosing the step by what fits.",
@@ -816,7 +851,9 @@
       "Don't label an earlier day's figures as today's; once the date has turned they read \"—\" and the stamp dates the snapshot.",
       "Don't cut a provider name to fewer than four characters; drop it instead.",
       "Don't show session titles or project labels anywhere but the app's screens: never on widgets, notifications, logs or exports.",
-      "Don't fill a tokens-only breakdown's cost column with dashes; leave the slot empty at the width of the costs it lines up with."
+      "Don't fill a tokens-only breakdown's cost column with dashes; leave the slot empty at the width of the costs it lines up with.",
+      "Don't draw trends as line charts, gradient fills, multi-hue heatmaps or tooltips, or give a day a hue.",
+      "Don't draw a day History holds no record for as a day without usage; leave it undrawn and say when History begins."
     ]
   }
 }

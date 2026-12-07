@@ -138,6 +138,9 @@ Redirects are never followed: a redirect would carry the `Authorization` header 
 | `clientModels`, `clientModelCosts` | Per-tool model breakdown: `{ "<tool>": { "<model>": tokens } }` and the same shape for cost |
 | `projects` | Workspace-level rollup keyed by the canonical project key (below); labels are identity-bearing |
 | `sessions` | `today` and `month` only, keyed `client:sessionId`; rich, fast-evolving optional fields (below) |
+| `timedTokens`, `timedOutputTokens`, `timedDurationMs` | Throughput counters: raw sums over timed messages (below) |
+| `capabilities.throughput` | `true` when the producer sent the throughput counters; without them the hub normalizes the counters to `0` and sets this `false` |
+| `modelThroughput` | `{ "<model>": { timedTokens, timedOutputTokens, timedDurationMs } }`; missing or malformed means unavailable, an empty object is an exact empty baseline |
 
 ### Token components
 
@@ -151,6 +154,16 @@ Upstream `docs/API.md` (native periods, "capabilities.tokenComponents") and the 
 App-side rules (`TokenCompositions`, `Attribution` in `core`): each part is capped by what the earlier ones left (cache read, cache write, output). The remainder is uncached input only when cache read, cache write and output are all present and the unclassified count is sent (period field, or a present per-tool / per-model map) or `tokenComponents` is `true`; otherwise it is unclassified, never guessed to be input, and the cache hit rate is unknown because uncached input may hide in that part. With no component field at all there is no composition, and with neither `clientModels` nor `clientModelCosts` there is no per-tool model split; both read as unknown, not zero.
 
 Live check (2026-12-07, a self-hosted Node hub, field presence and counts only, no values recorded): all three periods carried `capabilities` with two keys, `unclassifiedTokens`, every per-tool and per-model component map, `clientModels` and `clientModelCosts`, and no period-level `inputTokens`. `clientOutputs` and `clientModels` named every tool, while `clientCacheReads`, `clientCacheWrites` and `clientCosts` named only some (positive counts only); `clientUnclassifiedTokens` was present and empty; per tool, the components never exceeded the total and the `clientModels` entries summed to `clients`.
+
+### Output speed
+
+Upstream `docs/API.md` ("timedTokens", "modelThroughput") and `src/electron/renderer/tokenRatePresentation.js` at the pinned commit.
+
+- `timedDurationMs` is the sum of positive per-message durations, not a wall-clock span: concurrent sessions add their durations. `timedOutputTokens` counts the output of those timed messages only and never exceeds `outputTokens`. The counters are raw sums so they add across devices and periods; a rate is divided only at display, which makes a fleet-wide rate duration-weighted.
+- These are estimated output rates, not provider decoding speed: depending on the tool, the interval can include queueing, network, waiting for first output or tool execution.
+- Upstream's live figure ("Live Velocity") is `timedOutputTokens × 1000 ÷ timedDurationMs` tok/s over the difference between consecutive snapshots; with either counter at `0` or below it shows no rate.
+
+App-side rule (`OutputSpeed` in `core`): a period's or model's average output speed is `timedOutputTokens × 1000 ÷ timedDurationMs` over the whole period, shown only when `capabilities.throughput` is `true` and both counters are positive; otherwise it is unknown, never zero. A model's speed comes from `modelThroughput`; a model missing from a present map has no reading. The live figure needs consecutive snapshots and waits for live mode (Phase 6).
 
 ### Projects and sessions
 
@@ -237,6 +250,50 @@ The parser ignores the other provider fields (`accountKeyAliases`, `balance`, `b
 - Freshness comes from the payload: `staleAfterMs`, `devices[].stale`, `limits.providers[].stale`.
 - Multiple devices reporting the same provider account are already merged by the hub (freshest valid status wins).
 - The share of window time left (the meter hand) follows upstream's pace (`limitWindowPaceRemainingPercent` in `src/electron/renderer/homeOverview.js`): only for a window whose `boundaryKind` is not `expiry` or `mixed`, with a known length, and whose `resetsAt` lies ahead by no more than that length.
+
+## `/api/history` — fields the app reads
+
+Upstream `docs/API.md` ("GET /api/history", History paragraphs), `src/hub/server.js` (`getHistory`), `src/shared/usage.js` (`aggregateHistory`) and `src/shared/history.js` (`mergeHistories`, `aggregateDaily`, `historyPreview`) at the pinned commit.
+
+The Node hub answers an authenticated `GET /api/history` with `200` whenever the secret is accepted; a hub without History returns empty arrays and `summary.activeDaysComplete: false`. A hub older than the endpoint answers `404 {"error":"not_found"}`. The response is `no-store` and gzip-compressed when asked; a real hub sent about 140 kB for 133 days.
+
+```jsonc
+{
+  "daily": [                                   // ascending by date, only days with usage, rolling 370 days
+    {
+      "date": "2026-12-07",                    // the producing device's local calendar day
+      "tokens": 1234, "cost": 0.01,            // cost is "cost", not "costUsd"
+      "messages": 12, "activeTimeMs": 3600000,
+      "cacheReadTokens": 1100, "cacheWriteTokens": 0, "outputTokens": 34, "unclassifiedTokens": 0,
+      "tokenComponentsAvailable": true,
+      "unpricedTokens": 0,                     // only when positive; cost is then the known subtotal
+      "perClient": { "codex": { "tokens": 1234, "cost": 0.01, "messages": 12, "unclassifiedTokens": 0 } },
+      "perModel":  { "model-a": { "tokens": 1234, "cost": 0.01, "unclassifiedTokens": 0 } },
+      "tokenIntensity": 3, "costIntensity": 2, "intensity": 2   // 0–4 heat levels; intensity = costIntensity
+    }
+  ],
+  "dailyTotals": [ { "date": "…", "tokens": 0, "cost": 0, "activeTimeMs": 0 } ],   // only when every device sent a complete calendar
+  "monthly": [ { "month": "2026-12", "tokens": 0, "cost": 0, "activeTimeMs": 0, "perClient": {}, "perModel": {} } ],
+  "summary": {
+    "totalTokens": 0, "totalCost": 0, "messages": 0, "activeTimeMs": 0,
+    "activeDays": 0, "activeDaysComplete": false, "currentStreak": 0, "longestStreak": 0,
+    "peakDayTokens": 0, "favoriteModel": "model-a"
+  }
+}
+```
+
+Semantics the app relies on:
+
+- `daily` is sparse: a day without a row inside the 370-day window had no recorded usage. The window ends on the latest plausible device-local today across the devices that sent History (the hub's clock only when none did), so the last row can be a day ahead of the phone's calendar.
+- `tokens`, `cost`, `messages`, `activeTimeMs` and the three component fields are always present and may be `0` for "not known"; `tokenComponentsAvailable` is `true` only when every contributing device had exact components for the day. Devices upload components for the latest 30 days only, so older rows carry their tokens as `unclassifiedTokens`.
+- Heat levels: for each day, `tokens` (or `cost`) over the largest value in the whole 370-day window, then `≥ 0.75` → 4, `≥ 0.5` → 3, `≥ 0.25` → 2, `> 0` → 1, else 0 (`aggregateDaily` in `src/shared/history.js`). Upstream's heatmap draws 0 for a missing day.
+- `summary.activeDays` is a lifetime count only when `activeDaysComplete` is `true`; otherwise it and the streaks come from the 370-day window.
+- `/api/stats` carries `historyPreview` (the last 30 rows of `daily` and 12 of `monthly`, without `perClient`, `perModel`, components or heat levels, plus the same `summary`) and `historyRevision`, a hash of the whole aggregate that changes on almost every ingest. Upstream's widget treats it as a freshness signal: refetch at most every 5 minutes, retry 30 s after a failure, keep the last good copy.
+- Upstream's own Trends view fills every calendar day of the range (missing days at zero) up to the later of the last row and today, and does not overlay live Today figures; its home view does.
+
+App-side rules (`HistoryReading`, `Trends` in `core`): rows with a date that does not parse are skipped; a missing `daily` reads as no History, not as an empty one. A day's composition follows the token-components rule above with `tokenComponentsAvailable` as the exactness flag, and a day whose tokens are all unclassified has no split. Heat levels come from the hub's `tokenIntensity` / `costIntensity`, and are recomputed with the same rule only when a row lacks them. The app shows History as the hub sends it, without overlaying live Today; it fetches History only while the Trends page or a day is open, again when `historyRevision` changes (at most every 5 minutes), and keeps the last good copy on failure. `monthly`, `dailyTotals` and `summary` are not read: the 12-month calendar and its counts come from `daily`.
+
+Live check (2026-12-07, the same self-hosted Node hub, key names and counts only): `200`, `daily` with 133 rows over 202 calendar days (23 gaps, no zero-token row, ascending, last row today), `dailyTotals` with the same 133 dates and tokens, `monthly` 8 rows, `summary` with the ten keys above. Every row had `tokenIntensity` 1–4 and `costIntensity` 0–4, `messages` and a positive `activeTimeMs`; `tokenComponentsAvailable` was `true` on the latest 29 rows only; `perClient` tokens summed to the row's tokens on every row. `/api/stats` carried `historyPreview` (30 daily rows, 8 monthly) and `historyRevision`, and all three periods sent the throughput counters, `modelThroughput` and `capabilities.throughput`.
 
 ## `/api/stats/stream` — Server-Sent Events
 

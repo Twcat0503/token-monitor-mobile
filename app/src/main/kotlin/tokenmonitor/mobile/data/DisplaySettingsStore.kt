@@ -18,16 +18,18 @@ import tokenmonitor.mobile.core.prefs.AccountChoice
 import tokenmonitor.mobile.core.prefs.AccountChoicesCodec
 import tokenmonitor.mobile.core.prefs.AccountNote
 import tokenmonitor.mobile.core.prefs.OverviewPrefs
+import tokenmonitor.mobile.core.prefs.RankMetric
 import tokenmonitor.mobile.core.prefs.RankPeriod
 import tokenmonitor.mobile.core.prefs.ViewPrefs
+import tokenmonitor.mobile.core.summary.TrendRange
 
 internal val Context.displayDataStore: DataStore<Preferences> by preferencesDataStore(name = "display")
 
 /** The app's light or dark look; widgets always follow the system theme. */
 enum class ThemeMode { System, Light, Dark }
 
-/** The page the Usage tab shows: where the tokens went by tool and model, by project, or by session. */
-enum class UsageView { ToolsModels, Projects, Sessions }
+/** The page the Usage tab shows: where the tokens went by tool and model, by project or by session, or by day. */
+enum class UsageView { ToolsModels, Projects, Sessions, Trends }
 
 data class DisplaySettings(
     val currency: DisplayCurrency = DisplayCurrency.USD,
@@ -47,6 +49,10 @@ data class DisplaySettings(
     val usagePeriod: RankPeriod = RankPeriod.Today,
     /** The Usage tab's page; switched at its top and remembered. */
     val usageView: UsageView = UsageView.ToolsModels,
+    /** The span of the Trends page's daily bars. */
+    val trendRange: TrendRange = TrendRange.Month,
+    /** What the Trends page's bars and calendar measure. */
+    val trendMetric: RankMetric = RankMetric.Tokens,
 ) {
     /** Whether widgets would draw [other] differently: amounts, account notes, hidden accounts or the threshold. */
     fun drawnDifferently(other: DisplaySettings): Boolean = currency != other.currency ||
@@ -82,6 +88,8 @@ class DisplaySettingsStore(private val dataStore: DataStore<Preferences>) {
                 overview = OverviewStorage.read(prefs),
                 usagePeriod = RankPeriod.entries.firstOrNull { it.name == prefs[USAGE_PERIOD] } ?: RankPeriod.Today,
                 usageView = UsageView.entries.firstOrNull { it.name == prefs[USAGE_VIEW] } ?: UsageView.ToolsModels,
+                trendRange = TrendRange.entries.firstOrNull { it.name == prefs[TREND_RANGE] } ?: TrendRange.Month,
+                trendMetric = RankMetric.entries.firstOrNull { it.name == prefs[TREND_METRIC] } ?: RankMetric.Tokens,
             )
         }
         .distinctUntilChanged()
@@ -132,11 +140,18 @@ class DisplaySettingsStore(private val dataStore: DataStore<Preferences>) {
         }
     }
 
-    /** The Usage tab's period and page: each given value is stored, the other is kept. */
-    suspend fun setUsage(period: RankPeriod? = null, view: UsageView? = null) {
+    /** The Usage tab's period, page and Trends choices: each given value is stored, the others are kept. */
+    suspend fun setUsage(
+        period: RankPeriod? = null,
+        view: UsageView? = null,
+        range: TrendRange? = null,
+        metric: RankMetric? = null,
+    ) {
         dataStore.edit { prefs ->
             period?.let { prefs[USAGE_PERIOD] = it.name }
             view?.let { prefs[USAGE_VIEW] = it.name }
+            range?.let { prefs[TREND_RANGE] = it.name }
+            metric?.let { prefs[TREND_METRIC] = it.name }
         }
     }
 
@@ -165,6 +180,8 @@ class DisplaySettingsStore(private val dataStore: DataStore<Preferences>) {
         val SHOW_USED = booleanPreferencesKey("show_used")
         val USAGE_PERIOD = stringPreferencesKey("usage_period")
         val USAGE_VIEW = stringPreferencesKey("usage_view")
+        val TREND_RANGE = stringPreferencesKey("trend_range")
+        val TREND_METRIC = stringPreferencesKey("trend_metric")
 
         /** Everything Restore defaults clears; [SAMPLE_MODE] is kept. */
         val CUSTOMIZATIONS = listOf(
@@ -179,6 +196,8 @@ class DisplaySettingsStore(private val dataStore: DataStore<Preferences>) {
             SHOW_USED,
             USAGE_PERIOD,
             USAGE_VIEW,
+            TREND_RANGE,
+            TREND_METRIC,
         ) + OverviewStorage.KEYS
     }
 }

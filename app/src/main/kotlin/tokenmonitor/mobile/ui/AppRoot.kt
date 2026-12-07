@@ -37,6 +37,7 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tokenmonitor.mobile.R
 import tokenmonitor.mobile.core.prefs.RankPeriod
+import tokenmonitor.mobile.data.UsageView
 import tokenmonitor.mobile.ui.common.EmptyState
 import tokenmonitor.mobile.ui.common.Hairline
 import tokenmonitor.mobile.ui.common.PageMargin
@@ -173,27 +174,58 @@ private fun MainOrDetail(viewModel: AppViewModel, state: UiState, nav: MainNavig
     val details = nav.details
     val top = details.lastOrNull()
     val key = { depth: Int, target: UsageTarget -> "detail-$depth-${target.kind}-${target.name}" }
+    val shown = rememberShown(viewModel, state, showsHistory(state, nav))
     if (top == null) {
         saved.SaveableStateProvider("main") {
-            MainRoute(viewModel, state, nav.tab, nav.onTab, onOpen = { nav.onDetails(details + it) }, onSettings)
+            MainRoute(viewModel, state, shown, nav, onOpen = { nav.onDetails(details + it) }, onSettings)
         }
     } else {
         saved.SaveableStateProvider(key(details.size, top)) {
             DetailRoute(
-                viewModel = viewModel,
                 state = state,
+                shown = shown,
                 target = top,
-                onBack = {
-                    saved.removeState(key(details.size, top))
-                    nav.onDetails(details.dropLast(1))
-                },
-                onPeriod = { period ->
-                    nav.onDetails(details.map { it.inPeriod(period) })
-                    if (nav.tab == Tab.Usage) viewModel.prefs.update { setUsage(period = period) }
-                },
-                onOpen = { nav.onDetails(details + it) },
+                actions = DetailActions(
+                    onBack = {
+                        saved.removeState(key(details.size, top))
+                        nav.onDetails(details.dropLast(1))
+                    },
+                    onPeriod = { period ->
+                        nav.onDetails(details.map { it.inPeriod(period) })
+                        if (nav.tab == Tab.Usage) viewModel.prefs.update { setUsage(period = period) }
+                    },
+                    onOpen = { nav.onDetails(details + it) },
+                    onStep = {
+                        saved.removeState(key(details.size, top))
+                        nav.onDetails(details.dropLast(1) + it)
+                    },
+                ),
             )
         }
+    }
+}
+
+/** Whether the shown screen reads History: the Trends page, or a day's detail over any screen. */
+private fun showsHistory(state: UiState, nav: MainNavigation): Boolean {
+    val top = nav.details.lastOrNull() ?: return nav.tab == Tab.Usage && state.display.usageView == UsageView.Trends
+    return top.kind == UsageTarget.Kind.Day
+}
+
+/** History as the shown screen needs it, and the pull to refresh that reloads it too while it is shown. */
+private class Shown(val history: HistoryState, val refreshing: Boolean, val onRefresh: () -> Unit)
+
+/** Fetches History only while [reading] (docs/research/hub-api.md, "`/api/history`"), and again as it moves. */
+@Composable
+private fun rememberShown(viewModel: AppViewModel, state: UiState, reading: Boolean): Shown {
+    val history by viewModel.history.state.collectAsStateWithLifecycle()
+    val source = state.source
+    val revision = state.snapshot?.historyRevision
+    LaunchedEffect(reading, source, revision) {
+        if (reading) viewModel.history.want(source, revision) else viewModel.history.leave()
+    }
+    return Shown(history, state.refreshing || (reading && history.loading)) {
+        viewModel.refresh()
+        if (reading) viewModel.history.want(source, revision, force = true)
     }
 }
 
@@ -294,27 +326,29 @@ private fun OverviewLayoutRoute(viewModel: AppViewModel, state: UiState, onBack:
     }
 }
 
+/** Where a detail leads: back, a period for the whole stack, another detail on top, or another day in its place. */
+private class DetailActions(
+    val onBack: () -> Unit,
+    val onPeriod: (RankPeriod) -> Unit,
+    val onOpen: (UsageTarget) -> Unit,
+    val onStep: (UsageTarget) -> Unit,
+)
+
 /**
- * A tool's, model's, project's or session's detail. Its period switch moves every open detail but sessions, and
- * the Usage tab's own when the stack was opened there, so the screens Back returns to never disagree about the
- * period.
+ * A tool's, model's, project's, session's or day's detail. Its period switch moves every open detail but sessions
+ * and days, and the Usage tab's own when the stack was opened there, so the screens Back returns to never disagree
+ * about the period. Stepping to another day replaces the day, so Back still returns to where it was opened.
  */
 @Composable
-private fun DetailRoute(
-    viewModel: AppViewModel,
-    state: UiState,
-    target: UsageTarget,
-    onBack: () -> Unit,
-    onPeriod: (RankPeriod) -> Unit,
-    onOpen: (UsageTarget) -> Unit,
-) {
+private fun DetailRoute(state: UiState, shown: Shown, target: UsageTarget, actions: DetailActions) {
+    val onBack = actions.onBack
     val title = usageTitle(target, state.snapshot)
     val now = rememberMinuteClock()
     BackHandler(onBack = onBack)
     Scaffold(topBar = { StationTopBar(title, onBack = onBack) }) { padding ->
         PullToRefreshBox(
-            isRefreshing = state.refreshing,
-            onRefresh = viewModel::refresh,
+            isRefreshing = shown.refreshing,
+            onRefresh = shown.onRefresh,
             modifier = Modifier.padding(padding),
         ) {
             val snapshot = state.snapshot
@@ -322,7 +356,16 @@ private fun DetailRoute(
                 LoadingState()
             } else {
                 UsageDetailScreen(
-                    page = DetailPage(target, snapshot, state.display, now, onPeriod, onOpen),
+                    page = DetailPage(
+                        target,
+                        snapshot,
+                        state.display,
+                        now,
+                        actions.onPeriod,
+                        actions.onOpen,
+                        shown.history,
+                        actions.onStep,
+                    ),
                     status = { StatusLine(state, now) },
                     contentPadding = PaddingValues(0.dp),
                 )
@@ -335,11 +378,13 @@ private fun DetailRoute(
 private fun MainRoute(
     viewModel: AppViewModel,
     state: UiState,
-    tab: Tab,
-    onTab: (Tab) -> Unit,
+    shown: Shown,
+    nav: MainNavigation,
     onOpen: (UsageTarget) -> Unit,
     onSettings: () -> Unit,
 ) {
+    val tab = nav.tab
+    val onTab = nav.onTab
     Scaffold(
         topBar = {
             StationTopBar(stringResource(tab.label)) {
@@ -351,11 +396,11 @@ private fun MainRoute(
         bottomBar = { StationNavigationBar(tab, onTab) },
     ) { padding ->
         PullToRefreshBox(
-            isRefreshing = state.refreshing,
-            onRefresh = viewModel::refresh,
+            isRefreshing = shown.refreshing,
+            onRefresh = shown.onRefresh,
             modifier = Modifier.padding(padding),
         ) {
-            MainContent(state, tab, viewModel, MainActions(onSettings, onTab, onOpen))
+            MainContent(state, tab, viewModel, MainActions(onSettings, onTab, onOpen), shown.history)
         }
     }
 }
@@ -390,7 +435,13 @@ private fun StationNavigationBar(tab: Tab, onTab: (Tab) -> Unit) {
 private class MainActions(val onSettings: () -> Unit, val onTab: (Tab) -> Unit, val onOpen: (UsageTarget) -> Unit)
 
 @Composable
-private fun MainContent(state: UiState, tab: Tab, viewModel: AppViewModel, actions: MainActions) {
+private fun MainContent(
+    state: UiState,
+    tab: Tab,
+    viewModel: AppViewModel,
+    actions: MainActions,
+    history: HistoryState,
+) {
     val now = rememberMinuteClock()
     val snapshot = state.snapshot
     val noPadding = PaddingValues(0.dp)
@@ -429,8 +480,11 @@ private fun MainContent(state: UiState, tab: Tab, viewModel: AppViewModel, actio
                         onView = { view -> viewModel.prefs.update { setUsage(view = view) } },
                         onPeriod = { period -> viewModel.prefs.update { setUsage(period = period) } },
                         onOpen = actions.onOpen,
+                        onRange = { range -> viewModel.prefs.update { setUsage(range = range) } },
+                        onMetric = { metric -> viewModel.prefs.update { setUsage(metric = metric) } },
                     ),
                     contentPadding = noPadding,
+                    history = history,
                 )
 
                 Tab.Limits -> LimitsScreen(

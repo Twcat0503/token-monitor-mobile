@@ -1,7 +1,9 @@
 package tokenmonitor.mobile.ui.usage
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -9,23 +11,32 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import tokenmonitor.mobile.R
 import tokenmonitor.mobile.core.model.PeriodSummary
 import tokenmonitor.mobile.core.model.StatsSnapshot
+import tokenmonitor.mobile.core.prefs.RankMetric
 import tokenmonitor.mobile.core.prefs.RankPeriod
 import tokenmonitor.mobile.core.summary.RankRow
 import tokenmonitor.mobile.core.summary.Rankings
 import tokenmonitor.mobile.core.summary.TokenCompositions
+import tokenmonitor.mobile.core.summary.TrendRange
 import tokenmonitor.mobile.data.DisplaySettings
 import tokenmonitor.mobile.data.UsageView
+import tokenmonitor.mobile.ui.HistoryState
 import tokenmonitor.mobile.ui.common.Hairline
 import tokenmonitor.mobile.ui.common.PageMargin
 import tokenmonitor.mobile.ui.common.SectionHeading
@@ -41,12 +52,14 @@ class UsageActions(
     val onView: (UsageView) -> Unit,
     val onPeriod: (RankPeriod) -> Unit,
     val onOpen: (UsageTarget) -> Unit,
+    val onRange: (TrendRange) -> Unit,
+    val onMetric: (RankMetric) -> Unit,
 )
 
 /**
- * Where the tokens went in the chosen period, on one of three pages picked at the top: tools and models (the
- * period's totals and token composition, then every tool and model), projects, or sessions. Rows open their
- * detail. The page and the period are remembered; each page keeps its own scroll position.
+ * Where the tokens went, on one of four pages picked at the top: tools and models (the period's totals and token
+ * composition, then every tool and model), projects, sessions, or trends by day from the hub's [history]. Rows
+ * and days open their detail. The page and the period are remembered; each page keeps its own scroll position.
  */
 @Composable
 fun UsageScreen(
@@ -57,6 +70,7 @@ fun UsageScreen(
     actions: UsageActions,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
+    history: HistoryState = HistoryState(),
 ) {
     val view = display.usageView
     val lists = UsageView.entries.associateWith { rememberLazyListState() }
@@ -67,8 +81,18 @@ fun UsageScreen(
             val page = UsagePage(snapshot, display, now, actions)
             when (view) {
                 UsageView.ToolsModels -> toolsAndModels(page)
+
                 UsageView.Projects -> projectsPage(page)
+
                 UsageView.Sessions -> sessionsPage(page)
+
+                UsageView.Trends -> trendsPage(
+                    page,
+                    history,
+                    TrendActions(actions.onRange, actions.onMetric) { date ->
+                        page.open(UsageTarget.Kind.Day, date.toString())
+                    },
+                )
             }
             item(key = "end") { Spacer(Modifier.height(16.dp)) }
         }
@@ -90,20 +114,31 @@ internal class UsagePage(
 
 /**
  * The page switch: the period switch's words at the width of the page, the first on the left margin and the last
- * on the right one, over a hairline.
+ * on the right one, over a hairline. When large text leaves no room for all four, the row scrolls sideways and
+ * keeps the chosen word in view.
  */
 @Composable
 private fun ViewSwitch(view: UsageView, onView: (UsageView) -> Unit) {
     Column {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .selectableGroup()
-                .padding(horizontal = PageMargin - 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            UsageView.entries.forEach { option ->
-                SwitchOption(stringResource(viewLabel(option)), option == view) { onView(option) }
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            Row(
+                Modifier
+                    .horizontalScroll(rememberScrollState())
+                    .widthIn(min = maxWidth)
+                    .selectableGroup()
+                    .padding(horizontal = PageMargin - 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                UsageView.entries.forEach { option ->
+                    val chosen = option == view
+                    val seen = remember { BringIntoViewRequester() }
+                    LaunchedEffect(chosen) { if (chosen) seen.bringIntoView() }
+                    SwitchOption(
+                        stringResource(viewLabel(option)),
+                        chosen,
+                        Modifier.bringIntoViewRequester(seen),
+                    ) { onView(option) }
+                }
             }
         }
         Hairline()
@@ -115,6 +150,7 @@ private fun viewLabel(view: UsageView): Int = when (view) {
     UsageView.ToolsModels -> R.string.usage_view_tools_models
     UsageView.Projects -> R.string.usage_view_projects
     UsageView.Sessions -> R.string.usage_view_sessions
+    UsageView.Trends -> R.string.usage_view_trends
 }
 
 private fun LazyListScope.toolsAndModels(page: UsagePage) {

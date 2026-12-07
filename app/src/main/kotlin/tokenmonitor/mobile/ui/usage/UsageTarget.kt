@@ -6,18 +6,20 @@ import tokenmonitor.mobile.core.model.StatsSnapshot
 import tokenmonitor.mobile.core.prefs.RankPeriod
 import tokenmonitor.mobile.core.summary.Rankings
 import tokenmonitor.mobile.data.DisplaySettings
+import tokenmonitor.mobile.ui.HistoryState
 import java.time.Instant
 
 /**
- * A tool, model, project or session whose detail is open, and the period it shows. Tool names are hub client ids
- * (`claude`), projects their canonical key and sessions the hub's `client:sessionId` key. A session belongs to its
- * period, so its detail never switches period.
+ * A tool, model, project, session or History day whose detail is open, and the period it shows. Tool names are hub
+ * client ids (`claude`), projects their canonical key, sessions the hub's `client:sessionId` key and days an ISO
+ * date. A session belongs to its period and a day is its own, so their details never switch period.
  */
 data class UsageTarget(val kind: Kind, val name: String, val period: RankPeriod) {
-    enum class Kind { Tool, Model, Project, Session }
+    enum class Kind { Tool, Model, Project, Session, Day }
 
     /** This detail in [other], or itself when it cannot switch. */
-    fun inPeriod(other: RankPeriod): UsageTarget = if (kind == Kind.Session) this else copy(period = other)
+    fun inPeriod(other: RankPeriod): UsageTarget =
+        if (kind == Kind.Session || kind == Kind.Day) this else copy(period = other)
 
     companion object {
         /** The open details, the last one on top, kept across configuration changes and process death. */
@@ -36,7 +38,7 @@ data class UsageTarget(val kind: Kind, val name: String, val period: RankPeriod)
     }
 }
 
-/** What an open detail draws from and where its controls lead. */
+/** What an open detail draws from and where its controls lead; [history] is read by a day's detail only. */
 class DetailPage(
     val target: UsageTarget,
     val snapshot: StatsSnapshot,
@@ -44,6 +46,9 @@ class DetailPage(
     val now: Instant,
     val onPeriod: (RankPeriod) -> Unit,
     val onOpen: (UsageTarget) -> Unit,
+    val history: HistoryState = HistoryState(),
+    /** Puts another detail in this one's place, as a day's previous and next days do. */
+    val onStep: (UsageTarget) -> Unit = onOpen,
 ) {
     val summary: PeriodSummary? get() = Rankings.period(snapshot.periods, target.period)
 }

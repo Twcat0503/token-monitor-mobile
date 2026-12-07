@@ -3,7 +3,6 @@ package tokenmonitor.mobile.core.surface
 import tokenmonitor.mobile.core.model.PeriodSummary
 import tokenmonitor.mobile.core.model.StatsSnapshot
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.TemporalAdjusters
 
@@ -21,8 +20,8 @@ data class UsageReading(
 ) {
     companion object {
         fun of(snapshot: StatsSnapshot, fetchedAt: Instant, now: Instant, zone: ZoneId): UsageReading {
-            val fetched = LocalDate.ofInstant(fetchedAt, zone)
-            val current = LocalDate.ofInstant(now, zone)
+            val fetched = fetchedAt.atZone(zone).toLocalDate()
+            val current = now.atZone(zone).toLocalDate()
             val dayTurned = current.isAfter(fetched)
             val monthTurned = current.withDayOfMonth(1).isAfter(fetched.withDayOfMonth(1))
             return UsageReading(
@@ -38,7 +37,7 @@ data class UsageReading(
          * month. Null when the snapshot carries neither period or both have already turned.
          */
         fun nextTurn(snapshot: StatsSnapshot, fetchedAt: Instant, now: Instant, zone: ZoneId): Instant? {
-            val fetched = LocalDate.ofInstant(fetchedAt, zone)
+            val fetched = fetchedAt.atZone(zone).toLocalDate()
             val dayEnd = fetched.plusDays(1).atStartOfDay(zone).toInstant()
             val monthEnd = fetched.with(TemporalAdjusters.firstDayOfNextMonth()).atStartOfDay(zone).toInstant()
             return listOfNotNull(

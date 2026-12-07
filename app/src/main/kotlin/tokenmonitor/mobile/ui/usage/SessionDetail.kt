@@ -122,10 +122,10 @@ private fun PeriodHeading(period: RankPeriod) {
 }
 
 /**
- * One line of the session's facts; [figure] values are set in the figure face, and a fact that names another
+ * One line of a session's or day's facts; [figure] values are set in the figure face, and a fact that names another
  * session opens it with [onClick].
  */
-private class Fact(
+internal class Fact(
     @StringRes val label: Int,
     val value: String,
     val figure: Boolean = false,
@@ -168,7 +168,7 @@ private fun Facts(page: DetailPage, group: SessionGroup) {
 }
 
 @Composable
-private fun FactRow(fact: Fact) {
+internal fun FactRow(fact: Fact) {
     val open = fact.onClick
     Row(
         Modifier

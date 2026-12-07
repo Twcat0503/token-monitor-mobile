@@ -98,19 +98,31 @@ Each entry describes the change from a user's or contributor's point of view. Ad
   - Projects: every project of the period with its tokens and estimated cost, then what sits outside every project as "No project". A project opens its detail: tokens, cost and share of the period, the tools that worked in it and the models it used (in tokens, as the hub sends them), and its sessions.
   - Sessions: today's or this month's sessions, most recently used first, named by their conversation title, or by project and tool when untitled. Subagent and background-review sessions are folded under the session that started them, whose row carries their total and counts them. A session opens its detail: its full name, tokens, cost and share, token composition, tool, project, parent session, start and last use, messages, latest model and context, its models, and a row for itself and each session it started.
   - The hub keeps no sessions for all time, and says when devices left project or session details out; the app says both in words. Session titles and project labels appear on these screens only, never on widgets, notifications, logs or exports.
+- Trends on the Usage tab (the hub's `/api/history`), a fourth page after Sessions. When large text leaves no room for all four page names, the switch scrolls sideways and keeps the chosen one in view:
+  - Daily: the last 7, 30 or 90 days (remembered) as one ink column per day, scaled to the busiest day, whose figure marks the top; days without usage stay blank. The range's tokens and estimated cost above the chart double as the switch between the two.
+  - Past 12 months: a small calendar for each month, each day shaded in five steps from no usage to the busiest days (the hub's own heat levels), today ringed, and the key says whether tokens or cost are shaded; then the active days, the current streak and the longest streak. Days before History's first day are left out, and a line says when History begins, so they are not read as days without usage.
+  - A day with usage opens its detail, from a column or the calendar: its tokens and estimated cost, its token composition (devices send components for the latest 30 days only, and older days say so), messages and active time, and its tools and models, ranked by the metric chosen on Trends. Links at the top step to the previous and next days with usage, so any day can be reached from a wide 7-day column; Back still returns to Trends.
+  - Output speed: the average for today, this month and all time, over the replies the hub timed; a model's detail shows its own. Without the hub's timings it says so instead.
+  - History is fetched only while the Trends page or a day is on screen: again when the hub says it changed (at most every 5 minutes) and on pull to refresh, and kept in memory only. A failed refresh keeps the last copy with a note; a hub without History says so. Days are shown as the hub sends them, so the last one can be ahead of the phone's calendar.
+  - TalkBack reads each day as its date and figure, and skips days without usage.
+  - Sample data gains a year of History that adds up to the sample's today and all time, and output speeds for every period and model.
+- Hub API notes describe `/api/history` and the output speed counters.
 
 ### Changed
 
 - `DESIGN.md` and its sidecar record the Usage tab: four navigation destinations, the token composition bar and its pale ink, figure cells, tappable ranking rows and the tool and model details. The app screens' surface brief records the Usage direction contract and its finish review.
-- Roadmap: Phase 5 is in progress, with tools and models, and projects and sessions done.
-- README lists the Usage tab among the features.
+- Roadmap: Phase 5 is in progress, with tools and models, projects and sessions, and trends done.
+- README lists the Usage tab, trends included, among the features.
+- Privacy notes say when History is requested and that it is kept in memory only, and list the Usage tab's choices among the display settings.
 - Sample data includes projects and sessions (a subagent, a background review, an untitled session and one outside every project) that add up to the sample's tools, models and totals.
 - `DESIGN.md` and its sidecar record projects and sessions: the Usage page switch, session rows with their caption line, the project and session details and the session facts. The app screens' surface brief records their direction contract, build decisions and finish review.
+- `DESIGN.md` and its sidecar record trends: the four-word page switch that scrolls when it overflows, the range totals as the metric switch, daily bars, the year calendar and its key, exact touch targets for days, day steps, and activity and output speed cells. The app screens' surface brief records their direction contract, build decisions and finish review.
 - Billing windows without a label of their own, such as opencode's, are named "Monthly" (「每月」) instead of "Billing" (「帳單」), as upstream readers name them and next to "Daily" and "Weekly".
 - Phase 4 (offline snapshot and home-screen widgets) is done: `DESIGN.md` gains the widgets' section with their Station Clock exceptions, the widget brief records the finish review, and the persistent display survey records that ColorOS card stacks refuse the app's widgets.
 
 ### Fixed
 
+- Widgets on Android 8 to 13: working out when the saved data's day or month ends, for "Today's usage", "Summary" and every widget's midnight redraw, used a date function that only Android 14 and later have, so those widgets would have failed there. Found by Android lint while adding Trends; the test devices run Android 16 and 17, so it was never seen on one.
 - Overview's Models and Tools sections say when the hub did not split a period by model or tool, instead of "Nothing in this period".
 - This month's and all-time costs on Overview no longer wrap at large font sizes: their column is measured from the wider amount.
 - The reset time column on Overview and Limits is measured for the current language and font size, so Chinese countdowns such as "18 小時 29 分" or "25 天 15 小時" no longer wrap onto a second line.
