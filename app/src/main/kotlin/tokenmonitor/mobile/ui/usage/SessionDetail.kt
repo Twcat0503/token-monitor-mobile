@@ -27,6 +27,7 @@ import tokenmonitor.mobile.core.summary.RankRow
 import tokenmonitor.mobile.core.summary.SessionGroup
 import tokenmonitor.mobile.core.summary.Sessions
 import tokenmonitor.mobile.data.DisplaySettings
+import tokenmonitor.mobile.ui.common.Caption
 import tokenmonitor.mobile.ui.common.Hairline
 import tokenmonitor.mobile.ui.common.PageMargin
 import tokenmonitor.mobile.ui.common.SectionHeading

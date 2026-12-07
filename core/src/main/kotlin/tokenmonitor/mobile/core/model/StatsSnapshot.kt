@@ -15,6 +15,8 @@ data class StatsSnapshot(
     val breakdowns: Breakdowns? = null,
     /** Changes whenever the hub's aggregate History does; a signal to read `/api/history` again. */
     val historyRevision: String? = null,
+    /** The shared subscription list's `updatedAt`, `""` before it is first written; absent means no news. */
+    val subscriptionsUpdatedAt: String? = null,
 )
 
 /**
@@ -124,8 +126,9 @@ data class ComponentMaps(
 data class Limits(val updatedAt: Instant?, val providers: List<ProviderLimit>?)
 
 /**
- * One provider account's limits. [accountLabel], [accountName] and [accountEmail] are identity-bearing
- * (docs/research/hub-api.md): screens may show them, persistent surfaces and logs never do.
+ * One provider account's limits. [accountLabel], [accountName], [accountEmail], [webAccountKey] and
+ * [accountKeyAliases] are identity-bearing (docs/research/hub-api.md): screens may show the first three, persistent
+ * surfaces and logs never do; the keys only bind a recorded subscription to its account.
  */
 data class ProviderLimit(
     val provider: String?,
@@ -138,6 +141,9 @@ data class ProviderLimit(
     val accountLabel: Identity? = null,
     val accountName: Identity? = null,
     val accountEmail: Identity? = null,
+    val balance: ProviderBalance? = null,
+    val webAccountKey: Identity? = null,
+    val accountKeyAliases: List<Identity>? = null,
 ) {
     val isNotConfigured: Boolean get() = status == STATUS_NOT_CONFIGURED
 
@@ -168,6 +174,24 @@ data class LimitWindow(
     val windowMinutes: Long?,
     val boundaryKind: String? = null,
 )
+
+/**
+ * A provider's native-currency balance block (docs/research/hub-api.md, "Credits, balances and spend"): [amount] is
+ * spendable money or points in [currency], the spends are what left it in each period, and [grants] are Claude's
+ * prepaid credit grants, soonest expiry first.
+ */
+data class ProviderBalance(
+    val amount: Double?,
+    val currency: String?,
+    val todaySpend: Double?,
+    val weekSpend: Double?,
+    val monthSpend: Double?,
+    val allTimeSpend: Double?,
+    val grants: List<CreditGrant>?,
+)
+
+/** One prepaid credit grant; [expiresAt] null means it does not expire. */
+data class CreditGrant(val amount: Double?, val currency: String?, val expiresAt: Instant?)
 
 data class DeviceSummary(
     val deviceId: Identity?,

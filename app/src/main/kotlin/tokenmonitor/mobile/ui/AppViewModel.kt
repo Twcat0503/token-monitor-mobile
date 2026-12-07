@@ -25,6 +25,7 @@ import tokenmonitor.mobile.core.hub.HubClient
 import tokenmonitor.mobile.core.hub.StatsResult
 import tokenmonitor.mobile.core.hub.fetchHistory
 import tokenmonitor.mobile.core.hub.fetchStats
+import tokenmonitor.mobile.core.hub.fetchSubscriptions
 import tokenmonitor.mobile.core.log.LogArea
 import tokenmonitor.mobile.core.model.StatsSnapshot
 import tokenmonitor.mobile.core.sample.SampleSnapshot
@@ -115,6 +116,11 @@ class AppViewModel(
         withContext(Dispatchers.IO) { client(settings).fetchHistory() }
     }
 
+    /** The shared subscription list for Limits, fetched only while Limits is shown. */
+    val subscriptions = SubscriptionsLoader(viewModelScope) { settings ->
+        withContext(Dispatchers.IO) { client(settings).fetchSubscriptions() }
+    }
+
     init {
         viewModelScope.launch {
             combine(hubStore.settings, displayStore.settings, ::Pair).collect { (hub, display) ->
@@ -137,7 +143,10 @@ class AppViewModel(
                         it.copy(display = display, hubAddress = address)
                     }
                 }
-                if (changed) history.forget(source)
+                if (changed) {
+                    history.forget(source)
+                    subscriptions.forget(source)
+                }
                 if (changed && source is Source.Hub) restoreSaved(source)
                 if ((changed || shownChanged) && !firstRead) surfaces.dataChanged(urgent = true)
                 if (changed && pollJob != null) restartPolling()

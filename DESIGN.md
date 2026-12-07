@@ -169,6 +169,25 @@ components:
     textColor: "{colors.critical-red}"
     typography: "{typography.figure-row}"
     padding: "14dp 16dp"
+  subscription-row:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.figure-inline}"
+    padding: "14dp 16dp"
+  subscription-row-ended:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink-muted}"
+    typography: "{typography.figure-inline}"
+    padding: "14dp 16dp"
+  provider-total-row:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    typography: "{typography.figure-inline}"
+    padding: "12dp 16dp"
+  state-line-stale:
+    textColor: "{colors.stale-amber}"
+    typography: "{typography.body-md}"
+    padding: "0dp 16dp 12dp 16dp"
   signal-line-stale:
     textColor: "{colors.stale-amber}"
     typography: "{typography.body-md}"
@@ -330,7 +349,7 @@ components:
 
 **Creative North Star: "The Station Clock"**
 
-Quota is read the way a traveller reads a departure board: every window states what is left and the minute it comes back. The system is Swiss railway clock and International Typographic Style carried onto Material 3: a white ground (near-black at night), black ink, one committed field of departure-board navy, and a single signal red that belongs to the clock's hand. It refuses the dashboard of donut rings, tile grids and tonal cards.
+Quota is read the way a traveller reads a departure board: every window states what is left and the minute it comes back. Money reads the same way: a balance states what is left and a spend window what it spent, each in its own currency, and a recorded plan states the day it next charges over the days left. The system is Swiss railway clock and International Typographic Style carried onto Material 3: a white ground (near-black at night), black ink, one committed field of departure-board navy, and a single signal red that belongs to the clock's hand. It refuses the dashboard of donut rings, tile grids and tonal cards.
 
 Density is calm, not sparse and not packed. One figure owns the top of the Overview, set very large on the navy board; everything below sits on a flush-left grid of hairline-ruled rows, where tabular figures line up in columns of reset times and percentages. Depth does not exist: no shadows, no gradients, no tonal elevation. Hierarchy comes only from the navy field, the numeral ladder and the hairlines.
 
@@ -359,15 +378,15 @@ A white-and-ink page with a single navy field and two signal colors that each me
 
 ### Secondary
 - **Clock-Hand Red** (hand-red): the hand. Drawn as the 2dp time tick on the board's meter and as the square marker beside the board's critical line. Tuned bright enough to read on navy; never used for text on the page ground.
-- **Signal Red** (critical-red): the critical state on the page ground. A critical row's figure, meter fill and hand, its 8dp marker, and blocking connection errors on setup. Mapped to Material's `error` slot. Critical means a window at or below the user's threshold (Settings: 10, 20 or 30% left; 20% by default).
+- **Signal Red** (critical-red): the critical state on the page ground. A critical row's figure, meter fill and hand, its 8dp marker, and blocking connection errors on setup. Mapped to Material's `error` slot. Critical means a window at or below the user's threshold (Settings: 10, 20 or 30% left; 20% by default). Only a window with a share left can be critical: a balance's derived meter and an ended subscription never turn red.
 
 ### Tertiary
-- **Stale Amber** (stale-amber): data that stopped updating. Stale device lines and markers, a provider marked stale, a failed refresh, the hub's own stale state, and the cleartext-address note on setup.
+- **Stale Amber** (stale-amber): data that stopped updating. Stale device lines and markers, a provider marked stale, a failed refresh, the hub's own stale state, subscriptions that could not refresh or load, and the cleartext-address note on setup.
 
 ### Neutral
 - **Paper** (paper) and **Night** (night): the page ground in light and dark.
-- **Ink** (ink) and **Night Ink** (night-ink): body text, figures and the meter fill of a healthy window; on Trends, the daily columns, the calendar's top level and today's ring.
-- **Muted Ink** (ink-muted, night-ink-muted): captions, countdowns, section headings, unselected navigation, notes where the hub sent no figures, the "Unattributed" row, the unchosen metric figure; on the composition bar, uncached input; on the calendar, level 3.
+- **Ink** (ink) and **Night Ink** (night-ink): body text, figures and the meter fill of a healthy window and of a balance; on Trends, the daily columns, the calendar's top level and today's ring.
+- **Muted Ink** (ink-muted, night-ink-muted): captions, countdowns, section headings, unselected navigation, notes where the hub sent no figures, the "Unattributed" row, the unchosen metric figure, a subscription row's days left and every part of an ended plan's row; on the composition bar, uncached input; on the calendar, level 3.
 - **Outline Grey** (outline-grey, night-outline): the time tick on a healthy row's meter, and Material outlines; on the composition bar, cache writes, and the 1dp edge of the unclassified marker; the daily chart's 1dp baseline and the calendar's level 2.
 - **Pale Ink** (pale-ink, night-pale-ink): the lightest step of the composition ramp, cache reads, sitting between Outline Grey and Meter Track in both themes; the calendar's level 1. Used nowhere else.
 - **Hairline** (hairline, night-hairline): every rule between rows, the line above the navigation bar, and the daily chart's peak line.
@@ -375,7 +394,7 @@ A white-and-ink page with a single navy field and two signal colors that each me
 - **On-Shell White** (on-shell), **On-Shell Muted** (on-shell-muted) and **Shell Track** (shell-track): text, secondary text and the empty meter on navy.
 
 ### Named Rules
-**The One Red Rule.** Red means "this runs out or stops you" and nothing else: the board's hand, a critical window, a blocking error. No red decoration, no red brand accents, no red for merely negative numbers.
+**The One Red Rule.** Red means "this runs out or stops you" and nothing else: the board's hand, a critical window, a blocking error. No red decoration, no red brand accents, no red for merely negative numbers. An ended plan is muted and a balance's meter stays ink: neither is a quota running out.
 
 **The Red-Off-Navy Rule.** Red text never sits on navy; it fails contrast. On the board the critical state is white text led by a hand-red square marker.
 
@@ -399,15 +418,17 @@ The widgets add no colors. They take the app's roles as fixed day / night pairs 
 
 ### Hierarchy
 - **Hero figure** (Geist 500, 88sp, line 88sp, tracking -2.5sp, tabular): the board's remaining percent. One per screen, only on Overview.
-- **Row figure** (Geist 500, 26sp, line 30sp, tracking -0.4sp, tabular): the figure that ends each departure row, the board's return time, and every figure cell: the today strip values, the Usage totals and Trends' range totals, activity and speed cells (auto-sized down to the inline step when a value is long).
-- **Inline figure** (Geist 400, 15sp, line 20sp, tabular): reset times and countdowns in the row's time column (time of day at 500), month and all-time totals, device token counts, the board's "Resets" label and countdown, ranking tokens and costs, composition tokens and shares, and the cache-hit share.
-- **Headline** (Geist 500, 28sp/36sp on the setup intro; 24sp/32sp for provider names on Limits and the board's empty state).
+- **Row figure** (Geist 500, 26sp, line 30sp, tracking -0.4sp, tabular): the figure that ends each departure row (a share, or the money a balance has left or a spend window spent), the board's return time, and every figure cell: the today strip values, the subscriptions' monthly total, the Usage totals and Trends' range totals, activity and speed cells (auto-sized down to the inline step when a value is long).
+- **Inline figure** (Geist 400, 15sp, line 20sp, tabular): reset times and countdowns in the row's time column (time of day at 500), month and all-time totals, device token counts, the board's "Resets" label and countdown, ranking tokens and costs, composition tokens and shares, and the cache-hit share; on Limits, a subscription row's day (500) over its days left, its price or this month's top-ups, and each provider's monthly total.
+- **Headline** (Geist 500, 28sp/36sp on the setup intro; 24sp/32sp for provider names on Limits, the Subscriptions heading as their peer, and the board's empty state).
 - **Title** (Geist, 22sp/28sp 500 for the top app bar title and a session's name at the head of its detail; 16sp/24sp 600 for the board identity line and empty-state titles; 14sp/20sp 600 for section headings).
 - **Body** (system sans 400, 16sp/24sp, 14sp/20sp, 12sp/16sp, tracking 0): window names, list titles, signal lines, captions and detail lines; a session row's caption is 12sp, a fact's label 14sp and its value 16sp; the daily chart's peak figure and dates, month labels and the calendar key are 12sp, the day steps 14sp.
 - **Label** (system sans 500, 14sp/20sp for buttons, the board's critical line and the words of the period, range and page switches; 12sp/16sp for navigation labels; tracking 0, sentence case).
 
 ### Named Rules
 **The Numeral Ladder Rule.** Every figure uses one of three steps: hero 88sp, row 26sp, inline 15sp. All are Geist with tabular digits ("tnum"), so columns of times and percentages align. No fourth size, no proportional digits.
+
+**The Left-Outweighs-Price Rule.** What a window has left or spent takes the row figure; what something costs (a plan's price, this month's top-ups, a provider's monthly total) takes the inline figure, one step down, so a price never outweighs what is left. The one money figure on the row step outside a window is the subscriptions' monthly total, as a figure cell.
 
 **The Geist-Names-and-Counts Rule.** Display, headline and title styles and every figure are Geist; body and label styles stay on the platform sans with letter spacing 0. The platform sans is never the display voice.
 
@@ -433,6 +454,8 @@ A single compact column on a flush-left grid. Every screen shares one left edge:
 Overview reads top to bottom in priority order: the navy board (tightest window as identity line, hero figure, meter, return time with the countdown at the line's end, critical line), then the freshness line, a stale-device line when any device is stale, the departure rows sorted by reset time, a three-cell today strip (tokens, cost, devices reporting) and month and all-time rows.
 
 A departure row is three columns with 16dp gaps: a time column (reset time over countdown), a flexible middle (window name, optional detail line, meter, 6dp apart) and a right-aligned figure column of at least 56dp. Rows pad 14dp vertically. Section headings sit 28dp below the previous block and 8dp above their rows.
+
+Limits is one block per provider account: the headline-sm provider heading, its departure rows (a balance's grants and spend captions under its first credits row), then the account's subscription rows, closed by a hairline. After the last block come the Subscriptions section, the hidden-accounts line and the not-set-up toggle. Subscription rows share the departure row's measured time column, so their days line up with reset times above them.
 
 Figure columns are sized in inline figures, not fixed dp: the column width is the inline figure's font size converted to dp times a figure count (4.3 for token totals). The time column is measured instead: as wide as the longest reset time and countdown in the user's language ("12:59 PM", "28 d 23 h", "23 小時 59 分"), and never narrower than 5.6 figures, because Chinese countdowns are wider than the figure count that fits English. Android 14 and later scale large text nonlinearly, so a fixed dp width would lag behind its text at large font scales.
 
@@ -514,8 +537,32 @@ The navy band under the top app bar on Overview, owned by the tightest window: a
 ### The Departure Row (signature)
 One quota window per row: reset time over countdown, then the window name with its meter, then what is left. A critical row turns its figure, meter fill and hand critical-red and adds an 8dp red square before the figure; a healthy row has an ink fill and an outline-grey hand. TalkBack reads the whole row as one description, including the critical state.
 
+- **Money window:** a spend window's figure is what it spent, a credits or balance window's what is left, each in its own currency (points bare). On Limits a caption under the name says what is known, in this order: the window's length, "Expires, does not reset" or "Resets or expires", and "Spent of a $X limit" (a spend figure) or "Limit $X". A money window without a reset leaves its time column empty, not "—". The first credits row of an account carries two more caption lines: its grants, soonest expiry first ("$10.00 until Dec 31", "no expiry", "expired"), then its spend by period ("$1.20 spent today · $8.40 this week").
+- **Caption wrapping:** caption parts break only between parts, as on the session row; a part that carries money wraps to at most three lines instead of being cut with an ellipsis, so an amount is never lost at large font sizes.
+
 ### Meter
 A flat bar where the fill is the share of quota left and the hand is a 2dp tick at the share of the window's time left. When the fill stops short of the hand, the quota runs out before the window resets. Row meters are 4dp high; the board's is 10dp. No fill is drawn when the share is unknown.
+
+A balance the hub sends no percentage for gets a derived meter: ink fill on the track and no hand, for display only. It measures this month's inferred funds, not a quota, so it is never critical and never red.
+
+### Subscription row
+A recorded plan or top-up ledger in the provider block it binds to, on the departure row's grid (14dp vertical padding, 16dp gaps, hairlines).
+
+- **Time column:** a plan's next charge, the last day it is paid for, or the day it ended (month and day, inline 500) over the days left ("12 d", "today") or "ended" in muted inline figures; a top-up ledger's run-out day over its days left, or nothing when the run-out cannot be projected (points, an unknown currency). The day is never repeated in the caption.
+- **Middle:** "Subscription" or "Top-ups this month" in body-lg ("Provider · Plan" for a record bound to no shown account), then caption parts: plan name, "renews monthly" / "does not renew" / "not started", how long it has run, what has been paid; for a ledger, the last top-up, the total and the daily burn ("about $1.10 a day until it runs out"). Parts follow the money caption wrapping.
+- **Figure:** the price, or this month's top-ups, in the record's own currency on the inline figure (the Left-Outweighs-Price Rule), at least 56dp wide.
+- **Ended:** title, day and figure turn muted ink; never red.
+- **Accessibility:** one sentence: title, "Price $20.00", "Next charge Dec 21" / "Paid until …" / "Ended …", then the parts.
+
+### Subscriptions section
+The closing block of Limits, shown only when the hub keeps records (or is loading or failed to load them).
+
+- **Heading:** "Subscriptions" in headline-sm ink, 28dp above and 10dp below, a peer of the provider headings, not a muted section heading.
+- **State lines:** directly under the heading and before any figure, one body-md line 12dp above what follows: "Could not refresh subscriptions; showing the last copy." in stale amber above the figures it leaves in place, the failed first read in stale amber with the connection message, "Loading subscriptions…" in muted ink. No square: the line sits under its own heading, not in the page's signal stack.
+- **Monthly total:** one figure cell, the money a month for active plans and this month's top-ups, 12dp above the rows.
+- **Provider totals:** hairline-ruled rows with 12dp vertical padding: the provider name in body-lg over a caption ("≈$42.00 API use this month · 0.2× price"), and its monthly total on the inline figure, baseline-aligned with the name, on one line. Read as one sentence ("API use is 0.2 times the price").
+- **Unbound records:** under a muted body-md line ("Recorded for accounts that are not on Limits", 16dp above, 4dp below), subscription rows naming their provider.
+- **Closing note:** a muted body-md line saying API use is an estimate at API prices, not money owed.
 
 ### Signal Line
 An 8dp square marker and one line of body-md text in the signal color, at least 48dp tall; tappable when it leads somewhere (the stale-device line opens Devices). Used for stale devices, a failed refresh and the hub's stale state.
@@ -676,6 +723,10 @@ Four Glance widgets, each an existing component at widget scale. Times are absol
 - **Do** make days set edge to edge exact touch targets, and give every day a wide path as well (a 7-day column, then the day detail's 48dp steps).
 - **Do** end an attributed list with "Unattributed" in muted ink, so the rows add up to the total.
 - **Do** write a muted Note where the hub sent no split, and "<1%" for a share above zero that rounds below 1%.
+- **Do** show a money window's money in its own currency: what a balance has left, what a spend window spent, and say "Spent of a … limit" when the figure is spent.
+- **Do** set prices, top-ups and subscription totals on the inline figure, a step below what a window has left.
+- **Do** let a caption part that carries money wrap to three lines rather than cut it with an ellipsis.
+- **Do** say a section's stale, loading or failed state directly under its heading, before any figure.
 - **Do** keep widget figures on the widget ladder (48sp, 36sp, 22sp, captions 14sp) in the device's sans at medium weight, choosing the step by what fits.
 - **Do** switch a widget text that does not fit to its shorter form (the reset clock, "Couldn't refresh", the short cost `NT$5.8K`) before anything is cut with an ellipsis.
 - **Do** keep each widget one tap target and one TalkBack sentence; the 48dp refresh action is the only other target.
@@ -706,3 +757,5 @@ Four Glance widgets, each an existing component at widget scale. Times are absol
 - **Don't** fill a tokens-only breakdown's cost column with dashes; leave the slot empty at the width of the costs it lines up with.
 - **Don't** draw trends as line charts, gradient fills, multi-hue heatmaps or tooltips, or give a day a hue.
 - **Don't** draw a day History holds no record for as a day without usage; leave it undrawn and say when History begins.
+- **Don't** turn an ended plan or a balance's derived meter red; an ended plan is muted, a balance meter is ink.
+- **Don't** convert a record's or a balance's money into another currency on its row, or repeat a subscription row's day in its caption.

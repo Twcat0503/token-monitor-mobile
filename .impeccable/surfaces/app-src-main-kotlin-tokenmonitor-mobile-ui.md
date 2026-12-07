@@ -154,6 +154,36 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 - Verdict pass (SHIP): all eight findings resolved (the grid mismatch as a recorded decision), no material regression. Its one nit, the step links' chevrons sitting inside the page margin by their glyph's own inset, was fixed after the pass: the chevron side of each link gives back 7 dp, so the glyph edges meet the margins.
 - Not checked: TalkBack's spoken output and a real device (owed since the Usage tab); accessibility was judged from uiautomator semantics and bounds on the emulator.
 
+## Direction contract: Limits credits, balances and subscriptions (2026-12-07)
+
+Extension inside the established world (no concept round; the maintainer accepted these defaults on 2026-12-07 and chose money in its own currency). Phase 5's last screen: money windows read in their own terms, and the hub's shared subscription list (`/api/subscriptions`) shown on Limits, read only while Limits is on screen and again when `subscriptionsUpdatedAt` moves.
+
+THESIS: On Limits, money is one more departure. A balance or a spend limit is a row like any quota, a credit grant's expiry and a plan's next charge are times on the board, and a recorded subscription is a timetable entry with its price where a row's figure sits. Refuses the billing dashboard: cards, plan badges, pie charts, savings tiles, upsell tone.
+
+OWN-WORLD: Unchanged Station Clock. Credits and spend rows stay departure rows: the figure is the money in its own currency (points bare), the reset column is empty for a balance that never resets and says "Expires" where the hub marks an expiry, a spend window keeps its meter and turns critical-red like any quota at the threshold, and a balance's derived meter is ink only, never red. A balance's grants and spend by period are caption lines under its name. Under each account, its subscription is one more row: the next charge (or the end of coverage) over the days left in the time column, "Subscription" or "Top-ups" with caption parts (plan, price per cadence, time subscribed, paid so far; for top-ups the last one, this month, burn and run-out), and the price or this month's top-ups as the figure. At the end of Limits, "Subscriptions": the monthly total as a figure cell, each provider's total with its month of API use and the value multiple, records no shown account carries, and a note that API use is equivalent pricing, not money owed. No new hue: an ended plan is muted, not red.
+
+STORY: The user opens Limits on the bus, sees the DeepSeek balance at ¥48.60 with a half-empty ink meter and "this month ¥31.40" under it, scrolls to Claude and reads that Max renews on the 20th, in 13 days, $800 paid so far, then reaches Subscriptions at the end and sees $120 a month against about $56 of API use this month.
+
+FIRST VIEWPORT: Unchanged top (navy bar "Limits", the freshness line, the first provider). A provider block: heading with plan and account, its windows as departure rows, money rows with their captions, then the subscription row before the closing hairline. End of the list: the "Subscriptions" heading, the monthly total, provider rows, unmatched records, the note; then hidden accounts and the not-configured toggle.
+
+FORM: seed: none (pinned) "照預設做" · "原幣顯示"; extension of the departure row, caption line, figure cell and note.
+
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict and DESIGN.md
+
+## Decisions from the credits build (2026-12-07)
+
+- Money keeps its own currency everywhere a window shows it, the "All windows" widget included; only the subscription totals, which add currencies together, are converted to the display currency through USD at the display rates.
+- A spend window's figure is the money spent and its caption says so ("Spent of a $20.00 limit"); the meter still draws the share left and turns red at the threshold. A credits window's figure is the money left.
+- Records bind to configured accounts only, by the ladder upstream uses (account key and its aliases, email, profile name, the provider's only account). Records of hidden accounts leave both the board and the totals; records whose account is not on Limits close the section under their own line, named by provider.
+- The time column carries a plan's next charge, last day paid for, or end, over the days left or "ended"; the caption never repeats it. A top-up ledger's run-out day sits in the time column only (TalkBack still reads it); its burn caption ends "until it runs out", so the date reads as the run-out day.
+- Prices and this month's top-ups use the inline figure, the same step as the provider totals, so a yearly price never outweighs a window's figure or the monthly total.
+- Money caption parts may wrap to three lines rather than be cut; other caption parts keep one line.
+- The list is fetched only while Limits is on screen; stale, loading and failed lines sit under the "Subscriptions" heading, before any figure.
+
+## Finish review of credits and subscriptions (2026-12-07): fix, then verdict
+
+Round 1, disposition fix: subscription prices used the row figure and outweighed quota figures and the total (fixed: inline figure); a spend figure did not say it was spent (fixed: "Spent of a … limit"); a top-up ledger repeated its run-out day in the caption (fixed: time column and TalkBack only, the burn caption naming what the date is); the stale line came after the figures and failed or loading lines had no heading (fixed: all three under the heading); the zh-TW unbound line named the tab "Limits" (fixed: 額度頁); the spoken value multiple did not say of what (fixed: "API use is … times the price", on screen "0.2× price"); the contract still read "pending the maintainer" (fixed). Minor, fixed: the zh-TW grant caption keeps the date with 到期. Kept: the date-over-days time column, the ink-only balance meter, muted ended plans, red only for a spend window at the threshold, each currency as its own.
+
 ## Unresolved
 
 - None open.

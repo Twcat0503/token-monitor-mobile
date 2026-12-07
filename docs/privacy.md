@@ -19,7 +19,7 @@ Uninstalling the app or clearing its storage deletes all of it. Android cloud ba
 ## What the app sends, and to whom
 
 - Only `GET` requests to the hub you configure, authenticated with your secret in a request header.
-- Requests happen only while the app is open, when you tap a widget's refresh action, or on a background schedule if you turn one on (off by default; every 15 or 30 minutes or every hour, optionally only on unmetered networks, and skipped while no widget is placed). Daily History (`/api/history`) is requested only while the Trends page or a day's detail is on screen, and kept in memory only.
+- Requests happen only while the app is open, when you tap a widget's refresh action, or on a background schedule if you turn one on (off by default; every 15 or 30 minutes or every hour, optionally only on unmetered networks, and skipped while no widget is placed). Daily History (`/api/history`) is requested only while the Trends page or a day's detail is on screen, and the subscription list (`/api/subscriptions`) only while Limits is; both are kept in memory only.
 - HTTPS is required, except for loopback, private-network and VPN (100.64.0.0/10) IP addresses you type yourself. Redirects are never followed, so the secret cannot be forwarded to another address.
 - No analytics, advertising, crash-reporting or other third-party services. The app makes no network request to anyone except your hub. Exchange rates are built in or typed by you; the app never downloads them.
 

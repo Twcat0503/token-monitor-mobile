@@ -74,6 +74,56 @@
     <string name="limits_show_not_configured">Show providers that are not set up (%1$d)</string>
     <string name="limits_not_configured">Not set up on any device</string>
 
+    <string name="window_expires">Expires, does not reset</string>
+    <string name="window_resets_and_expires">Resets or expires</string>
+    <string name="window_money_limit">Limit %1$s</string>
+    <string name="window_money_spent_of">Spent of a %1$s limit</string>
+    <string name="expires_at">Expires %1$s</string>
+    <string name="expired_at">Expired %1$s</string>
+    <string name="balance_grant_until">%1$s until %2$s</string>
+    <string name="balance_grant_no_expiry">%1$s, no expiry</string>
+    <string name="balance_grant_expired">%1$s, expired</string>
+    <string name="balance_spend_first">%1$s spent %2$s</string>
+    <string name="balance_spend_more">%1$s %2$s</string>
+    <string name="spend_period_today">today</string>
+    <string name="spend_period_week">this week</string>
+    <string name="spend_period_month">this month</string>
+    <string name="spend_period_all_time">in all</string>
+
+    <string name="subscription_title">Subscription</string>
+    <string name="subscription_topups_title">Top-ups this month</string>
+    <string name="subscription_renews">renews %1$s</string>
+    <string name="subscription_cadence_month">monthly</string>
+    <string name="subscription_cadence_year">yearly</string>
+    <string name="subscription_cadence_months" tools:ignore="PluralsCandidate">every %1$d months</string>
+    <string name="subscription_cadence_years" tools:ignore="PluralsCandidate">every %1$d years</string>
+    <string name="subscription_no_renew">does not renew</string>
+    <string name="subscription_ended">ended</string>
+    <string name="subscription_not_started">not started</string>
+    <string name="subscription_paid">%1$s paid</string>
+    <string name="subscription_today">today</string>
+    <string name="subscription_price_spoken">Price %1$s</string>
+    <string name="subscription_next_charge_spoken">Next charge %1$s</string>
+    <string name="subscription_paid_until_spoken">Paid until %1$s</string>
+    <string name="subscription_ended_spoken">Ended %1$s</string>
+    <string name="topup_last">last %1$s on %2$s</string>
+    <string name="topup_total">%1$s in total</string>
+    <string name="topup_burn">about %1$s a day</string>
+    <string name="topup_burn_until">about %1$s a day until it runs out</string>
+    <string name="topup_runs_out">runs out around %1$s</string>
+    <string name="topup_month_spoken">%1$s topped up this month</string>
+    <string name="subscriptions_heading">Subscriptions</string>
+    <string name="subscriptions_per_month">A month, for active plans and this month\'s top-ups</string>
+    <string name="subscriptions_monthly_spoken">%1$s a month</string>
+    <string name="subscriptions_api_use">≈%1$s API use this month</string>
+    <string name="subscriptions_multiple">%1$s× price</string>
+    <string name="subscriptions_multiple_spoken">API use is %1$s times the price</string>
+    <string name="subscriptions_unbound">Recorded for accounts that are not on Limits</string>
+    <string name="subscriptions_note">API use is what this month\'s tokens would cost at API prices. It is an estimate, not money owed.</string>
+    <string name="subscriptions_loading">Loading subscriptions…</string>
+    <string name="subscriptions_failed">Could not load subscriptions. %1$s</string>
+    <string name="subscriptions_stale">Could not refresh subscriptions; showing the last copy.</string>
+
     <string name="devices_summary" tools:ignore="PluralsCandidate">%1$d of %2$d reporting</string>
     <string name="devices_last_report">Last report %1$s ago</string>
     <string name="devices_last_report_now">Reported just now</string>
@@ -293,6 +343,14 @@
     <string name="layout_section_periods">This month and all time</string>
     <string name="layout_move_up">Move %1$s up</string>
     <string name="layout_move_down">Move %1$s down</string>
+    <plurals name="subscription_for_months">
+        <item quantity="one">for %d month</item>
+        <item quantity="other">for %d months</item>
+    </plurals>
+    <plurals name="subscription_for_days">
+        <item quantity="one">for %d day</item>
+        <item quantity="other">for %d days</item>
+    </plurals>
     <plurals name="limits_hidden_accounts">
         <item quantity="one">%d account is hidden in Settings.</item>
         <item quantity="other">%d accounts are hidden in Settings.</item>

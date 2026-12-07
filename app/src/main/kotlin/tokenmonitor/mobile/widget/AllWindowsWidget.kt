@@ -14,12 +14,15 @@ import kotlinx.coroutines.flow.first
 import tokenmonitor.mobile.R
 import tokenmonitor.mobile.core.sample.SampleSnapshot
 import tokenmonitor.mobile.core.summary.AccountLabels
+import tokenmonitor.mobile.core.summary.Balances
 import tokenmonitor.mobile.core.summary.QuotaRow
 import tokenmonitor.mobile.core.summary.QuotaSummary
 import tokenmonitor.mobile.data.DisplaySettings
+import tokenmonitor.mobile.ui.common.FigureKind
 import tokenmonitor.mobile.ui.common.UNKNOWN
 import tokenmonitor.mobile.ui.common.clockText
 import tokenmonitor.mobile.ui.common.dayText
+import tokenmonitor.mobile.ui.common.figureKind
 import tokenmonitor.mobile.ui.common.figureText
 import tokenmonitor.mobile.ui.common.providerName
 import tokenmonitor.mobile.ui.common.shareValue
@@ -115,7 +118,7 @@ internal object AllWindowsViews {
         ) +
             if (critical) " " + context.getString(R.string.widget_critical_spoken) else ""
         return WindowRowView(
-            time = resetsAt?.let { timeOfDayText(context, it) } ?: UNKNOWN,
+            time = resetsAt?.let { timeOfDayText(context, it) } ?: if (Balances.isMoney(row.window)) "" else UNKNOWN,
             day = dayLine(context, resetsAt, passed, now),
             timeMuted = clock == null || passed,
             provider = provider,
@@ -144,14 +147,11 @@ internal object AllWindowsViews {
     private fun amountSpoken(context: Context, row: QuotaRow, figure: String, display: DisplaySettings): String = when {
         figure == UNKNOWN -> context.getString(R.string.value_unknown)
 
-        row.remainingShare == null && row.window.metric == "spend" -> context.getString(
-            R.string.value_spent,
-            figure,
-        )
-
-        row.remainingShare != null -> context.getString(display.shareValue(), figure)
-
-        else -> context.getString(R.string.value_left, figure)
+        else -> when (figureKind(row)) {
+            FigureKind.Spent -> context.getString(R.string.value_spent, figure)
+            FigureKind.Share -> context.getString(display.shareValue(), figure)
+            FigureKind.Left -> context.getString(R.string.value_left, figure)
+        }
     }
 }
 
