@@ -407,6 +407,8 @@ How the hub builds a patch (`statsPatch` in `src/shared/hubDelta.js`): object me
 
 When the hub sends a complete event instead of a delta: after changes to shared settings, subscriptions, privacy or the device list; when the patch would be no smaller; and after a slow connection skipped updates (more than about 1 MiB unsent). A connection's first `stats` event after an unrevisioned snapshot is complete too.
 
+Checked against a real Node hub on 2026-12-23, through live mode on the primary test device: the stream stayed connected and its updates applied for over two minutes, and the client recovered each time the connection was cut.
+
 App-side choices (not upstream requirements): treat roughly 75 s without any bytes (2.5 heartbeats) as a dead connection; reconnect with exponential backoff and jitter; poll `/api/stats` when streaming keeps failing.
 
 ## Identity-bearing fields

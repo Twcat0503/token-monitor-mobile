@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -41,6 +42,8 @@ import tokenmonitor.mobile.data.displayDataStore
 import tokenmonitor.mobile.data.hubDataStore
 import tokenmonitor.mobile.data.refreshDataStore
 import tokenmonitor.mobile.data.snapshotDataStore
+import tokenmonitor.mobile.live.LiveMode
+import tokenmonitor.mobile.live.LiveNews
 import tokenmonitor.mobile.log.AppLog
 import tokenmonitor.mobile.widget.HubRefreshWork
 import tokenmonitor.mobile.widget.SurfaceUpdates
@@ -152,6 +155,7 @@ class AppViewModel(
                 if (changed && pollJob != null) restartPolling()
             }
         }
+        viewModelScope.launch { LiveMode.news.filterNotNull().collect(::showNews) }
         viewModelScope.launch {
             refreshStore.background.collect { background ->
                 mutableState.update { it.copy(background = background) }
@@ -204,6 +208,12 @@ class AppViewModel(
                 refreshStore.clearFailure()
             }
         }
+    }
+
+    /** Live mode hears from the hub between polls, so the screens never trail its notification. */
+    private fun showNews(news: LiveNews) = mutableState.update {
+        if ((it.source as? Source.Hub)?.settings?.address != news.hub) return@update it
+        it.copy(snapshot = news.snapshot, fetchedAt = news.at, failure = null, fromSaved = false)
     }
 
     private fun restoreSaved(source: Source.Hub) {

@@ -103,7 +103,7 @@ internal object AllWindowsViews {
     ): WindowRowView {
         val resources = context.resources
         val provider = providerName(resources, row.provider.provider)
-        val window = windowName(resources, row.window)
+        val window = windowName(resources, row.window.kind, row.window.label)
         val resetsAt = row.window.resetsAt
         val passed = resetsAt != null && !resetsAt.isAfter(now)
         val clock = resetsAt?.let { clockText(context, it, now) }

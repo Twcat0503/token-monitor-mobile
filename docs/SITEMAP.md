@@ -98,6 +98,9 @@ Pure Kotlin/JVM module with no Android imports, so it runs in plain JVM unit tes
 | `core/src/main/kotlin/tokenmonitor/mobile/core/hub/HubStream.kt` | One connection to `/api/stats/stream`: hands on each complete state and says why the connection ended; size limit per event |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/hub/StatsFeed.kt` | Keeps the hub's state current: stream, reconnects with backoff and jitter, polls `/api/stats` while the stream is unavailable; timing policy |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/hub/SubscriptionsResult.kt` | One authenticated `GET /api/subscriptions`: the shared list, unsupported (an older hub answering `404`), or a failure mapped to the connection outcomes |
+| `core/src/main/kotlin/tokenmonitor/mobile/core/live/LiveSession.kt` | A live session's rules: the lengths on offer, its end, how it follows the hub's reset time, why it ended |
+| `core/src/main/kotlin/tokenmonitor/mobile/core/live/LiveState.kt` | What a live session knows: newest state, failure, since when the figures are out of date, the next moment the notification changes by itself |
+| `core/src/main/kotlin/tokenmonitor/mobile/core/live/Pace.kt` | Keeps a repeated action a minimum time apart |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/log/Logger.kt` | Log levels, `TMM/<Area>` tags, sink interface; level filter that redacts messages and throwables (ADR-0005) |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/log/Redactor.kt` | Replaces hub address, secret, identities, URLs, emails, account hashes and IPv4 addresses with placeholders |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/model/HubHealth.kt` | `/api/health` model and hub build compatibility (`Legacy` / `Unrecognized` / `Known`) |
@@ -148,6 +151,9 @@ Pure Kotlin/JVM module with no Android imports, so it runs in plain JVM unit tes
 | `core/src/test/kotlin/tokenmonitor/mobile/core/hub/StatsFeedTest.kt` | Reconnects, backoff, polling fallback and stopping, with a clock that moves by itself |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/hub/StreamResponses.kt` | Synthetic event streams for the two tests above |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/hub/SubscriptionsResultTest.kt` | Subscription list fetch against MockWebServer: the secret in the header, parsing, and `404` as unsupported, apart from a failure |
+| `core/src/test/kotlin/tokenmonitor/mobile/core/live/LiveSessionTest.kt` | Lengths on offer, end times, moved and passed resets, the longest session |
+| `core/src/test/kotlin/tokenmonitor/mobile/core/live/LiveStateTest.kt` | Ends, failures, outdated figures, the next change, a window that disappears |
+| `core/src/test/kotlin/tokenmonitor/mobile/core/live/PaceTest.kt` | Waiting time between saves, and none after a reset |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/log/LoggerTest.kt` | Level filtering, tags, redaction before the sink |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/log/RedactorTest.kt` | Redaction cases, including whole-token matching that keeps secrets from leaking through gaps |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/prefs/OverviewPrefsTest.kt` | Section order and visibility, moves, stored order repair, rankings, window sorting |
@@ -171,14 +177,14 @@ Pure Kotlin/JVM module with no Android imports, so it runs in plain JVM unit tes
 
 ## `app/`
 
-Android application. Planned contents still to come: notifications, live-mode service, tile, surface adapters.
+Android application. Planned contents still to come: Quick Settings tile, diagnostics export.
 
 | Path | Responsibility |
 | --- | --- |
 | `app/build.gradle.kts` | `applicationId`, SDK levels, release shrinking, Compose, `BuildConfig`, generated locale config, instrumented test runner |
 | `app/proguard-rules.pro` | App-specific R8 rules (none yet) |
 | `app/lint.xml` | Android lint exceptions with reasons (the adaptive icon must stay in `mipmap-anydpi-v26`) |
-| `app/src/main/AndroidManifest.xml` | Application, launcher activity and icon, backup and transfer opt-out, network permissions, the four widget receivers (with language, time zone and clock broadcasts) and the single-window configuration activity |
+| `app/src/main/AndroidManifest.xml` | Application, launcher activity and icon, backup and transfer opt-out, network, notification and foreground service permissions, the live mode service, the four widget receivers (with language, time zone and clock broadcasts) and the single-window configuration activity |
 | `app/src/main/assets/licenses/Geist-OFL.txt` | SIL Open Font License for the bundled Geist font |
 | `app/src/main/kotlin/tokenmonitor/mobile/MainActivity.kt` | Entry activity: edge-to-edge with light status bar icons on the navy shell, hosts `AppRoot`; opens the tab a widget tap asks for; publishes widget previews |
 | `app/src/main/kotlin/tokenmonitor/mobile/data/DisplaySettingsStore.kt` | DataStore for display currency, manual exchange rate, sample mode, the not-set-up providers switch, account choices, the account note, the critical threshold, theme, token units and percentages, the Usage tab's period and page, the trend range and metric; Restore defaults |
@@ -188,10 +194,17 @@ Android application. Planned contents still to come: notifications, live-mode se
 | `app/src/main/kotlin/tokenmonitor/mobile/data/RefreshStore.kt` | DataStore for the background refresh settings and the last failed fetch (hub address digest and time) |
 | `app/src/main/kotlin/tokenmonitor/mobile/data/SecretCipher.kt` | AES-256-GCM encryption of the hub secret with an Android Keystore key |
 | `app/src/main/kotlin/tokenmonitor/mobile/data/SnapshotStore.kt` | DataStore file `snapshot.bin` holding the last hub response; read only for the hub that wrote it; storage errors never break a refresh |
+| `app/src/main/kotlin/tokenmonitor/mobile/live/LiveCard.kt` | Everything the live notification says, built from the session's state in the user's language and display settings; no address, email or device name |
+| `app/src/main/kotlin/tokenmonitor/mobile/live/LiveMode.kt` | Live mode for the rest of the app: start, stop, the running session and why the last one ended, states received from the hub |
+| `app/src/main/kotlin/tokenmonitor/mobile/live/LiveNotifier.kt` | The live notification and its channel: posts a card only when it changed, reads whether the system promoted it |
+| `app/src/main/kotlin/tokenmonitor/mobile/live/LiveRun.kt` | One session at work: runs `StatsFeed`, paces the notification and the saved snapshot, wakes for the session's end, ends when the source changes or the notification is blocked |
+| `app/src/main/kotlin/tokenmonitor/mobile/live/LiveService.kt` | The `specialUse` foreground service that lives as long as a session and is never restarted by the system |
+| `app/src/main/kotlin/tokenmonitor/mobile/live/LiveSupport.kt` | Whether the phone allows notifications and Live Updates, what its maker calls the place and the switch (data with verification status), the system pages to open |
+| `app/src/main/kotlin/tokenmonitor/mobile/live/LiveSurface.kt` | Surface adapters that dress the live notification: Live Update from API 36, plain ongoing notification as the fallback (ADR-0004) |
 | `app/src/main/kotlin/tokenmonitor/mobile/log/AppLog.kt` | The app's only logging entry point; debug and verbose calls are compiled out of release builds |
 | `app/src/main/kotlin/tokenmonitor/mobile/log/AndroidLogSink.kt` | Writes redacted lines to logcat; the only file allowed to import `android.util.Log` |
-| `app/src/main/kotlin/tokenmonitor/mobile/ui/AppRoot.kt` | Top-level navigation: setup, tabs, the stack of Usage details (scroll kept on return), settings, system Back, polling tied to the lifecycle, History fetched while Trends or a day is shown and the subscription list while Limits is, a day stepped in place, tabs requested from outside the app |
-| `app/src/main/kotlin/tokenmonitor/mobile/ui/AppViewModel.kt` | Data source (hub, sample or none), latest snapshot, polling `/api/stats` every 60 s while started (recorded through `HubRefresher`), display and background refresh settings, the History and subscription loaders; tells surfaces when the source or anything widgets draw changes. `DisplayPrefs` writes display preferences |
+| `app/src/main/kotlin/tokenmonitor/mobile/ui/AppRoot.kt` | Top-level navigation: setup, tabs, live mode, the stack of Usage details (scroll kept on return), settings, system Back, polling tied to the lifecycle, History fetched while Trends or a day is shown and the subscription list while Limits is, a day stepped in place, tabs requested from outside the app |
+| `app/src/main/kotlin/tokenmonitor/mobile/ui/AppViewModel.kt` | Data source (hub, sample or none), latest snapshot, polling `/api/stats` every 60 s while started (recorded through `HubRefresher`), states a live session receives, display and background refresh settings, the History and subscription loaders; tells surfaces when the source or anything widgets draw changes. `DisplayPrefs` writes display preferences |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/HistoryLoader.kt` | Fetches History only while a screen shows it: again when `historyRevision` moves (at most every 5 minutes) or on pull to refresh, 30 s after a failure; keeps the last good copy |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/SetupFlow.kt` | Connection form state; tests address and secret and saves them only when the hub accepts them |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/StationNavigation.kt` | The four destinations as a navigation bar, or as a rail on wide windows |
@@ -209,6 +222,7 @@ Android application. Planned contents still to come: notifications, live-mode se
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/common/Messages.kt` | User-facing text for every address problem and connection outcome |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/common/Time.kt` | Minute-stepped clock, countdowns, spoken resets and expiries, window lengths, locale- and 12/24-hour-aware times (also from a plain `Context`, for widgets) |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/devices/DevicesScreen.kt` | Devices, stale first, with last report time and today's tokens in the chosen units |
+| `app/src/main/kotlin/tokenmonitor/mobile/ui/live/LiveScreen.kt` | Live mode's screen: window and end to choose, Start with the notification permission, the running session with Stop, what this phone shows and which system switch to open, why the last session ended |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/limits/BalanceCaptions.kt` | The lines under a balance on Limits: prepaid grants with their expiry, spend by period |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/limits/LimitsScreen.kt` | Every quota window grouped by provider account, a balance's captions under its row, each account's recorded subscriptions, the subscription totals at the end; providers not set up behind a switch |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/limits/SubscriptionRows.kt` | A recorded plan or top-up ledger as a departure row: next charge, end of coverage or run-out day with the days left, its parts, its price or this month's top-ups; ended plans muted; locale calendar days |
@@ -255,6 +269,7 @@ Android application. Planned contents still to come: notifications, live-mode se
 | `app/src/main/kotlin/tokenmonitor/mobile/widget/WidgetUpdates.kt` | The widget registry, throttled redraws from the saved snapshot, local redraws planned for the next reset, stale or day-turn time (WorkManager), and the receiver base that redraws on updates, language, time zone and clock changes |
 | `app/src/main/kotlin/tokenmonitor/mobile/widget/WidgetViews.kt` | What every widget view shares: message states, the freshness stamp (with the failed-refresh form) and its spoken form, tap actions |
 | `app/src/main/res/drawable/ic_*.xml` | Material Symbols icons (Apache 2.0) converted to vector drawables |
+| `app/src/main/res/drawable/ic_live.xml`, `ic_live_filled.xml` | Live mode icon, idle and running, drawn for this app |
 | `app/src/main/res/drawable/ic_launcher_background.xml`, `ic_launcher_foreground.xml`, `ic_launcher_monochrome.xml` | Adaptive launcher icon layers: navy field, two meters and the red hand; one-tint themed layer |
 | `app/src/main/res/drawable/widget_paper_preview_background.xml` | Paper rounded field for the static previews of the paper widgets |
 | `app/src/main/res/drawable/widget_preview_background.xml` | Navy rounded field for the static widget picker preview |
@@ -268,8 +283,8 @@ Android application. Planned contents still to come: notifications, live-mode se
 | `app/src/main/res/values/strings.xml`, `app/src/main/res/values-zh-rTW/strings.xml` | User-facing strings in English and Traditional Chinese |
 | `app/src/main/res/resources.properties` | Default resource locale (`en`) for the generated per-app language config |
 | `app/src/main/res/values/themes.xml`, `app/src/main/res/values-night/themes.xml` | Window theme shown before Compose draws (light / dark) |
-| `app/src/main/res/values/widget_colors.xml`, `app/src/main/res/values-night/widget_colors.xml` | Navy palette copies (light / dark) for the static widget previews, which cannot read Kotlin colours |
-| `app/src/main/res/values/widget_paper_colors.xml`, `app/src/main/res/values-night/widget_paper_colors.xml` | Paper-ground palette copies (light / dark) for the static widget previews |
+| `app/src/main/res/values/widget_colors.xml`, `app/src/main/res/values-night/widget_colors.xml` | Navy palette copies (light / dark) for the static widget previews, which cannot read Kotlin colours, and the live notification |
+| `app/src/main/res/values/widget_paper_colors.xml`, `app/src/main/res/values-night/widget_paper_colors.xml` | Paper-ground palette copies (light / dark) for the static widget previews and the live notification |
 | `app/src/main/res/xml/data_extraction_rules.xml` | Android 12+: no cloud backup, no device-to-device transfer |
 | `app/src/main/res/xml/backup_rules.xml` | Android 11 and lower: nothing is backed up |
 | `app/src/main/res/xml/network_security_config.xml` | System CAs only; cleartext permitted at platform level because `HubAddress` enforces the policy |
@@ -277,7 +292,7 @@ Android application. Planned contents still to come: notifications, live-mode se
 | `app/src/main/res/xml/widget_single_window_info.xml` | Single-window widget provider: sizes, resize range, optional reconfigurable configuration, previews |
 | `app/src/main/res/xml/widget_summary_info.xml` | Summary widget provider: 4×2 default, resizable to 4×3, previews |
 | `app/src/main/res/xml/widget_today_info.xml` | Today widget provider: 2×1 default, resizable to 4×2, previews |
-| `app/src/debug/AndroidManifest.xml` | Debug builds only: notification and promoted-notification permissions, the surface probe receiver (only the shell can send to it, through the `DUMP` permission) and the probe Quick Settings tile |
+| `app/src/debug/AndroidManifest.xml` | Debug builds only: the surface probe receiver (only the shell can send to it, through the `DUMP` permission) and the probe Quick Settings tile |
 | `app/src/debug/kotlin/tokenmonitor/mobile/debug/SurfaceProbeReceiver.kt` | Debug-only probe for the persistent display survey: posts synthetic Live Update, `MetricStyle` and plain ongoing notifications on an adb command and logs whether the system promoted them |
 | `app/src/debug/kotlin/tokenmonitor/mobile/debug/ProbeTileService.kt` | Debug-only Quick Settings tile with synthetic text, to see whether a device's tile editor offers it and how it is drawn |
 | `app/src/androidTest/kotlin/tokenmonitor/mobile/data/` | Instrumented tests for the Keystore cipher, the settings store, the snapshot store and the refresh store |

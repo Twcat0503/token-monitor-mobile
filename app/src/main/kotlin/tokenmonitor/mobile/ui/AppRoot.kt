@@ -32,6 +32,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
@@ -39,6 +41,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tokenmonitor.mobile.R
 import tokenmonitor.mobile.core.prefs.RankPeriod
 import tokenmonitor.mobile.data.UsageView
+import tokenmonitor.mobile.live.LiveMode
 import tokenmonitor.mobile.ui.common.EmptyState
 import tokenmonitor.mobile.ui.common.PageColumn
 import tokenmonitor.mobile.ui.common.PageMargin
@@ -48,6 +51,7 @@ import tokenmonitor.mobile.ui.common.isWideWindow
 import tokenmonitor.mobile.ui.common.rememberMinuteClock
 import tokenmonitor.mobile.ui.devices.DevicesScreen
 import tokenmonitor.mobile.ui.limits.LimitsScreen
+import tokenmonitor.mobile.ui.live.LiveScreen
 import tokenmonitor.mobile.ui.overview.OverviewScreen
 import tokenmonitor.mobile.ui.settings.AccountsScreen
 import tokenmonitor.mobile.ui.settings.AppLanguage
@@ -72,12 +76,13 @@ private enum class Screen {
     Setup,
     Accounts,
     OverviewLayout,
+    Live,
     ;
 
     val parent: Screen?
         get() = when (this) {
             Main -> null
-            Settings -> Main
+            Settings, Live -> Main
             Setup, Accounts, OverviewLayout -> Settings
         }
 }
@@ -125,13 +130,14 @@ fun AppRoot(viewModel: AppViewModel) {
                 .background(Station.colors.shell),
         )
 
-        forcedSetup || screen == Screen.Setup -> SetupRoute(viewModel, setup, editing = !forcedSetup) {
-            screen = Screen.Settings
-        }
+        forcedSetup || screen == Screen.Setup ->
+            SetupRoute(viewModel, setup, editing = !forcedSetup) { screen = Screen.Settings }
 
         screen == Screen.Accounts -> AccountsRoute(viewModel, state) { screen = Screen.Settings }
 
         screen == Screen.OverviewLayout -> OverviewLayoutRoute(viewModel, state) { screen = Screen.Settings }
+
+        screen == Screen.Live -> LiveRoute(state) { screen = Screen.Main }
 
         screen == Screen.Settings -> SettingsRoute(
             viewModel,
@@ -147,8 +153,8 @@ fun AppRoot(viewModel: AppViewModel) {
         else -> MainOrDetail(
             viewModel,
             state,
-            MainNavigation(tab, details, onTab = { tab = it }, onDetails = { details = it }),
-        ) { screen = Screen.Settings }
+            MainNavigation(tab, details, { tab = it }, { details = it }, onScreen = { screen = it }),
+        )
     }
 }
 
@@ -158,6 +164,7 @@ private class MainNavigation(
     val details: List<UsageTarget>,
     val onTab: (Tab) -> Unit,
     val onDetails: (List<UsageTarget>) -> Unit,
+    val onScreen: (Screen) -> Unit,
 )
 
 /** On the main screen Back returns to Overview before it leaves the app; an open detail handles Back itself. */
@@ -171,7 +178,7 @@ private fun TabBack(onMain: Boolean, tab: Tab, details: List<UsageTarget>, onOve
  * while a detail covers it, so Back returns to where the user was.
  */
 @Composable
-private fun MainOrDetail(viewModel: AppViewModel, state: UiState, nav: MainNavigation, onSettings: () -> Unit) {
+private fun MainOrDetail(viewModel: AppViewModel, state: UiState, nav: MainNavigation) {
     val saved = rememberSaveableStateHolder()
     val details = nav.details
     val top = details.lastOrNull()
@@ -179,7 +186,7 @@ private fun MainOrDetail(viewModel: AppViewModel, state: UiState, nav: MainNavig
     val shown = rememberShown(viewModel, state, nav)
     if (top == null) {
         saved.SaveableStateProvider("main") {
-            MainRoute(viewModel, state, shown, nav, onOpen = { nav.onDetails(details + it) }, onSettings)
+            MainRoute(viewModel, state, shown, nav) { nav.onDetails(details + it) }
         }
     } else {
         saved.SaveableStateProvider(key(details.size, top)) {
@@ -331,6 +338,15 @@ private fun SettingsRoute(
 }
 
 @Composable
+private fun LiveRoute(state: UiState, onBack: () -> Unit) {
+    val status by LiveMode.status.collectAsStateWithLifecycle()
+    val now = rememberMinuteClock()
+    Scaffold(topBar = { StationTopBar(stringResource(R.string.live_title), onBack = onBack) }) { padding ->
+        LiveScreen(status, state.snapshot, state.display, now, padding)
+    }
+}
+
+@Composable
 private fun AccountsRoute(viewModel: AppViewModel, state: UiState, onBack: () -> Unit) {
     PageScaffold(stringResource(R.string.settings_accounts), onBack) { padding ->
         AccountsScreen(
@@ -413,14 +429,15 @@ private fun MainRoute(
     shown: Shown,
     nav: MainNavigation,
     onOpen: (UsageTarget) -> Unit,
-    onSettings: () -> Unit,
 ) {
     val tab = nav.tab
     val onTab = nav.onTab
+    val onSettings = { nav.onScreen(Screen.Settings) }
     val wide = isWideWindow()
     Scaffold(
         topBar = {
             StationTopBar(stringResource(tab.label)) {
+                LiveButton { nav.onScreen(Screen.Live) }
                 IconButton(onClick = onSettings) {
                     Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.action_settings))
                 }
@@ -448,6 +465,20 @@ private fun MainRoute(
                 MainContent(state, tab, viewModel, MainActions(onSettings, onTab, onOpen), shown, bottomInset)
             }
         }
+    }
+}
+
+/** Opens live mode from every tab; the filled icon says that a session runs. */
+@Composable
+private fun LiveButton(onClick: () -> Unit) {
+    val status by LiveMode.status.collectAsStateWithLifecycle()
+    val running = status.session != null
+    val state = stringResource(R.string.live_running)
+    IconButton(onClick = onClick, modifier = Modifier.semantics { if (running) stateDescription = state }) {
+        Icon(
+            painterResource(if (running) R.drawable.ic_live_filled else R.drawable.ic_live),
+            stringResource(R.string.action_live),
+        )
     }
 }
 

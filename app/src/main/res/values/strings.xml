@@ -474,4 +474,42 @@
     <string name="widget_preview_tokens" translatable="false">1.2M</string>
     <string name="widget_preview_cost" translatable="false">$12.34</string>
     <string name="widget_preview_reporting" translatable="false">3/3</string>
+
+    <string name="action_live">Live mode</string>
+    <string name="live_running">On</string>
+    <string name="live_title">Live mode</string>
+    <string name="live_channel_body">The notification of a live session you started.</string>
+    <string name="live_stop">Stop</string>
+    <string name="live_start">Start</string>
+    <string name="live_intro_title">Follow one window live</string>
+    <string name="live_intro_body">A notification keeps what is left in sight, and in the status bar where the phone allows it. It ends on its own.</string>
+    <string name="live_window">Window</string>
+    <string name="live_ends">Ends</string>
+    <string name="live_ends_reset">When it resets, %1$s</string>
+    <string name="live_ends_after">After %1$s</string>
+    <string name="live_until_label">Live until</string>
+    <string name="live_until">live until %1$s</string>
+    <string name="live_resets">resets %1$s</string>
+    <string name="live_reset_passed">Reset at %1$s · waiting for new figures</string>
+    <string name="live_waiting">Waiting for the hub…</string>
+    <string name="live_no_answer">No answer from the hub yet</string>
+    <string name="live_notifications_off">Notifications are off, so live mode has nowhere to show.</string>
+    <string name="live_open_notifications">Open notification settings</string>
+    <string name="live_this_phone">On this phone</string>
+    <string name="live_place_fluid_cloud">Fluid Cloud</string>
+    <string name="live_place_live_alerts">Live Alerts</string>
+    <string name="live_place_status_bar">Status bar</string>
+    <string name="live_how_fluid_cloud">Off. On the next page, turn on the Fluid Cloud switch.</string>
+    <string name="live_how_live_alerts">Off. On the next page, turn on \"Show Live Updates on Live Alerts\".</string>
+    <string name="live_how_status_bar">Off. On the next page, allow Live Updates for this app.</string>
+    <string name="live_place_on">Allowed. Shows while you use other apps.</string>
+    <string name="live_place_missing">Allowed, but the phone is not showing it there now.</string>
+    <string name="live_place_unsupported">Needs Android 16. Until then, live mode is an ordinary notification.</string>
+    <string name="live_stops_early">If it stops early</string>
+    <string name="live_stops_early_body">Some phones close apps in the background. Allow background activity on the app\'s page.</string>
+    <string name="live_ended_time">The last session ended at %1$s, when its time was up.</string>
+    <string name="live_ended_reset">The last session ended at %1$s, when the window reset.</string>
+    <string name="live_ended_dismissed">The last session ended at %1$s, when its notification was dismissed.</string>
+    <string name="live_ended_source">The last session ended at %1$s, because the hub or the sample data setting changed.</string>
+    <string name="live_ended_hidden">The last session ended at %1$s, because notifications were turned off.</string>
 </resources>

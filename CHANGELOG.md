@@ -114,7 +114,14 @@ Each entry describes the change from a user's or contributor's point of view. Ad
   - The list is fetched only while Limits is on screen: again when the hub says it changed and on pull to refresh, never while the hub has none, and kept in memory only. A failed refresh keeps the last copy with a note; a hub without the list leaves the section out.
   - TalkBack reads each record as one sentence with its price and its next charge or end.
   - Sample data gains money windows (a spend limit, prepaid grants with and without an expiry, a balance with spend by period) and a subscription list for its accounts.
-- Live stream client in `core`, not used by any screen yet; live mode builds on it:
+- Live mode, opened with the new icon in the top bar: follow one quota window from the hub's stream for a time you choose.
+  - It ends when the window resets (offered up to 12 hours ahead) or after 1, 3 or 8 hours, and always offers Stop. Swiping its notification away ends it, and so do blocking the notification, changing the hub and switching sample data. It never starts or resumes on its own.
+  - One silent ongoing notification: what is left, the reset time, a bar with the "almost used up" mark, and the account when a provider has several. While the hub does not answer, or its data is older than expected, it says from when the figures are. It holds no hub address, email or device name.
+  - On Android 16 and later it is a Live Update, with the percentage in the status bar chip or the phone maker's capsule. Earlier versions show an ordinary ongoing notification.
+  - The notification permission is asked for on the first start. The screen says whether the phone lets the app show Live Updates, names the switch (Fluid Cloud on OPPO and realme, Live Alerts on OnePlus) and opens the system page that holds it.
+  - On ColorOS the system pauses the app while the screen is off. The figures catch up a few seconds after it lets the app run again.
+  - The notification changes at most once a second. The app's screens follow it, and widgets are redrawn from the same data at most once a minute.
+- Live stream client in `core`, which live mode runs on:
   - Connects to `/api/stats/stream` with stream version 4 and the secret only in the `Authorization` header, through okhttp-sse (new dependency: the hub needs request headers).
   - Applies an update only when it follows exactly on the held revision, and a JSON Patch only as a whole. Anything else drops the state and reconnects for a new snapshot; no connection builds on what another one delivered.
   - Reconnects after 1 second, doubling up to 60 with random jitter. `/api/stats` is polled every 60 seconds once the stream has failed three times in a row, and at once when the hub refuses it or a connection stays silent from the start. 75 seconds without a byte count as a dead connection.

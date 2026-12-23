@@ -75,18 +75,19 @@ Added on 2026-12-06 at the maintainer's request: the hub already sends more than
 Was Phase 4 until 2026-12-05 and Phase 5 until 2026-12-06. [ADR-0007](adr/0007-hub-http-client-in-core.md)'s "Phase 4 SSE client" and [ADR-0008](adr/0008-last-snapshot-cache-for-surfaces.md)'s "from Phase 5, the stream baseline" refer to this phase.
 
 - [x] SSE client in `core`: v4 deltas, revision checks, atomic JSON Patch, backoff, polling fallback (2026-12-23; tested with synthetic data only)
-- [ ] Check the SSE client against a real hub, together with live mode, its first user
-- [ ] Live mode: user-started, time-bounded foreground service with an ongoing notification and a Stop action
+- [x] Check the SSE client against a real hub, together with live mode, its first user (2026-12-23, a Node hub: snapshots, updates and reconnects)
+- [x] Live mode: user-started, time-bounded foreground service with an ongoing notification and a Stop action (2026-12-23)
 - [ ] Redacted diagnostics export
 
 ## Phase 7 — Persistent surfaces · Planned
 
 Was Phase 6 until 2026-12-06; ADR-0008's "Phase 6 surfaces" refers to this phase. Order follows the research results and the primary test device:
 
-- [ ] Standard ongoing notification (universal fallback)
-- [ ] Android 16+ Live Updates
-- [ ] OPPO ColorOS surfaces available to sideloaded apps
-- [ ] Throttled widget updates while live mode runs
+- [ ] Standard ongoing notification (universal fallback): built with live mode; still to check on a phone below Android 16
+- [x] Android 16+ Live Updates with `ProgressStyle`, built with live mode. `MetricStyle`, which [ADR-0004](adr/0004-persistent-surface-adapters.md) names for Android 17, is not used: ColorOS cuts its labels
+- [x] OPPO ColorOS surfaces available to sideloaded apps: Fluid Cloud capsule and card, checked on the primary test device ([persistent display survey](research/persistent-display.md#51-oppo-oneplus-realme-coloros--oxygenos--realme-ui))
+- [ ] Live mode on ColorOS with the screen off: the system pauses the app. Check hours on battery, with and without "allow background activity"
+- [x] Throttled widget updates while live mode runs: its states go through the single snapshot writer at most once a minute, which redraws the widgets
 - [ ] Quick Settings tile
 - [ ] Further OEM adapters as research and device reports allow
 
