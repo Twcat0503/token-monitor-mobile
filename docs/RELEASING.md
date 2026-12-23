@@ -22,15 +22,16 @@ In this order; each row is one pull request unless it says otherwise. Done so fa
 
 ### Checks before the first release
 
-The release build is shrunk by R8, and so far only debug builds have been run on hardware.
+The release build is shrunk by R8. A tick below means that a release build signed with a throwaway key was checked on emulators, with the date and the API levels; a real phone has only run debug builds so far.
 
-- [ ] Release build: connect to a hub, refresh, open every tab, place each widget, start and stop live mode, restart the phone
-- [ ] The hub secret survives an update from one signed version to the next
+- [x] Release build: connect to a hub, refresh, open every tab, place each widget, start and stop live mode, restart the phone (2026-12-23, API 26, 31 and 35; on API 37 all but the widgets and the restart)
+- [ ] The same on a phone, with the build that will be published
+- [x] The hub secret survives an update from one signed version to the next (2026-12-23, API 26, 30 and 31, through the in-app update)
 - [ ] An in-app update on ColorOS and other phones, from the real GitHub address: install the pre-release `v0.1.0-rc.1` and update it to `v0.1.0` as soon as that is published
-- [ ] Live mode's notification and the widgets on Android 8, 12 and 15 emulators (below Live Updates)
-- [ ] TalkBack speech on the four tabs and the live mode screen
+- [x] Live mode's notification and the widgets on Android 8, 12 and 15 emulators, below Live Updates (2026-12-23)
+- [x] TalkBack speech on the four tabs and the live mode screen (2026-12-23, API 37, in English)
 - [ ] Live mode for several hours on battery with the screen off, with and without background activity allowed
-- [ ] `en` and `zh-TW` strings read through once in the app
+- [x] `en` and `zh-TW` strings read through side by side (2026-12-23)
 
 ### What can wait
 
