@@ -50,7 +50,7 @@ A native Android client that reads only the user's own hub: no account, no cloud
 ## Evidence on Hand
 
 - Synthetic hub responses in `core/src/test/resources/fixtures/`.
-- No release, users, testimonials, metrics or press exist yet; none may be invented.
+- No testimonials, usage metrics or press exist yet; none may be invented.
 
 ## Product Principles
 

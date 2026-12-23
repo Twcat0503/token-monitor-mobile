@@ -23,15 +23,27 @@
 
 ## 安裝
 
-目前還沒有正式版本。在首次發布前，可以使用測試版（如果有的話），或[自行建置](../CONTRIBUTING.md#development-setup)。
-
-1. 開啟本專案的 [Releases 頁面](../../../releases)。測試版會標示 **Pre-release**，名稱像是 `v0.1.0-rc.1`。
-2. 下載檔名結尾是 `.apk` 的檔案並開啟。
+1. 開啟本專案的[最新版本](../../../releases/latest)。
+2. 在 **Assets** 下載檔名結尾是 `.apk` 的檔案並開啟。
 3. 第一次安裝時，Android 會請你允許瀏覽器或檔案管理員安裝 App。
 
-測試版與正式版使用相同的簽署金鑰，之後的版本可以直接覆蓋安裝，設定會保留。App 不會把測試版當成更新提供給你，也沒有上架 Google Play 的計畫。
+本 App 沒有上架 Google Play 的計畫。你也可以[自行建置](../CONTRIBUTING.md#development-setup)；自行建置的版本使用不同的簽章，安裝正式版本前必須先解除安裝。
 
-自行建置的版本使用不同的簽章，安裝正式版本前必須先解除安裝。
+標示 **Pre-release** 的版本（例如 `v0.1.0-rc.1`）供測試使用。它們使用相同的簽署金鑰，之後的版本可以直接覆蓋安裝，設定會保留。App 不會把測試版當成更新提供給你。
+
+### 確認下載的檔案
+
+更新時，Android 會確認新版本和你已安裝的 App 使用相同的簽署金鑰。第一次安裝時，你可以用 Android SDK 的 `apksigner` 自行確認：
+
+```sh
+apksigner verify --print-certs token-monitor-mobile-0.1.0.apk
+```
+
+憑證的 SHA-256 必須與下列指紋相同。`apksigner` 會以小寫顯示，而且沒有冒號。
+
+```text
+70:87:00:CE:59:39:B8:30:3C:66:02:88:05:BC:2F:DD:27:59:B7:D4:C0:A7:A0:EC:74:C5:52:0D:A5:B4:03:AF
+```
 
 ### 更新
 

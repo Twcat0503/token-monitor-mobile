@@ -7,7 +7,7 @@
 Token Monitor 會收集你電腦上各種 AI 程式開發工具的用量，集中到你自己架設的 hub。本 App 讀取這個 hub，把數字顯示在手機上。它只會讀取：不會更改 hub 上的任何東西，也不會在手機上收集用量。除了 hub，只有在你檢查 App 更新時才會連線到 GitHub。
 
 > [!NOTE]
-> 目前還沒有正式版本。測試版放在 [Releases 頁面](../../releases)；需要準備什麼、如何安裝，請見[使用指南](docs/guide.zh-TW.md)。
+> 請從 [Releases 頁面](../../releases/latest)下載 App。需要準備什麼、如何安裝，請見[使用指南](docs/guide.zh-TW.md)。
 
 <p align="center">
   <img src="docs/images/zh-TW/overview.png" width="30%" alt="總覽：一個額度剩餘 18%、重置時間，下方是其他額度">

@@ -19,7 +19,7 @@ Where to find what. Documents are written in English; the README and the user gu
 | [Contributing guide](../CONTRIBUTING.md) | Setting up, the workflow, and what to leave out of screenshots and logs |
 | [Project rules](../AGENTS.md) | The binding rules for people and coding agents: stack, commands, protocol, privacy, conventions |
 | [Roadmap](ROADMAP.md) | What works, what comes next, and what is out of scope |
-| [Releasing](RELEASING.md) | The plan for the first release and the checklist for every release |
+| [Releasing](RELEASING.md) | The checklist for every release, the signing key, and what was checked for the first one |
 | [Sitemap](SITEMAP.md) | Every file in the repository and what it is for |
 | [Code of conduct](../CODE_OF_CONDUCT.md) | How we treat each other |
 

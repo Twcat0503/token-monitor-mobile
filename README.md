@@ -7,7 +7,7 @@ An unofficial Android app for [Token Monitor](https://github.com/Javis603/token-
 Token Monitor collects the usage of AI coding tools on your computers and brings it together in a hub that you run yourself. This app reads that hub and shows the numbers on your phone. It only reads: it never changes anything on the hub and collects nothing on the phone. The only other server it contacts is GitHub, when you check for an app update.
 
 > [!NOTE]
-> There is no stable release yet. A test version is on the [Releases page](../../releases); the [user guide](docs/guide.md) explains what you need and how to install it.
+> Download the app from the [Releases page](../../releases/latest). The [user guide](docs/guide.md) explains what you need and how to install it.
 
 <p align="center">
   <img src="docs/images/en/overview.png" width="30%" alt="Overview: 18% of a limit left, when it resets, and the other limits below">

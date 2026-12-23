@@ -23,15 +23,27 @@ No hub yet? You can still look around with sample data.
 
 ## Install
 
-There is no stable release yet. Until the first one, you can use a test version if there is one, or [build the app yourself](../CONTRIBUTING.md#development-setup).
-
-1. Open the project's [Releases page](../../../releases). Test versions are marked **Pre-release** and have names such as `v0.1.0-rc.1`.
-2. Download the file that ends in `.apk` and open it.
+1. Open the project's [newest release](../../../releases/latest).
+2. Under **Assets**, download the file that ends in `.apk` and open it.
 3. The first time, Android asks you to allow your browser or file manager to install apps.
 
-Test versions are signed with the same key as the stable ones, so a later version installs over them and keeps your settings. The app never offers you a test version as an update. It is not planned for Google Play.
+The app is not planned for Google Play. You can also [build it yourself](../CONTRIBUTING.md#development-setup); that version is signed with a different key, so uninstall it before you install a release.
 
-A version you built yourself is signed with a different key, so uninstall it before you install a release.
+Versions marked **Pre-release**, such as `v0.1.0-rc.1`, are for testing. They are signed with the same key, so a later version installs over them and keeps your settings. The app never offers you one as an update.
+
+### Check the download
+
+Android makes sure that an update is signed with the same key as the app you have. For the first install you can check the key yourself, with `apksigner` from the Android SDK:
+
+```sh
+apksigner verify --print-certs token-monitor-mobile-0.1.0.apk
+```
+
+The SHA-256 digest of the certificate must be this one. `apksigner` prints it in lower case and without colons.
+
+```text
+70:87:00:CE:59:39:B8:30:3C:66:02:88:05:BC:2F:DD:27:59:B7:D4:C0:A7:A0:EC:74:C5:52:0D:A5:B4:03:AF
+```
 
 ### Updates
 

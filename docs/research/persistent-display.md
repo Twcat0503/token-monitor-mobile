@@ -271,6 +271,16 @@ Reference implementation of Live Updates since Android 16 QPR1; no extra third-p
 
 From 2026-09-30, installs through participating stores in Brazil, Indonesia, Singapore and Thailand are subject to developer verification, expanding globally in 2027; unregistered apps need the user to enable an advanced flow ([official-doc](https://developer.android.com/developer-verification)). The global rollout starts in January 2027 with seven stores (Oppo among them), other stores follow by March 2027, and it will gradually cover all installation sources; the advanced flow is needed for updates as well as first installs ([official-doc](https://developer.android.com/developer-verification/guides/distributor-resources), read 2026-12-23). Open-source apps can register their package name and signing key in an [open-source registry](https://developer.android.com/developer-verification/guides/open-source-app-registration). This affects sideloaded releases and is tracked in the roadmap.
 
+What registering takes and what happens without it, read 2026-12-23:
+
+| Way | Cost | Asks for | Limit |
+| --- | --- | --- | --- |
+| [Limited distribution account](https://developer.android.com/developer-verification/guides/limited-distribution) | Free | Google Account with 2-step verification, payments profile with legal name and address | 50 devices, each authorized by its user |
+| [Full distribution account](https://developer.android.com/developer-verification/guides/full-distribution) | 25 US dollars ([FAQ](https://developer.android.com/developer-verification/guides/faq)) | Government ID, proof of address, verified email and phone number | None |
+| No registration | Free | Nothing | Users turn on the advanced flow once: developer mode, a restart and a one-day wait. Updates fail while it is off; installs through ADB are not affected |
+
+A limited account can become a full one, not the other way round. Direct APK installs are outside the first phase of September 2026; Google gives no exact day in 2027 for them.
+
 ## 7. Open questions and verification backlog
 
 Record the system version and API level with every result, then update the labels above. Debug builds carry a probe for the notification checks: `adb shell am broadcast -a tokenmonitor.mobile.debug.PROBE -n <package>/tokenmonitor.mobile.debug.SurfaceProbeReceiver --es cmd <command>`, with `live` (`ProgressStyle` Live Update; `--es text <text>` sets its short critical text), `metric` (`MetricStyle`), `ongoing` (no promotion request), `cancel` or `status`. It logs the outcome under `TMM/Surface`, and every notification it posts times out after 30 minutes. A Quick Settings tile named "TMM probe" comes with it.

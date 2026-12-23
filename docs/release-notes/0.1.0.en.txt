@@ -1,0 +1,1 @@
+The first stable release. It does the same as the test version 0.1.0-rc.1.

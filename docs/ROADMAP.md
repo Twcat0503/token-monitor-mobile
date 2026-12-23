@@ -1,24 +1,16 @@
 # Roadmap
 
-What works, what comes next, and what this project will not do. Finished work is described in the [changelog](../CHANGELOG.md). Last updated: 2026-12-23.
+What works, what comes next, and what this project will not do. Finished work is described in the [changelog](../CHANGELOG.md). Last updated: 2026-12-24.
 
 ## Where the project stands
 
-The app is usable today if you [build it yourself](../CONTRIBUTING.md#development-setup). It connects to a hub, shows Overview, Usage, Limits and Devices, keeps the last data for offline use, has four home-screen widgets, and follows one limit or the token speed live in a notification. There is no stable release yet.
+The first release, `v0.1.0`, is on the [Releases page](../../../releases/latest). The app connects to a hub, shows Overview, Usage, Limits and Devices, keeps the last data for offline use, has four home-screen widgets, and follows one limit or the token speed live in a notification.
 
-## Next: the first release, `v0.1.0`
+## Next
 
-The [release plan](RELEASING.md) has the details and the order of work.
-
-- [x] Release builds can be signed, and one task prepares the files of a release
-- [x] Updates from inside the app ([ADR-0009](adr/0009-in-app-updates-from-github-releases.md))
-- [ ] Registration of the app for Android developer verification
-- [ ] An accessibility pass, including how TalkBack reads every screen aloud
-- [ ] Checks of the release build on a phone, and of live mode on Android 15 and earlier
 - [ ] Live mode for several hours on battery with the screen off. ColorOS pauses the app then, and how that adds up over hours is unknown
-
-## After the first release
-
+- [ ] TalkBack on the setup, settings and detail pages, and in Chinese. The four tabs and the live mode screen were checked in English
+- [ ] A decision on registering the app for Android developer verification, before March 2027 ([what it means](RELEASING.md#what-can-wait))
 - [ ] Quick Settings tile that starts and stops live mode
 - [ ] Diagnostics export for bug reports, with addresses, secrets and names removed
 - [ ] More phones in the [guide's table](guide.md#supported-phones), as [device reports](../SUPPORT.md) arrive
@@ -56,7 +48,7 @@ Decision records and design notes refer to these phases by number.
 | 2 | Build, modules, static analysis and CI | Done |
 | 3 | Hub connection, first screens, settings, sample data | Done |
 | 4 | Offline snapshot and home-screen widgets | Done |
-| 5 | Usage, trends, balances and subscriptions | Done, except the TalkBack check |
+| 5 | Usage, trends, balances and subscriptions | Done |
 | 6 | Live stream, live mode, diagnostics export | The export is open |
 | 7 | Live Updates and other persistent surfaces | The tile and the long live mode check are open |
 | 8 | Polish and first release | In progress |
