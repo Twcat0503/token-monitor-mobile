@@ -23,9 +23,15 @@ No hub yet? You can still look around with sample data.
 
 ## Install
 
-There is no release yet. Until the first one you can [build the app yourself](../CONTRIBUTING.md#development-setup).
+There is no stable release yet. Until the first one, you can use a test version if there is one, or [build the app yourself](../CONTRIBUTING.md#development-setup).
 
-Releases will be APK files on the project's GitHub Releases page; the app is not planned for Google Play. A version you built yourself is signed with a different key, so uninstall it before you install a release.
+1. Open the project's [Releases page](../../../releases). Test versions are marked **Pre-release** and have names such as `v0.1.0-rc.1`.
+2. Download the file that ends in `.apk` and open it.
+3. The first time, Android asks you to allow your browser or file manager to install apps.
+
+Test versions are signed with the same key as the stable ones, so a later version installs over them and keeps your settings. The app never offers you a test version as an update. It is not planned for Google Play.
+
+A version you built yourself is signed with a different key, so uninstall it before you install a release.
 
 ### Updates
 

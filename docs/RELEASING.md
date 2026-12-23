@@ -2,7 +2,7 @@
 
 How a release is made, and what is left before the first one. Phases and their status stay in the [roadmap](ROADMAP.md); the reasons behind updates and signing are in [ADR-0009](adr/0009-in-app-updates-from-github-releases.md).
 
-Last updated: 2026-12-23. No release exists yet. Steps marked *not built yet* describe the plan, not something that works today.
+Last updated: 2026-12-23. There is no stable release yet; `v0.1.0-rc.1` is the test version that comes before it.
 
 ## Plan for `v0.1.0`
 
@@ -39,9 +39,9 @@ The Quick Settings tile, the diagnostics export and further OEM guidance go to `
 
 ## Versioning
 
-- `versionName` follows [SemVer](https://semver.org/). `main` carries the next version with `-dev` (now `0.1.0-dev`).
+- `versionName` follows [SemVer](https://semver.org/). Between releases, `main` carries the next version with `-dev`, such as `0.2.0-dev`.
 - `versionCode` goes up by one for every signed APK that is handed to anyone, test versions included. Android and the in-app update compare this number, so it is never reused or lowered.
-- Test versions are GitHub pre-releases such as `v0.1.0-rc.1`. GitHub's "latest release" address skips drafts and pre-releases, so the in-app update never offers them.
+- Test versions are GitHub pre-releases such as `v0.1.0-rc.1`. GitHub's "latest release" address skips drafts and pre-releases, so the in-app update never offers them. `v0.1.0-rc.1` has `versionCode` 1, so `v0.1.0` gets 2 or more.
 
 ## Every release
 
@@ -54,6 +54,8 @@ The Quick Settings tile, the diagnostics export and further OEM guidance go to `
    - adds the [release notes](release-notes/README.md) that the app shows, in both languages,
    - brings both READMEs, both user guides (how to install), `SECURITY.md`, `privacy.md` and the roadmap up to date.
 3. Merge it once CI passes.
+
+A test version needs only the version numbers and the release notes. Its changes stay under `[Unreleased]` until the stable release. When publishing it, mark the GitHub release as a pre-release.
 
 ### Build and check
 
