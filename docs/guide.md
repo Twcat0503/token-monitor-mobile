@@ -27,6 +27,16 @@ There is no release yet. Until the first one you can [build the app yourself](..
 
 Releases will be APK files on the project's GitHub Releases page; the app is not planned for Google Play. A version you built yourself is signed with a different key, so uninstall it before you install a release.
 
+### Updates
+
+Releases can update themselves. Settings → Updates has:
+
+- **Check for updates** asks GitHub for a newer version and shows what is new in it.
+- **Download and install** fetches it, checks that the file is complete and signed with the same key, and hands it to Android. The first time, Android wants you to allow the app to install updates; the button leads to that page. Android closes the app while it installs, and live mode ends. Your hub, settings and widgets stay.
+- **Check automatically** is off at first. Turned on, the app asks once a day at most, while it is open. A square on the Settings icon says that an update waits; nothing is downloaded until you tap.
+
+The section is missing in versions you built yourself, and when a store or an updater app installed the app.
+
 ## Connect your hub
 
 1. Open the app and enter the **hub address**, for example `https://hub.example.com`.
@@ -131,6 +141,7 @@ Tried it on your phone? A [persistent display report](../SUPPORT.md) helps fill 
 | "Public addresses need https://" | Set up HTTPS for the hub, or reach it through your network or VPN |
 | "The secure connection failed" | The hub's HTTPS certificate is invalid or has expired |
 | "Local network access is off" | Allow it for the app in Android's settings |
+| "The update is signed with a different key" | The file is not from this project, or your copy of the app is not. Do not install it by hand; look at the release page first |
 | Live mode ends early | Allow background activity for the app in Android's settings; some phones close apps in the background |
 | Widgets show old figures | Turn on background refresh, or tap a widget to open the app |
 | A provider is missing | Limits hides providers that are not set up; the switch at the end of the page shows them. Also check Settings → Accounts for hidden accounts |
@@ -139,4 +150,4 @@ Still stuck? See [Support](../SUPPORT.md), and remove addresses, secrets, emails
 
 ## Privacy in short
 
-The app talks only to your hub. It has no analytics, ads or crash reporting, and is left out of Android backups. Widgets and notifications never show your hub's address, account emails or device names. The details are in [Privacy](privacy.md).
+The app talks to your hub and, when you check for an update, to GitHub, which learns nothing about your hub. It has no analytics, ads or crash reporting, and is left out of Android backups. Widgets and notifications never show your hub's address, account emails or device names. The details are in [Privacy](privacy.md).

@@ -12,14 +12,13 @@ Everything on `main` (Overview, Usage, Limits, Devices, four widgets, live mode)
 
 ### What blocks it
 
-In this order; each row is one pull request unless it says otherwise. Done so far: the dependency updates, the decision on the live notification's look ([ADR-0011](adr/0011-progress-style-on-every-version.md)), release signing in the build, and the first part of the in-app updates: the `releaseFiles` task, and the check and download in `core`.
+In this order; each row is one pull request unless it says otherwise. Done so far: the dependency updates, the decision on the live notification's look ([ADR-0011](adr/0011-progress-style-on-every-version.md)), release signing in the build, and the in-app updates, tried with two versions signed by a throwaway key on Android 8, 11 and 12 emulators against a local stand-in for GitHub.
 
 | # | Work | Done when |
 | --- | --- | --- |
 | 1 | Create the [signing key](#signing-key), outside the repository (no pull request). The `applicationId` stays as it is | The key opens from an offline backup on a second medium. Neither can change after the first release without everyone reinstalling |
 | 2 | Register the package name and the key's fingerprint in the Android Developer Console, as Google's [guide for open-source apps](https://developer.android.com/developer-verification/guides/open-source-app-registration) describes (no pull request; needs a verified account) | The console lists the app |
-| 3 | In-app updates, part 2, *not built yet*: Settings → About → Updates, the installer session, and every text that says the hub is the only server the app contacts (READMEs, user guides, privacy page, `AGENTS.md`) | Two signed test versions update on ColorOS and on Android 8, 11 and 12 emulators |
-| 4 | Checks of the signed release build, listed below | Every line is ticked or its gap is named in the release notes |
+| 3 | Checks of the signed release build, listed below | Every line is ticked or its gap is named in the release notes |
 
 ### Checks before the first release
 
@@ -27,6 +26,7 @@ The release build is shrunk by R8, and so far only debug builds have been run on
 
 - [ ] Release build: connect to a hub, refresh, open every tab, place each widget, start and stop live mode, restart the phone
 - [ ] The hub secret survives an update from one signed version to the next
+- [ ] An in-app update on ColorOS and other phones, from the real GitHub address: install the pre-release `v0.1.0-rc.1` and update it to `v0.1.0` as soon as that is published
 - [ ] Live mode's notification and the widgets on Android 8, 12 and 15 emulators (below Live Updates)
 - [ ] TalkBack speech on the four tabs and the live mode screen
 - [ ] Live mode for several hours on battery with the screen off, with and without background activity allowed
@@ -87,7 +87,10 @@ The name after `CN=` is in every APK for anyone to read, so it names the project
 storeFile=/path/outside/the/repository/token-monitor-mobile.jks
 storePassword=…
 keyAlias=release
+repository=owner/name
 ```
+
+`repository` is the GitHub repository that publishes the releases, and where the app then looks for updates. A build without it has no Updates section, because no release could replace an app signed with another key.
 
 `storeFile` takes forward slashes on Windows as well. `keytool -list -v -keystore token-monitor-mobile.jks` shows the certificate's SHA-256 fingerprint.
 

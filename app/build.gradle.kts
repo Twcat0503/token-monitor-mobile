@@ -20,6 +20,13 @@ val releaseKey: Properties? =
     providers.fileContents(rootProject.layout.projectDirectory.file("keystore.properties")).asText.orNull
         ?.let { text -> Properties().apply { load(text.reader()) } }
 
+// The GitHub repository whose releases this key signs, `owner/name`. Only builds that have it can update themselves.
+val updateRepository: String = releaseKey?.getProperty("repository").orEmpty().trim().also {
+    if (it.isNotEmpty() && !Regex("[A-Za-z0-9-]+/[A-Za-z0-9._-]+").matches(it)) {
+        throw GradleException("repository in keystore.properties is not of the form owner/name")
+    }
+}
+
 fun Properties.required(name: String): String =
     getProperty(name)?.takeIf { it.isNotBlank() } ?: throw GradleException("keystore.properties has no $name")
 
@@ -39,6 +46,7 @@ android {
         versionCode = 1
         versionName = "0.1.0-dev"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "UPDATE_REPOSITORY", "\"\"")
     }
 
     signingConfigs {
@@ -59,6 +67,7 @@ android {
         release {
             // Without a key, as in CI, the build ends in an unsigned APK.
             signingConfig = signingConfigs.findByName("release")
+            buildConfigField("String", "UPDATE_REPOSITORY", "\"$updateRepository\"")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -104,6 +113,9 @@ abstract class ReleaseFiles : DefaultTask() {
     abstract val signed: Property<Boolean>
 
     @get:Input
+    abstract val repository: Property<String>
+
+    @get:Input
     abstract val minSdk: Property<Int>
 
     /** `<versionName>.en.txt` and `<versionName>.zh-TW.txt`, so notes of an earlier version cannot slip in. */
@@ -117,6 +129,7 @@ abstract class ReleaseFiles : DefaultTask() {
     @TaskAction
     fun write() {
         if (!signed.get()) throw GradleException("A release needs the signing key: keystore.properties is missing")
+        if (repository.get().isEmpty()) throw GradleException("keystore.properties has no repository to update from")
         val built = checkNotNull(apkLoader.get().load(apkFolder.get())) { "no APK was built" }.elements.single()
         val version = checkNotNull(built.versionName)
         val notes = listOf("en", "zh-TW").associateWith { language ->
@@ -149,6 +162,7 @@ androidComponents {
             apkFolder = variant.artifacts.get(SingleArtifact.APK)
             apkLoader = variant.artifacts.getBuiltArtifactsLoader()
             signed = releaseKey != null
+            repository = updateRepository
             minSdk = variant.minSdk.apiLevel
             notesFolder = rootProject.layout.projectDirectory.dir("docs/release-notes")
             target = layout.buildDirectory.dir("release")

@@ -36,11 +36,12 @@ import tokenmonitor.mobile.ui.common.PageMargin
 import tokenmonitor.mobile.ui.common.SectionHeading
 import tokenmonitor.mobile.ui.common.rateText
 import tokenmonitor.mobile.ui.theme.Station
+import tokenmonitor.mobile.update.Updater
 
 private enum class Dialog { None, Disconnect, Currency, Rate, Interval, Note, Critical, Display, Reset }
 
 /** A text button's own horizontal padding, pulled back so its label starts on the page margin. */
-private val TextButtonInset = 12.dp
+internal val TextButtonInset = 12.dp
 
 @Composable
 fun SettingsScreen(
@@ -49,6 +50,7 @@ fun SettingsScreen(
     display: DisplaySettings,
     background: BackgroundRefresh,
     sharedNames: SharedModelNames?,
+    updater: Updater?,
     actions: SettingsActions,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
@@ -84,6 +86,8 @@ fun SettingsScreen(
         item(key = "currency") { CurrencySection(display, { dialog = Dialog.Currency }, { dialog = Dialog.Rate }) }
         item(key = "reset") { ResetSection { dialog = Dialog.Reset } }
         item(key = "about") { AboutSection() }
+        if (updater != null) item(key = "updates") { UpdateSection(updater) }
+        item(key = "licenses") { LicensesSection() }
     }
     when (dialog) {
         Dialog.None -> Unit
@@ -172,7 +176,7 @@ private fun CurrencySection(display: DisplaySettings, onCurrency: () -> Unit, on
 
 @Composable
 private fun AboutSection() {
-    Column(Modifier.padding(bottom = 24.dp)) {
+    Column {
         SectionHeading(stringResource(R.string.settings_about))
         Column(Modifier.padding(horizontal = PageMargin), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
@@ -185,6 +189,12 @@ private fun AboutSection() {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+    }
+}
+
+@Composable
+private fun LicensesSection() {
+    Column(Modifier.padding(bottom = 24.dp)) {
         SectionHeading(stringResource(R.string.settings_licenses))
         Column(Modifier.padding(horizontal = PageMargin), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(
@@ -246,7 +256,7 @@ internal fun ValueRow(title: String, body: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun SwitchRow(title: String, body: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+internal fun SwitchRow(title: String, body: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()

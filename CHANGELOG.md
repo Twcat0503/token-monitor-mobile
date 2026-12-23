@@ -36,6 +36,7 @@ Nothing has been released yet, so this section describes the app as the first re
 
 - Accounts: nicknames, plan corrections, hidden accounts, how accounts are labelled, and the threshold for "almost used up" (10, 20 or 30 % left). All of it stays on the phone.
 - Display: theme, language, token units (K / M / B or 萬 / 億), percentages as left or used, the Overview layout, model names, 14 currencies with a built-in or your own exchange rate, and one action that restores the defaults.
+- Updates: check GitHub for a newer version when you tap, or once a day if you turn that on, then download and install it from the app. The file's size, checksum, version and signing key are checked first.
 
 #### Widgets
 

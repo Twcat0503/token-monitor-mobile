@@ -4,7 +4,7 @@
 
 An unofficial Android app for [Token Monitor](https://github.com/Javis603/token-monitor). It answers one question at a glance: how much of my AI plans is left, and when does it come back?
 
-Token Monitor collects the usage of AI coding tools on your computers and brings it together in a hub that you run yourself. This app reads that hub and shows the numbers on your phone. It only reads: it never changes anything on the hub, collects nothing on the phone, and contacts no other server.
+Token Monitor collects the usage of AI coding tools on your computers and brings it together in a hub that you run yourself. This app reads that hub and shows the numbers on your phone. It only reads: it never changes anything on the hub and collects nothing on the phone. The only other server it contacts is GitHub, when you check for an app update.
 
 > [!NOTE]
 > There is no release yet. The [user guide](docs/guide.md) explains what you need and how to try the app today.
@@ -18,6 +18,7 @@ Token Monitor collects the usage of AI coding tools on your computers and brings
 - **Live mode** — follow one limit in real time from a notification, for as long as you choose, with what is left or the current token speed up front. On Android 16 and later it also shows in the status bar, on the lock screen, and in the phone maker's capsule where the system allows it.
 - **Widgets** — four home-screen widgets: one limit, all limits, today's usage, and a summary.
 - **Honest numbers** — the app always says how old its figures are, and a value the hub did not send is shown as unknown, never as zero.
+- **Updates** — the app can check GitHub for a newer version, and download and install it when you tap.
 - **Made to fit** — English and Traditional Chinese, light and dark, 14 display currencies, phones and tablets, and sample data for trying the app without a hub.
 
 ## Acknowledgements

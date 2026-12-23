@@ -33,7 +33,8 @@ enum class UpdateProblem {
 }
 
 sealed interface UpdateCheck {
-    data class Available(val manifest: UpdateManifest) : UpdateCheck
+    /** [body] is what [manifest] was read from, for the saved copy. */
+    data class Available(val manifest: UpdateManifest, val body: String) : UpdateCheck
 
     /** A newer version exists, but not for this phone's Android. */
     data class NeedsNewerAndroid(val manifest: UpdateManifest) : UpdateCheck
@@ -67,12 +68,13 @@ class UpdateClient(private val source: UpdateSource, private val http: OkHttpCli
     fun check(installed: Long, sdk: Int): UpdateCheck {
         cancelled = false
         return try {
-            val manifest = open(source.manifest).use { UpdateManifest.parse(text(it.body.source())) }
+            val body = open(source.manifest).use { text(it.body.source()) }
+            val manifest = UpdateManifest.parse(body)
             when {
                 manifest == null -> UpdateCheck.Failed(UpdateProblem.Unreadable)
                 manifest.versionCode <= installed -> UpdateCheck.UpToDate
                 manifest.minSdk > sdk -> UpdateCheck.NeedsNewerAndroid(manifest)
-                else -> UpdateCheck.Available(manifest)
+                else -> UpdateCheck.Available(manifest, body)
             }
         } catch (e: IOException) {
             UpdateCheck.Failed(problem(e))
