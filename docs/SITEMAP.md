@@ -95,6 +95,7 @@ Pure Kotlin/JVM module with no Android imports, so it runs in plain JVM unit tes
 | `core/src/main/kotlin/tokenmonitor/mobile/core/format/Compact.kt` | Short figures: token counts at three significant digits in K / M / B or 萬 / 億 (`TokenUnits`), plain amounts with at most two decimals |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/format/DisplayCurrency.kt` | Display currencies, symbols and built-in rates ported from upstream (MIT); manual rate override |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/format/Money.kt` | Money in its own currency, never converted: the display table's symbol and digits for a currency it knows, the code otherwise, provider points (`CREDITS`) bare; hundredths for recorded subscriptions |
+| `core/src/main/kotlin/tokenmonitor/mobile/core/format/Unbroken.kt` | Text without a place to break a line, for the parts of the live notification's line |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/HubProtocol.kt` | Hub endpoint paths and header names the app may use |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/hub/HubAddress.kt` | Parses the typed hub address and enforces the HTTPS policy; classifies loopback / private / VPN / public hosts |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/hub/HubClient.kt` | Read-only OkHttp client: secret only in the header, no redirects, response size limit, failure kinds; opens the stream's call |
@@ -155,6 +156,7 @@ Pure Kotlin/JVM module with no Android imports, so it runs in plain JVM unit tes
 | `core/src/main/kotlin/tokenmonitor/mobile/core/surface/WindowKey.kt` | Provider, kind, label and account fingerprint of a quota window (never the account key); encoded for widget state, older keys without an account still decode |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/HubProtocolTest.kt` | Guards the read-only endpoint set |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/cache/SnapshotRecordTest.kt` | Snapshot codec round trip, damaged and oversized input, hub digests, printing without the body |
+| `core/src/test/kotlin/tokenmonitor/mobile/core/format/UnbrokenTest.kt` | Times, shares and rates that a line never splits, in both languages |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/format/FormatTest.kt` | Token formats in both unit systems, amount formats, currency symbols, rates and fallbacks |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/hub/HubAddressTest.kt` | Address policy: schemes, cleartext ranges, refused URL forms, permission hints |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/hub/HubClientTest.kt` | Client and connection test against MockWebServer: headers, error mapping, redirects, size limit |

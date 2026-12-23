@@ -2,6 +2,7 @@ package tokenmonitor.mobile.live
 
 import android.content.Context
 import tokenmonitor.mobile.R
+import tokenmonitor.mobile.core.format.unbroken
 import tokenmonitor.mobile.core.live.LiveSession
 import tokenmonitor.mobile.core.live.LiveState
 import tokenmonitor.mobile.core.summary.AccountLabels
@@ -93,7 +94,7 @@ internal class LiveCards(private val context: Context) {
         } else {
             clock(row, now)?.let { context.getString(R.string.live_resets, it) }
         },
-    ).joinToString(SEPARATOR).ifEmpty { context.getString(R.string.overview_no_reset) }
+    ).joinToString(BREAKING_SEPARATOR) { it.unbroken() }.ifEmpty { context.getString(R.string.overview_no_reset) }
 
     private fun clock(row: QuotaRow, now: Instant): String? = row.window.resetsAt?.let { clockText(context, it, now) }
 
@@ -103,6 +104,9 @@ internal class LiveCards(private val context: Context) {
 
     private companion object {
         const val SEPARATOR = " · "
+
+        /** The line may wrap, but only after the dot. */
+        const val BREAKING_SEPARATOR = "\u00A0· "
         const val FULL = 100
     }
 }
