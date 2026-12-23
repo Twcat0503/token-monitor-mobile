@@ -8,6 +8,7 @@ The first release, `v0.1.0`, is on the [Releases page](../../../releases/latest)
 
 ## Next
 
+- [ ] An in-app update on a real phone, from one published version to the next. It works on emulators
 - [ ] Live mode for several hours on battery with the screen off. ColorOS pauses the app then, and how that adds up over hours is unknown
 - [ ] TalkBack on the setup, settings and detail pages, and in Chinese. The four tabs and the live mode screen were checked in English
 - [ ] A decision on registering the app for Android developer verification, before March 2027 ([what it means](RELEASING.md#what-can-wait))
@@ -51,6 +52,6 @@ Decision records and design notes refer to these phases by number.
 | 5 | Usage, trends, balances and subscriptions | Done |
 | 6 | Live stream, live mode, diagnostics export | The export is open |
 | 7 | Live Updates and other persistent surfaces | The tile and the long live mode check are open |
-| 8 | Polish and first release | In progress |
+| 8 | Polish and first release | Done: `v0.1.0`, 2026-12-24 |
 
 The numbers changed twice: live data was Phase 4 until 2026-12-05 and Phase 5 until 2026-12-06, and persistent surfaces were Phase 6 until 2026-12-06. ADR-0007 and ADR-0008 use the older numbers.
