@@ -10,7 +10,8 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:background="@drawable/widget_shell_top_background"
         android:orientation="vertical"
         android:padding="12dp">
@@ -23,6 +24,12 @@
             android:text="@string/widget_preview_identity"
             android:textColor="@color/widget_on_shell"
             android:textSize="14sp" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            tools:ignore="UselessLeaf" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -115,9 +122,8 @@
         android:padding="12dp">
 
         <LinearLayout
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:orientation="vertical">
 
             <TextView
@@ -138,11 +144,15 @@
                 android:textSize="14sp" />
         </LinearLayout>
 
-        <LinearLayout
+        <FrameLayout
             android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1"
+            tools:ignore="UselessLeaf" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_weight="1.3"
             android:orientation="vertical">
 
             <TextView
@@ -163,11 +173,15 @@
                 android:textSize="14sp" />
         </LinearLayout>
 
-        <LinearLayout
+        <FrameLayout
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
+            android:layout_height="1dp"
             android:layout_weight="1"
+            tools:ignore="UselessLeaf" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:orientation="vertical">
 
             <TextView
