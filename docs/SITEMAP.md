@@ -2,7 +2,7 @@
 
 Every tracked file or folder and what it is responsible for. Update this file in the same change that adds, moves or deletes a file ([AGENTS.md § 9](../AGENTS.md#9-project-records)).
 
-Last updated: 2026-12-05.
+Last updated: 2026-12-23.
 
 ## Root
 
@@ -80,21 +80,23 @@ Design records written by the Impeccable design workflow. Its runtime folders (`
 
 ## `core/`
 
-Pure Kotlin/JVM module with no Android imports, so it runs in plain JVM unit tests. Planned contents still to come: JSON Patch.
+Pure Kotlin/JVM module with no Android imports, so it runs in plain JVM unit tests.
 
 | Path | Responsibility |
 | --- | --- |
-| `core/build.gradle.kts` | Kotlin/JVM module; bytecode and JDK API level 17; kotlinx-serialization-json, OkHttp (API dependency, because `HubClient` accepts a shared `OkHttpClient`), MockWebServer for tests |
+| `core/build.gradle.kts` | Kotlin/JVM module; bytecode and JDK API level 17; kotlinx-serialization-json, OkHttp (API dependency, because `HubClient` accepts a shared `OkHttpClient`), okhttp-sse for the stream, MockWebServer for tests |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/cache/SnapshotRecord.kt` | Saved `/api/stats` body with fetch time and hub digest; versioned binary codec that reads damaged input as nothing saved (ADR-0008) |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/format/Compact.kt` | Short figures: token counts at three significant digits in K / M / B or 萬 / 億 (`TokenUnits`), plain amounts with at most two decimals |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/format/DisplayCurrency.kt` | Display currencies, symbols and built-in rates ported from upstream (MIT); manual rate override |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/format/Money.kt` | Money in its own currency, never converted: the display table's symbol and digits for a currency it knows, the code otherwise, provider points (`CREDITS`) bare; hundredths for recorded subscriptions |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/HubProtocol.kt` | Hub endpoint paths and header names the app may use |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/hub/HubAddress.kt` | Parses the typed hub address and enforces the HTTPS policy; classifies loopback / private / VPN / public hosts |
-| `core/src/main/kotlin/tokenmonitor/mobile/core/hub/HubClient.kt` | Read-only OkHttp client: secret only in the header, no redirects, response size limit, failure kinds |
+| `core/src/main/kotlin/tokenmonitor/mobile/core/hub/HubClient.kt` | Read-only OkHttp client: secret only in the header, no redirects, response size limit, failure kinds; opens the stream's call |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/hub/ConnectionResult.kt` | Connection test (health, then an authenticated probe) and its user-facing outcomes |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/hub/HistoryResult.kt` | One authenticated `GET /api/history`: History, unsupported (an older hub answering `404`), or a failure mapped to the connection outcomes |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/hub/StatsResult.kt` | One authenticated `GET /api/stats`, with failures mapped to connection outcomes; a success keeps the raw body for the snapshot cache |
+| `core/src/main/kotlin/tokenmonitor/mobile/core/hub/HubStream.kt` | One connection to `/api/stats/stream`: hands on each complete state and says why the connection ended; size limit per event |
+| `core/src/main/kotlin/tokenmonitor/mobile/core/hub/StatsFeed.kt` | Keeps the hub's state current: stream, reconnects with backoff and jitter, polls `/api/stats` while the stream is unavailable; timing policy |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/hub/SubscriptionsResult.kt` | One authenticated `GET /api/subscriptions`: the shared list, unsupported (an older hub answering `404`), or a failure mapped to the connection outcomes |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/log/Logger.kt` | Log levels, `TMM/<Area>` tags, sink interface; level filter that redacts messages and throwables (ADR-0005) |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/log/Redactor.kt` | Replaces hub address, secret, identities, URLs, emails, account hashes and IPv4 addresses with placeholders |
@@ -114,6 +116,9 @@ Pure Kotlin/JVM module with no Android imports, so it runs in plain JVM unit tes
 | `core/src/main/kotlin/tokenmonitor/mobile/core/sample/SampleSnapshot.kt` | Synthetic snapshot for sample mode and screenshots, with one critical window, one stale device, token components, each tool's models (one with an unattributed part), projects and sessions (a subagent, a background review, an untitled session and one outside every project) that add up to the period, output speed counters per period and model, and money windows (a spend limit, prepaid grants with and without an expiry, a balance with spend by period) |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/sample/SampleHistory.kt` | Synthetic History for sample mode: today matches the sample snapshot and earlier days add up to its all time, with quiet weekends, gaps and components for the latest 30 days |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/sample/SampleSubscriptions.kt` | Synthetic subscription list for sample mode bound to the sample's accounts: a renewing plan, one that does not renew, one in another currency, a top-up ledger beside a balance, a yearly plan for a provider the hub does not report |
+| `core/src/main/kotlin/tokenmonitor/mobile/core/stream/JsonPatch.kt` | The hub's subset of RFC 6902 (`add`, `remove`, `replace`), applied as a whole or not at all |
+| `core/src/main/kotlin/tokenmonitor/mobile/core/stream/Freshness.kt` | Merges a `freshness` event's times into the held state; never adds a device or session |
+| `core/src/main/kotlin/tokenmonitor/mobile/core/stream/StatsBaseline.kt` | The state one connection has delivered: revision checks, and why an event was refused |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/summary/AccountLabels.kt` | Plan (`planLabel`, else `accountLabel`) and account (email, else name) of a provider row, the tag that tells several accounts of one provider apart, and a one-way account fingerprint for widget choices |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/summary/Attribution.kt` | The models a tool ran and the tools that ran a model, ending with the unattributed remainder; unknown when the hub sent no split |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/summary/Balances.kt` | Money windows: credits and spend (with the label older hubs keep), the amount and currency a credits window shows, a balance's display-only meter from this month's spend, spend by period |
@@ -139,12 +144,17 @@ Pure Kotlin/JVM module with no Android imports, so it runs in plain JVM unit tes
 | `core/src/test/kotlin/tokenmonitor/mobile/core/hub/HubClientTest.kt` | Client and connection test against MockWebServer: headers, error mapping, redirects, size limit |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/hub/HistoryResultTest.kt` | History fetch against MockWebServer: the secret in the header, parsing, and `404` as unsupported, apart from a failure |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/hub/StatsResultTest.kt` | Stats fetch against MockWebServer: header, parsing, failure mapping |
+| `core/src/test/kotlin/tokenmonitor/mobile/core/hub/HubStreamTest.kt` | Stream connection against MockWebServer: headers, order, refusals, cut and oversized events, silence, cancelling |
+| `core/src/test/kotlin/tokenmonitor/mobile/core/hub/StatsFeedTest.kt` | Reconnects, backoff, polling fallback and stopping, with a clock that moves by itself |
+| `core/src/test/kotlin/tokenmonitor/mobile/core/hub/StreamResponses.kt` | Synthetic event streams for the two tests above |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/hub/SubscriptionsResultTest.kt` | Subscription list fetch against MockWebServer: the secret in the header, parsing, and `404` as unsupported, apart from a failure |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/log/LoggerTest.kt` | Level filtering, tags, redaction before the sink |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/log/RedactorTest.kt` | Redaction cases, including whole-token matching that keeps secrets from leaking through gaps |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/prefs/OverviewPrefsTest.kt` | Section order and visibility, moves, stored order repair, rankings, window sorting |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/prefs/ViewPrefsTest.kt` | Account refs, nicknames and plans on screens and surfaces, note choices, hidden accounts, threshold, choice encoding |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/parse/HubParserTest.kt` | Parser behaviour: full payloads, projects, sessions and completeness flags, balances, binding keys and `subscriptionsUpdatedAt`, absent and wrong-typed fields, legacy hubs, redaction |
+| `core/src/test/kotlin/tokenmonitor/mobile/core/stream/JsonPatchTest.kt` | Patch operations, escapes, refused operations, all-or-nothing, random documents |
+| `core/src/test/kotlin/tokenmonitor/mobile/core/stream/StatsBaselineTest.kt` | Revision gaps, repeats and jumps, malformed events, failed patches, freshness merging |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/summary/AccountLabelsTest.kt` | Plan fallback, account choice, heading text, tags for several accounts, fingerprints, window label rule |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/summary/BalancesTest.kt` | Credits amount and currency fallbacks, the derived balance meter, spend windows old and new, spend periods, money formats |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/summary/ProjectsAndSessionsTest.kt` | Session order and folding, parents across clients and cycles, unknown group figures, session composition and models, canonical project keys, project rows with "No project", incomplete flags, sample data adding up |

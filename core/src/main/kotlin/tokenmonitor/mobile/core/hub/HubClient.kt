@@ -1,5 +1,6 @@
 package tokenmonitor.mobile.core.hub
 
+import okhttp3.Call
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -22,7 +23,7 @@ import javax.net.ssl.SSLException
 class HubClient(
     private val address: HubAddress,
     secret: String?,
-    private val maxBodyBytes: Long = DEFAULT_MAX_BODY_BYTES,
+    internal val maxBodyBytes: Long = DEFAULT_MAX_BODY_BYTES,
     private val http: OkHttpClient = defaultHttpClient(),
 ) {
     private val authorization: String? = secret?.takeIf { it.isNotBlank() }?.let(HubProtocol::bearer)
@@ -31,22 +32,34 @@ class HubClient(
 
     fun get(endpoint: HubProtocol.Endpoint, authenticated: Boolean = true): HubResponse {
         require(endpoint != HubProtocol.Endpoint.STATS_STREAM) { "the stream needs an SSE client" }
-        val request = Request.Builder()
-            .url(address.url.newBuilder().addPathSegments(endpoint.path.removePrefix("/")).build())
-            .header("Accept", "application/json")
-            .apply {
-                if (authenticated && authorization != null) header(HubProtocol.AUTHORIZATION_HEADER, authorization)
-            }
-            .get()
-            .build()
         return try {
-            http.newCall(request).execute().use(::toHubResponse)
+            http.newCall(request(endpoint, "application/json", authenticated).build()).execute().use(::toHubResponse)
         } catch (e: IOException) {
             HubResponse.Failure(failureKind(e))
         }
     }
 
-    private fun toHubResponse(response: Response): HubResponse {
+    /**
+     * The call behind [HubStream]. It has no overall time limit, because the response lasts as long as the
+     * connection; [silence] without a single byte ends it instead.
+     */
+    internal fun newStreamCall(silence: Duration): Call = http.newBuilder()
+        .callTimeout(Duration.ZERO)
+        .readTimeout(silence)
+        .build()
+        .newCall(
+            request(HubProtocol.Endpoint.STATS_STREAM, "text/event-stream", authenticated = true)
+                .header(HubProtocol.STREAM_VERSION_HEADER, HubProtocol.STREAM_VERSION.toString())
+                .build(),
+        )
+
+    private fun request(endpoint: HubProtocol.Endpoint, accept: String, authenticated: Boolean) = Request.Builder()
+        .url(address.url.newBuilder().addPathSegments(endpoint.path.removePrefix("/")).build())
+        .header("Accept", accept)
+        .apply { if (authenticated && authorization != null) header(HubProtocol.AUTHORIZATION_HEADER, authorization) }
+        .get()
+
+    internal fun toHubResponse(response: Response): HubResponse {
         val source = response.body.source()
         if (source.request(maxBodyBytes + 1)) return HubResponse.Failure(HubResponse.FailureKind.TooLarge)
         val body = source.buffer.readUtf8()
@@ -57,7 +70,8 @@ class HubClient(
         }
     }
 
-    private fun failureKind(e: IOException): HubResponse.FailureKind = when (e) {
+    internal fun failureKind(e: IOException): HubResponse.FailureKind = when (e) {
+        is EventTooLargeException -> HubResponse.FailureKind.TooLarge
         is UnknownHostException -> HubResponse.FailureKind.UnknownHost
         is ConnectException, is NoRouteToHostException -> HubResponse.FailureKind.Unreachable
         is InterruptedIOException -> HubResponse.FailureKind.Timeout

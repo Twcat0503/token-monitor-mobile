@@ -1,6 +1,6 @@
 # Roadmap
 
-Phases are sequential; items inside a phase can move. Each finished item is reflected in [CHANGELOG.md](../CHANGELOG.md). Last updated: 2026-12-07.
+Phases are sequential; items inside a phase can move. Each finished item is reflected in [CHANGELOG.md](../CHANGELOG.md). Last updated: 2026-12-23.
 
 Status: **Done** · **In progress** · **Planned**
 
@@ -69,11 +69,12 @@ Added on 2026-12-06 at the maintainer's request: the hub already sends more than
 - [x] Credits, balances and subscriptions: credit and spend windows with their resets, grants and spend by period, each in its own currency, and the shared subscription list from `/api/subscriptions` under the accounts it belongs to, with monthly totals and their value at API prices. The list is fetched only while Limits is on screen and re-read when `subscriptionsUpdatedAt` changes
 - [ ] Check the four screens against a real hub on the primary test device, TalkBack speech included. So far they were checked on an emulator with sample data and, for History and the subscription list, a stand-in hub
 
-## Phase 6 — Live data and baseline notification · Planned
+## Phase 6 — Live data and baseline notification · In progress
 
 Was Phase 4 until 2026-12-05 and Phase 5 until 2026-12-06. [ADR-0007](adr/0007-hub-http-client-in-core.md)'s "Phase 4 SSE client" and [ADR-0008](adr/0008-last-snapshot-cache-for-surfaces.md)'s "from Phase 5, the stream baseline" refer to this phase.
 
-- [ ] SSE client: v4 deltas, revision checks, atomic JSON Patch, backoff, polling fallback
+- [x] SSE client in `core`: v4 deltas, revision checks, atomic JSON Patch, backoff, polling fallback (2026-12-23; tested with synthetic data only)
+- [ ] Check the SSE client against a real hub, together with live mode, its first user
 - [ ] Live mode: user-started, time-bounded foreground service with an ongoing notification and a Stop action
 - [ ] Redacted diagnostics export
 

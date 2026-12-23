@@ -114,6 +114,11 @@ Each entry describes the change from a user's or contributor's point of view. Ad
   - The list is fetched only while Limits is on screen: again when the hub says it changed and on pull to refresh, never while the hub has none, and kept in memory only. A failed refresh keeps the last copy with a note; a hub without the list leaves the section out.
   - TalkBack reads each record as one sentence with its price and its next charge or end.
   - Sample data gains money windows (a spend limit, prepaid grants with and without an expiry, a balance with spend by period) and a subscription list for its accounts.
+- Live stream client in `core`, not used by any screen yet; live mode builds on it:
+  - Connects to `/api/stats/stream` with stream version 4 and the secret only in the `Authorization` header, through okhttp-sse (new dependency: the hub needs request headers).
+  - Applies an update only when it follows exactly on the held revision, and a JSON Patch only as a whole. Anything else drops the state and reconnects for a new snapshot; no connection builds on what another one delivered.
+  - Reconnects after 1 second, doubling up to 60 with random jitter. `/api/stats` is polled every 60 seconds once the stream has failed three times in a row, and at once when the hub refuses it or a connection stays silent from the start. 75 seconds without a byte count as a dead connection.
+- Hub API notes describe how `freshness` events are merged, how the hub builds patches and when it sends a complete state instead.
 - Hub API notes describe balances, prepaid grants, spend by period, the subscription list and how its records bind to accounts.
 
 ### Changed
