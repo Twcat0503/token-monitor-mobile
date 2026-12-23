@@ -16,7 +16,7 @@ The release build is shrunk by R8, so debug builds do not stand in for it. The c
 - [x] The same on a phone, with a real hub and the refresh on the widgets included (2026-12-23, `v0.1.0-rc.1`, ColorOS 17, API 37)
 - [x] The hub secret survives an update from one signed version to the next (2026-12-23, API 26, 30 and 31, through the in-app update)
 - [x] An in-app update from the real GitHub address, `v0.1.0-rc.1` to `v0.1.0` (2026-12-24, API 26 and 35)
-- [ ] The same on ColorOS and other phones
+- [x] The same on a phone: the hub connection and all four widgets were still there (2026-12-24, ColorOS 17, API 37)
 - [x] Live mode's notification and the widgets on Android 8, 12 and 15 emulators, below Live Updates (2026-12-23)
 - [x] TalkBack speech on the four tabs and the live mode screen (2026-12-23, API 37, in English)
 - [ ] Live mode for several hours on battery with the screen off, with and without background activity allowed

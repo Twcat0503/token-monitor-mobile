@@ -8,7 +8,6 @@ The first release, `v0.1.0`, is on the [Releases page](../../../releases/latest)
 
 ## Next
 
-- [ ] An in-app update on a real phone, from one published version to the next. It works on emulators
 - [ ] Live mode for several hours on battery with the screen off. ColorOS pauses the app then, and how that adds up over hours is unknown
 - [ ] TalkBack on the setup, settings and detail pages, and in Chinese. The four tabs and the live mode screen were checked in English
 - [ ] A decision on registering the app for Android developer verification, before March 2027 ([what it means](RELEASING.md#what-can-wait))
