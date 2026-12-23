@@ -69,6 +69,7 @@ Design records written by the Impeccable design workflow. Its runtime folders (`
 | `docs/adr/0008-last-snapshot-cache-for-surfaces.md` | Persisted last snapshot as the data source for the app and persistent surfaces; local widget redraws |
 | `docs/adr/0009-in-app-updates-from-github-releases.md` | Update check, download and install from GitHub Releases; what is verified first |
 | `docs/adr/0010-shared-model-names.md` | Reading the model aliases and grouping shared through the hub, and why prices are not read |
+| `docs/adr/0011-progress-style-on-every-version.md` | How the live notification looks on each Android version, and why `MetricStyle` is not used |
 | `docs/research/hub-api.md` | Hub protocol subset the app relies on, pinned to an upstream commit |
 | `docs/research/prior-art.md` | Related open-source clients and upstream mobile work |
 | `docs/research/persistent-display.md` | Live Updates, FGS, widgets, tiles and OEM capsule mechanisms with evidence levels |

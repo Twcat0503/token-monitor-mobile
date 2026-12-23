@@ -1,6 +1,6 @@
 # ADR-0004: Persistent surfaces as capability-detected adapters with a guaranteed fallback
 
-- Status: Accepted
+- Status: Accepted; the "Live notification" table is superseded by [ADR-0011](0011-progress-style-on-every-version.md)
 - Date: 2026-12-05
 
 ## Context

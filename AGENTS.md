@@ -19,7 +19,7 @@ Decided in [ADR-0002](docs/adr/0002-android-native-kotlin-compose-apk.md). Exact
 | --- | --- |
 | Language | Kotlin through AGP's built-in Kotlin support (do not apply `org.jetbrains.kotlin.android`); bytecode target 17 |
 | UI | Jetpack Compose + Material 3 |
-| Notifications | `androidx.core` `NotificationCompat` ≥ 1.19 (Live Updates, `ProgressStyle`, `MetricStyle`) |
+| Notifications | `androidx.core` `NotificationCompat` ≥ 1.19 (Live Updates, `ProgressStyle`) |
 | Widgets | Jetpack Glance |
 | Networking | OkHttp + okhttp-sse (SSE needs request headers) |
 | JSON | kotlinx.serialization JSON tree (`JsonElement`), read field by field: unknown keys are ignored and a missing or wrong-typed field reads as `null` without failing the payload |
@@ -66,7 +66,7 @@ Reference: [docs/research/hub-api.md](docs/research/hub-api.md) (pinned to an up
 
 ## 6. Persistent surfaces
 
-Decided in [ADR-0004](docs/adr/0004-persistent-surface-adapters.md); evidence in [docs/research/persistent-display.md](docs/research/persistent-display.md).
+Decided in [ADR-0004](docs/adr/0004-persistent-surface-adapters.md) and, for the look of the live notification, [ADR-0011](docs/adr/0011-progress-style-on-every-version.md); evidence in [docs/research/persistent-display.md](docs/research/persistent-display.md).
 
 - Every surface is an adapter behind one interface with runtime capability detection. The fallback chain always ends in a standard ongoing notification.
 - Each OEM-specific adapter cites its research section and states its verification status (`device-verified` with the system version and API level, or `docs-only`) and date.
