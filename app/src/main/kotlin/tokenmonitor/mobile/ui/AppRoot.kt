@@ -137,7 +137,7 @@ fun AppRoot(viewModel: AppViewModel) {
 
         screen == Screen.OverviewLayout -> OverviewLayoutRoute(viewModel, state) { screen = Screen.Settings }
 
-        screen == Screen.Live -> LiveRoute(state) { screen = Screen.Main }
+        screen == Screen.Live -> LiveRoute(viewModel, state) { screen = Screen.Main }
 
         screen == Screen.Settings -> SettingsRoute(
             viewModel,
@@ -237,7 +237,7 @@ private class Shown(
  */
 @Composable
 private fun rememberShown(viewModel: AppViewModel, state: UiState, nav: MainNavigation): Shown {
-    val history by viewModel.history.state.collectAsStateWithLifecycle()
+    val history by viewModel.shown.history.collectAsStateWithLifecycle()
     val subscriptions by viewModel.subscriptions.state.collectAsStateWithLifecycle()
     val readingHistory = showsHistory(state, nav)
     val readingSubscriptions = showsSubscriptions(nav)
@@ -308,6 +308,7 @@ private fun SettingsRoute(
             hubAddress = state.hubAddress,
             display = state.display,
             background = state.background,
+            sharedNames = state.sharedNames,
             actions = SettingsActions(
                 onChangeHub = onChangeHub,
                 onDisconnect = viewModel::disconnect,
@@ -325,6 +326,7 @@ private fun SettingsRoute(
                 },
                 onUnits = { units -> viewModel.prefs.update { setLook(units = units) } },
                 onShowUsed = { used -> viewModel.prefs.update { setLook(showUsed = used) } },
+                onModelNames = { names -> viewModel.prefs.update { setLook(modelNames = names) } },
                 onReset = {
                     viewModel.prefs.update { resetCustomizations() }
                     AppLanguage.apply(context, AppLanguage.System)
@@ -338,11 +340,13 @@ private fun SettingsRoute(
 }
 
 @Composable
-private fun LiveRoute(state: UiState, onBack: () -> Unit) {
+private fun LiveRoute(viewModel: AppViewModel, state: UiState, onBack: () -> Unit) {
     val status by LiveMode.status.collectAsStateWithLifecycle()
     val now = rememberMinuteClock()
     Scaffold(topBar = { StationTopBar(stringResource(R.string.live_title), onBack = onBack) }) { padding ->
-        LiveScreen(status, state.snapshot, state.display, now, padding)
+        LiveScreen(status, state.snapshot, state.display, now, padding) { figure ->
+            viewModel.prefs.update { setLook(liveFigure = figure) }
+        }
     }
 }
 

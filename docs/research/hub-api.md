@@ -5,7 +5,8 @@
 | Upstream | [Javis603/token-monitor](https://github.com/Javis603/token-monitor) |
 | Pinned commit | [`2eef652`](https://github.com/Javis603/token-monitor/tree/2eef652975eddb8cf2a1d132081e263704107fd2) on `main` (2026-12-05), desktop release v0.105.0 |
 | Primary sources | `docs/API.md`, `worker/README.md`, `src/shared/hubProtocol.js`, `src/shared/hubDelta.js`, `src/hub/server.js` at the pinned commit |
-| Last reviewed | 2026-12-23 (the stream section; the rest 2026-12-07) |
+| Last reviewed | 2026-12-23 (the stream, "Live token rate", "Model names" and "Custom pricing"; the rest 2026-12-07) |
+| Newer commit | [`4c38fdd4`](https://github.com/Javis603/token-monitor/tree/4c38fdd4) (v0.112.0) for "Live token rate", "Model names" and "Custom pricing"; their rules did not change since the pinned commit |
 | Live checks | `/api/health` and `/api/stats` of a self-hosted Node hub were read with the app's `core` parser on 2026-12-05: `runtime: node-hub`, `secretRequired: true`, and every documented section present. Live checks in this document compare field names and shapes only; values and counts from a hub are never recorded here |
 
 This file summarizes only what this app relies on. It is not a copy of the upstream documentation: when they disagree, upstream at the pinned commit wins. When upstream changes the protocol, update this file (and the pinned commit) before changing code.
@@ -32,6 +33,7 @@ All `GET`. Everything except `/api/health` needs the secret.
 | `/api/history` | Aggregate daily history for trends (detailed tier capped to a rolling 370 days) |
 | `/api/devices` | Normalized per-device records |
 | `/api/subscriptions` | Shared subscription list (`version`, `updatedAt`, `subscriptions[]`), shown on Limits; also the connection check below |
+| `/api/sync/settings/modelAliases` | The model names the user's computers share ([ADR-0010](../adr/0010-shared-model-names.md)); see "Model names" |
 
 Error shapes seen in the Node hub: `401 {"error":"unauthorized"}` (missing or wrong secret), `404 {"error":"not_found"}`, `503 {"error":"hub_stopping"}`.
 
@@ -167,7 +169,70 @@ Upstream `docs/API.md` ("timedTokens", "modelThroughput") and `src/electron/rend
 - These are estimated output rates, not provider decoding speed: depending on the tool, the interval can include queueing, network, waiting for first output or tool execution.
 - Upstream's live figure ("Live Velocity") is `timedOutputTokens × 1000 ÷ timedDurationMs` tok/s over the difference between consecutive snapshots; with either counter at `0` or below it shows no rate.
 
-App-side rule (`OutputSpeed` in `core`): a period's or model's average output speed is `timedOutputTokens × 1000 ÷ timedDurationMs` over the whole period, shown only when `capabilities.throughput` is `true` and both counters are positive; otherwise it is unknown, never zero. A model's speed comes from `modelThroughput`; a model missing from a present map has no reading. The live figure needs consecutive snapshots and waits for live mode (Phase 6).
+App-side rule (`OutputSpeed` in `core`): a period's or model's average output speed is `timedOutputTokens × 1000 ÷ timedDurationMs` over the whole period, shown only when `capabilities.throughput` is `true` and both counters are positive; otherwise it is unknown, never zero. A model's speed comes from `modelThroughput`; a model missing from a present map has no reading.
+
+### Live token rate
+
+Upstream `src/electron/renderer/tokenRatePresentation.js` (`createLiveTokenRateGroupTracker`) and `src/electron/liveRate/desktopLiveRates.mts`.
+
+Upstream works the live rate out from consecutive states, per device, and adds the devices up. It has two figures, both over `devices[].periods.today`:
+
+| Figure | From what the counters gained | Unit |
+| --- | --- | --- |
+| Output speed | `timedOutputTokens × 1000 ÷ timedDurationMs` | tokens per second |
+| Token burn | `timedTokens × 60000 ÷ timedDurationMs` | tokens per minute, cached input included |
+
+The app follows the same rules (`TokenRateTracker` in `core`):
+
+- The first state of a device only starts the count, as does a device that joins later. Stale devices are left out.
+- The gain is divided by the duration it carries, never by the time that passed on a clock, so a slow or late upload does not lower the speed.
+- Any counter that falls (midnight, a rebuilt record) voids the rate and starts a new count. A gain without duration is no reading.
+- A gain counts as work going on for 8 seconds. Within one device, models that report in turns count together, using `modelThroughput`. When the models cannot explain the device's gain (one was renamed, for example), the whole gain counts as one.
+- The last reading stays on show for 3 minutes, then there is none. Upstream dims it after the 8 seconds; the app calls it the latest reading instead.
+- App-side: after the connection was down for 3 minutes or more, the next state starts a new count, because the work in between may be long over.
+
+A hub sends a state only when something changed, and by default a computer uploads as soon as it has news. A computer set to upload every 10 to 30 minutes gives a reading that seldom.
+
+### Model names
+
+Upstream `docs/API.md` ("GET / PUT `/api/sync/settings/:kind`"), `src/electron/renderer/modelAliases.js` (matching and grouping) and `src/electron/modelAliasPresentation.js` (which figures are added up).
+
+Tools report one model under several names, such as `claude-opus-5` and `anthropic/claude-opus-5`. **The hub never merges them**; every client does it for display. A user can share the desktop app's settings for this through the hub (Settings → Additional sync, off by default):
+
+```jsonc
+// GET /api/sync/settings/modelAliases
+{
+  "ok": true,
+  "version": 1,
+  "revision": 3,                          // 0 until something was shared
+  "updatedAt": "2026-08-02T09:14:11.204Z",
+  "value": {                              // null until something was shared
+    "modelAliases": { "reported-name": "shown-name" },
+    "modelAliasGrouping": "duplicates"    // "off", "duplicates" or "prefix"
+  }
+}
+```
+
+`/api/stats` and the stream carry `syncSettingsRevisions.modelAliases`, the document's revision. A hub without the marker predates shared settings and answers `404` here. The app reads the document once for each new revision, not at all for revision `0`, and never writes it.
+
+Rules, the same in the app (`ModelNameResolver` and `ModelNameProjection` in `core`):
+
+- Names match whatever their case, and `.`, `_`, spaces and `-` count as the same character.
+- An alias always applies, whatever the grouping.
+- `duplicates` puts names together that are equal after the last `/`, when at least two spellings occur in the data. `prefix` also shortens a name that occurs in one spelling only.
+- The name shown is the one without a provider, then the lowercase one, then the one with hyphens, then the shortest. If that name has an alias, the alias wins.
+- Endings that an endpoint adds (`-cc`, `-pro`, a date) are part of the name and never dropped.
+- Tokens, cost, token kinds and timed counters of names that become one are added up, in periods, tools, projects, sessions and History days.
+
+One difference: upstream looks for duplicates in the snapshot and in History separately. The app also counts the snapshot's names for History, so a model has one name on every screen.
+
+### Custom pricing
+
+Upstream `src/shared/tokscaleCustomPricing.js` and `src/electron/main.js`.
+
+A user can set prices for models in the desktop app. Each computer applies them when it collects usage, so `costUsd`, `modelCosts` and every other cost in the hub's data already include them. **Clients must not apply them again.** `GET /api/sync/settings/customPricing` only passes the prices from one computer to another, and the app does not read it.
+
+`unpricedTokens` counts tokens no price is known for; the cost is then a subtotal. The app does not read it yet.
 
 ### Projects and sessions
 

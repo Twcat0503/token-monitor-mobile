@@ -4,7 +4,7 @@ What works, what comes next, and what this project will not do. Finished work is
 
 ## Where the project stands
 
-The app is usable today if you [build it yourself](../CONTRIBUTING.md#development-setup). It connects to a hub, shows Overview, Usage, Limits and Devices, keeps the last data for offline use, has four home-screen widgets, and follows one limit live in a notification. No version has been released yet.
+The app is usable today if you [build it yourself](../CONTRIBUTING.md#development-setup). It connects to a hub, shows Overview, Usage, Limits and Devices, keeps the last data for offline use, has four home-screen widgets, and follows one limit or the token speed live in a notification. No version has been released yet.
 
 ## Next: the first release, `v0.1.0`
 
@@ -33,6 +33,8 @@ The [release plan](RELEASING.md) has the details and the order of work.
 
 ## Ideas for later
 
+- A note on costs that leave out tokens without a known price (`unpricedTokens`)
+- Live token speed without a limit to follow
 - Wear OS tile
 - Usage lists with their detail beside them on tablets
 - Pairing by QR code, if upstream ships it ([PR #1596](https://github.com/Javis603/token-monitor/pull/1596))

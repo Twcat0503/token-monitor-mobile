@@ -15,14 +15,14 @@ Token Monitor collects the usage of AI coding tools on your computers and brings
 - **Usage** — where the tokens went, by tool, model, project and session, with daily trends, a 12-month calendar and output speed.
 - **Limits** — every provider account with its usage windows and reset times, balances and spend limits, and the subscriptions recorded on your hub.
 - **Devices** — which computers are reporting and which have stopped.
-- **Live mode** — follow one limit in real time from a notification, for as long as you choose. On Android 16 and later it also shows in the status bar, on the lock screen, and in the phone maker's capsule where the system allows it.
+- **Live mode** — follow one limit in real time from a notification, for as long as you choose, with what is left or the current token speed up front. On Android 16 and later it also shows in the status bar, on the lock screen, and in the phone maker's capsule where the system allows it.
 - **Widgets** — four home-screen widgets: one limit, all limits, today's usage, and a summary.
 - **Honest numbers** — the app always says how old its figures are, and a value the hub did not send is shown as unknown, never as zero.
 - **Made to fit** — English and Traditional Chinese, light and dark, 14 display currencies, phones and tablets, and sample data for trying the app without a hub.
 
 ## Acknowledgements
 
-- [Token Monitor](https://github.com/Javis603/token-monitor) (MIT) defines the hub and its protocol. The currency list and built-in exchange rates are adapted from it.
+- [Token Monitor](https://github.com/Javis603/token-monitor) (MIT) defines the hub and its protocol. The currency list, the built-in exchange rates, and the rules for model names and token speed are adapted from it.
 - [Geist](https://github.com/vercel/geist-font) typeface (SIL Open Font License 1.1) and [Material Symbols](https://github.com/google/material-design-icons) icons (Apache License 2.0).
 - [Other community clients](docs/research/prior-art.md) that showed what is possible. This app is written from scratch.
 

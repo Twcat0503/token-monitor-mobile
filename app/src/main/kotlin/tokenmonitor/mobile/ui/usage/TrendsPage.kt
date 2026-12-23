@@ -41,9 +41,9 @@ import tokenmonitor.mobile.ui.HistoryState
 import tokenmonitor.mobile.ui.common.FigureCell
 import tokenmonitor.mobile.ui.common.PageMargin
 import tokenmonitor.mobile.ui.common.SectionHeading
-import tokenmonitor.mobile.ui.common.UNKNOWN
 import tokenmonitor.mobile.ui.common.connectionMessage
 import tokenmonitor.mobile.ui.common.moneyText
+import tokenmonitor.mobile.ui.common.speedText
 import tokenmonitor.mobile.ui.common.spokenAs
 import tokenmonitor.mobile.ui.common.tokensText
 import tokenmonitor.mobile.ui.common.unknownSpoken
@@ -53,12 +53,10 @@ import tokenmonitor.mobile.ui.theme.Station
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.ZoneId
-import kotlin.math.roundToInt
 
 private object TrendsLayout {
     val RULE = 2.dp
     const val COST_WEIGHT = 1.3f
-    const val ONE_DECIMAL_BELOW = 10.0
 }
 
 /** Where the Trends page's switches lead; a day opens its detail. */
@@ -174,19 +172,6 @@ private fun LazyListScope.speeds(page: UsagePage) {
 
 @Composable
 private fun daysText(days: Int): String = pluralStringResource(R.plurals.trends_days, days, days)
-
-/** "52 tok/s", one decimal below ten so a slow model does not read as a round figure; unknown as a dash. */
-@Composable
-internal fun speedText(speed: Double?): String {
-    speed ?: return UNKNOWN
-    val locale = LocalConfiguration.current.locales[0]
-    val figure = if (speed < TrendsLayout.ONE_DECIMAL_BELOW) {
-        NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 1 }.format(speed)
-    } else {
-        NumberFormat.getIntegerInstance(locale).format(speed.roundToInt())
-    }
-    return stringResource(R.string.trends_speed_value, figure)
-}
 
 /** The "Daily" heading with the range switch on its baseline, as the period switch sits on other headings. */
 @Composable

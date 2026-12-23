@@ -45,6 +45,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import tokenmonitor.mobile.R
 import tokenmonitor.mobile.core.live.LiveEnd
+import tokenmonitor.mobile.core.live.LiveFigure
 import tokenmonitor.mobile.core.live.LiveLength
 import tokenmonitor.mobile.core.live.LiveSession
 import tokenmonitor.mobile.core.model.StatsSnapshot
@@ -66,6 +67,7 @@ import tokenmonitor.mobile.ui.common.PageMaxWidth
 import tokenmonitor.mobile.ui.common.SectionHeading
 import tokenmonitor.mobile.ui.common.clockText
 import tokenmonitor.mobile.ui.common.countdownText
+import tokenmonitor.mobile.ui.common.liveText
 import tokenmonitor.mobile.ui.common.providerName
 import tokenmonitor.mobile.ui.common.windowLengthText
 import tokenmonitor.mobile.ui.common.windowName
@@ -77,8 +79,8 @@ import tokenmonitor.mobile.ui.usage.Note
 import java.time.Instant
 
 /**
- * Starts and stops live mode: which window to follow, until when, and whether this phone shows it outside the
- * notification shade. While a session runs, it takes the place of the choices.
+ * Starts and stops live mode: which window to follow, what to show first, until when, and whether this phone shows
+ * it outside the notification shade. A running session takes the place of the choices but what to show first.
  */
 @Composable
 fun LiveScreen(
@@ -88,6 +90,7 @@ fun LiveScreen(
     now: Instant,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
+    onFigure: (LiveFigure) -> Unit,
 ) {
     val support = rememberSupport()
     Column(
@@ -99,7 +102,12 @@ fun LiveScreen(
         val session = status.session
         if (session != null) Running(session, now) else Intro()
         Column(Modifier.widthIn(max = PageMaxWidth)) {
-            if (session != null) StopButton() else Setup(status, snapshot, display, now, support)
+            if (session != null) {
+                StopButton()
+                FigureSection(display, status, now, onFigure)
+            } else {
+                Setup(status, snapshot, display, now, support, onFigure)
+            }
             PhoneSection(support, status)
         }
     }
@@ -195,6 +203,7 @@ private fun Setup(
     display: DisplaySettings,
     now: Instant,
     support: LiveSupport,
+    onFigure: (LiveFigure) -> Unit,
 ) {
     val windows = snapshot?.let { SurfaceReading.choices(it, now, display.view) }.orEmpty()
     var picked by rememberSaveable { mutableStateOf<String?>(null) }
@@ -210,6 +219,7 @@ private fun Setup(
         return
     }
     WindowRow(chosen, windows, snapshot, display, now) { picked = it.encode() }
+    FigureSection(display, status, now, onFigure)
     SectionHeading(stringResource(R.string.live_ends))
     LengthRows(lengths, ending, resetsAt, now) { length = it }
     StartButton(support) { context ->
@@ -259,6 +269,53 @@ private fun WindowRow(
         )
     }
 }
+
+/** What the session puts first; while one runs, with its latest reading. */
+@Composable
+private fun FigureSection(display: DisplaySettings, status: LiveStatus, now: Instant, onPick: (LiveFigure) -> Unit) {
+    var picking by rememberSaveable { mutableStateOf(false) }
+    val figure = display.liveFigure
+    SectionHeading(stringResource(R.string.live_figure))
+    val body = if (status.session == null || figure == LiveFigure.QuotaLeft) {
+        figureBody(figure)
+    } else {
+        val rate = status.rate?.takeIf { now.isBefore(it.until) }?.rate
+        rate?.liveText(LocalResources.current, display)?.let { stringResource(R.string.live_rate_latest, it) }
+            ?: stringResource(R.string.live_rate_none)
+    }
+    ValueRow(figureName(figure), body) { picking = true }
+    Hairline(Modifier.padding(horizontal = PageMargin))
+    if (picking) {
+        ChoiceDialog(
+            title = stringResource(R.string.live_figure),
+            options = LiveFigure.entries,
+            current = figure,
+            label = { figureName(it) },
+            caption = { figureBody(it) },
+            header = stringResource(R.string.live_figure_body),
+            onSelect = onPick,
+            onDismiss = { picking = false },
+        )
+    }
+}
+
+@Composable
+private fun figureName(figure: LiveFigure): String = stringResource(
+    when (figure) {
+        LiveFigure.QuotaLeft -> R.string.live_figure_quota
+        LiveFigure.OutputSpeed -> R.string.trends_speed
+        LiveFigure.TokenBurn -> R.string.live_figure_burn
+    },
+)
+
+@Composable
+private fun figureBody(figure: LiveFigure): String = stringResource(
+    when (figure) {
+        LiveFigure.QuotaLeft -> R.string.live_figure_quota_body
+        LiveFigure.OutputSpeed -> R.string.live_figure_speed_body
+        LiveFigure.TokenBurn -> R.string.live_figure_burn_body
+    },
+)
 
 @Composable
 private fun label(row: QuotaRow): String =

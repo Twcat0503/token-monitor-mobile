@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.update
 import tokenmonitor.mobile.core.hub.HubAddress
 import tokenmonitor.mobile.core.live.LiveEnd
 import tokenmonitor.mobile.core.live.LiveSession
+import tokenmonitor.mobile.core.live.RateReading
 import tokenmonitor.mobile.core.model.StatsSnapshot
 import java.time.Instant
 
@@ -18,6 +19,8 @@ data class LiveStatus(
     val session: LiveSession? = null,
     /** The system shows the notification as a Live Update, which OEM capsules build on. */
     val promoted: Boolean = false,
+    /** The latest token rate the session worked out. */
+    val rate: RateReading? = null,
     val ended: Ended? = null,
 ) {
     data class Ended(val reason: LiveEnd, val at: Instant)
@@ -54,7 +57,8 @@ object LiveMode {
         mutableStatus.value = LiveStatus(session)
     }
 
-    internal fun moved(session: LiveSession) = mutableStatus.update { it.copy(session = session) }
+    internal fun moved(session: LiveSession, rate: RateReading?) =
+        mutableStatus.update { it.copy(session = session, rate = rate) }
 
     internal fun promoted(promoted: Boolean) = mutableStatus.update { it.copy(promoted = promoted) }
 

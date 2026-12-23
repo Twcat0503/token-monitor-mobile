@@ -1,5 +1,6 @@
 package tokenmonitor.mobile.core.sample
 
+import tokenmonitor.mobile.core.live.TokenRate
 import tokenmonitor.mobile.core.model.ComponentMaps
 import tokenmonitor.mobile.core.model.CreditGrant
 import tokenmonitor.mobile.core.model.DeviceSummary
@@ -29,6 +30,9 @@ import kotlin.math.abs
  */
 @Suppress("MagicNumber")
 object SampleSnapshot {
+    /** What live mode shows as the latest token rate over sample data. */
+    val RATE = TokenRate(outputPerSecond = 86.0, tokensPerMinute = 412_000.0)
+
     fun create(now: Instant): StatsSnapshot {
         val today = period(TODAY.tokens, TODAY.cost, pace = 1.1)
         val month = period(MONTH.tokens, MONTH.cost)

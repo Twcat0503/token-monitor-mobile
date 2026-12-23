@@ -67,6 +67,23 @@ class SnapshotStoreTest {
     }
 
     @Test
+    fun modelNamesStayWithTheirHubThroughLaterSaves() = runBlocking {
+        val store = newStore()
+        val names = """{"revision":2,"value":{"modelAliases":{"model-a":"alpha"}}}"""
+
+        store.saveNames(hub, names)
+        assertNull(store.read(hub))
+
+        store.save(hub, body, fetchedAt)
+        store.saveNames(hub, names)
+        store.save(hub, body, fetchedAt.plusSeconds(60))
+        assertEquals(names, store.read(hub)?.namesBody)
+
+        store.save(otherHub, body, fetchedAt)
+        assertNull(store.read(otherHub)?.namesBody)
+    }
+
+    @Test
     fun clearingRemovesTheSavedResponse() = runBlocking {
         val store = newStore()
         store.save(hub, body, fetchedAt)

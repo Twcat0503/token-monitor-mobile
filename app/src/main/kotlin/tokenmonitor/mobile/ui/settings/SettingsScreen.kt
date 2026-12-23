@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import tokenmonitor.mobile.BuildConfig
 import tokenmonitor.mobile.R
 import tokenmonitor.mobile.core.format.DisplayCurrency
+import tokenmonitor.mobile.core.names.SharedModelNames
 import tokenmonitor.mobile.data.BackgroundRefresh
 import tokenmonitor.mobile.data.DisplaySettings
 import tokenmonitor.mobile.ui.Source
@@ -47,6 +48,7 @@ fun SettingsScreen(
     hubAddress: String?,
     display: DisplaySettings,
     background: BackgroundRefresh,
+    sharedNames: SharedModelNames?,
     actions: SettingsActions,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
@@ -92,7 +94,7 @@ fun SettingsScreen(
 
         Dialog.Rate -> RateDialog(display.currency, display.rateOverride, actions.onRate) { dialog = Dialog.None }
 
-        Dialog.Display -> DisplayDialog(displayChoice, display, actions) { dialog = Dialog.None }
+        Dialog.Display -> DisplayDialog(displayChoice, display, sharedNames, actions) { dialog = Dialog.None }
 
         Dialog.Reset -> ResetDialog(onConfirm = actions.onReset, onDismiss = { dialog = Dialog.None })
 

@@ -14,6 +14,8 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import tokenmonitor.mobile.core.format.DisplayCurrency
 import tokenmonitor.mobile.core.format.TokenUnits
+import tokenmonitor.mobile.core.live.LiveFigure
+import tokenmonitor.mobile.core.names.ModelNames
 import tokenmonitor.mobile.core.prefs.AccountChoice
 import tokenmonitor.mobile.core.prefs.AccountChoicesCodec
 import tokenmonitor.mobile.core.prefs.AccountNote
@@ -53,6 +55,10 @@ data class DisplaySettings(
     val trendRange: TrendRange = TrendRange.Month,
     /** What the Trends page's bars and calendar measure. */
     val trendMetric: RankMetric = RankMetric.Tokens,
+    /** The names models are shown and added up under. */
+    val modelNames: ModelNames = ModelNames.AsHub,
+    /** What a live session puts first. */
+    val liveFigure: LiveFigure = LiveFigure.QuotaLeft,
 ) {
     /** Whether widgets would draw [other] differently: amounts, account notes, hidden accounts or the threshold. */
     fun drawnDifferently(other: DisplaySettings): Boolean = currency != other.currency ||
@@ -90,6 +96,8 @@ class DisplaySettingsStore(private val dataStore: DataStore<Preferences>) {
                 usageView = UsageView.entries.firstOrNull { it.name == prefs[USAGE_VIEW] } ?: UsageView.ToolsModels,
                 trendRange = TrendRange.entries.firstOrNull { it.name == prefs[TREND_RANGE] } ?: TrendRange.Month,
                 trendMetric = RankMetric.entries.firstOrNull { it.name == prefs[TREND_METRIC] } ?: RankMetric.Tokens,
+                modelNames = ModelNames.entries.firstOrNull { it.name == prefs[MODEL_NAMES] } ?: ModelNames.AsHub,
+                liveFigure = LiveFigure.entries.firstOrNull { it.name == prefs[LIVE_FIGURE] } ?: LiveFigure.QuotaLeft,
             )
         }
         .distinctUntilChanged()
@@ -131,12 +139,20 @@ class DisplaySettingsStore(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { it[CRITICAL_PERCENT] = ViewPrefs.criticalPercentOrDefault(percent) }
     }
 
-    /** The look of figures and the app: each given value is stored, the others are kept. */
-    suspend fun setLook(theme: ThemeMode? = null, units: TokenUnits? = null, showUsed: Boolean? = null) {
+    /** The look of figures, models and the app: each given value is stored, the others are kept. */
+    suspend fun setLook(
+        theme: ThemeMode? = null,
+        units: TokenUnits? = null,
+        showUsed: Boolean? = null,
+        modelNames: ModelNames? = null,
+        liveFigure: LiveFigure? = null,
+    ) {
         dataStore.edit { prefs ->
             theme?.let { prefs[THEME] = it.name }
             units?.let { prefs[UNITS] = it.name }
             showUsed?.let { prefs[SHOW_USED] = it }
+            modelNames?.let { prefs[MODEL_NAMES] = it.name }
+            liveFigure?.let { prefs[LIVE_FIGURE] = it.name }
         }
     }
 
@@ -182,6 +198,8 @@ class DisplaySettingsStore(private val dataStore: DataStore<Preferences>) {
         val USAGE_VIEW = stringPreferencesKey("usage_view")
         val TREND_RANGE = stringPreferencesKey("trend_range")
         val TREND_METRIC = stringPreferencesKey("trend_metric")
+        val MODEL_NAMES = stringPreferencesKey("model_names")
+        val LIVE_FIGURE = stringPreferencesKey("live_figure")
 
         /** Everything Restore defaults clears; [SAMPLE_MODE] is kept. */
         val CUSTOMIZATIONS = listOf(
@@ -198,6 +216,8 @@ class DisplaySettingsStore(private val dataStore: DataStore<Preferences>) {
             USAGE_VIEW,
             TREND_RANGE,
             TREND_METRIC,
+            MODEL_NAMES,
+            LIVE_FIGURE,
         ) + OverviewStorage.KEYS
     }
 }

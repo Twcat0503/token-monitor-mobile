@@ -49,7 +49,22 @@ Use `https://` wherever you can. Plain `http://` is accepted only for addresses 
 
 Providers limit usage by periods such as five hours, a day or a week. The app calls each of them a **window**; one account can have several.
 
-Costs are estimates by the hub, in US dollars. The app can show them in 14 currencies, at a built-in rate or one you enter. Balances and subscriptions stay in their own currency.
+### Model names
+
+Tools can report one model under several names, such as `claude-opus-5` and `anthropic/claude-opus-5`. **Settings → Display → Model names** decides how the app lists them; names that are put together add up.
+
+| Choice | What it does |
+| --- | --- |
+| Same as my computers (default) | Uses the aliases and grouping from Token Monitor on your computers. For this, turn on **Model aliases and grouping** under **Additional sync** there. Until then, names stay as reported |
+| Merge duplicates | Puts names together that differ only in spelling or in the provider before the `/` |
+| Strip prefixes | The same, and drops the provider from every other name too |
+| As reported | Every name as the tools report it |
+
+You edit aliases on the computer; the app only reads them. They also apply with the second and third choice.
+
+### Costs
+
+Costs are estimates by the hub, in US dollars. Prices you set for a model in Token Monitor are already included. The app can show them in 14 currencies, at a built-in rate or one you enter. Balances and subscriptions stay in their own currency.
 
 While the app is open it refreshes every 60 seconds; pull down to refresh at once. When the hub cannot be reached, the last figures stay on screen with their time.
 
@@ -59,9 +74,18 @@ Live mode follows one window in real time and keeps it in a notification while y
 
 1. Tap the live mode icon in the top bar.
 2. Choose the window and when to end: when it resets (if that is within 12 hours), or after 1, 3 or 8 hours.
-3. Tap **Start**.
+3. Choose what to show first: what is left of the window, or how fast tokens are going (below).
+4. Tap **Start**.
 
 It ends by itself, when you tap **Stop**, or when you swipe the notification away. It never starts or resumes on its own.
+
+**Shown first** decides what leads the notification and stands in the status bar. You can change it while live mode runs:
+
+- **Quota**: what is left of the window, or what is used, as you chose for the rest of the app.
+- **Output speed**: output tokens per second.
+- **Token burn**: all tokens per minute, cached input included.
+
+Both speeds are the latest reading over all your computers together. They come from work the hub has timed, so a reading appears when a reply is finished, not while it is being written. After 3 minutes without a new one, the notification goes back to the quota. A computer set to upload every 10 minutes or more gives a reading only that often. When a window is almost used up, that always comes first in the notification's text.
 
 On Android 16 and later the notification can also show in the status bar and in your phone maker's capsule. Many phones keep this off for new apps. The live mode screen tells you whether it is on, names the switch and opens the page it is on.
 

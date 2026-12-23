@@ -31,9 +31,12 @@ import tokenmonitor.mobile.core.hub.StatsFeed
 import tokenmonitor.mobile.core.hub.StatsResult
 import tokenmonitor.mobile.core.hub.StreamEnd
 import tokenmonitor.mobile.core.live.LiveEnd
+import tokenmonitor.mobile.core.live.LiveFigure
 import tokenmonitor.mobile.core.live.LiveSession
 import tokenmonitor.mobile.core.live.LiveState
 import tokenmonitor.mobile.core.live.Pace
+import tokenmonitor.mobile.core.live.RateReading
+import tokenmonitor.mobile.core.live.TokenRateTracker
 import tokenmonitor.mobile.core.log.LogArea
 import tokenmonitor.mobile.core.sample.SampleSnapshot
 import tokenmonitor.mobile.data.DisplaySettings
@@ -53,6 +56,7 @@ import tokenmonitor.mobile.widget.WidgetUpdates
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * One session at work: it feeds the hub's states to the notification, the screens and the saved snapshot until
@@ -65,6 +69,11 @@ internal class LiveRun(
     private val onEnd: (LiveEnd) -> Unit,
 ) {
     private class Arrival(val stats: FeedStats, val at: Instant)
+
+    private val rates = TokenRateTracker()
+
+    /** Whether the hub was out of reach since the last state shown; the feed's thread sets it. */
+    private val interrupted = AtomicBoolean()
 
     private val app = context.applicationContext
     private val hubs = HubSettingsStore(app.hubDataStore)
@@ -100,8 +109,14 @@ internal class LiveRun(
             AppLog.i(LogArea.Surface, "live started surface=${notifier.surfaceName} sample=$sample")
             endWhenSourceChanges(hub)
             when {
-                sample -> state = state.received(SampleSnapshot.create(session.startedAt), session.startedAt)
+                sample -> state = state.received(
+                    SampleSnapshot.create(session.startedAt),
+                    session.startedAt,
+                    RateReading(SampleSnapshot.RATE, until = session.endsAt),
+                )
+
                 hub == null -> return@launch onEnd(LiveEnd.SourceChanged)
+
                 else -> follow(hub)
             }
             step()
@@ -115,8 +130,9 @@ internal class LiveRun(
         val now = Instant.now()
         val end = state.end(now) ?: LiveEnd.Hidden.takeUnless { notifier.show(card(now)) }
         if (end != null) return onEnd(end)
-        LiveMode.moved(session)
-        alarm.set(state.nextChange(now, ZoneId.systemDefault()), session.endsAt)
+        LiveMode.moved(session, state.rate)
+        val rateShown = display.liveFigure != LiveFigure.QuotaLeft
+        alarm.set(state.nextChange(now, ZoneId.systemDefault(), rateShown), session.endsAt)
     }
 
     /** After a visit to the system's settings: an unchanged notification is only promoted when posted again. */
@@ -163,19 +179,26 @@ internal class LiveRun(
         when (event) {
             is FeedEvent.Updated -> arrivals.value = Arrival(event.stats, Instant.now())
 
-            is FeedEvent.StreamLost -> AppLog.i(
-                LogArea.Stream,
-                "stream lost reason=${event.end.logName()} polling=${event.polling} retryIn=${event.retryIn}",
-            )
+            is FeedEvent.StreamLost -> {
+                interrupted.set(true)
+                AppLog.i(
+                    LogArea.Stream,
+                    "stream lost reason=${event.end.logName()} polling=${event.polling} retryIn=${event.retryIn}",
+                )
+            }
 
-            is FeedEvent.PollFailed -> scope.launch { onFailure(hub, event.reason) }
+            is FeedEvent.PollFailed -> {
+                interrupted.set(true)
+                scope.launch { onFailure(hub, event.reason) }
+            }
         }
     }
 
     private suspend fun showArrivals(hub: HubSettings) {
         arrivals.filterNotNull().collect { arrival ->
             val snapshot = withContext(Dispatchers.Default) { arrival.stats.snapshot }
-            state = state.received(snapshot, arrival.at)
+            val rate = rates.observe(snapshot, arrival.at, resumed = interrupted.getAndSet(false))
+            state = state.received(snapshot, arrival.at, rate)
             LiveMode.received(LiveNews(hub.address, snapshot, arrival.at))
             step()
             delay(SHOW_GAP.toMillis())

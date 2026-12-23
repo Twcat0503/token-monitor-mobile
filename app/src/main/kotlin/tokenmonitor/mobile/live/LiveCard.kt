@@ -2,6 +2,7 @@ package tokenmonitor.mobile.live
 
 import android.content.Context
 import tokenmonitor.mobile.R
+import tokenmonitor.mobile.core.format.unbroken
 import tokenmonitor.mobile.core.live.LiveSession
 import tokenmonitor.mobile.core.live.LiveState
 import tokenmonitor.mobile.core.summary.AccountLabels
@@ -9,7 +10,9 @@ import tokenmonitor.mobile.core.summary.QuotaRow
 import tokenmonitor.mobile.core.surface.WindowKey
 import tokenmonitor.mobile.core.surface.WindowReading
 import tokenmonitor.mobile.data.DisplaySettings
+import tokenmonitor.mobile.ui.common.chipText
 import tokenmonitor.mobile.ui.common.clockText
+import tokenmonitor.mobile.ui.common.liveText
 import tokenmonitor.mobile.ui.common.percentText
 import tokenmonitor.mobile.ui.common.providerName
 import tokenmonitor.mobile.ui.common.shareValue
@@ -27,7 +30,7 @@ internal data class LiveCard(
     val text: String,
     /** Beside the app's name: the account when it has siblings, when the session ends, or the sample mark. */
     val note: String?,
-    /** The status bar chip and OEM capsules show about seven characters, so this is the figure alone. */
+    /** The status bar chip and OEM capsules show about seven characters, so this is one short figure. */
     val chip: String?,
     /** What is left, 0..100, as on every meter of the app. */
     val progress: Int?,
@@ -43,6 +46,7 @@ internal class LiveCards(private val context: Context) {
         val row = shown?.row
         val remaining = row?.remainingShare?.takeUnless { shown.resetPassed }
         val outdated = state.outdatedSince(now).takeUnless { sample }
+        val rate = state.rate(now)
         val tag = row?.let {
             val providers = state.snapshot?.limits?.providers.orEmpty()
             AccountLabels.distinguishing(it.provider, providers, display.view, onSurface = true)
@@ -54,14 +58,14 @@ internal class LiveCards(private val context: Context) {
                 reading == null -> context.getString(R.string.live_waiting)
                 shown == null -> context.getString(R.string.widget_window_gone_title)
                 shown.resetPassed -> context.getString(R.string.live_reset_passed, clock(shown.row, now))
-                else -> figures(shown.row, display, outdated, now)
+                else -> figures(shown.row, rate?.liveText(context.resources, display), display, outdated, now)
             },
             note = listOfNotNull(
                 context.getString(R.string.widget_sample).takeIf { sample },
                 tag,
                 until(state.session, now),
             ).joinToString(SEPARATOR).ifEmpty { null },
-            chip = remaining?.let { percentText(display.shown(it)) },
+            chip = rate?.chipText(context.resources, display) ?: remaining?.let { percentText(display.shown(it)) },
             progress = remaining?.let { (it * FULL).roundToInt() },
             critical = remaining != null && row.isCritical,
             threshold = display.view.criticalPercent,
@@ -75,16 +79,22 @@ internal class LiveCards(private val context: Context) {
         windowName(context.resources, key.kind, key.label),
     )
 
-    private fun figures(row: QuotaRow, display: DisplaySettings, outdated: Instant?, now: Instant): String =
-        listOfNotNull(
-            context.getString(R.string.overview_critical).takeIf { row.isCritical },
-            row.remainingShare?.let { context.getString(display.shareValue(), percentText(display.shown(it))) },
-            if (outdated != null) {
-                context.getString(R.string.widget_as_of, clockText(context, outdated, now))
-            } else {
-                clock(row, now)?.let { context.getString(R.string.live_resets, it) }
-            },
-        ).joinToString(SEPARATOR).ifEmpty { context.getString(R.string.overview_no_reset) }
+    private fun figures(
+        row: QuotaRow,
+        rate: String?,
+        display: DisplaySettings,
+        outdated: Instant?,
+        now: Instant,
+    ): String = listOfNotNull(
+        context.getString(R.string.overview_critical).takeIf { row.isCritical },
+        rate,
+        row.remainingShare?.let { context.getString(display.shareValue(), percentText(display.shown(it))) },
+        if (outdated != null) {
+            context.getString(R.string.widget_as_of, clockText(context, outdated, now))
+        } else {
+            clock(row, now)?.let { context.getString(R.string.live_resets, it) }
+        },
+    ).joinToString(BREAKING_SEPARATOR) { it.unbroken() }.ifEmpty { context.getString(R.string.overview_no_reset) }
 
     private fun clock(row: QuotaRow, now: Instant): String? = row.window.resetsAt?.let { clockText(context, it, now) }
 
@@ -94,6 +104,9 @@ internal class LiveCards(private val context: Context) {
 
     private companion object {
         const val SEPARATOR = " · "
+
+        /** The line may wrap, but only after the dot. */
+        const val BREAKING_SEPARATOR = "\u00A0· "
         const val FULL = 100
     }
 }

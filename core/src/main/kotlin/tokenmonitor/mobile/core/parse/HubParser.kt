@@ -23,6 +23,7 @@ import tokenmonitor.mobile.core.model.SessionSummary
 import tokenmonitor.mobile.core.model.StatsSnapshot
 import tokenmonitor.mobile.core.model.SubscriptionList
 import tokenmonitor.mobile.core.model.TimedCounters
+import tokenmonitor.mobile.core.names.SharedModelNames
 
 /** Tolerant readers for hub responses. Unknown fields are ignored; see docs/research/hub-api.md. */
 object HubParser {
@@ -34,6 +35,9 @@ object HubParser {
 
     fun parseSubscriptions(body: String): ParseResult<SubscriptionList> =
         parseObject(body) { SubscriptionReading.list(it) }
+
+    fun parseModelNames(body: String): ParseResult<SharedModelNames> =
+        parseObject(body) { ModelNamesReading.shared(it) }
 
     /** The `error` code of an error body such as `{"error":"unauthorized"}`, or null. */
     fun parseErrorCode(body: String): String? {
@@ -51,6 +55,7 @@ object HubParser {
         breakdowns = breakdowns(json),
         historyRevision = json.string("historyRevision"),
         subscriptionsUpdatedAt = json.string("subscriptionsUpdatedAt"),
+        modelNamesRevision = json.obj("syncSettingsRevisions")?.long("modelAliases"),
     )
 
     private fun breakdowns(json: JsonObject): Breakdowns? = Breakdowns(

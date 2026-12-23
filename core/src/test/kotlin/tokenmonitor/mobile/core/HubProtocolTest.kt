@@ -13,6 +13,7 @@ class HubProtocolTest {
             "/api/history",
             "/api/devices",
             "/api/subscriptions",
+            "/api/sync/settings/modelAliases",
         )
         assertEquals(expected, HubProtocol.Endpoint.entries.map { it.path }.toSet())
     }
