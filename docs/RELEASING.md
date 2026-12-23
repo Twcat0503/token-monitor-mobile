@@ -12,15 +12,14 @@ Everything on `main` (Overview, Usage, Limits, Devices, four widgets, live mode)
 
 ### What blocks it
 
-In this order; each row is one pull request unless it says otherwise. Done so far: the dependency updates, the decision on the live notification's look ([ADR-0011](adr/0011-progress-style-on-every-version.md)), and release signing in the build.
+In this order; each row is one pull request unless it says otherwise. Done so far: the dependency updates, the decision on the live notification's look ([ADR-0011](adr/0011-progress-style-on-every-version.md)), release signing in the build, and the first part of the in-app updates: the `releaseFiles` task, and the check and download in `core`.
 
 | # | Work | Done when |
 | --- | --- | --- |
 | 1 | Create the [signing key](#signing-key), outside the repository (no pull request). The `applicationId` stays as it is | The key opens from an offline backup on a second medium. Neither can change after the first release without everyone reinstalling |
 | 2 | Register the package name and the key's fingerprint in the Android Developer Console, as Google's [guide for open-source apps](https://developer.android.com/developer-verification/guides/open-source-app-registration) describes (no pull request; needs a verified account) | The console lists the app |
-| 3 | In-app updates, part 1, *not built yet*: the build task that writes `update.json`; manifest, version comparison and checked download in `core` | Unit tests cover a wrong size, a wrong checksum, a refused redirect and an older version |
-| 4 | In-app updates, part 2, *not built yet*: Settings → About → Updates, the installer session, and every text that says the hub is the only server the app contacts (READMEs, user guides, privacy page, `AGENTS.md`) | Two signed test versions update on ColorOS and on Android 8, 11 and 12 emulators |
-| 5 | Checks of the signed release build, listed below | Every line is ticked or its gap is named in the release notes |
+| 3 | In-app updates, part 2, *not built yet*: Settings → About → Updates, the installer session, and every text that says the hub is the only server the app contacts (READMEs, user guides, privacy page, `AGENTS.md`) | Two signed test versions update on ColorOS and on Android 8, 11 and 12 emulators |
+| 4 | Checks of the signed release build, listed below | Every line is ticked or its gap is named in the release notes |
 
 ### Checks before the first release
 
@@ -51,20 +50,21 @@ The Quick Settings tile, the diagnostics export and further OEM guidance go to `
 2. Open a pull request `chore: release vX.Y.Z` that
    - sets `versionName` and `versionCode` in `app/build.gradle.kts`,
    - moves `[Unreleased]` in `CHANGELOG.md` under `[X.Y.Z] - YYYY-MM-DD`, leaves an empty `[Unreleased]` and adds the compare links,
+   - adds the [release notes](release-notes/README.md) that the app shows, in both languages,
    - brings both READMEs, both user guides (how to install), `SECURITY.md`, `privacy.md` and the roadmap up to date.
 3. Merge it once CI passes.
 
 ### Build and check
 
 1. Check out the merge commit with a clean working tree.
-2. Run everything CI runs ([AGENTS.md § 3](../AGENTS.md#3-commands)), with `keystore.properties` present. The APK is `app/build/outputs/apk/release/app-release.apk`; one named `app-release-unsigned.apk` means that the key was not found.
+2. Run everything CI runs ([AGENTS.md § 3](../AGENTS.md#3-commands)), then `releaseFiles` with `keystore.properties` present. It writes the signed APK, its checksum and `update.json` to `app/build/release/`, and stops when the key or the release notes are missing.
 3. Check the APK with the SDK's `apksigner verify --print-certs`: the certificate fingerprint matches the previous release.
 4. Install it over the previous release on a phone. The hub, settings and widgets are still there, and the version in Settings → About is the new one.
 
 ### Publish
 
 1. Tag the merge commit `vX.Y.Z` and create a **draft** release from it, with the changelog section as its notes.
-2. Attach the APK, its SHA-256 checksum file, `update.json` and `app/build/outputs/mapping/release/mapping.txt`, which turns a shortened crash report back into readable names.
+2. Attach the three files from `app/build/release/`, their names unchanged because the app builds the download address from them, and `app/build/outputs/mapping/release/mapping.txt`, which turns a shortened crash report back into readable names.
 3. Read the draft once more, then publish. Releases in this repository are immutable: files can be neither added nor replaced afterwards, and a mistake means a new patch version.
 
 ### Afterwards

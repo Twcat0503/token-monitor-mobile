@@ -1,3 +1,7 @@
+import com.android.build.api.artifact.SingleArtifact
+import com.android.build.api.variant.BuiltArtifactsLoader
+import groovy.json.JsonOutput
+import java.security.MessageDigest
 import java.util.Properties
 
 plugins {
@@ -84,6 +88,71 @@ android {
     // Lists en and zh-TW for Android 13+ per-app language settings (system settings and the in-app picker).
     androidResources {
         generateLocaleConfig = true
+    }
+}
+
+/** Puts the files of a release (docs/RELEASING.md, "Publish") in one folder: APK, checksum and `update.json`. */
+abstract class ReleaseFiles : DefaultTask() {
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val apkFolder: DirectoryProperty
+
+    @get:Internal
+    abstract val apkLoader: Property<BuiltArtifactsLoader>
+
+    @get:Input
+    abstract val signed: Property<Boolean>
+
+    @get:Input
+    abstract val minSdk: Property<Int>
+
+    /** `<versionName>.en.txt` and `<versionName>.zh-TW.txt`, so notes of an earlier version cannot slip in. */
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val notesFolder: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val target: DirectoryProperty
+
+    @TaskAction
+    fun write() {
+        if (!signed.get()) throw GradleException("A release needs the signing key: keystore.properties is missing")
+        val built = checkNotNull(apkLoader.get().load(apkFolder.get())) { "no APK was built" }.elements.single()
+        val version = checkNotNull(built.versionName)
+        val notes = listOf("en", "zh-TW").associateWith { language ->
+            val file = notesFolder.file("$version.$language.txt").get().asFile
+            if (!file.isFile) throw GradleException("Release notes are missing: ${file.name}")
+            file.readText().trim()
+        }
+        val folder = target.get().asFile
+        folder.listFiles()?.forEach { it.delete() }
+        val apk = File(built.outputFile).copyTo(File(folder, "token-monitor-mobile-$version.apk"))
+        val sha256 = MessageDigest.getInstance("SHA-256").digest(apk.readBytes()).joinToString("") { "%02x".format(it) }
+        File(folder, "${apk.name}.sha256").writeText("$sha256  ${apk.name}\n")
+        val update = mapOf(
+            "format" to 1,
+            "versionCode" to built.versionCode,
+            "versionName" to version,
+            "minSdk" to minSdk.get(),
+            "apk" to mapOf("name" to apk.name, "bytes" to apk.length(), "sha256" to sha256),
+            "notes" to notes,
+        )
+        File(folder, "update.json").writeText(JsonOutput.prettyPrint(JsonOutput.toJson(update)) + "\n")
+    }
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        tasks.register<ReleaseFiles>("releaseFiles") {
+            group = "build"
+            description = "Builds the signed APK and writes it with its checksum and update.json to build/release."
+            apkFolder = variant.artifacts.get(SingleArtifact.APK)
+            apkLoader = variant.artifacts.getBuiltArtifactsLoader()
+            signed = releaseKey != null
+            minSdk = variant.minSdk.apiLevel
+            notesFolder = rootProject.layout.projectDirectory.dir("docs/release-notes")
+            target = layout.buildDirectory.dir("release")
+        }
     }
 }
 

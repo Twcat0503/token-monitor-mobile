@@ -57,6 +57,7 @@ Design records written by the Impeccable design workflow. Its runtime folders (`
 | `docs/SITEMAP.md` | This file |
 | `docs/ROADMAP.md` | What works, what comes next, known gaps and scope |
 | `docs/RELEASING.md` | Release plan for `v0.1.0`, versioning, and the checklist for every release |
+| `docs/release-notes/` | The short notes the app shows for each update, in English and Traditional Chinese |
 | `docs/privacy.md` | What the app stores and sends |
 | `docs/adr/README.md` | ADR index and template |
 | `docs/adr/0001-record-architecture-decisions.md` | Project records: changelog, ADRs, sitemap, research notes |
@@ -155,6 +156,9 @@ Pure Kotlin/JVM module with no Android imports, so it runs in plain JVM unit tes
 | `core/src/main/kotlin/tokenmonitor/mobile/core/surface/SurfaceReading.kt` | What a single-window surface shows from a saved snapshot: chosen or tightest window, gone or no limits, reset passed; windows a surface can follow; stale time and the next local redraw moment, including the day turn (ADR-0008) |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/surface/UsageReading.kt` | Today's and this month's totals from a saved snapshot, unknown once the phone's calendar has left the fetch's day or month; the next such local midnight |
 | `core/src/main/kotlin/tokenmonitor/mobile/core/surface/WindowKey.kt` | Provider, kind, label and account fingerprint of a quota window (never the account key); encoded for widget state, older keys without an account still decode |
+| `core/src/main/kotlin/tokenmonitor/mobile/core/update/UpdateManifest.kt` | Reads a release's `update.json` as a whole or not at all; notes by language |
+| `core/src/main/kotlin/tokenmonitor/mobile/core/update/UpdateSource.kt` | Addresses of a repository's releases on GitHub, and the hosts a download may come from |
+| `core/src/main/kotlin/tokenmonitor/mobile/core/update/UpdateClient.kt` | Checks for a newer version and downloads its APK: own HTTP client, redirects checked one by one, size and SHA-256 compared, cancellable |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/HubProtocolTest.kt` | Guards the read-only endpoint set |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/cache/SnapshotRecordTest.kt` | Snapshot codec round trip, damaged and oversized input, hub digests, printing without the body |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/format/UnbrokenTest.kt` | Times, shares and rates that a line never splits, in both languages |
@@ -193,6 +197,8 @@ Pure Kotlin/JVM module with no Android imports, so it runs in plain JVM unit tes
 | `core/src/test/kotlin/tokenmonitor/mobile/core/summary/TrendsTest.kt` | History parsing (date order, unreadable rows, no daily rows), where History begins and the days around a date, range days with gaps and zero totals, the end day, the 12 months, levels, streaks, a day's tools, models and composition, sample History adding up |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/surface/SurfaceReadingTest.kt` | Window choice, gone and no-limits readings, reset passed, stale and next-change times (with the day turn), choosable windows, window key encoding, following one of several accounts |
 | `core/src/test/kotlin/tokenmonitor/mobile/core/surface/UsageReadingTest.kt` | Day and month turns in the phone's time zone, kept month inside a turned day, next turn, snapshots without periods |
+| `core/src/test/kotlin/tokenmonitor/mobile/core/update/UpdateManifestTest.kt` | Complete, incomplete, later and tampered `update.json` files |
+| `core/src/test/kotlin/tokenmonitor/mobile/core/update/UpdateClientTest.kt` | Update check and download against MockWebServer: versions, redirects, wrong size and checksum, cut and cancelled downloads |
 | `core/src/test/resources/fixtures/` | Synthetic hub responses used by the parser tests |
 
 ## `app/`
@@ -201,7 +207,7 @@ Android application. Planned contents still to come: Quick Settings tile, diagno
 
 | Path | Responsibility |
 | --- | --- |
-| `app/build.gradle.kts` | `applicationId`, SDK levels, release shrinking, Compose, `BuildConfig`, generated locale config, instrumented test runner |
+| `app/build.gradle.kts` | `applicationId`, SDK levels, release signing and shrinking, the `releaseFiles` task (APK, checksum, `update.json`), Compose, `BuildConfig`, generated locale config, instrumented test runner |
 | `app/proguard-rules.pro` | App-specific R8 rules (none yet) |
 | `app/lint.xml` | Android lint exceptions with reasons (the adaptive icon must stay in `mipmap-anydpi-v26`) |
 | `app/src/main/AndroidManifest.xml` | Application, launcher activity and icon, backup and transfer opt-out, network, notification and foreground service permissions, the live mode service, the four widget receivers (with language, time zone and clock broadcasts) and the single-window configuration activity |
