@@ -481,7 +481,12 @@ private fun TodayStrip(today: PeriodSummary?, display: DisplaySettings, reportin
             Modifier.weight(Columns.COST_WEIGHT),
         )
         if (total > 0) {
-            FigureCell("$reporting/$total", stringResource(R.string.strip_reporting), Modifier.weight(1f))
+            val spoken = pluralStringResource(R.plurals.widget_reporting_spoken, total, reporting, total)
+            FigureCell(
+                "$reporting/$total",
+                stringResource(R.string.strip_reporting),
+                Modifier.weight(1f).spokenAs(spoken),
+            )
         }
     }
 }

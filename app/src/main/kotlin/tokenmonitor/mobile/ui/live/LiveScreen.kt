@@ -170,7 +170,7 @@ private fun Running(session: LiveSession, now: Instant) {
             color = Station.colors.onShell,
             modifier = Modifier.semantics { heading() },
         )
-        Column {
+        Column(Modifier.semantics(mergeDescendants = true) {}) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(
                     stringResource(R.string.live_until_label),
