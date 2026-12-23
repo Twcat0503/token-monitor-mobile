@@ -21,7 +21,7 @@ body:
     attributes:
       label: Device and system
       description: Brand, model, OEM system version and Android version.
-      placeholder: OPPO Find X8 · ColorOS 16.0 · Android 16
+      placeholder: Google Pixel 10 · Android 16
     validations:
       required: true
   - type: dropdown

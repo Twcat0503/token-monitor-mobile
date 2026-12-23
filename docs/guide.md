@@ -1,0 +1,118 @@
+<p align="right"><strong>EN</strong> | <a href="./guide.zh-TW.md">繁中</a></p>
+
+# User guide
+
+How to set up Token Monitor Mobile and read what it shows. Something missing or unclear? [Tell us](../SUPPORT.md).
+
+## How it works
+
+```text
+your computers ── report usage ──▶ your Token Monitor hub ◀── read only ── this app
+```
+
+- Token Monitor's desktop widget or headless agent runs on each computer and reports usage to your **hub**.
+- The **hub** is a small server you run yourself, on your own machine (Node) or as a Cloudflare Worker. It merges the reports of all your computers.
+- This app reads the hub with the same shared secret your computers use. It never writes to it.
+
+## What you need
+
+- A phone or tablet with Android 8.0 or later.
+- A Token Monitor hub that your phone can reach, and its secret. The [upstream documentation](https://github.com/Javis603/token-monitor#readme) explains how to set one up.
+
+No hub yet? You can still look around with sample data.
+
+## Install
+
+There is no release yet. Until the first one you can [build the app yourself](../CONTRIBUTING.md#development-setup).
+
+Releases will be APK files on the project's GitHub Releases page; the app is not planned for Google Play. A version you built yourself is signed with a different key, so uninstall it before you install a release.
+
+## Connect your hub
+
+1. Open the app and enter the **hub address**, for example `https://hub.example.com`.
+2. Enter the hub's **secret**. It is stored encrypted on the phone. Never put it in the address.
+3. Tap **Test and connect**. If something is wrong, the message says what; see [Troubleshooting](#troubleshooting).
+
+To try the app without a hub, tap **Try it with sample data**. You can switch sample data on and off later under Settings → Data.
+
+Use `https://` wherever you can. Plain `http://` is accepted only for addresses in your own network or VPN. On Android 17 and later, the app asks for local network access when your hub is in your own network.
+
+## Read the screens
+
+| You see | It means |
+| --- | --- |
+| A large percentage at the top of Overview | What is left of the limit closest to running out. You can pin another one under Settings → Display → Overview layout |
+| A bar with a thin red or grey line across it | The bar is what is left of the limit; the line marks how much of the period's time is left. A bar shorter than its line means you are using the limit faster than time passes |
+| Red figures and a red square | Almost used up: 20 % or less is left. You can change the threshold to 10 or 30 % |
+| An amber square or "as of …" | The data is older than it should be, or a computer has stopped reporting |
+| "—" | Unknown. The hub did not send this value; it does not mean zero |
+
+Providers limit usage by periods such as five hours, a day or a week. The app calls each of them a **window**; one account can have several.
+
+Costs are estimates by the hub, in US dollars. The app can show them in 14 currencies, at a built-in rate or one you enter. Balances and subscriptions stay in their own currency.
+
+While the app is open it refreshes every 60 seconds; pull down to refresh at once. When the hub cannot be reached, the last figures stay on screen with their time.
+
+## Live mode
+
+Live mode follows one window in real time and keeps it in a notification while you use other apps.
+
+1. Tap the live mode icon in the top bar.
+2. Choose the window and when to end: when it resets (if that is within 12 hours), or after 1, 3 or 8 hours.
+3. Tap **Start**.
+
+It ends by itself, when you tap **Stop**, or when you swipe the notification away. It never starts or resumes on its own.
+
+On Android 16 and later the notification can also show in the status bar and in your phone maker's capsule. Many phones keep this off for new apps. The live mode screen tells you whether it is on, names the switch and opens the page it is on.
+
+## Widgets
+
+Long-press your home screen, choose widgets, and look for Token Monitor Mobile.
+
+| Widget | Default size | Shows |
+| --- | --- | --- |
+| Quota window | 2×2 | One window: what is left and when it resets. Follows the one with the least left, or one you choose |
+| All windows | 4×2 | Every window in the order it resets |
+| Today's usage | 2×1 | Today's tokens and cost, and this month's on larger sizes |
+| Summary | 4×2 | The window with the least left, today's usage and how many computers are reporting |
+
+All of them can be resized. Widgets show the last data the app has fetched, and say from when it is. To keep them current while the app is closed, turn on **Settings → Widgets → Refresh in the background** (every 15 or 30 minutes or every hour, off by default). The refresh icon on larger widgets fetches once.
+
+## Supported phones
+
+The app and its widgets need Android 8.0. How live mode looks depends on the system:
+
+| System | Live mode shows in | Checked on a real phone |
+| --- | --- | --- |
+| Android 8 to 15 | An ordinary ongoing notification | Not yet |
+| Android 16 and later | The status bar and lock screen | Not yet, apart from the systems below |
+| OPPO, ColorOS 16 and later | Fluid Cloud, after you turn on a switch for the app | Yes, on ColorOS 17 |
+| OnePlus, OxygenOS 16 | Live Alerts, after you turn on a switch for the app | Not yet |
+| Samsung, One UI 8 and later | Reported to reach the Now Bar | Not yet |
+| Xiaomi, vivo, Honor, Huawei | An ordinary notification, and the status bar where the system shows Live Updates. Their own capsules need approval from the maker | Not yet |
+
+On ColorOS the system pauses the app while the screen is off; the figures catch up shortly after you turn it on.
+
+Tried it on your phone? A [persistent display report](../SUPPORT.md) helps fill this table. The sources behind it are in the [persistent display survey](research/persistent-display.md).
+
+## Troubleshooting
+
+| Message or problem | What to do |
+| --- | --- |
+| "The hub could not be reached" | Check the address, and that the phone is on the right network or VPN |
+| "The hub rejected this secret" | Enter the secret again. It is the one your computers use |
+| "The hub has no secret set" | Set a secret on the hub first; without one it refuses data requests |
+| "It is not a Token Monitor hub" | Another service answers at this address. Check the port and path |
+| "The hub answered with a redirect" | Enter the address it redirects to. The app does not follow redirects, to protect your secret |
+| "Public addresses need https://" | Set up HTTPS for the hub, or reach it through your network or VPN |
+| "The secure connection failed" | The hub's HTTPS certificate is invalid or has expired |
+| "Local network access is off" | Allow it for the app in Android's settings |
+| Live mode ends early | Allow background activity for the app in Android's settings; some phones close apps in the background |
+| Widgets show old figures | Turn on background refresh, or tap a widget to open the app |
+| A provider is missing | Limits hides providers that are not set up; the switch at the end of the page shows them. Also check Settings → Accounts for hidden accounts |
+
+Still stuck? See [Support](../SUPPORT.md), and remove addresses, secrets, emails and device names from anything you post.
+
+## Privacy in short
+
+The app talks only to your hub. It has no analytics, ads or crash reporting, and is left out of Android backups. Widgets and notifications never show your hub's address, account emails or device names. The details are in [Privacy](privacy.md).

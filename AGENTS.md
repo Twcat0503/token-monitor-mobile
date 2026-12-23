@@ -13,7 +13,7 @@ This file is the single source of truth for project rules. `CLAUDE.md` only impo
 
 ## 2. Stack
 
-Decided in [ADR-0002](docs/adr/0002-android-native-kotlin-compose-apk.md). Exact versions live in the Gradle version catalog (`gradle/libs.versions.toml`) and the wrapper (`gradle/wrapper/gradle-wrapper.properties`); rows below without a catalog entry yet are added with the feature that needs them.
+Decided in [ADR-0002](docs/adr/0002-android-native-kotlin-compose-apk.md). Exact versions live in the Gradle version catalog (`gradle/libs.versions.toml`) and the wrapper (`gradle/wrapper/gradle-wrapper.properties`).
 
 | Area | Choice |
 | --- | --- |
@@ -48,7 +48,7 @@ The debug APK is written to `app/build/outputs/apk/debug/`. Keep this table in s
 
 ## 4. Repository map
 
-[docs/SITEMAP.md](docs/SITEMAP.md) lists every tracked file or folder and its responsibility. Update it in the same change that adds, moves or deletes a file.
+[docs/SITEMAP.md](docs/SITEMAP.md) lists every tracked file or folder and its responsibility. Update it in the same change that adds, moves or deletes a file. [docs/README.md](docs/README.md) is the reader's entry point: it lists the documents by audience.
 
 ## 5. Hub protocol rules
 
@@ -68,7 +68,7 @@ Reference: [docs/research/hub-api.md](docs/research/hub-api.md) (pinned to an up
 Decided in [ADR-0004](docs/adr/0004-persistent-surface-adapters.md); evidence in [docs/research/persistent-display.md](docs/research/persistent-display.md).
 
 - Every surface is an adapter behind one interface with runtime capability detection. The fallback chain always ends in a standard ongoing notification.
-- Each OEM-specific adapter cites its research section and states its verification status (`device-verified` with device + OS build, or `docs-only`) and date.
+- Each OEM-specific adapter cites its research section and states its verification status (`device-verified` with the system version and API level, or `docs-only`) and date.
 - No reflection into hidden or undocumented OEM APIs, and no impersonating another app's package or signature, without an accepted ADR.
 - A live session is user-started and time-bounded; never keep a foreground service running silently.
 - Request Live Update promotion only during a live session, always offer Stop / Unpin, and never repost a Live Update the user dismissed.
@@ -80,7 +80,8 @@ Decided in [ADR-0004](docs/adr/0004-persistent-surface-adapters.md); evidence in
 - Fixtures, screenshots and examples use synthetic data only: `https://hub.example.com`, `device-a`, `user@example.com`, `sha256:0000…`.
 - The hub secret lives only in Keystore-backed encrypted storage. It never appears in logs, crash output, exported diagnostics, screenshots or test fixtures.
 - The only network peer is the user-configured hub. No analytics, ads, crash-reporting SDKs or other third-party calls.
-- Rules and docs contain no personal developer information. Machine-specific notes go in a gitignored `CLAUDE.local.md` / `AGENTS.local.md`. Two deliberate exceptions: the conduct contact address in `CODE_OF_CONDUCT.md`, and the `applicationId` in `app/build.gradle.kts`. Do not copy either anywhere else, including Kotlin packages (use the neutral `tokenmonitor.mobile` namespace).
+- Nothing in the repository describes a contributor or their working environment: no names, accounts, computers, networks, or the model, build number and settings of someone's own phone. This covers rules, docs, design records, code comments, commit messages and pull requests. Machine-specific notes go in a gitignored `CLAUDE.local.md` / `AGENTS.local.md`. Two deliberate exceptions: the conduct contact address in `CODE_OF_CONDUCT.md`, and the `applicationId` in `app/build.gradle.kts`. Do not copy either anywhere else, including Kotlin packages (use the neutral `tokenmonitor.mobile` namespace).
+- Evidence names the system, not its owner. A hardware check records the system version and API level (`ColorOS 17.0.1, API 37`); a check against a real hub records field names and shapes, never its values, counts, costs or accounts. Reports other people published may be cited as they are.
 
 ## 8. Runtime logging
 
@@ -99,11 +100,20 @@ Update records in the same change as the code. A change is not done until its re
 | When you… | Update |
 | --- | --- |
 | change anything user- or developer-visible | [CHANGELOG.md](CHANGELOG.md) → `[Unreleased]` ([Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/)) |
-| add, move or delete a file | [docs/SITEMAP.md](docs/SITEMAP.md) |
+| change what a user sees or has to do | the user guide, [docs/guide.md](docs/guide.md) and [docs/guide.zh-TW.md](docs/guide.zh-TW.md) |
+| add, move or delete a file | [docs/SITEMAP.md](docs/SITEMAP.md); for a document also [docs/README.md](docs/README.md) |
 | make or reverse an architectural decision | new ADR in [docs/adr/](docs/adr/) (never rewrite an accepted ADR — supersede it) |
 | learn how an OS / OEM surface behaves | [docs/research/persistent-display.md](docs/research/persistent-display.md) with date and source |
 | rely on a hub protocol detail | [docs/research/hub-api.md](docs/research/hub-api.md) |
 | finish or re-plan a phase | [docs/ROADMAP.md](docs/ROADMAP.md) |
+| prepare or publish a release | [docs/RELEASING.md](docs/RELEASING.md) |
+
+Everything here is public. Write each document for a reader who was not there when the work was done:
+
+- `README.md` holds four things only: what the project is, its features, acknowledgements, and the license with the way to contribute. Setup, usage, supported phones, privacy and plans have documents of their own.
+- `README.md` and the user guide exist in English and Traditional Chinese. Change both languages together.
+- Explain a project term where it first appears, and leave out notes that only make sense to whoever did the work.
+- Say what works today and what is planned, and keep the two apart.
 
 Code comments explain *why*, not *what*; no commented-out code, no change history in comments (that is what Git and the changelog are for).
 
@@ -125,7 +135,7 @@ Code comments explain *why*, not *what*; no commented-out code, no change histor
 
 ## 12. Git workflow
 
-- Branch from `main`; open a pull request; no direct pushes to `main`. A repository ruleset enforces this: changes reach `main` only through a pull request whose CI check passes, and force pushes and branch deletion are blocked for everyone.
+- Branch from `main`; open a pull request; no direct pushes to `main`. A repository ruleset enforces this: changes reach `main` only through a pull request whose CI check passes, and force pushes and branch deletion are blocked for everyone. GitHub Actions must be pinned by commit SHA, and published releases are immutable.
 - Pull requests are squash-merged, so the pull request title becomes the commit message on `main` and must be a Conventional Commit. The head branch is deleted automatically after merge.
 - Commit messages: English [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) — `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `build:`, `ci:`, `chore:`.
 - Line endings are LF everywhere except `*.bat` / `*.cmd` (enforced by `.gitattributes`).

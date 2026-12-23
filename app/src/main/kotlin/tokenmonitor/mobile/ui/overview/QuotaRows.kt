@@ -86,7 +86,7 @@ internal fun windowColumns(
 
 /**
  * One window on one line: name and account tag, a short meter with its hand, the figure, and the reset as a
- * clock time today or a weekday later (the user-approved compact form). The window name gives way first, so the
+ * clock time today or a weekday later (the approved compact form). The window name gives way first, so the
  * tag that tells accounts apart stays readable. The meter and figure turn critical red as on a departure row.
  */
 @Composable

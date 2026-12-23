@@ -18,7 +18,7 @@ internal object WidgetColors {
     val shellTrack: ColorProvider = ColorProvider(day = LightStation.shellTrack, night = DarkStation.shellTrack)
     val hand: ColorProvider = ColorProvider(day = LightStation.hand, night = DarkStation.hand)
 
-    /** The night theme's amber in both themes: the day amber fails contrast on navy (user-approved exception). */
+    /** The night theme's amber in both themes: the day amber fails contrast on navy (approved exception). */
     val staleOnShell: ColorProvider = ColorProvider(day = DarkStation.stale, night = DarkStation.stale)
 
     val paper: ColorProvider = ColorProvider(day = LightScheme.surface, night = DarkScheme.surface)

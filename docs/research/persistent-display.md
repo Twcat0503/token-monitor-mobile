@@ -4,7 +4,7 @@
 | --- | --- |
 | Last reviewed | 2026-12-05; sections 5.1 (Fluid Cloud) and 6 on 2026-12-23 |
 | Scope | Ways a sideloaded third-party Android app can keep a small summary visible: Live Updates, ongoing notifications, OEM capsules and islands, widgets, Quick Settings tiles, lock screen / AOD |
-| Primary test device | OPPO Find X8, ColorOS 17.0.1 / Android 17 (API 37), build `CPH2651_17.0.1.200(EX01)` |
+| Hardware checks | ColorOS 17.0.1 / Android 17 (API 37), international build |
 | Decision record | [ADR-0004](../adr/0004-persistent-surface-adapters.md) |
 
 ## Evidence levels
@@ -13,14 +13,14 @@ Every claim carries one of these labels. Upgrade a label only with new evidence,
 
 | Label | Meaning |
 | --- | --- |
-| **device-verified** | Verified by this project on a named device and OS build |
+| **device-verified** | Verified by this project on real hardware; the entry names the system version and API level |
 | **community-device** | A public device report by someone else (GitHub issue / code with logs) |
 | **emulator-verified** | Verified by this project on a named Android emulator image; says nothing about OEM builds |
 | **official-doc** | Google or OEM developer documentation |
 | **secondary** | News, forums, third-party vendor docs (for example cloud-push providers) |
 | **unknown** | Could not be confirmed; listed under open questions |
 
-Device-verified results so far: widgets on ColorOS (section 3) and Live Updates in Fluid Cloud (section 5.1). The verification backlog for the Find X8 is at the end.
+Device-verified results so far: widgets on ColorOS (section 3) and Live Updates in Fluid Cloud (section 5.1). The verification backlog is at the end.
 
 ## Summary for a sideloaded app
 
@@ -155,7 +155,7 @@ Observed while building the refresh action and background refresh, 2026-12-06, *
 | Refresh action | A Glance `actionRunCallback` enqueueing expedited one-time work (Android 12+, `RUN_AS_NON_EXPEDITED_WORK_REQUEST` on quota) fetched, saved and redrew two widgets about 0.5 s after the tap, with the app in the background; no foreground service is needed. On Android 8–11 expedited work would need a foreground notification, so it runs there as ordinary work (docs-only) |
 | Periodic work | The first run of a new `PeriodicWorkRequest` started at once when enabled (seen as a hub request); `ExistingPeriodicWorkPolicy.UPDATE` with a shorter interval did not start another run; a forced JobScheduler run before the period ended was declined by WorkManager ("executed before schedule") and rescheduled |
 
-Observed on the primary test device, 2026-12-06, **device-verified** on OPPO Find X8, ColorOS 17.0.1 (`CPH2651_17.0.1.200(EX01)`), API 37, default home screen grid, density 3.5, system font size 0.9, `zh-TW`, Glance 1.2.0, debug build installed over USB:
+Observed 2026-12-06, **device-verified** on ColorOS 17.0.1 (API 37), default home screen grid, density 3.5, system font size 0.9, `zh-TW`, Glance 1.2.0, sideloaded debug build:
 
 | Topic | Finding |
 | --- | --- |
@@ -165,7 +165,7 @@ Observed on the primary test device, 2026-12-06, **device-verified** on OPPO Fin
 | Generated previews | The widget center measures a generated preview by its content: in the all-windows preview, rows that fill the width collapsed to nothing and the preview was 24 dp wide; the other previews shrank to their content |
 | Glance child limit | Not specific to ColorOS: a Glance `Column` with more than 10 children is truncated (logcat `Truncated Column container from 12 to 10 elements`), which dropped the all-windows footer once five rows fitted |
 | After an app update | After `adb install -r`, one 2×1 widget was found in a free cell on another page; the others kept their place. The cause was not isolated |
-| Card stacks | Dragging one of the app's 2×1 widgets onto another of its 2×1 widgets showed 「目前外掛程式不支援堆疊」 ("this widget does not support stacking yet") and no stack was formed (2026-12-07, same device and build). Whether any third-party widget can join a stack, or what a provider would have to declare, is unknown: no public OPPO documentation was found |
+| Card stacks | Dragging one of the app's 2×1 widgets onto another of its 2×1 widgets showed 「目前外掛程式不支援堆疊」 ("this widget does not support stacking yet") and no stack was formed (2026-12-07, same system version). Whether any third-party widget can join a stack, or what a provider would have to declare, is unknown: no public OPPO documentation was found |
 | Quick Settings tile | ColorOS's control center editor (「編輯控制中心」 → 「新增快速開關」) lists third-party tiles under the app's name ("TMM probe-Token Monitor Mobile"). An added tile is a round icon with its label underneath; `Tile.subtitle` is not shown. `onStartListening` ran when the panel opened. The editor's remove badge reads 「刪除 null」 for the third-party tile |
 
 - Tiles: active mode via `META_DATA_ACTIVE_TILE` + `requestListeningState()`, one update per listening window; `setSubtitle`, `setStateDescription`, `TOGGLEABLE_TILE`; Google discourages purely informational tiles; `requestAddTileService()` from API 33 ([official-doc](https://developer.android.com/develop/ui/views/quicksettings-tiles)). Third-party tiles must be addable per the CDD.
@@ -183,31 +183,31 @@ Android 17 was released on 2026-06-16 ([official-doc](https://android-developers
 
 ### 5.1 OPPO, OnePlus, realme (ColorOS / OxygenOS / realme UI)
 
-**Find X8 software timeline** (secondary):
+**ColorOS timeline** (secondary):
 
 | Date | Version |
 | --- | --- |
-| 2024-10 | Launch with ColorOS 15 / Android 15 |
+| 2024-10 | ColorOS 15 / Android 15 |
 | 2025-10-30 (CN), 2025-11 (global first wave) | ColorOS 16 / Android 16 ([Gizmochina](https://www.gizmochina.com/2025/11/08/oppo-coloros-16-global-rollout/)) |
 | 2026-05 (CN) | ColorOS 16.1 ([Beebom](https://gadgets.beebom.com/news/oppo-confirms-coloros-16-1-rollout-schedule)) |
-| 2026-10-16 (CN), from 2026-10-30 (IN/ID/MY) | ColorOS 17 / Android 17, build `CPH2651_17.0.0.121` in India ([Beebom](https://gadgets.beebom.com/news/oppo-find-x8-starts-receiving-stable-coloros-17-update-in-india), [Gizmochina](https://www.gizmochina.com/2026/10/14/coloros-17-global-rollout-schedule-for-oppo-oneplus-and-realme-devices/)) |
+| 2026-10-16 (CN), from 2026-10-30 (IN/ID/MY) | ColorOS 17 / Android 17 ([Gizmochina](https://www.gizmochina.com/2026/10/14/coloros-17-global-rollout-schedule-for-oppo-oneplus-and-realme-devices/)) |
 
 **Fluid Cloud / Live Alerts through standard Live Updates — the viable path.**
 
 - ColorOS 16 adopted Android 16 Live Updates in a "dual-compatibility" approach agreed with Google (secondary: [163.com / IT Home](https://www.163.com/dy/article/KC3IMBH30511B8LM.html), 2025-10-17). OxygenOS 16 shows Live Updates from any third-party app in Live Alerts once the user enables "Show Live Updates on Live Alerts" for that app (secondary: [Android Authority](https://www.androidauthority.com/oxygenos-16-features-3607625/), 2025-10-16).
 - community-device: OPPO PLG110, ColorOS 16.0.7.204, SDK 36, sideloaded debug-signed APK. Only after enabling *Settings → Notifications & status bar → [app] → show live activities in Fluid Cloud* did `dumpsys notification` show `PROMOTED_ONGOING`. Implementation: `android.requestPromotedOngoing=true`, `android.shortCriticalText`, DEFAULT-importance channel, no RemoteViews; "no vendor scene ID required" ([issue](https://github.com/liguobao/ds-harness-remote/issues/597), [PR](https://github.com/liguobao/ds-harness-remote/pull/598), 2026-11-25).
 - community-device: OnePlus 13T on ColorOS 17 — with the toggle off, `hasPromotableCharacteristics()` was `true` but `canPostPromotedNotifications()` was `false`; opening `ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS` with `EXTRA_APP_PACKAGE` and enabling the toggle made the capsule appear ([notes](https://github.com/wangzan101/Mika/blob/main/docs/experience/patterns/promoted-task-notifications.md); the note is internally inconsistent about the OS version).
-- **device-verified** 2026-12-06 on the primary test device (OPPO Find X8, ColorOS 17.0.1, `CPH2651_17.0.1.200(EX01)`, API 37, `zh-TW`), with a sideloaded debug build. The debug-only `SurfaceProbeReceiver` posted a synthetic notification: ongoing, content title, `NotificationCompat.ProgressStyle` (androidx.core 1.19.1), `setRequestPromotedOngoing(true)`, `setShortCriticalText("58%")`, a `DEFAULT`-importance channel, no custom views, `setTimeoutAfter` 30 min.
+- **device-verified** 2026-12-06 on ColorOS 17.0.1 (API 37, `zh-TW`), with a sideloaded debug build. The debug-only `SurfaceProbeReceiver` posted a synthetic notification: ongoing, content title, `NotificationCompat.ProgressStyle` (androidx.core 1.19.1), `setRequestPromotedOngoing(true)`, `setShortCriticalText("58%")`, a `DEFAULT`-importance channel, no custom views, `setTimeoutAfter` 30 min.
   - A freshly installed app has notifications off. Its page (Settings → notifications → app, `com.oplus.notificationmanager/.AppNotificationSettingsActivity`) shows only 「允許通知」 until they are allowed; then 「流體雲顯示即時活動」 appears second, captioned 「即時活動會以流體雲顯示，不受通知設定的影響」, **off by default**. It is the uid app-op `POST_PROMOTED_NOTIFICATIONS` (`ignore` by default, `allow` when on). `adb shell pm grant` of `POST_NOTIFICATIONS` is refused on this build.
   - `ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS` with `EXTRA_APP_PACKAGE` opens that same app page, with the toggle second.
   - Toggle off: `hasPromotableCharacteristics()` `true`, `canPostPromotedNotifications()` `false`, no `PROMOTED_ONGOING` flag and no capsule.
   - Toggle on: the reposted notification carried `FLAG_PROMOTED_ONGOING` and showed as a Fluid Cloud capsule in the status bar: the small icon on the left and the short critical text on the right, in place of another app's capsule. The notification shade pinned it at the top as a large card with the title, text, icon and the progress bar. The capsule did not time out: it was back 11 min after posting, once the app left the foreground. While the app itself was in the foreground, no capsule was shown.
-  - Lock screen: the same card under the clock (title, text, icon, progress bar), with the default lock-screen notification setting. Always-on display (the user's AOD style): clock and battery only, no Live Update.
+  - Lock screen: the same card under the clock (title, text, icon, progress bar), with the default lock-screen notification setting. Always-on display (one style tried): clock and battery only, no Live Update.
   - `MetricStyle` (API 37, `NotificationCompat.MetricStyle`): also promoted. The capsule showed the short critical text, which takes precedence over the critical metric. The shade card laid the three metrics out side by side, **label large and value small underneath**, with the unit appended to the label in brackets ("Session (%" cut at the column edge). A `TimeDifference.forTimer` value ran as a countdown, "02:29:47". Keep metric labels very short and units out of them.
   - Plain ongoing notification without a promotion request: no capsule and no status-bar icon (the status bar showed no notification icons for any app). It sat collapsed at the top of the shade (app icon, title, text, no progress bar in the collapsed card).
-  - Re-checked 2026-12-23 on the same build with the current debug app: the toggle had stayed on across app updates, `ProgressStyle` and `MetricStyle` were promoted, and both showed the capsule with the icon and "58%". The `MetricStyle` card cut two of three labels at the column edge ("Session (%", "Weekly (%"), with the values in small grey figures below. `ProgressStyle` reads better on ColorOS for a quota.
+  - Re-checked 2026-12-23 on the same system version with a newer debug build: the toggle had stayed on across app updates, `ProgressStyle` and `MetricStyle` were promoted, and both showed the capsule with the icon and "58%". The `MetricStyle` card cut two of three labels at the column edge ("Session (%", "Weekly (%"), with the values in small grey figures below. `ProgressStyle` reads better on ColorOS for a quota.
 
-**Live mode on ColorOS** — device-verified 2026-12-23 on the same phone and build (`CPH2651_17.0.1.200(EX01)`, API 37, `zh-TW`), sideloaded debug build, phone charging over USB, default battery settings, connected to a real Node hub:
+**Live mode on ColorOS** — device-verified 2026-12-23 on ColorOS 17.0.1 (API 37, `zh-TW`), sideloaded debug build, phone charging, default battery settings, connected to a Node hub:
 
 - The `specialUse` foreground service's own notification is promoted (`FOREGROUND_SERVICE` and `PROMOTED_ONGOING` together), on an `IMPORTANCE_LOW` channel. No second notification is needed, and none that makes a sound.
 - Tapping the capsule opens the card over the current app, with the title, the text, the sub text on a line of its own, the progress bar and the action button. The shade and the lock screen show the same card, the lock screen with the button too. Stop works from the card, and swiping the card away in the shade fires the delete intent.
@@ -267,16 +267,16 @@ Reference implementation of Live Updates since Android 16 QPR1; no extra third-p
 
 From 2026-09-30, installs through participating stores in Brazil, Indonesia, Singapore and Thailand are subject to developer verification, expanding globally in 2027; unregistered apps need the user to enable an advanced flow ([official-doc](https://developer.android.com/developer-verification)). The global rollout starts in January 2027 with seven stores (Oppo among them), other stores follow by March 2027, and it will gradually cover all installation sources; the advanced flow is needed for updates as well as first installs ([official-doc](https://developer.android.com/developer-verification/guides/distributor-resources), read 2026-12-23). Open-source apps can register their package name and signing key in an [open-source registry](https://developer.android.com/developer-verification/guides/open-source-app-registration). This affects sideloaded releases and is tracked in the roadmap.
 
-## 7. Open questions and Find X8 verification backlog
+## 7. Open questions and verification backlog
 
-Record the device build (Settings → About) with every result, then update the labels above. Debug builds carry a probe for the notification checks: `adb shell am broadcast -a tokenmonitor.mobile.debug.PROBE -n <package>/tokenmonitor.mobile.debug.SurfaceProbeReceiver --es cmd <command>`, with `live` (`ProgressStyle` Live Update; `--es text <text>` sets its short critical text), `metric` (`MetricStyle`), `ongoing` (no promotion request), `cancel` or `status`. It logs the outcome under `TMM/Surface`, and every notification it posts times out after 30 minutes. A Quick Settings tile named "TMM probe" comes with it.
+Record the system version and API level with every result, then update the labels above. Debug builds carry a probe for the notification checks: `adb shell am broadcast -a tokenmonitor.mobile.debug.PROBE -n <package>/tokenmonitor.mobile.debug.SurfaceProbeReceiver --es cmd <command>`, with `live` (`ProgressStyle` Live Update; `--es text <text>` sets its short critical text), `metric` (`MetricStyle`), `ongoing` (no promotion request), `cancel` or `status`. It logs the outcome under `TMM/Surface`, and every notification it posts times out after 30 minutes. A Quick Settings tile named "TMM probe" comes with it.
 
-1. ~~Find X8 build on hand: ColorOS 16 (API 36 or 36.1?) or ColorOS 17 (API 37)?~~ Answered 2026-12-05: ColorOS 17.0.1, build `CPH2651_17.0.1.200(EX01)`, Android 17 (API 37.0), security patch 2026-11-01, so `MetricStyle` is in reach. The placeholder debug build installs and runs over USB; no surface has been tested yet.
-2. ~~Exact name, path and default of the per-app Fluid Cloud toggle on the Find X8 international build; does `ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS` open it?~~ Answered 2026-12-06 (section 5.1): 「流體雲顯示即時活動」 on the app's notification page, off by default, shown once notifications are allowed; the action opens that page.
+1. ~~Is ColorOS 16 (API 36 or 36.1) or ColorOS 17 (API 37) available for hardware checks?~~ Answered 2026-12-05: ColorOS 17.0.1, Android 17 (API 37), so `MetricStyle` is in reach.
+2. ~~Exact name, path and default of the per-app Fluid Cloud toggle on the international ColorOS build; does `ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS` open it?~~ Answered 2026-12-06 (section 5.1): 「流體雲顯示即時活動」 on the app's notification page, off by default, shown once notifications are allowed; the action opens that page.
 3. ~~Does a `specialUse` FGS notification itself get promoted, or must the Live Update be a separate notification?~~ Answered 2026-12-23 (section 5.1): it is promoted itself.
 4. Fluid Cloud capsule behaviour: time limits, collapse after a few seconds, truncation of `setShortCriticalText`, `IMPORTANCE_LOW` channel eligibility. Answered 2026-12-06 and 2026-12-23 (section 5.1): no time limit seen within 11 min, hidden while the app is in the foreground, texts fade out from about 10 Latin characters, `IMPORTANCE_LOW` is enough. A time limit beyond that is still open.
 5. Does ColorOS 17 render `MetricStyle` and semantic colors in the capsule, lock-screen Live Space and AOD? Partly answered 2026-12-06 (section 5.1): `MetricStyle` renders in the shade (labels large, values small); the lock screen shows promoted notifications; the AOD did not. Semantic colors and `MetricStyle` on the lock screen are still open.
 6. Can a Quick Settings tile click start the live-mode FGS directly, or is `startActivityAndCollapse` needed?
 7. Does `ACCESS_LOCAL_NETWORK` apply to VPN / CGNAT hub addresses?
-8. How long does live mode survive with default battery settings versus "allow background activity"? Partly answered 2026-12-23 (section 5.1): with default settings on USB power, a session outlived 5 minutes with the screen mostly off, but was paused in between. Hours on battery and "allow background activity" are still open.
+8. How long does live mode survive with default battery settings versus "allow background activity"? Partly answered 2026-12-23 (section 5.1): with default settings while charging, a session outlived 5 minutes with the screen mostly off, but was paused in between. Hours on battery and "allow background activity" are still open.
 9. ~~Do third-party tiles and widgets work in ColorOS's editor and card stacks as expected?~~ Answered 2026-12-06 and 2026-12-07 (section 3): the tile editor offers third-party tiles (no subtitle shown) and the widget center places all four widgets, but card stacks refuse the app's widgets (「目前外掛程式不支援堆疊」). Whether other third-party widgets can be stacked is still open.

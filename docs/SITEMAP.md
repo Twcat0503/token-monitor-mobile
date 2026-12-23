@@ -12,8 +12,8 @@ Last updated: 2026-12-23.
 | `CLAUDE.md` | Imports `AGENTS.md` for Claude Code; holds no rules of its own |
 | `PRODUCT.md` | Product context for design work: users, purpose, principles, currency rule (Impeccable) |
 | `DESIGN.md` | Design system derived from the shipped screens and home-screen widgets: Station Clock colors, type, layout, components and the widgets' exceptions (Impeccable) |
-| `README.md` | Project overview in English |
-| `README.zh-TW.md` | Project overview in Traditional Chinese (kept in sync with `README.md`) |
+| `README.md` | What the project is, its features, acknowledgements and license, in English |
+| `README.zh-TW.md` | The same in Traditional Chinese (kept in sync with `README.md`) |
 | `CHANGELOG.md` | User- and contributor-facing change log (Keep a Changelog) |
 | `LICENSE` | MIT license |
 | `CONTRIBUTING.md` | How to propose changes and report devices |
@@ -51,8 +51,12 @@ Design records written by the Impeccable design workflow. Its runtime folders (`
 
 | Path | Responsibility |
 | --- | --- |
+| `docs/README.md` | Documentation index by audience: users, contributors, background |
+| `docs/guide.md` | User guide in English: setup, reading the screens, live mode, widgets, supported phones, troubleshooting |
+| `docs/guide.zh-TW.md` | The user guide in Traditional Chinese (kept in sync with `docs/guide.md`) |
 | `docs/SITEMAP.md` | This file |
-| `docs/ROADMAP.md` | Phases, status and scope |
+| `docs/ROADMAP.md` | What works, what comes next, known gaps and scope |
+| `docs/RELEASING.md` | Release plan for `v0.1.0`, versioning, and the checklist for every release |
 | `docs/privacy.md` | What the app stores and sends |
 | `docs/adr/README.md` | ADR index and template |
 | `docs/adr/0001-record-architecture-decisions.md` | Project records: changelog, ADRs, sitemap, research notes |

@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping. This guide explains how to propose changes; the binding project rules live in [AGENTS.md](AGENTS.md) and apply equally to human contributors and coding agents.
+Thanks for helping. This guide explains how to propose changes; the binding project rules live in [AGENTS.md](AGENTS.md) and apply equally to human contributors and coding agents. All documents are listed in the [documentation index](docs/README.md).
 
 ## Ways to help
 
@@ -18,13 +18,15 @@ Problems with the hub itself, the desktop widget or the headless agent belong in
 
 ## Development setup
 
-The project is a placeholder app for now: the build, CI and module layout exist, and features start in Phase 3 of the [roadmap](docs/ROADMAP.md). You will need:
+You will need:
 
 - Android Studio (latest stable), or JDK 17+ with the Android SDK command-line tools. The SDK packages the build needs (platform 37.2, build tools) are installed by Android Studio, or downloaded by Gradle when their licenses are accepted.
 - An emulator or a device with USB / wireless debugging.
 - Optionally your own Token Monitor hub; unit tests use synthetic fixtures and never need one.
 
-Build and test commands are listed in [AGENTS.md § 3](AGENTS.md#3-commands).
+To try the app, clone the repository, run `./gradlew assembleDebug` (`.\gradlew.bat assembleDebug` on Windows) and install the APK from `app/build/outputs/apk/debug/` on your phone. Android Studio's Run button does the same. The [user guide](docs/guide.md) takes it from there.
+
+All build and test commands are listed in [AGENTS.md § 3](AGENTS.md#3-commands).
 
 ## Workflow
 
@@ -42,7 +44,8 @@ Before you post anything publicly, remove or replace:
 - hub URLs and secrets,
 - account emails, account hashes and plan names tied to a person,
 - device ids and hostnames,
-- project folder names and session titles.
+- project folder names and session titles,
+- your own usage, cost and account figures.
 
 The app's sample-data mode and the synthetic values in [AGENTS.md § Privacy](AGENTS.md#7-privacy-and-security-hard-rules) are safe to use.
 

@@ -16,7 +16,7 @@ Platform facts (read 2026-12-23):
 - An app that updates itself may skip the system's confirmation on API 31+ when it requests `USER_ACTION_NOT_REQUIRED`, declares `UPDATE_PACKAGES_WITHOUT_USER_ACTION`, holds `REQUEST_INSTALL_PACKAGES` and the new version targets a recent API level (35 or higher on Android 17). It must still handle `STATUS_PENDING_USER_ACTION` ([SessionParams](https://developer.android.com/reference/android/content/pm/PackageInstaller.SessionParams)). Whether ColorOS adds a confirmation of its own is unknown.
 - Android refuses an update signed with another key and, by default, a lower version code.
 - Files attached to the newest release have a fixed address, `/releases/latest/download/<name>` ([GitHub docs](https://docs.github.com/en/repositories/releasing-projects-on-github/linking-to-releases)). It redirects twice, ending at `release-assets.githubusercontent.com` (observed on a public project).
-- GitHub's REST API allows 60 requests an hour per address without a login. The maintainer's network had already used them up when this was written, so phones behind shared addresses would fail often.
+- GitHub's REST API allows 60 requests an hour per address without a login. Everyone behind one address shares that limit, so phones behind shared addresses would fail often.
 - Developer verification reaches all install sources on certified devices during 2027, with March 2027 as the target for other stores. Installing or updating an unregistered app then needs the user's one-time "advanced flow" ([distributor guide](https://developer.android.com/developer-verification/guides/distributor-resources)).
 
 ## Decision
@@ -41,7 +41,7 @@ Platform facts (read 2026-12-23):
 2. The APK has this app's package name and a higher `versionCode`.
 3. Its signing certificate is the one the installed app has.
 
-Android repeats the last two when it installs. The checksum only catches damaged files, because it comes from the same place as the APK. **The signing key is what protects against a hijacked GitHub account**, so it stays off GitHub: releases are signed on the maintainer's machine, not in CI.
+Android repeats the last two when it installs. The checksum only catches damaged files, because it comes from the same place as the APK. **The signing key is what protects against a hijacked GitHub account**, so it stays off GitHub: releases are signed offline by a maintainer, not in CI.
 
 ### How it installs
 

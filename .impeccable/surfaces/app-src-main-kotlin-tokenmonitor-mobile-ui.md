@@ -9,9 +9,9 @@ related_targets: []
 
 Scope: the Android app's screens: overview, limits, devices, connection setup and settings, sample-data mode, plus the app icon. Mode: Operate.
 
-Audience and job: the maintainer first (knows hub and secret), other self-hosters second. Glance: how much quota is left and when it returns, then today's usage and cost, then whether every computer still reports.
+Audience and job: people who run their own hub and know its address and secret. Glance: how much quota is left and when it returns, then today's usage and cost, then whether every computer still reports.
 
-States that must be handled best (user-confirmed): a window close to its limit (≥ 80% used), and a device that stopped reporting. Must not feel like an untouched Material template, and must not be dense.
+States that must be handled best (confirmed): a window close to its limit (≥ 80% used), and a device that stopped reporting. Must not feel like an untouched Material template, and must not be dense.
 
 Constraints: Material 3 navigation and controls; system Back; edge-to-edge; en + zh-TW; synthetic data in screenshots; absent values shown as unknown; freshness from the payload.
 
@@ -31,7 +31,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
 ## Direction contract: Overview layout (2026-12-06)
 
-Extension inside the established world (no concept round). User-confirmed: Models and Tools sections with an in-section period switch (today / month / all time, remembered), ranking metric (tokens or cost) in Settings; quota section styles list / compact / text, compact keeps the reset time; Settings → Overview layout: board window, quota sort (reset time / least left / provider), quota style, sections with order and show / hide, item counts with "show all"; the board stays first but can be hidden; Restore defaults covers all of it.
+Extension inside the established world (no concept round). Confirmed: Models and Tools sections with an in-section period switch (today / month / all time, remembered), ranking metric (tokens or cost) in Settings; quota section styles list / compact / text, compact keeps the reset time; Settings → Overview layout: board window, quota sort (reset time / least left / provider), quota style, sections with order and show / hide, item counts with "show all"; the board stays first but can be hidden; Restore defaults covers all of it.
 
 THESIS: The Overview becomes the user's own departure hall: they choose which boards hang and in what order, without the hall turning into a dashboard of cards. Refuses widget-grid customisation, drag handles on cards and tabbed panels.
 
@@ -41,25 +41,25 @@ STORY: The user hides what they never read, moves today's usage above the window
 
 FIRST VIEWPORT: Unchanged by default: board, freshness, stale line, all windows (list), today strip, month and all time, then Models and Tools (5 rows each, today, by tokens). Ranking row: name left on body-lg, tokens right on the inline step, cost in a fixed column after it.
 
-FORM: seed: none (pinned) "總覽加入模型與工具區塊…區塊內切換…精簡樣式也保留重置時間"; extension of the Overview composition.
+FORM: seed: none (pinned) "models and tools on Overview, switched in place; the compact style keeps the reset time"; extension of the Overview composition.
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
 ## Decisions from the Overview layout build (2026-12-06)
 
-- User-approved (shape round, the option "精簡樣式也保留重置時間" whose preview read "75%  8:50" and "29%  週五"): the compact style shows the reset as a clock time today and a weekday (or date) on other days. A weekday-plus-time attempt squeezed every compact name to "Claude · …"; the text style keeps the full weekday and time.
+- Approved, with the preview "75%  8:50" and "29%  Fri": the compact style shows the reset as a clock time today and a weekday (or date) on other days. A weekday-plus-time attempt squeezed every compact name to "Claude · …"; the text style keeps the full weekday and time.
 - Build decision: compact and text rows lay out provider, window kind and account tag by priority (tag, then window kind, then provider, which ellipsizes first), and size their figure and reset columns from the section's widest texts with no fixed minimum. At large font sizes the compact meter is dropped when the name would keep fewer than seven body ems.
 - Build decision: every Overview section, month and all time included, starts with its own heading, so any order keeps sections apart.
 
 ## Finish review of the Overview layout (2026-12-06): fix, then verdict
 
-- Round 1: eight material fixes (section separation, heading rhythm, one-line compact, reset column, text alignment, pinned-window state, count dialog titles, DESIGN.md meter width); all scored resolved in the verdict pass, the reset column as a cited adaptation of the user-approved form above.
+- Round 1: eight material fixes (section separation, heading rhythm, one-line compact, reset column, text alignment, pinned-window state, count dialog titles, DESIGN.md meter width); all scored resolved in the verdict pass, the reset column as a cited adaptation of the approved form above.
 - Verdict pass found R1: at font scale 1.3 the compact rows lost the window kind; fixed by the priority layout above.
 
 
 ## Direction contract: Usage tab, tools and models (2026-12-07)
 
-Extension inside the established world (no concept round; the structure was chosen in two question rounds). User-confirmed: a fourth destination, Usage, between Overview and Limits; one period switch for the tab (today / month / all time, remembered); the period's totals and token composition as a segmented bar plus detail rows and a cache-hit line; Tools and Models lists; a tool opens its detail (its models with an Unattributed remainder, its composition), a model opens the symmetric detail (the tools that used it); Overview's model and tool rows open the same details. Projects / sessions and trends join this tab in later pull requests.
+Extension inside the established world (no concept round; the structure was chosen in two question rounds). Confirmed: a fourth destination, Usage, between Overview and Limits; one period switch for the tab (today / month / all time, remembered); the period's totals and token composition as a segmented bar plus detail rows and a cache-hit line; Tools and Models lists; a tool opens its detail (its models with an Unattributed remainder, its composition), a model opens the symmetric detail (the tools that used it); Overview's model and tool rows open the same details. Projects / sessions and trends join this tab in later pull requests.
 
 THESIS: Usage reads as the departure board's manifest: where the tokens went, itemised by what carried them, every figure accounted for down to a named remainder. Refuses the analytics dashboard: donut rings, stacked-area charts, KPI tiles.
 
@@ -69,7 +69,7 @@ STORY: The user opens Usage, picks This month, sees that most tokens were cache 
 
 FIRST VIEWPORT: Navy top bar "Usage"; the freshness line; the heading "Tokens" with the period switch on its baseline; the period's tokens and cost on the row step, as the today strip sets them; the composition bar across the page margins; the legend rows and the cache-hit line; then the Tools heading and its ranking rows. Detail: navy bar with a back arrow and the tool or model name, the same period switch, its tokens and cost with its share of the period, its composition, then its Models (or Tools) rows with Unattributed last in muted ink. Signature interaction: every ranking row, here and on Overview, opens its detail with one tap.
 
-FORM: seed: none (pinned) "新增「用量」分頁" · "分段條 + 明細列" · "要，跟工具明細對稱"; extension of the Overview ranking rows and today strip.
+FORM: seed: none (pinned) "a new Usage tab" · "a segmented bar with detail rows" · "a model detail symmetric to the tool detail"; extension of the Overview ranking rows and today strip.
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
@@ -86,7 +86,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
 ## Direction contract: Usage projects and sessions (2026-12-07)
 
-Extension inside the established world (no concept round; one question round). User-confirmed: the Usage tab gains a segmented switch at its top, "Tools & models | Projects | Sessions", each its own page under the shared, remembered period; sessions are named by their conversation title, else "project · tool"; sessions list most recently used first, with subagent and review sessions folded under the session that started them (the parent row carries the group's total; the children are listed in its detail). Titles and project labels appear on screen only, never on widgets, in logs or exports.
+Extension inside the established world (no concept round; one question round). Confirmed: the Usage tab gains a segmented switch at its top, "Tools & models | Projects | Sessions", each its own page under the shared, remembered period; sessions are named by their conversation title, else "project · tool"; sessions list most recently used first, with subagent and review sessions folded under the session that started them (the parent row carries the group's total; the children are listed in its detail). Titles and project labels appear on screen only, never on widgets, in logs or exports.
 
 THESIS: The manifest gains two more indexes, by workspace and by conversation, and stays a ledger: every row is a name and its figures, and what is outside every project is a named row too. Refuses chat-app chrome: avatars, message bubbles, status pills, card stacks.
 
@@ -96,7 +96,7 @@ STORY: The user opens Usage, taps Sessions, sees today's conversations newest fi
 
 FIRST VIEWPORT: Navy top bar "Usage"; the three-word segment row under it; the freshness line; the section heading ("Projects" or "Sessions") with the period switch on its baseline; then the rows. Sessions on All time say in a sentence that the hub keeps sessions for today and this month only. Project detail: navy bar with the project label, the period switch, tokens, cost and share, then Tools, Models (Unattributed last) and the project's sessions. Session detail: navy bar with the session name, the period as a heading (no switch: a session belongs to its period), tokens, cost and share, a short list of facts (tool, project, started, last used, messages, latest model, context when known), the composition with explicit uncached input, Models, then Subagents with "This session" first.
 
-FORM: seed: none (pinned) "對話標題，沒有時用專案" · "Usage 頂部加分段切換" · "最近使用在前，子代理收在父項下"; extension of the Usage tab, its ranking rows and its details.
+FORM: seed: none (pinned) "the conversation title, else the project" · "a segmented switch at the top of Usage" · "most recent first, subagents folded under their parent"; extension of the Usage tab, its ranking rows and its details.
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
@@ -119,7 +119,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
 ## Direction contract: Usage trends (2026-12-07)
 
-Extension inside the established world (no concept round; one question round). User-confirmed: a fourth page, Trends, on the Usage tab's page switch, drawn from the hub's History (`/api/history`); daily bars in one ink with a range switch (7 / 30 / 90 days) and a Tokens | Cost switch, days without usage left blank, a tapped day opening its detail (figures, tools, models, its composition when known); a year calendar of twelve small months, three to a row, levels 0–4 and blank days without usage, a tapped day opening the same detail; average output speed for today, this month and all time (timed output tokens over timed duration), a sentence when the hub did not report it, and the speed on a model's detail.
+Extension inside the established world (no concept round; one question round). Confirmed: a fourth page, Trends, on the Usage tab's page switch, drawn from the hub's History (`/api/history`); daily bars in one ink with a range switch (7 / 30 / 90 days) and a Tokens | Cost switch, days without usage left blank, a tapped day opening its detail (figures, tools, models, its composition when known); a year calendar of twelve small months, three to a row, levels 0–4 and blank days without usage, a tapped day opening the same detail; average output speed for today, this month and all time (timed output tokens over timed duration), a sentence when the hub did not report it, and the speed on a model's detail.
 
 THESIS: Trends is the timetable's history: the same ledger laid out along the calendar, one mark per day, so the shape of the work shows before any figure is read. Refuses the analytics dashboard: line charts with gradient fills, multi-hue heatmaps, tooltips, KPI tiles.
 
@@ -129,7 +129,7 @@ STORY: The user opens Usage, taps Trends, sees the last 30 days as columns, swit
 
 FIRST VIEWPORT: Navy top bar "Usage"; the four-word page switch; the freshness line; the heading "Daily" with the range switch on its baseline; the tokens and cost cells for the range; the bars across the page margins with the first and last dates under the baseline. Below: the heading "Past 12 months", the calendar 3 × 4 with a Less–More key, active days and streaks as figure cells; then "Output speed" with Today, This month and All time. Day detail: navy bar with the date; tokens and cost, messages and active time; the composition or a sentence why it is missing; Tools and Models with Unattributed last; rows open nothing; on today, a sentence that History can trail the live figures.
 
-FORM: seed: none (pinned) "單色長條＋點一天看明細" · "12 個月小月曆 3×4" · "期間平均輸出速度"; extension of the Usage tab's switches, figure cells, composition ramp and details.
+FORM: seed: none (pinned) "one-ink bars, tap a day for its detail" · "twelve small months, 3×4" · "average output speed by period"; extension of the Usage tab's switches, figure cells, composition ramp and details.
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
@@ -156,7 +156,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
 ## Direction contract: Limits credits, balances and subscriptions (2026-12-07)
 
-Extension inside the established world (no concept round; the maintainer accepted these defaults on 2026-12-07 and chose money in its own currency). Phase 5's last screen: money windows read in their own terms, and the hub's shared subscription list (`/api/subscriptions`) shown on Limits, read only while Limits is on screen and again when `subscriptionsUpdatedAt` moves.
+Extension inside the established world (no concept round; defaults accepted on 2026-12-07, with money in its own currency). Phase 5's last screen: money windows read in their own terms, and the hub's shared subscription list (`/api/subscriptions`) shown on Limits, read only while Limits is on screen and again when `subscriptionsUpdatedAt` moves.
 
 THESIS: On Limits, money is one more departure. A balance or a spend limit is a row like any quota, a credit grant's expiry and a plan's next charge are times on the board, and a recorded subscription is a timetable entry with its price where a row's figure sits. Refuses the billing dashboard: cards, plan badges, pie charts, savings tiles, upsell tone.
 
@@ -166,7 +166,7 @@ STORY: The user opens Limits on the bus, sees the DeepSeek balance at ¥48.60 wi
 
 FIRST VIEWPORT: Unchanged top (navy bar "Limits", the freshness line, the first provider). A provider block: heading with plan and account, its windows as departure rows, money rows with their captions, then the subscription row before the closing hairline. End of the list: the "Subscriptions" heading, the monthly total, provider rows, unmatched records, the note; then hidden accounts and the not-configured toggle.
 
-FORM: seed: none (pinned) "照預設做" · "原幣顯示"; extension of the departure row, caption line, figure cell and note.
+FORM: seed: none (pinned) "the contract's defaults" · "money in its own currency"; extension of the departure row, caption line, figure cell and note.
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict and DESIGN.md
 
@@ -182,7 +182,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
 ## Finish review of credits and subscriptions (2026-12-07): fix, then verdict
 
-Round 1, disposition fix: subscription prices used the row figure and outweighed quota figures and the total (fixed: inline figure); a spend figure did not say it was spent (fixed: "Spent of a … limit"); a top-up ledger repeated its run-out day in the caption (fixed: time column and TalkBack only, the burn caption naming what the date is); the stale line came after the figures and failed or loading lines had no heading (fixed: all three under the heading); the zh-TW unbound line named the tab "Limits" (fixed: 額度頁); the spoken value multiple did not say of what (fixed: "API use is … times the price", on screen "0.2× price"); the contract still read "pending the maintainer" (fixed). Minor, fixed: the zh-TW grant caption keeps the date with 到期. Kept: the date-over-days time column, the ink-only balance meter, muted ended plans, red only for a spend window at the threshold, each currency as its own.
+Round 1, disposition fix: subscription prices used the row figure and outweighed quota figures and the total (fixed: inline figure); a spend figure did not say it was spent (fixed: "Spent of a … limit"); a top-up ledger repeated its run-out day in the caption (fixed: time column and TalkBack only, the burn caption naming what the date is); the stale line came after the figures and failed or loading lines had no heading (fixed: all three under the heading); the zh-TW unbound line named the tab "Limits" (fixed: 額度頁); the spoken value multiple did not say of what (fixed: "API use is … times the price", on screen "0.2× price"); the contract still read "pending" (fixed). Minor, fixed: the zh-TW grant caption keeps the date with 到期. Kept: the date-over-days time column, the ink-only balance meter, muted ended plans, red only for a spend window at the threshold, each currency as its own.
 
 ## Decisions from the wide-window build (2026-12-23)
 
@@ -191,7 +191,7 @@ Round 1, disposition fix: subscription prices used the row figure and outweighed
 - Build decision: Material's 600 dp and 480 dp breakpoints pick the rail and the short bar; whether Overview splits depends on the room beside the rail, not on a class, so both panes always keep a width their rows read in.
 - Build decision: the page column stays on the left edge instead of being centred, because the title, the headings and every row share that edge.
 - Build decision: the board's return time has a line of its own under "Resets" and the countdown, so a long countdown (Traditional Chinese at font scale 1.3) cannot break it in two.
-- Found with real hub data on the primary device, which the sample data does not show: long window names squeezed the provider out of compact rows (now two lines below four letters), meters differed in length with the percentage's width, and a shrunk figure lifted its caption.
+- Found with real data, which the sample data does not show: long window names squeezed the provider out of compact rows (now two lines below four letters), meters differed in length with the percentage's width, and a shrunk figure lifted its caption.
 - Not done: Usage lists with their detail beside them on tablets (ROADMAP, later ideas).
 
 ## Unresolved
