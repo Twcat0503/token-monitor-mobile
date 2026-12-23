@@ -28,6 +28,7 @@ import tokenmonitor.mobile.ui.common.Hairline
 import tokenmonitor.mobile.ui.common.PageMargin
 import tokenmonitor.mobile.ui.common.UNKNOWN
 import tokenmonitor.mobile.ui.common.providerName
+import tokenmonitor.mobile.ui.common.speedText
 import tokenmonitor.mobile.ui.overview.RankingEmpty
 import tokenmonitor.mobile.ui.overview.RankingHeading
 

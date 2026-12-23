@@ -96,6 +96,19 @@ class LiveStateTest {
         assertEquals(now.plus(Duration.ofHours(1)), timed.nextChange(now, evening))
     }
 
+    @Test
+    fun `a token rate shows until it is too old, and only then changes a session that shows it`() {
+        val until = now.plusSeconds(180)
+        val rate = TokenRate(outputPerSecond = 86.0, tokensPerMinute = 412_000.0)
+        val state = state(LiveLength.OneHour).received(snapshot(reset), now, RateReading(rate, until))
+
+        assertEquals(rate, state.rate(until.minusMillis(1)))
+        assertNull(state.rate(until))
+        assertEquals(until, state.nextChange(now, utc, rateShown = true))
+        assertEquals(now.plus(Duration.ofHours(1)), state.nextChange(now, utc))
+        assertNull(state.received(snapshot(reset), now).rate(now))
+    }
+
     private fun state(length: LiveLength) = LiveState(assertNotNull(LiveSession.start(key, length, reset, now)))
 
     private fun snapshot(

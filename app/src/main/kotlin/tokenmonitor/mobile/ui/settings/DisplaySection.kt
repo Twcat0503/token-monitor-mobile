@@ -16,6 +16,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import tokenmonitor.mobile.R
 import tokenmonitor.mobile.core.format.TokenUnits
+import tokenmonitor.mobile.core.names.ModelNames
+import tokenmonitor.mobile.core.names.SharedModelNames
 import tokenmonitor.mobile.data.DisplaySettings
 import tokenmonitor.mobile.data.ThemeMode
 import tokenmonitor.mobile.ui.common.Hairline
@@ -56,7 +58,7 @@ enum class AppLanguage(val tag: String?, val nativeName: String?) {
     }
 }
 
-/** Settings rows for the look of the app: theme, language (Android 13+), units, percentages and the Overview layout. */
+/** Settings rows for the look of the app; the language row needs Android 13. */
 @Composable
 internal fun DisplaySection(display: DisplaySettings, onLayout: () -> Unit, onPick: (DisplayChoice) -> Unit) {
     val context = LocalContext.current
@@ -74,6 +76,10 @@ internal fun DisplaySection(display: DisplaySettings, onLayout: () -> Unit, onPi
         Hairline(Modifier.padding(horizontal = PageMargin))
         ValueRow(stringResource(R.string.settings_share), shareText(display.showUsed)) { onPick(DisplayChoice.Share) }
         Hairline(Modifier.padding(horizontal = PageMargin))
+        ValueRow(stringResource(R.string.settings_model_names), namesText(display.modelNames)) {
+            onPick(DisplayChoice.ModelNames)
+        }
+        Hairline(Modifier.padding(horizontal = PageMargin))
         ValueRow(
             stringResource(R.string.settings_overview_layout),
             stringResource(R.string.settings_overview_layout_body),
@@ -83,13 +89,14 @@ internal fun DisplaySection(display: DisplaySettings, onLayout: () -> Unit, onPi
     }
 }
 
-internal enum class DisplayChoice { Theme, Language, Units, Share }
+internal enum class DisplayChoice { Theme, Language, Units, Share, ModelNames }
 
 /** The single-choice dialog for one [DisplayChoice]. */
 @Composable
 internal fun DisplayDialog(
     choice: DisplayChoice,
     display: DisplaySettings,
+    sharedNames: SharedModelNames?,
     actions: SettingsActions,
     onDismiss: () -> Unit,
 ) {
@@ -130,6 +137,17 @@ internal fun DisplayDialog(
             label = { shareText(it) },
             header = stringResource(R.string.settings_share_body),
             onSelect = actions.onShowUsed,
+            onDismiss = onDismiss,
+        )
+
+        DisplayChoice.ModelNames -> ChoiceDialog(
+            title = stringResource(R.string.settings_model_names),
+            options = ModelNames.entries,
+            current = display.modelNames,
+            label = { namesText(it) },
+            caption = { namesCaption(it, sharedNames) },
+            header = stringResource(R.string.settings_model_names_body),
+            onSelect = actions.onModelNames,
             onDismiss = onDismiss,
         )
     }
@@ -182,6 +200,27 @@ private fun unitsText(units: TokenUnits): String = stringResource(
     when (units) {
         TokenUnits.Western -> R.string.units_western
         TokenUnits.Chinese -> R.string.units_chinese
+    },
+)
+
+@Composable
+private fun namesText(names: ModelNames): String = stringResource(
+    when (names) {
+        ModelNames.AsHub -> R.string.model_names_hub
+        ModelNames.MergeDuplicates -> R.string.model_names_duplicates
+        ModelNames.StripPrefix -> R.string.model_names_prefix
+        ModelNames.AsReported -> R.string.model_names_reported
+    },
+)
+
+@Composable
+private fun namesCaption(names: ModelNames, shared: SharedModelNames?): String = stringResource(
+    when (names) {
+        ModelNames.AsHub if shared?.revision == 0L -> R.string.model_names_hub_none
+        ModelNames.AsHub -> R.string.model_names_hub_body
+        ModelNames.MergeDuplicates -> R.string.model_names_duplicates_body
+        ModelNames.StripPrefix -> R.string.model_names_prefix_body
+        ModelNames.AsReported -> R.string.model_names_reported_body
     },
 )
 

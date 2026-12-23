@@ -51,12 +51,27 @@ class SnapshotStore(private val dataStore: DataStore<SavedSnapshot>) {
     }
 
     suspend fun save(hub: HubAddress, body: String, fetchedAt: Instant) {
-        val record = SnapshotRecord(SnapshotRecord.hubId(hub.baseUrl), fetchedAt, body)
+        val hubId = SnapshotRecord.hubId(hub.baseUrl)
         try {
-            dataStore.updateData { SavedSnapshot(record) }
+            dataStore.updateData { saved ->
+                val names = saved.record?.takeIf { it.hubId == hubId }?.namesBody
+                SavedSnapshot(SnapshotRecord(hubId, fetchedAt, body, names))
+            }
             AppLog.d(LogArea.Storage) { "snapshot saved chars=${body.length}" }
         } catch (e: IOException) {
             AppLog.w(LogArea.Storage, "snapshot save failed", e)
+        }
+    }
+
+    /** Keeps the hub's shared model names beside its saved snapshot; without one there is nothing to name. */
+    suspend fun saveNames(hub: HubAddress, body: String) {
+        val hubId = SnapshotRecord.hubId(hub.baseUrl)
+        try {
+            dataStore.updateData { saved ->
+                if (saved.record?.hubId == hubId) SavedSnapshot(saved.record.copy(namesBody = body)) else saved
+            }
+        } catch (e: IOException) {
+            AppLog.w(LogArea.Storage, "model names save failed", e)
         }
     }
 

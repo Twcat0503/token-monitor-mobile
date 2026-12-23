@@ -32,6 +32,18 @@ class SnapshotRecordTest {
     }
 
     @Test
+    fun `shared model names are kept with the record, and a damaged end costs only them`() {
+        val names = """{"revision":2,"value":{"modelAliases":{"model-a":"alpha"},"modelAliasGrouping":"off"}}"""
+        val named = record.copy(namesBody = names)
+        val bytes = encode(named)
+
+        assertEquals(named, roundTrip(named))
+        assertEquals(mapOf("model-a" to "alpha"), named.names()?.aliases)
+        assertNull(record.names())
+        assertEquals(record, SnapshotRecordCodec.read(ByteArrayInputStream(bytes.copyOf(bytes.size - 3))))
+    }
+
+    @Test
     fun `unreadable input reads as no record`() {
         val bytes = encode(record)
         val truncated = bytes.copyOf(bytes.size - 10)

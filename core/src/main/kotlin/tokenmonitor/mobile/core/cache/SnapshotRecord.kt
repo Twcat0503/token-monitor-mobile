@@ -2,6 +2,7 @@ package tokenmonitor.mobile.core.cache
 
 import tokenmonitor.mobile.core.hub.HubClient
 import tokenmonitor.mobile.core.model.StatsSnapshot
+import tokenmonitor.mobile.core.names.SharedModelNames
 import tokenmonitor.mobile.core.parse.HubParser
 import tokenmonitor.mobile.core.parse.ParseResult
 import java.io.DataInputStream
@@ -14,10 +15,13 @@ import java.time.Instant
 
 /**
  * The body of the last successful `/api/stats` response, when it was fetched and which hub sent it (ADR-0008).
- * The body is kept as received and parsed on every read, so parser fixes also apply to saved data.
+ * The body is kept as received and parsed on every read, so parser fixes also apply to saved data. [namesBody] is
+ * the hub's shared model names in the same way, so saved figures come back under the names they were shown with.
  */
-data class SnapshotRecord(val hubId: String, val fetchedAt: Instant, val body: String) {
+data class SnapshotRecord(val hubId: String, val fetchedAt: Instant, val body: String, val namesBody: String? = null) {
     fun snapshot(): StatsSnapshot? = (HubParser.parseStats(body) as? ParseResult.Success)?.value
+
+    fun names(): SharedModelNames? = namesBody?.let { (HubParser.parseModelNames(it) as? ParseResult.Success)?.value }
 
     override fun toString(): String = "SnapshotRecord(fetchedAt=$fetchedAt, chars=${body.length})"
 
@@ -38,13 +42,12 @@ object SnapshotRecordCodec {
     private const val FORMAT = 1
 
     fun write(record: SnapshotRecord, output: OutputStream) {
-        val body = record.body.toByteArray(Charsets.UTF_8)
         DataOutputStream(output).apply {
             writeInt(FORMAT)
             writeUTF(record.hubId)
             writeLong(record.fetchedAt.toEpochMilli())
-            writeInt(body.size)
-            write(body)
+            writeText(record.body)
+            record.namesBody?.let { writeText(it) }
             flush()
         }
     }
@@ -54,11 +57,27 @@ object SnapshotRecordCodec {
         if (data.readInt() != FORMAT) return null
         val hubId = data.readUTF()
         val fetchedAt = Instant.ofEpochMilli(data.readLong())
-        val size = data.readInt()
-        if (size < 0 || size > HubClient.DEFAULT_MAX_BODY_BYTES) return null
-        val body = ByteArray(size).also(data::readFully).toString(Charsets.UTF_8)
-        SnapshotRecord(hubId, fetchedAt, body)
+        data.readText()?.let { SnapshotRecord(hubId, fetchedAt, it, names(data)) }
     } catch (_: IOException) {
         null
+    }
+
+    /** The names come last and may be missing: a record without them is still a record. */
+    private fun names(data: DataInputStream): String? = try {
+        data.readText()
+    } catch (_: IOException) {
+        null
+    }
+
+    private fun DataOutputStream.writeText(text: String) {
+        val bytes = text.toByteArray(Charsets.UTF_8)
+        writeInt(bytes.size)
+        write(bytes)
+    }
+
+    private fun DataInputStream.readText(): String? {
+        val size = readInt()
+        if (size < 0 || size > HubClient.DEFAULT_MAX_BODY_BYTES) return null
+        return ByteArray(size).also(::readFully).toString(Charsets.UTF_8)
     }
 }

@@ -54,10 +54,11 @@ The debug APK is written to `app/build/outputs/apk/debug/`. Keep this table in s
 
 Reference: [docs/research/hub-api.md](docs/research/hub-api.md) (pinned to an upstream commit). Update that document first when the upstream protocol changes, then the code.
 
-- Use only `GET` on: `/api/health`, `/api/stats`, `/api/stats/stream`, `/api/history`, `/api/devices`, `/api/subscriptions`. Anything else needs an ADR.
+- Use only `GET` on: `/api/health`, `/api/stats`, `/api/stats/stream`, `/api/history`, `/api/devices`, `/api/subscriptions`, `/api/sync/settings/modelAliases` ([ADR-0010](docs/adr/0010-shared-model-names.md)). Anything else needs an ADR.
 - Authenticate with `Authorization: Bearer <secret>` only. Never put the secret in a URL (`?secret=`); the Node hub rejects it and URLs leak into logs.
 - Require HTTPS for non-loopback, non-private hosts; cleartext is allowed only for explicit LAN / VPN addresses the user typed.
 - With `targetSdk 37`, LAN hubs need the runtime permission `ACCESS_LOCAL_NETWORK`; request it only when the configured hub address is local.
+- Costs are shown as the hub sends them: custom model prices are already in them, so never recalculate a cost on the phone.
 - Parse tolerantly: unknown fields are ignored; every field the hub may omit is nullable; *absent* is never silently turned into *zero*. Preserve three-state fields (for example `turnEnded`: `true` / `false` / absent).
 - Read freshness from the payload (`staleAfterMs`, `devices[].stale`, `limits.providers[].stale`) instead of hard-coding thresholds.
 - Stream: request `x-token-monitor-stream: 4`. Apply a `delta` or `freshness` event only when its `baseRevision` equals the held revision and `revision` is exactly one greater; otherwise discard the baseline and reconnect. Never apply part of a patch. Each connection owns its own baseline.

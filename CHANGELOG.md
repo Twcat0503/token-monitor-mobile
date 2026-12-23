@@ -29,12 +29,13 @@ Nothing has been released yet, so this section describes the app as the first re
 - **Devices**: the computers that report to the hub, those that stopped first.
 - Missing values show as "—", never as zero, and out-of-date data is marked with its time.
 - Layouts for wide windows such as tablets, foldables and phones on their side.
+- One model under several names counts as one, with the aliases and grouping your computers share through the hub, or with a grouping you choose on the phone.
 - English and Traditional Chinese, light and dark, and descriptions for TalkBack.
 
 #### Settings
 
 - Accounts: nicknames, plan corrections, hidden accounts, how accounts are labelled, and the threshold for "almost used up" (10, 20 or 30 % left). All of it stays on the phone.
-- Display: theme, language, token units (K / M / B or 萬 / 億), percentages as left or used, the Overview layout, 14 currencies with a built-in or your own exchange rate, and one action that restores the defaults.
+- Display: theme, language, token units (K / M / B or 萬 / 億), percentages as left or used, the Overview layout, model names, 14 currencies with a built-in or your own exchange rate, and one action that restores the defaults.
 
 #### Widgets
 
@@ -44,6 +45,7 @@ Nothing has been released yet, so this section describes the app as the first re
 #### Live mode
 
 - Follow one window in real time from an ongoing notification, until it resets or for 1, 3 or 8 hours. It ends on its own, with Stop, or when the notification is dismissed, and never starts by itself.
+- Choose what it shows first: what is left of the window, the output speed in tokens per second, or the token burn per minute, over all your computers.
 - On Android 16 and later the notification is a Live Update, shown in the status bar or the phone maker's capsule. The live mode screen says whether the phone allows it and opens the setting.
 - The live connection applies the hub's updates only when they follow without a gap, reconnects by itself, and falls back to asking once a minute.
 

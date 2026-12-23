@@ -17,6 +17,8 @@ data class StatsSnapshot(
     val historyRevision: String? = null,
     /** The shared subscription list's `updatedAt`, `""` before it is first written; absent means no news. */
     val subscriptionsUpdatedAt: String? = null,
+    /** The shared model names' revision, `0` before they are first shared; absent from hubs without them. */
+    val modelNamesRevision: Long? = null,
 )
 
 /**

@@ -14,6 +14,9 @@ object HubProtocol {
         HISTORY("/api/history"),
         DEVICES("/api/devices"),
         SUBSCRIPTIONS("/api/subscriptions"),
+
+        /** The computers' shared model names; the hub also takes writes here, which the app never sends (ADR-0010). */
+        MODEL_ALIASES("/api/sync/settings/modelAliases"),
     }
 
     fun bearer(secret: String): String = "Bearer $secret"

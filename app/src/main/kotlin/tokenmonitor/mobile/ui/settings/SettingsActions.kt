@@ -2,6 +2,7 @@ package tokenmonitor.mobile.ui.settings
 
 import tokenmonitor.mobile.core.format.DisplayCurrency
 import tokenmonitor.mobile.core.format.TokenUnits
+import tokenmonitor.mobile.core.names.ModelNames
 import tokenmonitor.mobile.core.prefs.AccountNote
 import tokenmonitor.mobile.data.BackgroundRefresh
 import tokenmonitor.mobile.data.ThemeMode
@@ -20,6 +21,7 @@ class SettingsActions(
     val onLanguage: (AppLanguage) -> Unit,
     val onUnits: (TokenUnits) -> Unit,
     val onShowUsed: (Boolean) -> Unit,
+    val onModelNames: (ModelNames) -> Unit,
     val onReset: () -> Unit,
     val onOverviewLayout: () -> Unit,
 )

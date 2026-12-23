@@ -15,6 +15,7 @@ An architecture decision record (ADR) captures one significant decision: its con
 | [0007](0007-hub-http-client-in-core.md) | The hub HTTP client lives in the pure-JVM `core` module | Accepted |
 | [0008](0008-last-snapshot-cache-for-surfaces.md) | One persisted last snapshot feeds the app and every persistent surface | Accepted |
 | [0009](0009-in-app-updates-from-github-releases.md) | In-app updates from GitHub Releases | Accepted |
+| [0010](0010-shared-model-names.md) | Shared model names from the hub | Accepted |
 
 ## Writing a new ADR
 

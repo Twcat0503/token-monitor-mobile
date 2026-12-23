@@ -25,10 +25,13 @@ import tokenmonitor.mobile.core.hub.HubAddress
 import tokenmonitor.mobile.core.hub.HubClient
 import tokenmonitor.mobile.core.hub.StatsResult
 import tokenmonitor.mobile.core.hub.fetchHistory
+import tokenmonitor.mobile.core.hub.fetchModelNames
 import tokenmonitor.mobile.core.hub.fetchStats
 import tokenmonitor.mobile.core.hub.fetchSubscriptions
 import tokenmonitor.mobile.core.log.LogArea
 import tokenmonitor.mobile.core.model.StatsSnapshot
+import tokenmonitor.mobile.core.names.ModelNames
+import tokenmonitor.mobile.core.names.SharedModelNames
 import tokenmonitor.mobile.core.sample.SampleSnapshot
 import tokenmonitor.mobile.data.BackgroundRefresh
 import tokenmonitor.mobile.data.DisplaySettings
@@ -75,6 +78,8 @@ data class UiState(
     /** The saved hub, also while sample mode hides it. Identity-bearing: shown in Settings, never logged. */
     val hubAddress: String? = null,
     val background: BackgroundRefresh = BackgroundRefresh(),
+    /** The model names the user's computers share through the hub, once known. */
+    val sharedNames: SharedModelNames? = null,
 ) {
     override fun toString(): String = "UiState(source=${source::class.simpleName}, refreshing=$refreshing)"
 }
@@ -94,7 +99,6 @@ class AppViewModel(
     private val scheduleBackground: (BackgroundRefresh) -> Unit,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(UiState())
-    val state: StateFlow<UiState> = mutableState.asStateFlow()
 
     private val mutableTabRequest = MutableStateFlow<Tab?>(null)
 
@@ -114,7 +118,11 @@ class AppViewModel(
     /** Display preference writes; [state] follows them through the store. */
     val prefs = DisplayPrefs(viewModelScope, displayStore, surfaces)
 
-    /** History for the Trends page, fetched only while it or a day is shown. */
+    private val names = ModelNamesLoader(viewModelScope, snapshotStore) { settings ->
+        withContext(Dispatchers.IO) { client(settings).fetchModelNames() }
+    }
+
+    /** History for the Trends page, fetched only while it or a day is shown; screens read it from [shown]. */
     val history = HistoryLoader(viewModelScope) { settings ->
         withContext(Dispatchers.IO) { client(settings).fetchHistory() }
     }
@@ -123,6 +131,10 @@ class AppViewModel(
     val subscriptions = SubscriptionsLoader(viewModelScope) { settings ->
         withContext(Dispatchers.IO) { client(settings).fetchSubscriptions() }
     }
+
+    /** What the screens show: the received state and History under the chosen model names. */
+    val shown = ModelNaming(viewModelScope, mutableState, history.state, names.shared)
+    val state: StateFlow<UiState> get() = shown.state
 
     init {
         viewModelScope.launch {
@@ -156,6 +168,12 @@ class AppViewModel(
             }
         }
         viewModelScope.launch { LiveMode.news.filterNotNull().collect(::showNews) }
+        viewModelScope.launch {
+            mutableState.collect { state ->
+                val needed = state.display.modelNames != ModelNames.AsReported
+                names.follow(state.source, state.snapshot?.modelNamesRevision.takeIf { needed })
+            }
+        }
         viewModelScope.launch {
             refreshStore.background.collect { background ->
                 mutableState.update { it.copy(background = background) }
@@ -219,7 +237,9 @@ class AppViewModel(
     private fun restoreSaved(source: Source.Hub) {
         viewModelScope.launch {
             val record = snapshotStore.read(source.settings.address) ?: return@launch
-            val snapshot = withContext(Dispatchers.Default) { record.snapshot() } ?: return@launch
+            val (snapshot, savedNames) = withContext(Dispatchers.Default) { record.snapshot() to record.names() }
+            if (snapshot == null || mutableState.value.source != source) return@launch
+            names.restore(source, savedNames)
             var restored = false
             mutableState.update { current ->
                 if (current.source != source || current.snapshot != null) {

@@ -194,6 +194,14 @@ Round 1, disposition fix: subscription prices used the row figure and outweighed
 - Found with real data, which the sample data does not show: long window names squeezed the provider out of compact rows (now two lines below four letters), meters differed in length with the percentage's width, and a shrunk figure lifted its caption.
 - Not done: Usage lists with their detail beside them on tablets (ROADMAP, later ideas).
 
+## Decisions from the token speed and model names build (2026-12-23)
+
+- Both choices are ordinary value rows with the existing choice dialog; no new component, color or motion.
+- Live mode still follows a window: the speed takes the percentage's place in front of the line and in the chip, and what is left follows it. The bar stays the window's.
+- The app calls the speed "Latest", not "now": the hub sends it when a reply is finished, and it stays for 3 minutes. Without a reading the quota takes its place, never a zero.
+- "Almost used up" outranks the speed in the notification's text.
+- Model names are resolved before any screen reads the data, so lists, details, trends and shares agree. Nothing marks a merged name; "As reported" shows the originals.
+
 ## Unresolved
 
 - None open.
