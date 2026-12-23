@@ -7,9 +7,9 @@ related_targets: []
 
 # Phase 4 home-screen widgets
 
-Scope: four Jetpack Glance widgets for the home screen, in the shipped Station Clock world. Mode: Operate. Confirmed with the user on 2026-12-05 through the shape interview; built in Phase 4 units 3–6.
+Scope: four Jetpack Glance widgets for the home screen, in the shipped Station Clock world. Mode: Operate. Confirmed on 2026-12-05; built in Phase 4, units 3–6.
 
-Audience and job: the maintainer first, other self-hosters second. From the home screen, without opening the app: how much quota is left and when it resets; then today's usage. One tap opens the app for detail.
+Audience and job: people who run their own hub. From the home screen, without opening the app: how much quota is left and when it resets; then today's usage. One tap opens the app for detail.
 
 Direction: inherit the app's composition instead of a new structure round. Each widget is one existing component at widget scale (the navy board, the departure rows, the today strip), so the composition is settled by the incumbent surfaces.
 
@@ -34,7 +34,7 @@ Single window: defaults to the tightest window; the user may pick a specific pro
 
 Fresh; stale (fetch time turns amber with a square marker, figures stay); reset passed (figure becomes "—", line "Reset at 22:58 · tap to refresh", no invented quota); unknown value ("—", read as "Unknown"); not connected ("Connect a hub", opens setup); sample mode (a visible "Sample data" mark); no limits reported; chosen window no longer reported (explains, long press to pick again); no snapshot yet ("Open the app to load"); last refresh failed (keeps data, says so).
 
-## Station Clock exceptions for widgets (user-approved; recorded in DESIGN.md at finish)
+## Station Clock exceptions for widgets (approved; recorded in DESIGN.md)
 
 - Outer container uses the system widget radius (at most 28 dp); everything inside stays square.
 - System sans instead of Geist, medium weight for figures: Glance cannot use bundled fonts, letter spacing or tabular figures.
@@ -45,13 +45,13 @@ Unchanged: fixed palette (no dynamic color); one red for the hand and windows at
 
 ## Constraints
 
-Bitmap-free layouts (Android 17 widget bitmap budget); meters are solid boxes sized from the current widget size. Glance 1.2.0. Generated previews from synthetic sample data (rate-limited, about two calls per hour). No device names, hub address or account data on any widget (privacy notes). Each widget reads as one sentence to TalkBack; touch targets at least 48 dp; en + zh-TW; checked in light, dark and font scale 1.3; ColorOS card stacks checked on the primary test device.
+Bitmap-free layouts (Android 17 widget bitmap budget); meters are solid boxes sized from the current widget size. Glance 1.2.0. Generated previews from synthetic sample data (rate-limited, about two calls per hour). No device names, hub address or account data on any widget (privacy notes). Each widget reads as one sentence to TalkBack; touch targets at least 48 dp; en + zh-TW; checked in light, dark and font scale 1.3; ColorOS card stacks checked on hardware.
 
 ## Direction contract
 
 THESIS: The navy board leaves the app and stands on the home screen: one window's share left and the clock time it returns, readable at arm's length. Refuses the launcher-default rounded tile with an icon, a label and a progress ring.
 
-OWN-WORLD: Departure-board navy field (night navy in dark theme), white figures in system sans medium, periwinkle captions, a flat white-on-track meter crossed by the 2 dp signal-red time hand, 8 dp square markers: red for a window at 20% or less, bright amber (#F2A93B, user-approved for navy) for stale data. System radius on the outer edge only; square inside; no shadows, gradients or dynamic color; no motion.
+OWN-WORLD: Departure-board navy field (night navy in dark theme), white figures in system sans medium, periwinkle captions, a flat white-on-track meter crossed by the 2 dp signal-red time hand, 8 dp square markers: red for a window at 20% or less, bright amber (#F2A93B, approved for navy) for stale data. System radius on the outer edge only; square inside; no shadows, gradients or dynamic color; no motion.
 
 STORY: The user reads how much of the tightest (or chosen) window is left and the clock time it resets, trusts the "as of" stamp or sees it turn amber, and taps once to open Limits.
 
@@ -63,9 +63,9 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
 ## Decisions from unit 3 (2026-12-05)
 
-- User-confirmed: single-window size buckets 2×1, 2×2, 4×1, 4×2 as in the first viewport above.
-- User-confirmed: stale on navy uses the bright amber #F2A93B in light and dark themes; #A35200 fails contrast on navy.
-- User-confirmed: picker previews use synthetic sample data without a "Sample data" mark; the mark appears only on placed widgets in sample mode.
+- Confirmed: single-window size buckets 2×1, 2×2, 4×1, 4×2 as in the first viewport above.
+- Confirmed: stale on navy uses the bright amber #F2A93B in light and dark themes; #A35200 fails contrast on navy.
+- Confirmed: picker previews use synthetic sample data without a "Sample data" mark; the mark appears only on placed widgets in sample mode.
 - Build decision: a chosen window that the hub no longer reports turns the tap into "pick another window" (opens the configuration screen), so it works on Android versions without long-press reconfiguration.
 - Settled from emulator captures (sizes in the persistent display survey): numeral steps 48 sp (board), 36 sp (one cell row), 22 sp (one row when 36 does not fit, and anything shorter), 14 sp captions. This replaces the first viewport's 2×1 and 4×1 lines: 22 sp on one line read too small in a 100 dp cell, so 2×1 puts the figure over the reset time, and 4×1 puts reset time and stamp beside the figure with the meter across the bottom.
 - Build decision: the arrangement and its texts are chosen from estimated text sizes (the platform's sp conversion, measured line height and character widths) instead of fixed size thresholds. Texts that do not fit fall back to short forms ("Sun 12:59 AM", "Reset at 10:55 PM", "No reset time"); the identity line and "left" drop out before anything is cut. zh-TW stamp reads 「截至 %s」.
@@ -98,8 +98,8 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
 ## Decisions for units 4 and 5 (2026-12-06)
 
-- User-confirmed: once the phone's local date (or month) has moved past the fetch's, today's (or this month's) tokens and cost read "—" instead of the saved figures; the stamp's date says why. The hub's own day boundary may sit in another time zone; the rule only stops a previous day's figures from being labelled today.
-- User-confirmed: the refresh action is an icon at the top right with a 48 dp target, on sizes with room; the rest of the widget stays one tap target that opens the app.
+- Confirmed: once the phone's local date (or month) has moved past the fetch's, today's (or this month's) tokens and cost read "—" instead of the saved figures; the stamp's date says why. The hub's own day boundary may sit in another time zone; the rule only stops a previous day's figures from being labelled today.
+- Confirmed: the refresh action is an icon at the top right with a 48 dp target, on sizes with room; the rest of the widget stays one tap target that opens the app.
 
 ## Decisions from unit 4 (2026-12-06)
 
@@ -121,7 +121,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
 ## Decisions from unit 5 (2026-12-06)
 
-- Refresh action (user-confirmed corner, 48 dp target, 20 dp Material Symbols "refresh" glyph in white on navy and ink on paper, muted while a refresh runs): top right on the single-window board and one-row-with-identity arrangements, on the summary's band, and on the today board with this month. It appears only where the content leaves the corner free: the identity line must fit beside it (otherwise the identity keeps the full width and the corner stays empty), and today's figures must end before it. 2×1 and one-row sizes rely on the widget's tap, which opens the app and fetches.
+- Refresh action (confirmed corner, 48 dp target, 20 dp Material Symbols "refresh" glyph in white on navy and ink on paper, muted while a refresh runs): top right on the single-window board and one-row-with-identity arrangements, on the summary's band, and on the today board with this month. It appears only where the content leaves the corner free: the identity line must fit beside it (otherwise the identity keeps the full width and the corner stays empty), and today's figures must end before it. 2×1 and one-row sizes rely on the widget's tap, which opens the app and fetches.
 - Build decision: on all windows the action sits at the bottom right, beside the footer stamp: the top-right corner belongs to the first row's figure column, and the footer carries the stamp the action refreshes.
 - Last refresh failed: the stamp becomes "Couldn't refresh · as of 3:22 AM" in the stale amber with its square (short form "Couldn't refresh"); the figures stay. TalkBack adds "Couldn't refresh from the hub." Any failed fetch after the saved snapshot sets it (app polling, the refresh action, background refresh) and the next success clears it.
 - Background refresh lives in Settings under "Widgets": off by default; every 15 or 30 minutes or every hour (30 when first turned on); optionally only on unmetered networks. It skips the fetch while no widget is placed.
@@ -132,13 +132,13 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 - zh-TW names unmetered networks as Android does: 「非計量付費」.
 - Kept as reviewed: the identity outranks the refresh corner, the all-windows action stays with the stamp it refreshes, the failed state reuses the stale amber with its square and keeps the figures, Settings stays off by default and shows its two rows only when on.
 
-## Device checks of unit 6 (2026-12-06, OPPO Find X8, ColorOS 17)
+## Device checks of unit 6 (2026-12-06, ColorOS 17)
 
 - Build decision: text is measured with the device's own font and never below the default font size. ColorOS drew widget text at the default size with the font setting at 0.9, and its 4-column widgets are laid out larger and scaled down (details in the persistent display survey, section 3).
 - Build decision: a narrow single-window panel with height to spare (ColorOS's 2×2 is about 148 dp square) adds the identity line first, then the row meter between the figure and the reset line. The stamp stays off; staleness rides on the figure as its amber square.
 - Build decision: all-windows rows sit in a column of their own, at most ten, because Glance drops every child of a column past the tenth.
 - Build decision: generated previews carry their preview size, because ColorOS's widget center measures a preview by its content.
-- User-confirmed and built: where today's cost fits no arrangement, "Today's usage" and the summary strip switch it to a short form at two significant digits (`NT$5.8K`, or `NT$5.8千` with 萬 / 億 token units) instead of an ellipsis. The full amount is tried in every arrangement first, and TalkBack keeps reading it. Seen on the Find X8's 2×1 (2026-12-06): `600M  NT$6K`, where `NT$5…` was cut before.
+- Confirmed and built: where today's cost fits no arrangement, "Today's usage" and the summary strip switch it to a short form at two significant digits (`NT$5.8K`, or `NT$5.8千` with 萬 / 億 token units) instead of an ellipsis. The full amount is tried in every arrangement first, and TalkBack keeps reading it. Checked on ColorOS 17's 2×1 (2026-12-06), where the cost was cut before.
 
 ## Finish review of the widget set (2026-12-07): fix, all applied; re-check: ship
 
@@ -153,6 +153,6 @@ Reviewed against every direction contract above, `phone.png` and the unit 6 devi
 ## Unresolved
 
 - A re-check of the ColorOS widget center previews once the platform allows another publish, and the widget section of `DESIGN.md`.
-- The re-check's ship covers the fixes above only. Not verified in it: the day-turned Today line on the Find X8 (emulator only), dark-theme recaptures and the widget center previews.
-- Seen in the re-check, not part of this batch: on the Find X8 the stale square after a full cost on the Today 2×1 bare arrangement did not show (likely clipped because the device draws the cost wider than estimated; the amber stamp line still says it); at zh-TW font scale 1.3 the 2×2 board cuts a passed-reset line as 「已於 12月7日 重…」 instead of switching to a shorter form.
+- The re-check's ship covers the fixes above only. Not verified in it: the day-turned Today line on ColorOS (emulator only), dark-theme recaptures and the widget center previews.
+- Seen in the re-check, not part of this batch: on ColorOS the stale square after a full cost on the Today 2×1 bare arrangement did not show (likely clipped because the device draws the cost wider than estimated; the amber stamp line still says it); at zh-TW font scale 1.3 the 2×2 board cuts a passed-reset line as 「已於 12月7日 重…」 instead of switching to a shorter form.
 - ColorOS refuses card stacks for this app's widgets (「目前外掛程式不支援堆疊」, 2026-12-07); whether any third-party widget can join one is still open (persistent display survey, section 3).

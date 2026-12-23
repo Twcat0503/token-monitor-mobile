@@ -6,7 +6,7 @@
 | Pinned commit | [`2eef652`](https://github.com/Javis603/token-monitor/tree/2eef652975eddb8cf2a1d132081e263704107fd2) on `main` (2026-12-05), desktop release v0.105.0 |
 | Primary sources | `docs/API.md`, `worker/README.md`, `src/shared/hubProtocol.js`, `src/shared/hubDelta.js`, `src/hub/server.js` at the pinned commit |
 | Last reviewed | 2026-12-23 (the stream section; the rest 2026-12-07) |
-| Live check | A self-hosted Node hub answered `GET /api/health` with `runtime: node-hub`, `hubBuild.coreRevision: 154`, `secretRequired: true` (2026-12-05). The same hub's `/api/health` and `/api/stats` responses were read by the app's `core` parser with every documented section present: all three periods, provider statuses `ok` and `notConfigured`, window kinds `session` / `weekly` / `billing` with metric `credits`, and devices without `displayName` (2026-12-05; only field presence and counts were inspected, no values were recorded). |
+| Live checks | `/api/health` and `/api/stats` of a self-hosted Node hub were read with the app's `core` parser on 2026-12-05: `runtime: node-hub`, `secretRequired: true`, and every documented section present. Live checks in this document compare field names and shapes only; values and counts from a hub are never recorded here |
 
 This file summarizes only what this app relies on. It is not a copy of the upstream documentation: when they disagree, upstream at the pinned commit wins. When upstream changes the protocol, update this file (and the pinned commit) before changing code.
 
@@ -157,7 +157,7 @@ Upstream `docs/API.md` (native periods, "capabilities.tokenComponents") and the 
 
 App-side rules (`TokenCompositions`, `Attribution` in `core`): each part is capped by what the earlier ones left (cache read, cache write, output). The remainder is uncached input only when cache read, cache write and output are all present and the unclassified count is sent (period field, or a present per-tool / per-model map) or `tokenComponents` is `true`; otherwise it is unclassified, never guessed to be input, and the cache hit rate is unknown because uncached input may hide in that part. With no component field at all there is no composition, and with neither `clientModels` nor `clientModelCosts` there is no per-tool model split; both read as unknown, not zero.
 
-Live check (2026-12-07, a self-hosted Node hub, field presence and counts only, no values recorded): all three periods carried `capabilities` with two keys, `unclassifiedTokens`, every per-tool and per-model component map, `clientModels` and `clientModelCosts`, and no period-level `inputTokens`. `clientOutputs` and `clientModels` named every tool, while `clientCacheReads`, `clientCacheWrites` and `clientCosts` named only some (positive counts only); `clientUnclassifiedTokens` was present and empty; per tool, the components never exceeded the total and the `clientModels` entries summed to `clients`.
+Live check (2026-12-07, a self-hosted Node hub, field presence only): all three periods carried `capabilities` with two keys, `unclassifiedTokens`, every per-tool and per-model component map, `clientModels` and `clientModelCosts`, and no period-level `inputTokens`. `clientOutputs` and `clientModels` named every tool, while `clientCacheReads`, `clientCacheWrites` and `clientCosts` named only some (positive counts only); `clientUnclassifiedTokens` was present and empty; per tool, the components never exceeded the total and the `clientModels` entries summed to `clients`.
 
 ### Output speed
 
@@ -213,7 +213,7 @@ Not read: `allTimeProjectRevisions` and `GET /api/all-time-projects` (outside th
 
 App-side rules: a session belongs to the project whose key equals the canonical key of its `projectLabel`; a session with a blank label belongs to none. Sessions whose parent is present in the same period are folded under their top-most present ancestor, the group's figures summing every member once and its recency taken from the latest member; a child whose parent is absent stays a top-level row. A session is named by its `title`, else "project label · tool", else the tool. The project list ends with what the period's total leaves outside every project, as a "No project" row.
 
-Live check (2026-12-07, the same self-hosted Node hub, counts only): today 2 projects and 4 sessions, this month 14 and 74, all time 110 projects and no sessions. Every session sent the fields in the first table except `parentSessionId` (6 of 74, every parent present, all in the parent's project) and `sessionKind` (`background-review` twice). Each session's total equalled input + output + cache read + cache write; the sessions summed to the period total; each of the 14 month projects summed exactly to the sessions mapped to it by canonical key, and 6 sessions with a blank label mapped to none. `title` came with 62 of 74 sessions; `contextWindow` was positive for 2; `projectsIncomplete` was `true`, and no `periodProjectsOmitted` or `sessionDetailsOmitted` was sent.
+Live check (2026-12-07, a self-hosted Node hub, field presence only): today and this month carried projects and sessions, all time projects only. Sessions sent the fields in the first table; `parentSessionId` and `sessionKind` came only where they apply, and every parent was present and in the same project. Each session's total equalled input + output + cache read + cache write; the sessions summed to the period total; each of the month's projects summed exactly to the sessions mapped to it by canonical key, and sessions with a blank label mapped to none. `title` was missing from some sessions and `contextWindow` was rarely positive; `projectsIncomplete` was `true`, and no `periodProjectsOmitted` or `sessionDetailsOmitted` was sent.
 
 Other top-level fields exist (`historyPreview`, `historyRevision`, `syncSettingsRevisions`, omission markers, …). The parser ignores what the app does not use.
 
@@ -223,7 +223,7 @@ Other top-level fields exist (`historyPreview`, `historyRevision`, `syncSettings
 | --- | --- |
 | `provider`, `status` | Provider id; `ok`, or `notConfigured` for a provider no device has set up |
 | `planLabel` | Plan label (`Max`, `Plus`, …); may arrive as an empty string, which the app treats as absent |
-| `accountLabel` | Identity-bearing display label of the account. Collectors that leave `planLabel` empty put the plan here (seen on a real hub on 2026-12-06: every `planLabel` empty, `accountLabel` holding `Pro` / `Max`), and upstream readers fall back to it, so the app shows it as the plan when `planLabel` is empty |
+| `accountLabel` | Identity-bearing display label of the account. Collectors that leave `planLabel` empty put the plan here (live check 2026-12-06: `planLabel` empty, `accountLabel` holding a plan name such as `Pro`), and upstream readers fall back to it, so the app shows it as the plan when `planLabel` is empty |
 | `accountEmail`, `accountName` | Identity-bearing; the app shows the email (else the name) on its own screens to tell accounts apart, never on persistent surfaces |
 | `stale`, `updatedAt` | Freshness of the row |
 | `accountKey` | Stable hashed account id; identity-bearing, used only to tell rows apart. Widgets remember a one-way digest of it, never the key |
@@ -242,7 +242,7 @@ The parser also reads `balance` (below), and `webAccountKey` and `accountKeyAlia
 | `used`, `limit`, `remaining`, `currency` | Absolute amounts in `currency` (money or points such as `CREDITS`) |
 | `showMeter` | `false` means no meter percentage may be derived |
 | `additional` | `true` for separately metered extra buckets that compact views may skip |
-| `resetsAt`, `windowMinutes` | Window boundary and length. A real Node hub sent no `windowMinutes` for any Claude window (session and weekly), nor for Copilot and DeepSeek billing windows, while opencode and Antigravity windows carried it (2026-12-06; field presence only). Upstream's Claude reader sets 300 and 10 080 minutes (`CLAUDE_SESSION_WINDOW_MINUTES`, `CLAUDE_WEEKLY_WINDOW_MINUTES`) only on its CLI path; its OAuth path (`five_hour`, `seven_day`) sends none (`src/shared/providers/claude/limits.js`). App-side rule: a Claude `session` or `weekly` window without a positive `windowMinutes` is taken as 5 hours or 7 days; any other window without it has an unknown length, so its meter draws no hand |
+| `resetsAt`, `windowMinutes` | Window boundary and length. Not every provider sends a length: Claude's session and weekly windows can arrive without `windowMinutes`, and so can Copilot and DeepSeek billing windows, while opencode and Antigravity windows carry it (live check 2026-12-06). Upstream's Claude reader sets 300 and 10 080 minutes (`CLAUDE_SESSION_WINDOW_MINUTES`, `CLAUDE_WEEKLY_WINDOW_MINUTES`) only on its CLI path; its OAuth path (`five_hour`, `seven_day`) sends none (`src/shared/providers/claude/limits.js`). App-side rule: a Claude `session` or `weekly` window without a positive `windowMinutes` is taken as 5 hours or 7 days; any other window without it has an unknown length, so its meter draws no hand |
 | `boundaryKind` | `reset` (also when absent or unrecognised), `expiry` or `mixed`: whether `resetsAt` refills the window or ends it (`normalizeLimitBoundaryKind` in `src/shared/limits/core.js`) |
 
 ### Credits, balances and spend
@@ -268,7 +268,7 @@ Upstream semantics the app follows:
 
 App-side rules: the derived balance meter is drawn in ink and never turns critical-red (it measures this month's inferred starting funds, not a quota), and it does not take part in the tightest window, the widgets or the critical count. A balance's grants and its spend by period are shown under its window row on Limits only.
 
-Live check (2026-12-07, the same self-hosted Node hub, key names only): a DeepSeek row sent a `billing` window with metric `credits`, `currency` `CNY`, `remaining`, `showMeter: true`, an empty `resetDescription`, no `resetsAt` and no percentages, beside a `balance` block carrying `amount`, `currency`, the four spend periods, `expiresAt: null` and no `tranches`; two Copilot `billing` windows carried percentages and no metric. No `spend` window and no Claude balance were present.
+Live check (2026-12-07, a self-hosted Node hub, key names only): a DeepSeek row sends a `billing` window with metric `credits`, a `currency`, `remaining`, `showMeter: true`, an empty `resetDescription`, no `resetsAt` and no percentages, beside a `balance` block with `amount`, `currency`, the four spend periods, `expiresAt: null` and no `tranches`; Copilot's `billing` windows carry percentages and no metric. Not covered by a live check: a `spend` window and a Claude balance.
 
 `devices[]` label: upstream resolves a device's name as the first non-blank of `displayName`, `deviceId`, `hostname`. All three are identity-bearing.
 
@@ -284,7 +284,7 @@ Live check (2026-12-07, the same self-hosted Node hub, key names only): a DeepSe
 
 Upstream `docs/API.md` ("GET /api/history", History paragraphs), `src/hub/server.js` (`getHistory`), `src/shared/usage.js` (`aggregateHistory`) and `src/shared/history.js` (`mergeHistories`, `aggregateDaily`, `historyPreview`) at the pinned commit.
 
-The Node hub answers an authenticated `GET /api/history` with `200` whenever the secret is accepted; a hub without History returns empty arrays and `summary.activeDaysComplete: false`. A hub older than the endpoint answers `404 {"error":"not_found"}`. The response is `no-store` and gzip-compressed when asked; a real hub sent about 140 kB for 133 days.
+The Node hub answers an authenticated `GET /api/history` with `200` whenever the secret is accepted; a hub without History returns empty arrays and `summary.activeDaysComplete: false`. A hub older than the endpoint answers `404 {"error":"not_found"}`. The response is `no-store` and gzip-compressed when asked; expect about 1 kB for each day with usage.
 
 ```jsonc
 {
@@ -322,7 +322,7 @@ Semantics the app relies on:
 
 App-side rules (`HistoryReading`, `Trends` in `core`): rows with a date that does not parse are skipped; a missing `daily` reads as no History, not as an empty one. A day's composition follows the token-components rule above with `tokenComponentsAvailable` as the exactness flag, and a day whose tokens are all unclassified has no split. Heat levels come from the hub's `tokenIntensity` / `costIntensity`, and are recomputed with the same rule only when a row lacks them. The app shows History as the hub sends it, without overlaying live Today; it fetches History only while the Trends page or a day is open, again when `historyRevision` changes (at most every 5 minutes), and keeps the last good copy on failure. `monthly`, `dailyTotals` and `summary` are not read: the 12-month calendar and its counts come from `daily`.
 
-Live check (2026-12-07, the same self-hosted Node hub, key names and counts only): `200`, `daily` with 133 rows over 202 calendar days (23 gaps, no zero-token row, ascending, last row today), `dailyTotals` with the same 133 dates and tokens, `monthly` 8 rows, `summary` with the ten keys above. Every row had `tokenIntensity` 1–4 and `costIntensity` 0–4, `messages` and a positive `activeTimeMs`; `tokenComponentsAvailable` was `true` on the latest 29 rows only; `perClient` tokens summed to the row's tokens on every row. `/api/stats` carried `historyPreview` (30 daily rows, 8 monthly) and `historyRevision`, and all three periods sent the throughput counters, `modelThroughput` and `capabilities.throughput`.
+Live check (2026-12-07, a self-hosted Node hub, key names only): `200`; `daily` sparse and ascending, without zero-token rows and with today as its last row; `dailyTotals` with the same dates and tokens; `monthly`; `summary` with the ten keys above. Every row had `tokenIntensity` 1–4 and `costIntensity` 0–4, `messages` and a positive `activeTimeMs`; `tokenComponentsAvailable` was `true` on the latest rows only, within the 30 days devices upload; `perClient` tokens summed to the row's tokens on every row. `/api/stats` carried `historyPreview` and `historyRevision`, and all three periods sent the throughput counters, `modelThroughput` and `capabilities.throughput`.
 
 ## `/api/subscriptions` — fields the app reads
 
@@ -369,7 +369,7 @@ Upstream `docs/API.md` ("GET /api/subscriptions"), `src/hub/server.js`, `src/sha
 
 App-side rules: the list is fetched only while Limits is on screen, and again when `subscriptionsUpdatedAt` changes or on pull to refresh; with `""` nothing is fetched. It is kept in memory only. A record appears under the account it binds to (only accounts shown on Limits; hidden accounts keep theirs out of sight); records that bind to no shown account are listed at the end with the provider and plan name. The binding fields and `note` are never shown.
 
-Live check (2026-12-07, the same self-hosted Node hub, key names and counts only): `200` with `ok`, `version: 1`, an empty `updatedAt` and no records; `/api/stats` sent `subscriptionsUpdatedAt` as an empty string.
+An empty list answers `200` with `ok`, `version: 1`, an empty `updatedAt` and no records, and `/api/stats` then sends `subscriptionsUpdatedAt` as an empty string (live check 2026-12-07).
 
 ## `/api/stats/stream` — Server-Sent Events
 
@@ -407,7 +407,7 @@ How the hub builds a patch (`statsPatch` in `src/shared/hubDelta.js`): object me
 
 When the hub sends a complete event instead of a delta: after changes to shared settings, subscriptions, privacy or the device list; when the patch would be no smaller; and after a slow connection skipped updates (more than about 1 MiB unsent). A connection's first `stats` event after an unrevisioned snapshot is complete too.
 
-Checked against a real Node hub on 2026-12-23, through live mode on the primary test device: the stream stayed connected and its updates applied for over two minutes, and the client recovered each time the connection was cut.
+Checked against a Node hub on 2026-12-23, through live mode on a phone: updates applied while the stream stayed connected, and the client recovered each time the connection was cut.
 
 App-side choices (not upstream requirements): treat roughly 75 s without any bytes (2.5 heartbeats) as a dead connection; reconnect with exponential backoff and jitter; poll `/api/stats` when streaming keeps failing.
 

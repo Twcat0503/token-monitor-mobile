@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Reports like this are how the support matrix in the README gets filled in — thank you.
+        Reports like this fill in the [table of supported phones](../blob/main/docs/guide.md#supported-phones) in the user guide — thank you.
         Use the app's sample-data mode for screenshots, or crop out every real number, URL, email and device name.
   - type: input
     id: app-version
@@ -19,7 +19,7 @@ body:
     id: device
     attributes:
       label: Brand and model
-      placeholder: OPPO Find X8
+      placeholder: Samsung Galaxy S25
     validations:
       required: true
   - type: input
@@ -27,7 +27,7 @@ body:
     attributes:
       label: OEM system and build
       description: Settings → About phone. Include the full build number if you can.
-      placeholder: ColorOS 16.0 (build …)
+      placeholder: One UI 8 (build …)
     validations:
       required: true
   - type: input

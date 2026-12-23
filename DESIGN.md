@@ -438,7 +438,7 @@ The widgets add no colors. They take the app's roles as fixed day / night pairs 
 
 **Widget Font:** the device's default family (Roboto on stock Android), weights 400 and 500.
 
-Glance cannot load the bundled Geist, set letter spacing or turn on tabular figures, so widgets are the one place where the platform sans names and counts (a user-approved exception). Figures, the identity line, a departure row's reset time and this month's figures are medium (500); every other line is regular (400). Line heights are not fixed: each widget measures its texts ahead with the device's own font at the platform's sp conversion, never smaller than at the default font size, and picks the arrangement from those measurements.
+Glance cannot load the bundled Geist, set letter spacing or turn on tabular figures, so widgets are the one place where the platform sans names and counts (an approved exception). Figures, the identity line, a departure row's reset time and this month's figures are medium (500); every other line is regular (400). Line heights are not fixed: each widget measures its texts ahead with the device's own font at the platform's sp conversion, never smaller than at the default font size, and picks the arrangement from those measurements.
 
 - **Board figure** (500, 48sp): the single-window board, and the summary's band when it is tall enough for the board.
 - **Compact figure** (500, 36sp): the single window one cell row high, the board when 48sp would drop its identity line, today's figures where they fit.
@@ -504,7 +504,7 @@ Square. Controls (buttons, text fields, dialogs and menus through Material's sma
 
 ### Home-screen widgets
 
-A widget's outer edge takes the launcher's own widget radius (the platform's system widget background radius, from Android 12 on; older launchers draw widgets square). This is a user-approved exception and the only corner the system does not set. Everything inside stays square: meters, the hand, 8dp markers, hairlines and the summary's navy band. Layouts carry no bitmaps; meters are solid boxes sized from the widget's current size, and the refresh glyph is a vector drawable.
+A widget's outer edge takes the launcher's own widget radius (the platform's system widget background radius, from Android 12 on; older launchers draw widgets square). This is an approved exception and the only corner the system does not set. Everything inside stays square: meters, the hand, 8dp markers, hairlines and the summary's navy band. Layouts carry no bitmaps; meters are solid boxes sized from the widget's current size, and the refresh glyph is a vector drawable.
 
 **The System Edge Rule.** Only a widget's outer edge follows the launcher's radius; nothing inside it rounds.
 

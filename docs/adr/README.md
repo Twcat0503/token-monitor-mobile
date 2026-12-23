@@ -20,7 +20,7 @@ An architecture decision record (ADR) captures one significant decision: its con
 
 1. Copy the template below to `NNNN-short-kebab-title.md` with the next free number.
 2. Start with status `Proposed`; change it to `Accepted` when the pull request is merged.
-3. Never rewrite an accepted ADR. To change a decision, write a new ADR and mark the old one `Superseded by ADR-NNNN`.
+3. Never rewrite an accepted ADR. To change a decision, write a new ADR and mark the old one `Superseded by ADR-NNNN`. Edits that leave the decision untouched are fine: typos, links, and removing personal details.
 4. Add the ADR to the index above and to [docs/SITEMAP.md](../SITEMAP.md).
 
 ```markdown

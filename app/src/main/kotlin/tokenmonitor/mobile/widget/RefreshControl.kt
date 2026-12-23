@@ -20,7 +20,7 @@ import androidx.glance.semantics.semantics
 import androidx.glance.unit.ColorProvider
 import tokenmonitor.mobile.R
 
-/** A widget's refresh action (user-confirmed: an icon in a corner with a 48 dp target, on sizes with room). */
+/** A widget's refresh action (an icon in a corner with a 48 dp target, on sizes with room). */
 internal data class RefreshControl(val action: Action, val refreshing: Boolean) {
     companion object {
         /** Offered only for a saved hub snapshot: sample data and the message states have nothing to refresh. */

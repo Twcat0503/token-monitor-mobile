@@ -15,7 +15,7 @@
 
 - [ ] `check assembleDebug` passes locally (build, unit tests, Android lint, detekt)
 - [ ] UI checked on an emulator or device — screenshots below use sample data only
-- [ ] Persistent surface change verified on a real device (device + OS build): …, or marked `docs-only`
+- [ ] Persistent surface change verified on a real device (system version and API level, for example ColorOS 17, API 37): …, or marked `docs-only`
 
 ## Records
 
@@ -26,7 +26,7 @@
 
 ## Privacy
 
-- [ ] No hub URLs, secrets, emails, account hashes, device names or local paths in code, fixtures, logs or screenshots
+- [ ] No hub URLs, secrets, emails, account hashes, device names or local paths in code, fixtures, logs or screenshots, and nothing about your own machine, phone or usage in this description
 - [ ] No new dependency, or its justification is given below
 
 ## Screenshots

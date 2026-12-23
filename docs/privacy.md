@@ -31,4 +31,4 @@ Inside the app, the Limits screen, the accounts settings and the widget's window
 
 ## Diagnostics
 
-The app keeps no log files by default. If you export diagnostics to attach to a bug report, the export is generated on demand and redacted: URLs, secrets, emails, account keys and device names are replaced before you see or share it.
+The app keeps no log files. A diagnostics export for bug reports is planned and not built yet: it will be generated on demand and redacted, with URLs, secrets, emails, account keys and device names replaced before you see or share it.

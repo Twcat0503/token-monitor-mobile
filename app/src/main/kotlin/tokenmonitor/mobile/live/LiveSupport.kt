@@ -37,7 +37,7 @@ enum class LivePlace(
     @param:StringRes val howTo: Int,
     private vararg val makers: String,
 ) {
-    /** ColorOS, device-verified on an OPPO Find X8 (ColorOS 17.0.1, 2026-12-06); realme UI is docs-only. */
+    /** ColorOS, device-verified (ColorOS 17.0.1, 2026-12-06); realme UI is docs-only. */
     FluidCloud(R.string.live_place_fluid_cloud, R.string.live_how_fluid_cloud, "oppo", "realme"),
 
     /** OxygenOS 16, docs-only (2026-12-05). */

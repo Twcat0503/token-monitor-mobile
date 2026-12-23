@@ -11,7 +11,7 @@ Other facts:
 
 - Upstream is building an official iOS app with widgets and Live Activities ([prior art](../research/prior-art.md)); an iOS client here would duplicate it and would need macOS build infrastructure the project does not have.
 - HarmonyOS NEXT does not run APKs and would need a separate ArkTS codebase.
-- The primary test device is an OPPO Find X8 (ColorOS).
+- ColorOS is the first OEM system the app is checked on.
 - Play Store distribution adds policy review for foreground-service types and special permissions, with little benefit for a self-hosted companion.
 
 ## Decision

@@ -44,5 +44,5 @@ Repositories with no license are all rights reserved: read them for ideas only, 
 ## How this project differs
 
 - **Systematic persistent display research.** Existing clients each target one or two surfaces. This project documents every major Android version and OEM mechanism with sources and verification status, and implements them as interchangeable adapters with a guaranteed fallback.
-- **OPPO / ColorOS first.** None of the surveyed clients documents ColorOS Fluid Cloud; the primary test device here is an OPPO Find X8.
+- **OPPO / ColorOS first.** None of the surveyed clients documents ColorOS Fluid Cloud; this project checks its surfaces on ColorOS first.
 - **Strict privacy rules** written into the repository rules, including redacted diagnostics.

@@ -8,7 +8,7 @@
 The point of the app is to keep a small summary visible outside the app. [The survey](../research/persistent-display.md) found:
 
 - Android's standard **Live Updates** (promoted ongoing notifications, API 36+; `MetricStyle` on API 37) are usable by any app without OEM approval, subject to eligibility rules and a per-app user toggle.
-- **OPPO / OnePlus** (ColorOS / OxygenOS 16+) and, by reports, **Samsung** (One UI 8/9) map standard Live Updates into their capsules (Fluid Cloud, Live Alerts, Now Bar). The primary test device, an OPPO Find X8, is on ColorOS 16 or 17.
+- **OPPO / OnePlus** (ColorOS / OxygenOS 16+) and, by reports, **Samsung** (One UI 8/9) map standard Live Updates into their capsules (Fluid Cloud, Live Alerts, Now Bar). ColorOS is the first OEM system the app is checked on.
 - **Private OEM capsule APIs** (OPPO intent sharing / Seedling, Xiaomi focus notifications / Super Island, vivo Atomic Island, Huawei Live Window) require partner status, a store listing, company details or fixed scenes. A sideloaded open-source app cannot obtain them.
 - Google's guidelines reserve Live Updates for ongoing, user-initiated, time-sensitive activities and list ambient information as inappropriate.
 - Foreground services of type `dataSync` are capped at 6 hours per 24 hours (target 35+); `specialUse` has no listed timeout and needs no Play review for sideloaded apps.
@@ -46,7 +46,7 @@ Common rules: request promotion (`setRequestPromotedOngoing(true)`), declare `PO
 
 ### Implementation order
 
-Standard ongoing notification → Live Update (ProgressStyle, then MetricStyle) verified on the Find X8 → widgets → tile → guidance screens for further OEMs as device reports arrive.
+Standard ongoing notification → Live Update (ProgressStyle, then MetricStyle) verified on ColorOS → widgets → tile → guidance screens for further OEMs as device reports arrive.
 
 ## Consequences
 
