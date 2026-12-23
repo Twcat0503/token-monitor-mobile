@@ -1,6 +1,6 @@
 # Roadmap
 
-Phases are sequential; items inside a phase can move. Each finished item is reflected in [CHANGELOG.md](../CHANGELOG.md). Last updated: 2026-12-07.
+Phases are sequential; items inside a phase can move. Each finished item is reflected in [CHANGELOG.md](../CHANGELOG.md). Last updated: 2026-12-23.
 
 Status: **Done** · **In progress** · **Planned**
 
@@ -67,7 +67,8 @@ Added on 2026-12-06 at the maintainer's request: the hub already sends more than
 - [x] Projects and sessions (`projects`; `sessions` for today and this month). Their labels are identity-bearing: shown on screen only, never on widgets, in logs or in exports
 - [x] Trends from `/api/history`: daily tokens and cost over 7, 30 or 90 days, a 12-month calendar with active days and streaks, each day's detail, and each period's average output speed (also on a model's detail). History is fetched only while it is on screen
 - [x] Credits, balances and subscriptions: credit and spend windows with their resets, grants and spend by period, each in its own currency, and the shared subscription list from `/api/subscriptions` under the accounts it belongs to, with monthly totals and their value at API prices. The list is fetched only while Limits is on screen and re-read when `subscriptionsUpdatedAt` changes
-- [ ] Check the four screens against a real hub on the primary test device, TalkBack speech included. So far they were checked on an emulator with sample data and, for History and the subscription list, a stand-in hub
+- [x] Check the four screens against a real hub on the primary test device (2026-12-23, portrait). It led to the compact-row, meter and caption fixes in the changelog
+- [ ] Check TalkBack speech on the four screens on the primary test device
 
 ## Phase 6 — Live data and baseline notification · Planned
 
@@ -90,6 +91,7 @@ Was Phase 6 until 2026-12-06; ADR-0008's "Phase 6 surfaces" refers to this phase
 
 ## Phase 8 — Polish and first release · Planned
 
+- [x] Wide windows (landscape phones, foldables, tablets): navigation rail, a capped page column, Overview's board beside its list — built ahead of the phase on 2026-12-23
 - [ ] Design and accessibility review, `en` + `zh-TW` strings
 - [ ] Release signing outside the repository, `v0.1.0` GitHub Release with APK and checksums
 - [ ] Register the package name and signing key in Google's open-source app registry (developer verification)
@@ -98,6 +100,7 @@ Was Phase 6 until 2026-12-06; ADR-0008's "Phase 6 surfaces" refers to this phase
 ## Later ideas
 
 - Wear OS tile
+- Usage lists with their detail beside them on tablets (list-detail layout)
 - Scan-to-pair if upstream ships QR pairing ([PR #1596](https://github.com/Javis603/token-monitor/pull/1596))
 - In-app update check against GitHub Releases
 - Predictive back animations inside the app: going back to the home screen already animates (`targetSdk 37`), while in-app screens switch at once through `BackHandler`

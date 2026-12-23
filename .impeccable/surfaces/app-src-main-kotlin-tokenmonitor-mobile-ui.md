@@ -184,6 +184,16 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
 Round 1, disposition fix: subscription prices used the row figure and outweighed quota figures and the total (fixed: inline figure); a spend figure did not say it was spent (fixed: "Spent of a … limit"); a top-up ledger repeated its run-out day in the caption (fixed: time column and TalkBack only, the burn caption naming what the date is); the stale line came after the figures and failed or loading lines had no heading (fixed: all three under the heading); the zh-TW unbound line named the tab "Limits" (fixed: 額度頁); the spoken value multiple did not say of what (fixed: "API use is … times the price", on screen "0.2× price"); the contract still read "pending the maintainer" (fixed). Minor, fixed: the zh-TW grant caption keeps the date with 到期. Kept: the date-over-days time column, the ink-only balance meter, muted ended plans, red only for a spend window at the threshold, each currency as its own.
 
+## Decisions from the wide-window build (2026-12-23)
+
+- Reason: on a phone on its side the navigation bar took a quarter of the height and pushed the board's reset time off the first view, and on a tablet every row stretched across the window, about 1,100 dp between a name and its figure.
+- Build decision: the wide layout leaves portrait phones unchanged, compared pixel by pixel on the emulator (only clock times differ).
+- Build decision: Material's 600 dp and 480 dp breakpoints pick the rail and the short bar; whether Overview splits depends on the room beside the rail, not on a class, so both panes always keep a width their rows read in.
+- Build decision: the page column stays on the left edge instead of being centred, because the title, the headings and every row share that edge.
+- Build decision: the board's return time has a line of its own under "Resets" and the countdown, so a long countdown (Traditional Chinese at font scale 1.3) cannot break it in two.
+- Found with real hub data on the primary device, which the sample data does not show: long window names squeezed the provider out of compact rows (now two lines below four letters), meters differed in length with the percentage's width, and a shrunk figure lifted its caption.
+- Not done: Usage lists with their detail beside them on tablets (ROADMAP, later ideas).
+
 ## Unresolved
 
 - None open.

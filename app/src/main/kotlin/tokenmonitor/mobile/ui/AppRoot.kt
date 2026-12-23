@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -13,9 +16,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -28,10 +28,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -39,10 +40,11 @@ import tokenmonitor.mobile.R
 import tokenmonitor.mobile.core.prefs.RankPeriod
 import tokenmonitor.mobile.data.UsageView
 import tokenmonitor.mobile.ui.common.EmptyState
-import tokenmonitor.mobile.ui.common.Hairline
+import tokenmonitor.mobile.ui.common.PageColumn
 import tokenmonitor.mobile.ui.common.PageMargin
 import tokenmonitor.mobile.ui.common.StationTopBar
 import tokenmonitor.mobile.ui.common.connectionMessage
+import tokenmonitor.mobile.ui.common.isWideWindow
 import tokenmonitor.mobile.ui.common.rememberMinuteClock
 import tokenmonitor.mobile.ui.devices.DevicesScreen
 import tokenmonitor.mobile.ui.limits.LimitsScreen
@@ -277,6 +279,12 @@ private fun SetupRoute(viewModel: AppViewModel, setup: SetupState, editing: Bool
     }
 }
 
+/** A sub-screen: its title and way back over one page column. */
+@Composable
+private fun PageScaffold(title: String, onBack: () -> Unit, content: @Composable (PaddingValues) -> Unit) {
+    Scaffold(topBar = { StationTopBar(title, onBack = onBack) }) { insets -> PageColumn(insets, content = content) }
+}
+
 @Composable
 private fun SettingsRoute(
     viewModel: AppViewModel,
@@ -287,7 +295,7 @@ private fun SettingsRoute(
     onChangeHub: () -> Unit,
 ) {
     val context = LocalContext.current
-    Scaffold(topBar = { StationTopBar(stringResource(R.string.action_settings), onBack = onBack) }) { padding ->
+    PageScaffold(stringResource(R.string.action_settings), onBack) { padding ->
         SettingsScreen(
             source = state.source,
             hubAddress = state.hubAddress,
@@ -324,7 +332,7 @@ private fun SettingsRoute(
 
 @Composable
 private fun AccountsRoute(viewModel: AppViewModel, state: UiState, onBack: () -> Unit) {
-    Scaffold(topBar = { StationTopBar(stringResource(R.string.settings_accounts), onBack = onBack) }) { padding ->
+    PageScaffold(stringResource(R.string.settings_accounts), onBack) { padding ->
         AccountsScreen(
             snapshot = state.snapshot,
             prefs = state.display.view,
@@ -337,9 +345,7 @@ private fun AccountsRoute(viewModel: AppViewModel, state: UiState, onBack: () ->
 @Composable
 private fun OverviewLayoutRoute(viewModel: AppViewModel, state: UiState, onBack: () -> Unit) {
     val now = rememberMinuteClock()
-    Scaffold(
-        topBar = { StationTopBar(stringResource(R.string.settings_overview_layout), onBack = onBack) },
-    ) { padding ->
+    PageScaffold(stringResource(R.string.settings_overview_layout), onBack) { padding ->
         OverviewLayoutScreen(
             snapshot = state.snapshot,
             now = now,
@@ -379,20 +385,22 @@ private fun DetailRoute(state: UiState, shown: Shown, target: UsageTarget, actio
             if (snapshot == null) {
                 LoadingState()
             } else {
-                UsageDetailScreen(
-                    page = DetailPage(
-                        target,
-                        snapshot,
-                        state.display,
-                        now,
-                        actions.onPeriod,
-                        actions.onOpen,
-                        shown.history,
-                        actions.onStep,
-                    ),
-                    status = { StatusLine(state, now) },
-                    contentPadding = PaddingValues(0.dp),
-                )
+                PageColumn(PaddingValues(0.dp)) { page ->
+                    UsageDetailScreen(
+                        page = DetailPage(
+                            target,
+                            snapshot,
+                            state.display,
+                            now,
+                            actions.onPeriod,
+                            actions.onOpen,
+                            shown.history,
+                            actions.onStep,
+                        ),
+                        status = { StatusLine(state, now) },
+                        contentPadding = page,
+                    )
+                }
             }
         }
     }
@@ -409,6 +417,7 @@ private fun MainRoute(
 ) {
     val tab = nav.tab
     val onTab = nav.onTab
+    val wide = isWideWindow()
     Scaffold(
         topBar = {
             StationTopBar(stringResource(tab.label)) {
@@ -417,39 +426,26 @@ private fun MainRoute(
                 }
             }
         },
-        bottomBar = { StationNavigationBar(tab, onTab) },
+        bottomBar = { if (!wide) StationNavigationBar(tab, onTab) },
     ) { padding ->
-        PullToRefreshBox(
-            isRefreshing = shown.refreshing,
-            onRefresh = shown.onRefresh,
-            modifier = Modifier.padding(padding),
+        val direction = LocalLayoutDirection.current
+        // On a wide window the page runs to the bottom edge; its lists and the board clear the system bar themselves.
+        val bottomInset = if (wide) padding.calculateBottomPadding() else 0.dp
+        Row(
+            Modifier.padding(
+                start = padding.calculateStartPadding(direction),
+                top = padding.calculateTopPadding(),
+                end = padding.calculateEndPadding(direction),
+                bottom = padding.calculateBottomPadding() - bottomInset,
+            ),
         ) {
-            MainContent(state, tab, viewModel, MainActions(onSettings, onTab, onOpen), shown)
-        }
-    }
-}
-
-/** Flat white bar under a hairline; the selected tab is marked by its filled icon and ink, not a tonal pill. */
-@Composable
-private fun StationNavigationBar(tab: Tab, onTab: (Tab) -> Unit) {
-    val scheme = MaterialTheme.colorScheme
-    Column {
-        Hairline()
-        NavigationBar(containerColor = scheme.background, tonalElevation = 0.dp) {
-            Tab.entries.forEach { item ->
-                NavigationBarItem(
-                    selected = item == tab,
-                    onClick = { onTab(item) },
-                    icon = { Icon(painterResource(if (item == tab) item.selectedIcon else item.icon), null) },
-                    label = { Text(stringResource(item.label)) },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = scheme.primary,
-                        selectedTextColor = scheme.onSurface,
-                        indicatorColor = Color.Transparent,
-                        unselectedIconColor = scheme.onSurfaceVariant,
-                        unselectedTextColor = scheme.onSurfaceVariant,
-                    ),
-                )
+            if (wide) StationNavigationRail(tab, onTab, bottomInset)
+            PullToRefreshBox(
+                isRefreshing = shown.refreshing,
+                onRefresh = shown.onRefresh,
+                modifier = Modifier.weight(1f),
+            ) {
+                MainContent(state, tab, viewModel, MainActions(onSettings, onTab, onOpen), shown, bottomInset)
             }
         }
     }
@@ -459,10 +455,17 @@ private fun StationNavigationBar(tab: Tab, onTab: (Tab) -> Unit) {
 private class MainActions(val onSettings: () -> Unit, val onTab: (Tab) -> Unit, val onOpen: (UsageTarget) -> Unit)
 
 @Composable
-private fun MainContent(state: UiState, tab: Tab, viewModel: AppViewModel, actions: MainActions, shown: Shown) {
+private fun MainContent(
+    state: UiState,
+    tab: Tab,
+    viewModel: AppViewModel,
+    actions: MainActions,
+    shown: Shown,
+    bottomInset: Dp,
+) {
     val now = rememberMinuteClock()
     val snapshot = state.snapshot
-    val noPadding = PaddingValues(0.dp)
+    val insets = PaddingValues(bottom = bottomInset)
     when {
         snapshot == null && state.failure != null -> FirstLoadFailed(state, viewModel::refresh, actions.onSettings)
 
@@ -477,7 +480,7 @@ private fun MainContent(state: UiState, tab: Tab, viewModel: AppViewModel, actio
                     display = state.display,
                     status = status,
                     onOpenDevices = { actions.onTab(Tab.Devices) },
-                    contentPadding = noPadding,
+                    contentPadding = insets,
                     onRankPeriod = { section, period ->
                         val layout = state.display.overview
                         viewModel.prefs.update {
@@ -489,37 +492,45 @@ private fun MainContent(state: UiState, tab: Tab, viewModel: AppViewModel, actio
                     onOpen = actions.onOpen,
                 )
 
-                Tab.Usage -> UsageScreen(
-                    snapshot = snapshot,
-                    display = state.display,
-                    now = now,
-                    status = status,
-                    actions = UsageActions(
-                        onView = { view -> viewModel.prefs.update { setUsage(view = view) } },
-                        onPeriod = { period -> viewModel.prefs.update { setUsage(period = period) } },
-                        onOpen = actions.onOpen,
-                        onRange = { range -> viewModel.prefs.update { setUsage(range = range) } },
-                        onMetric = { metric -> viewModel.prefs.update { setUsage(metric = metric) } },
-                    ),
-                    contentPadding = noPadding,
-                    history = shown.history,
-                )
+                Tab.Usage -> PageColumn(insets) { page ->
+                    UsageScreen(
+                        snapshot = snapshot,
+                        display = state.display,
+                        now = now,
+                        status = status,
+                        actions = usageActions(viewModel, actions.onOpen),
+                        contentPadding = page,
+                        history = shown.history,
+                    )
+                }
 
-                Tab.Limits -> LimitsScreen(
-                    snapshot = snapshot,
-                    now = now,
-                    display = state.display,
-                    subscriptions = shown.subscriptions,
-                    onShowNotConfigured = { show -> viewModel.prefs.update { setShowNotConfigured(show) } },
-                    status = status,
-                    contentPadding = noPadding,
-                )
+                Tab.Limits -> PageColumn(insets) { page ->
+                    LimitsScreen(
+                        snapshot = snapshot,
+                        now = now,
+                        display = state.display,
+                        subscriptions = shown.subscriptions,
+                        onShowNotConfigured = { show -> viewModel.prefs.update { setShowNotConfigured(show) } },
+                        status = status,
+                        contentPadding = page,
+                    )
+                }
 
-                Tab.Devices -> DevicesScreen(snapshot, now, status, noPadding, units = state.display.units)
+                Tab.Devices -> PageColumn(insets) { page ->
+                    DevicesScreen(snapshot, now, status, page, units = state.display.units)
+                }
             }
         }
     }
 }
+
+private fun usageActions(viewModel: AppViewModel, onOpen: (UsageTarget) -> Unit) = UsageActions(
+    onView = { view -> viewModel.prefs.update { setUsage(view = view) } },
+    onPeriod = { period -> viewModel.prefs.update { setUsage(period = period) } },
+    onOpen = onOpen,
+    onRange = { range -> viewModel.prefs.update { setUsage(range = range) } },
+    onMetric = { metric -> viewModel.prefs.update { setUsage(metric = metric) } },
+)
 
 /** The board's navy band with a quiet line, so the first load keeps the shell instead of flashing a spinner. */
 @Composable

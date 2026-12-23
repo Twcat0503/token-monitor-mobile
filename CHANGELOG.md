@@ -115,6 +115,7 @@ Each entry describes the change from a user's or contributor's point of view. Ad
   - TalkBack reads each record as one sentence with its price and its next charge or end.
   - Sample data gains money windows (a spend limit, prepaid grants with and without an expiry, a balance with spend by period) and a subscription list for its accounts.
 - Hub API notes describe balances, prepaid grants, spend by period, the subscription list and how its records bind to accounts.
+- Layouts for wide windows (600 dp and up: a phone on its side, an unfolded foldable, a tablet). The four destinations move from the bottom bar to a rail on the side, and pages keep a readable column of at most 640 dp instead of stretching across the window. Overview keeps the board in view beside the scrolling list where both fit. On short windows the top bar is lower. Portrait phones keep their layout.
 
 ### Changed
 
@@ -132,6 +133,11 @@ Each entry describes the change from a user's or contributor's point of view. Ad
 
 ### Fixed
 
+- On a phone on its side, Overview shows when the window resets without scrolling; the bottom navigation bar used to cover that part of the board.
+- The board's reset time no longer breaks onto two lines beside a long countdown at large font sizes.
+- Overview's compact and text quota rows always say whose quota they show. A long quota name ("Claude/GPT 5-hour") used to squeeze the provider down to a dot; such a row now takes two lines.
+- Limits meters are equally long whatever the percentage beside them, so they can be compared by eye.
+- A figure shrunk to fit, such as a long cost in Overview's today strip, keeps its caption level with its neighbours'.
 - Widgets on Android 8 to 13: working out when the saved data's day or month ends, for "Today's usage", "Summary" and every widget's midnight redraw, used a date function that only Android 14 and later have, so those widgets would have failed there. Found by Android lint while adding Trends; the test devices run Android 16 and 17, so it was never seen on one.
 - Overview's Models and Tools sections say when the hub did not split a period by model or tool, instead of "Nothing in this period".
 - This month's and all-time costs on Overview no longer wrap at large font sizes: their column is measured from the wider amount.

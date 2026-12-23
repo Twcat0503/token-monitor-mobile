@@ -20,3 +20,14 @@ fun widestWidth(samples: List<String>, style: TextStyle, minimum: Dp): Dp {
         maxOf(with(density) { widest.toDp() }, minimum)
     }
 }
+
+/**
+ * The height one line of figures takes in [style]. Measured, because the font's own ascent and descent can need
+ * more than the style's line height, as Geist's do.
+ */
+@Composable
+fun lineHeight(style: TextStyle): Dp {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    return remember(style, density) { with(density) { measurer.measure("0", style, maxLines = 1).size.height.toDp() } }
+}

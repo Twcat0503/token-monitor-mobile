@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -44,6 +45,9 @@ import tokenmonitor.mobile.ui.theme.Station
 /** The compact-window margin, which the top app bar title also uses, so every screen shares one left edge. */
 val PageMargin = 16.dp
 
+/** The top app bar on a short window: just its 48 dp targets, so a phone on its side keeps the height for figures. */
+private val ShortBarHeight = 48.dp
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StationTopBar(
@@ -66,6 +70,7 @@ fun StationTopBar(
             }
         },
         actions = actions,
+        expandedHeight = if (isShortWindow()) ShortBarHeight else TopAppBarDefaults.TopAppBarExpandedHeight,
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = colors.shell,
             scrolledContainerColor = colors.shell,
@@ -163,13 +168,20 @@ fun SignalLine(
     }
 }
 
-/** A figure on the row step over its caption; a long figure steps down to the inline size instead of wrapping. */
+/**
+ * A figure on the row step over its caption; a long figure steps down to the inline size instead of wrapping, and
+ * keeps the full step's height so the captions of neighbouring cells stay level.
+ */
 @Composable
 fun FigureCell(value: String, caption: String, modifier: Modifier = Modifier) {
+    val line = lineHeight(Station.figures.row)
     Column(modifier.semantics(mergeDescendants = true) {}) {
         BasicText(
             value,
-            modifier = Modifier.spokenAs(unknownSpoken(value)),
+            modifier = Modifier
+                .heightIn(min = line)
+                .wrapContentHeight(Alignment.Bottom)
+                .spokenAs(unknownSpoken(value)),
             style = Station.figures.row.copy(color = MaterialTheme.colorScheme.onSurface),
             maxLines = 1,
             autoSize = TextAutoSize.StepBased(

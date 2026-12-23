@@ -61,6 +61,9 @@ private object RowColumns {
 
     /** The least room, in body-text ems, a compact row's name keeps before its meter gives way. */
     const val NAME_EMS = 7f
+
+    /** A provider cut shorter than this names nothing ("Cl…"), so the line breaks instead; widgets drop it then. */
+    const val PROVIDER_LETTERS = 4
 }
 
 /** Column widths shared by every row of the all-windows section, sized to its widest figure and reset text. */
@@ -180,20 +183,20 @@ private fun OneLine(description: String, content: @Composable RowScope.() -> Uni
 /**
  * Provider, window kind and account tag on one baseline, measured by priority so the line still says which
  * window of which account it is when space runs out: the tag first (capped), then the window kind, and the
- * provider, which gives way first ("Cl… · 每週 Max").
+ * provider, which gives way first ("Anti… · 每週 Max"). When too little of the provider would be left to name it,
+ * the window kind takes a second line of its own.
  */
 @Composable
 private fun NameAndTag(row: QuotaRow, tag: String?, modifier: Modifier) {
     val body = MaterialTheme.typography.bodyLarge
+    val provider = providerName(row.provider.provider)
+    val window = windowName(row.window)
+    val shortest = widestWidth(listOf(shortestName(provider)), body, 0.dp)
     Layout(
         content = {
-            Text(providerName(row.provider.provider), style = body, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(
-                stringResource(R.string.window_after_provider, windowName(row.window)),
-                style = body,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            listOf(provider, stringResource(R.string.window_after_provider, window), window).forEach {
+                Text(it, style = body, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
             if (tag != null) {
                 Text(
                     tag,
@@ -208,18 +211,24 @@ private fun NameAndTag(row: QuotaRow, tag: String?, modifier: Modifier) {
     ) { measurables, constraints ->
         val gap = RowColumns.MARKER_GAP.roundToPx()
         var room = constraints.maxWidth
-        val tagPlaceable = measurables.getOrNull(2)?.measure(
+        val tagPlaceable = measurables.getOrNull(3)?.measure(
             Constraints(maxWidth = minOf(room, RowColumns.TAG_MAX.roundToPx())),
         )
         if (tagPlaceable != null) room = (room - tagPlaceable.width - gap).coerceAtLeast(0)
-        val windowPlaceable = measurables[1].measure(Constraints(maxWidth = room))
-        room = (room - windowPlaceable.width).coerceAtLeast(0)
+        val besideProvider = measurables[1].maxIntrinsicWidth(constraints.maxHeight)
+        val stacked = room - besideProvider < shortest.roundToPx()
+        val windowPlaceable = measurables[if (stacked) 2 else 1]
+            .measure(Constraints(maxWidth = if (stacked) constraints.maxWidth else room))
+        if (!stacked) room = (room - windowPlaceable.width).coerceAtLeast(0)
         val providerPlaceable = measurables[0].measure(Constraints(maxWidth = room))
-        val parts = listOfNotNull(providerPlaceable, windowPlaceable, tagPlaceable)
+        val parts = listOfNotNull(providerPlaceable, windowPlaceable.takeUnless { stacked }, tagPlaceable)
         val baseline = parts.maxOf { it[FirstBaseline] }
-        val height = parts.maxOf { baseline - it[FirstBaseline] + it.height }
-        val used = parts.sumOf { it.width } + if (tagPlaceable != null) gap else 0
+        val firstLine = parts.maxOf { baseline - it[FirstBaseline] + it.height }
+        val height = if (stacked) firstLine + windowPlaceable.height else firstLine
+        val firstWidth = parts.sumOf { it.width } + if (tagPlaceable != null) gap else 0
+        val used = if (stacked) maxOf(firstWidth, windowPlaceable.width) else firstWidth
         layout(constraints.constrainWidth(used), constraints.constrainHeight(height)) {
+            if (stacked) windowPlaceable.place(0, firstLine)
             var x = 0
             parts.forEach { part ->
                 if (part === tagPlaceable) x += gap
@@ -228,6 +237,11 @@ private fun NameAndTag(row: QuotaRow, tag: String?, modifier: Modifier) {
             }
         }
     }
+}
+
+private fun shortestName(provider: String): String {
+    val cut = provider.take(RowColumns.PROVIDER_LETTERS) + "…"
+    return if (cut.length < provider.length) cut else provider
 }
 
 @Composable

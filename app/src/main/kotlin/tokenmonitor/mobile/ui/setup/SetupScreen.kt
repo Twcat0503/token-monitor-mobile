@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -59,6 +60,7 @@ import tokenmonitor.mobile.core.hub.HubAddress
 import tokenmonitor.mobile.ui.SetupOutcome
 import tokenmonitor.mobile.ui.SetupState
 import tokenmonitor.mobile.ui.common.PageMargin
+import tokenmonitor.mobile.ui.common.PageMaxWidth
 import tokenmonitor.mobile.ui.common.connectionMessage
 import tokenmonitor.mobile.ui.common.problemMessage
 import tokenmonitor.mobile.ui.theme.FieldShape
@@ -128,12 +130,15 @@ private fun Intro() {
             stringResource(R.string.setup_title),
             style = MaterialTheme.typography.headlineMedium,
             color = colors.onShell,
-            modifier = Modifier.semantics { heading() },
+            modifier = Modifier
+                .widthIn(max = PageMaxWidth)
+                .semantics { heading() },
         )
         Text(
             stringResource(R.string.setup_body),
             style = MaterialTheme.typography.bodyMedium,
             color = colors.onShellMuted,
+            modifier = Modifier.widthIn(max = PageMaxWidth),
         )
     }
 }
@@ -145,7 +150,9 @@ private fun Form(state: SetupState, actions: SetupActions, submit: () -> Unit) {
         (HubAddress.parse(state.address) as? HubAddress.Result.Valid)?.address?.isCleartext == true
     }
     Column(
-        Modifier.padding(horizontal = PageMargin, vertical = 24.dp),
+        Modifier
+            .widthIn(max = PageMaxWidth)
+            .padding(horizontal = PageMargin, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         OutlinedTextField(

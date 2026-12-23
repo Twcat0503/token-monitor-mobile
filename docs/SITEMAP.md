@@ -2,7 +2,7 @@
 
 Every tracked file or folder and what it is responsible for. Update this file in the same change that adds, moves or deletes a file ([AGENTS.md § 9](../AGENTS.md#9-project-records)).
 
-Last updated: 2026-12-05.
+Last updated: 2026-12-23.
 
 ## Root
 
@@ -184,16 +184,18 @@ Android application. Planned contents still to come: notifications, live-mode se
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/AppViewModel.kt` | Data source (hub, sample or none), latest snapshot, polling `/api/stats` every 60 s while started (recorded through `HubRefresher`), display and background refresh settings, the History and subscription loaders; tells surfaces when the source or anything widgets draw changes. `DisplayPrefs` writes display preferences |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/HistoryLoader.kt` | Fetches History only while a screen shows it: again when `historyRevision` moves (at most every 5 minutes) or on pull to refresh, 30 s after a failure; keeps the last good copy |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/SetupFlow.kt` | Connection form state; tests address and secret and saves them only when the hub accepts them |
+| `app/src/main/kotlin/tokenmonitor/mobile/ui/StationNavigation.kt` | The four destinations as a navigation bar, or as a rail on wide windows |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/StatusLine.kt` | Freshness line: updated time, sample data, refresh failure, hub data older than `staleAfterMs` |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/SubscriptionsLoader.kt` | Fetches the shared subscription list only while Limits shows it: again when `subscriptionsUpdatedAt` moves or on pull to refresh, 30 s after a failure; never for a list not yet written; keeps the last good copy in memory |
-| `app/src/main/kotlin/tokenmonitor/mobile/ui/Tab.kt` | The four navigation bar destinations |
+| `app/src/main/kotlin/tokenmonitor/mobile/ui/Tab.kt` | The four main destinations |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/common/AccountTag.kt` | A name followed by its account tag in smaller muted type |
+| `app/src/main/kotlin/tokenmonitor/mobile/ui/common/Adaptive.kt` | Window size decisions: when a window is wide or short, the page column's maximum width, the board pane's width beside a list |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/common/Caption.kt` | Caption lines whose parts break only between parts on a shared baseline; money parts may wrap rather than be cut |
-| `app/src/main/kotlin/tokenmonitor/mobile/ui/common/Components.kt` | Shared pieces: navy top app bar (one-line title), figure column width, figure with caption, hairline, meter with the time hand, section heading, signal line, empty state |
+| `app/src/main/kotlin/tokenmonitor/mobile/ui/common/Components.kt` | Shared pieces: navy top app bar (one-line title, lower on short windows), figure column width, figure with caption, hairline, meter with the time hand, section heading, signal line, empty state |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/common/DepartureRow.kt` | One quota window as a departure-board row: reset time and countdown, name with its optional account tag, details (length, expiry, a money limit) and captions, meter (a balance's in ink only), figure (money in its own currency); the time column width shared with subscription rows |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/common/Shares.kt` | What a percent figure shows (left or used, as the user chose) and the matching labels and TalkBack strings |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/common/Format.kt` | Percent, token, money and amount text (a window's amount in its own currency); provider and window names (also from plain `Resources`, for widgets) |
-| `app/src/main/kotlin/tokenmonitor/mobile/ui/common/Measure.kt` | One column width for every row of a list, measured from its widest text |
+| `app/src/main/kotlin/tokenmonitor/mobile/ui/common/Measure.kt` | One column width for every row of a list, measured from its widest text, and the measured height of a line of figures |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/common/Messages.kt` | User-facing text for every address problem and connection outcome |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/common/Time.kt` | Minute-stepped clock, countdowns, spoken resets and expiries, window lengths, locale- and 12/24-hour-aware times (also from a plain `Context`, for widgets) |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/devices/DevicesScreen.kt` | Devices, stale first, with last report time and today's tokens in the chosen units |
@@ -201,7 +203,7 @@ Android application. Planned contents still to come: notifications, live-mode se
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/limits/LimitsScreen.kt` | Every quota window grouped by provider account, a balance's captions under its row, each account's recorded subscriptions, the subscription totals at the end; providers not set up behind a switch |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/limits/SubscriptionRows.kt` | A recorded plan or top-up ledger as a departure row: next charge, end of coverage or run-out day with the days left, its parts, its price or this month's top-ups; ended plans muted; locale calendar days |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/limits/SubscriptionsSection.kt` | The end of Limits: monthly total, each provider's total against its month of API use and the value multiple, records bound to no shown account, the note on API use, loading and failure lines |
-| `app/src/main/kotlin/tokenmonitor/mobile/ui/overview/OverviewScreen.kt` | The Overview in the user's layout: navy board (tightest or pinned window), stale-device line, all windows, today strip, month and all-time rows, models and tools (each opening its detail) |
+| `app/src/main/kotlin/tokenmonitor/mobile/ui/overview/OverviewScreen.kt` | The Overview in the user's layout: navy board (tightest or pinned window; a pane beside the list on wide windows), stale-device line, all windows, today strip, month and all-time rows, models and tools (each opening its detail) |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/overview/QuotaRows.kt` | Compact and text styles for the all-windows section, and the "Show all" row |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/overview/RankingSection.kt` | Models and tools sections: heading with the today / month / all-time switch, the switch option shared with Usage's page switch, ranking rows and their figure columns (tappable, a shown name of their own, an optional cost column, plus the unattributed row), empty state |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/settings/AccountSettings.kt` | Settings rows for accounts, the account note and threshold dialogs, and the accounts screen with each account's nickname, plan and visibility |

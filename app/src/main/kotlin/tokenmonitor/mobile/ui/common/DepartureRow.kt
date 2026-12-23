@@ -44,6 +44,12 @@ private object Columns {
     const val WIDEST_CLOCK_HOUR = 12
 }
 
+/** The red square that leads a critical figure. */
+private object Mark {
+    val SIZE = 8.dp
+    val GAP = 8.dp
+}
+
 /**
  * One quota window as a departure-board row: reset time and countdown first, then what it is, then what is
  * left. The time column is sized in figures so it widens with the user's font scale instead of wrapping.
@@ -91,14 +97,14 @@ fun DepartureRow(
             RowMeter(row)
         }
         Row(
-            Modifier.widthIn(min = 56.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            Modifier.widthIn(min = shareColumnWidth()),
+            horizontalArrangement = Arrangement.spacedBy(Mark.GAP, Alignment.End),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (critical) {
                 Box(
                     Modifier
-                        .size(8.dp)
+                        .size(Mark.SIZE)
                         .background(colors.critical),
                 )
             }
@@ -110,6 +116,14 @@ fun DepartureRow(
             )
         }
     }
+}
+
+/** Room for any share, a two-figure critical one with its square included, so every meter on the page is as long. */
+@Composable
+private fun shareColumnWidth(): Dp {
+    val style = Station.figures.row
+    val marked = widestWidth(listOf("88%"), style, 0.dp) + Mark.SIZE + Mark.GAP
+    return widestWidth(listOf("100%"), style, marked)
 }
 
 /**
