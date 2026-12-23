@@ -63,6 +63,7 @@ Design records written by the Impeccable design workflow. Its runtime folders (`
 | `docs/adr/0006-static-analysis-with-detekt.md` | detekt 2 alpha in plain mode, ktlint wrapper, what is and is not enforced |
 | `docs/adr/0007-hub-http-client-in-core.md` | Hub address policy and HTTP client live in `core` so they are tested on the JVM |
 | `docs/adr/0008-last-snapshot-cache-for-surfaces.md` | Persisted last snapshot as the data source for the app and persistent surfaces; local widget redraws |
+| `docs/adr/0009-in-app-updates-from-github-releases.md` | Update check, download and install from GitHub Releases; what is verified first |
 | `docs/research/hub-api.md` | Hub protocol subset the app relies on, pinned to an upstream commit |
 | `docs/research/prior-art.md` | Related open-source clients and upstream mobile work |
 | `docs/research/persistent-display.md` | Live Updates, FGS, widgets, tiles and OEM capsule mechanisms with evidence levels |

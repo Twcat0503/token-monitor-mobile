@@ -95,8 +95,14 @@ Was Phase 6 until 2026-12-06; ADR-0008's "Phase 6 surfaces" refers to this phase
 
 - [x] Wide windows (landscape phones, foldables, tablets): navigation rail, a capped page column, Overview's board beside its list — built ahead of the phase on 2026-12-23
 - [ ] Design and accessibility review, `en` + `zh-TW` strings
-- [ ] Release signing outside the repository, `v0.1.0` GitHub Release with APK and checksums
+- [ ] Release signing outside the repository with an offline key backup; the release build checked on a device
+- [ ] In-app updates ([ADR-0009](adr/0009-in-app-updates-from-github-releases.md)):
+  - `update.json` written from the signed APK by a build task
+  - `core`: manifest, version comparison, download with size, checksum and redirect checks
+  - Settings → About → Updates: check, notes, download, install, a message for each failure; privacy text and rules updated with it
+  - Device check with two signed test versions on the primary test device and on Android 8, 11 and 12 emulators
 - [ ] Register the package name and signing key in Google's open-source app registry (developer verification)
+- [ ] `v0.1.0` GitHub Release with APK, checksums and `update.json`
 - [ ] Per-device support matrix in the README
 
 ## Later ideas
@@ -104,7 +110,6 @@ Was Phase 6 until 2026-12-06; ADR-0008's "Phase 6 surfaces" refers to this phase
 - Wear OS tile
 - Usage lists with their detail beside them on tablets (list-detail layout)
 - Scan-to-pair if upstream ships QR pairing ([PR #1596](https://github.com/Javis603/token-monitor/pull/1596))
-- In-app update check against GitHub Releases
 - Predictive back animations inside the app: going back to the home screen already animates (`targetSdk 37`), while in-app screens switch at once through `BackHandler`
 - Optional push relay for background updates (needs an ADR)
 

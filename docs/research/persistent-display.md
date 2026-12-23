@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Last reviewed | 2026-12-05 |
+| Last reviewed | 2026-12-05; sections 5.1 (Fluid Cloud) and 6 on 2026-12-23 |
 | Scope | Ways a sideloaded third-party Android app can keep a small summary visible: Live Updates, ongoing notifications, OEM capsules and islands, widgets, Quick Settings tiles, lock screen / AOD |
 | Primary test device | OPPO Find X8, ColorOS 17.0.1 / Android 17 (API 37), build `CPH2651_17.0.1.200(EX01)` |
 | Decision record | [ADR-0004](../adr/0004-persistent-surface-adapters.md) |
@@ -205,6 +205,7 @@ Android 17 was released on 2026-06-16 ([official-doc](https://android-developers
   - Lock screen: the same card under the clock (title, text, icon, progress bar), with the default lock-screen notification setting. Always-on display (the user's AOD style): clock and battery only, no Live Update.
   - `MetricStyle` (API 37, `NotificationCompat.MetricStyle`): also promoted. The capsule showed the short critical text, which takes precedence over the critical metric. The shade card laid the three metrics out side by side, **label large and value small underneath**, with the unit appended to the label in brackets ("Session (%" cut at the column edge). A `TimeDifference.forTimer` value ran as a countdown, "02:29:47". Keep metric labels very short and units out of them.
   - Plain ongoing notification without a promotion request: no capsule and no status-bar icon (the status bar showed no notification icons for any app). It sat collapsed at the top of the shade (app icon, title, text, no progress bar in the collapsed card).
+  - Re-checked 2026-12-23 on the same build with the current debug app: the toggle had stayed on across app updates, `ProgressStyle` and `MetricStyle` were promoted, and both showed the capsule with the icon and "58%". The `MetricStyle` card cut two of three labels at the column edge ("Session (%", "Weekly (%"), with the values in small grey figures below. `ProgressStyle` reads better on ColorOS for a quota.
 
 **Live mode on ColorOS** — device-verified 2026-12-23 on the same phone and build (`CPH2651_17.0.1.200(EX01)`, API 37, `zh-TW`), sideloaded debug build, phone charging over USB, default battery settings, connected to a real Node hub:
 
@@ -264,7 +265,7 @@ Reference implementation of Live Updates since Android 16 QPR1; no extra third-p
 
 ## 6. Distribution note: Android developer verification
 
-From 2026-09-30, installs through participating stores in Brazil, Indonesia, Singapore and Thailand are subject to developer verification, expanding globally in 2027; unregistered apps need the user to enable an advanced flow ([official-doc](https://developer.android.com/developer-verification)). Open-source apps can register their package name and signing key in an [open-source registry](https://developer.android.com/developer-verification/guides/open-source-app-registration). This affects sideloaded releases and is tracked in the roadmap.
+From 2026-09-30, installs through participating stores in Brazil, Indonesia, Singapore and Thailand are subject to developer verification, expanding globally in 2027; unregistered apps need the user to enable an advanced flow ([official-doc](https://developer.android.com/developer-verification)). The global rollout starts in January 2027 with seven stores (Oppo among them), other stores follow by March 2027, and it will gradually cover all installation sources; the advanced flow is needed for updates as well as first installs ([official-doc](https://developer.android.com/developer-verification/guides/distributor-resources), read 2026-12-23). Open-source apps can register their package name and signing key in an [open-source registry](https://developer.android.com/developer-verification/guides/open-source-app-registration). This affects sideloaded releases and is tracked in the roadmap.
 
 ## 7. Open questions and Find X8 verification backlog
 
