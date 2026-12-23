@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copies of the paper-ground roles (ui/theme/StationColors.kt) for the static widget previews, which cannot read
-     Kotlin values. Placed widgets take their colours from WidgetColors instead. -->
+     Kotlin values, and for the live notification. Placed widgets take their colours from WidgetColors instead. -->
 <resources>
     <color name="widget_paper">#FFFFFFFF</color>
     <color name="widget_ink">#FF111216</color>

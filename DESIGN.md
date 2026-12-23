@@ -522,7 +522,7 @@ A widget's outer edge takes the launcher's own widget radius (the platform's sys
 - **Secret:** hidden by default, with a visibility toggle icon in the trailing slot.
 
 ### Navigation
-- **Top app bar:** navy-shell container in every state (scrolled too), white title in Geist title-lg on one line (a title that does not fit ends in an ellipsis), white icons. Settings lives in the app bar as an icon button; sub-screens show a back arrow.
+- **Top app bar:** navy-shell container in every state (scrolled too), white title in Geist title-lg on one line (a title that does not fit ends in an ellipsis), white icons. Live mode and Settings live in the app bar as icon buttons (live mode's dot fills its inner ring while a session runs, and TalkBack adds "On"); sub-screens show a back arrow.
 - **Navigation bar:** four destinations (Overview, Usage, Limits, Devices) on the page ground with a hairline above, tonal elevation 0 and a transparent indicator. Icons are Material Symbols pairs (Usage takes `analytics`). The selected item shows its filled icon in primary navy and its label in ink; unselected items use outlined icons and muted ink.
 - **Navigation rail:** the same four destinations, icons and colors down the start side of a wide window, 80dp wide on the page ground under the navy bar, closed by a vertical hairline. It scrolls when large text makes it taller than the window.
 - **Usage page switch:** pinned under the top app bar on the Usage tab, on the page ground: "Tools & models", "Projects", "Sessions" and "Trends" in the period switch's grammar at full width (see Ranking row and period switch), the first word on the left page margin and the last on the right, a full-width hairline under the row. When large text leaves no room for all four (360dp at font scale 1.3), the row scrolls sideways and brings the chosen word into view; the words never wrap or shrink. The choice is remembered, like the period.
@@ -656,6 +656,11 @@ The all-windows section's alternatives to the departure row. Compact: one line w
 
 ### Unknown value
 An absent value renders as an em dash ("—") on its normal style, and TalkBack reads it as "Unknown". Absent is never shown as zero. A whole missing breakdown (no split by kind, tool, model or project) is a Note, not a row of dashes, an empty state or zeros.
+
+### Live mode
+- **Screen:** a page under the top app bar. Idle, a navy band as on setup (headline and one paragraph), then "Window" as a value row opening the choice dialog, "Ends" as 56dp radio rows, and Start as the primary button. Running, the band holds the window's name, "Live until" with the time left, and the end in row figures, with Stop in Start's place. The figures themselves stay on Overview.
+- **On this phone:** value rows that open the system's pages: the place Live Updates appear under the maker's name (Status bar, Fluid Cloud, Live Alerts) with its state in the caption, and "If it stops early". A blocked permission is a critical-red line under Start with a text button; the reason a session ended is a note above the choices.
+- **Notification:** the system draws it. The app gives it the clock glyph, navy-shell as its color, the window's name, one line ("Almost used up · 18% left · resets 8:32 PM") and a bar of what is left with a break at the critical threshold (no point: ColorOS draws one as a glowing handle). The bar is critical-red at or below it and otherwise in the system's color. Clock times only; the chip or capsule holds the percentage alone.
 
 ### Motion
 The countdown clock steps once a minute on the minute with no easing or transition. There are no custom animations; only Material's own pull-to-refresh and progress indicators move.

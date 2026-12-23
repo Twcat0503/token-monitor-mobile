@@ -59,11 +59,11 @@ fun providerName(resources: Resources, id: String?): String =
         ?: resources.getString(R.string.value_unknown)
 
 @Composable
-fun windowName(window: LimitWindow): String = windowName(LocalResources.current, window)
+fun windowName(window: LimitWindow): String = windowName(LocalResources.current, window.kind, window.label)
 
 /** The hub's own label when it names the window ("Gemini 5-hour"), otherwise the kind in the user's language. */
-fun windowName(resources: Resources, window: LimitWindow): String = WindowLabels.explicit(window)
-    ?: when (window.kind) {
+fun windowName(resources: Resources, kind: String?, label: String?): String = WindowLabels.explicit(kind, label)
+    ?: when (kind) {
         "session" -> resources.getString(R.string.window_session)
         "daily" -> resources.getString(R.string.window_daily)
         "weekly" -> resources.getString(R.string.window_weekly)

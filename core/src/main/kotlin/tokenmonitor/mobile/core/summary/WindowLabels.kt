@@ -17,9 +17,10 @@ object WindowLabels {
         "billing" to setOf("monthly"),
     )
 
-    fun explicit(window: LimitWindow): String? {
-        val label = window.label.nonBlank() ?: return null
-        val defaults = KIND_DEFAULTS[window.kind].orEmpty()
-        return label.takeUnless { it.lowercase(Locale.ROOT) in defaults }
+    fun explicit(window: LimitWindow): String? = explicit(window.kind, window.label)
+
+    fun explicit(kind: String?, label: String?): String? {
+        val defaults = KIND_DEFAULTS[kind].orEmpty()
+        return label.nonBlank()?.takeUnless { it.lowercase(Locale.ROOT) in defaults }
     }
 }

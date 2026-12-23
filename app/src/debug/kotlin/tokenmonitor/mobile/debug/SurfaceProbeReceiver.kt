@@ -26,7 +26,8 @@ import java.time.Instant
  * checked before those surfaces exist. Only the shell can send it (DUMP permission); every notification times out.
  *
  * `adb shell am broadcast -a tokenmonitor.mobile.debug.PROBE -n <package>/tokenmonitor.mobile.debug.SurfaceProbeReceiver --es cmd live`
- * with `cmd` one of `live`, `metric`, `ongoing`, `cancel` or `status`.
+ * with `cmd` one of `live`, `metric`, `ongoing`, `cancel` or `status`; `--es text <text>` replaces the live
+ * notification's short critical text.
  */
 class SurfaceProbeReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -35,7 +36,7 @@ class SurfaceProbeReceiver : BroadcastReceiver() {
             NotificationChannel(CHANNEL, "Surface probe", NotificationManager.IMPORTANCE_DEFAULT),
         )
         when (intent.getStringExtra("cmd")) {
-            "live" -> post(context, LIVE_ID, progress(context, promoted = true))
+            "live" -> post(context, LIVE_ID, progress(context, promoted = true, intent.getStringExtra("text")))
             "metric" -> if (Build.VERSION.SDK_INT >= METRIC_API) post(context, METRIC_ID, metric(context))
             "ongoing" -> post(context, ONGOING_ID, progress(context, promoted = false))
             "cancel" -> listOf(LIVE_ID, METRIC_ID, ONGOING_ID).forEach(manager::cancel)
@@ -55,7 +56,7 @@ class SurfaceProbeReceiver : BroadcastReceiver() {
         NotificationManagerCompat.from(context).notify(id, notification)
     }
 
-    private fun base(context: Context, promoted: Boolean): NotificationCompat.Builder {
+    private fun base(context: Context, promoted: Boolean, short: String? = null): NotificationCompat.Builder {
         val open = PendingIntent.getActivity(
             context,
             0,
@@ -71,17 +72,16 @@ class SurfaceProbeReceiver : BroadcastReceiver() {
             .setContentIntent(open)
             .setTimeoutAfter(TIMEOUT_MS)
             .setRequestPromotedOngoing(promoted)
-            .setShortCriticalText("$LEFT%")
+            .setShortCriticalText(short ?: "$LEFT%")
     }
 
-    private fun progress(context: Context, promoted: Boolean): Notification = base(context, promoted)
-        .setStyle(
+    private fun progress(context: Context, promoted: Boolean, short: String? = null): Notification =
+        base(context, promoted, short).setStyle(
             NotificationCompat.ProgressStyle()
                 .addProgressSegment(NotificationCompat.ProgressStyle.Segment(FULL))
                 .setProgress(LEFT)
                 .setStyledByProgress(true),
-        )
-        .build()
+        ).build()
 
     @RequiresApi(METRIC_API)
     private fun metric(context: Context): Notification = base(context, promoted = true)

@@ -118,7 +118,7 @@ internal object SingleWindowViews {
         val prefs = display.view
         val providers = data.snapshot.limits?.providers.orEmpty()
         val provider = providerName(context.resources, row.provider.provider)
-        val window = windowName(context.resources, row.window)
+        val window = windowName(context.resources, row.window.kind, row.window.label)
         val remaining = row.remainingShare.takeUnless { reading.resetPassed }
         val resetsAt = row.window.resetsAt
         val resetClock = resetsAt?.let { clockText(context, it, now) }
