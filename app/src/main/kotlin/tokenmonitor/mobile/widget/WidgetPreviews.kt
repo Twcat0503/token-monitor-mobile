@@ -1,5 +1,6 @@
 package tokenmonitor.mobile.widget
 
+import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
@@ -24,9 +25,10 @@ private val Context.widgetDataStore: DataStore<Preferences> by preferencesDataSt
 
 /**
  * Publishes the widget picker's generated previews on Android 15+. The platform rate-limits these calls (about
- * two an hour) and drops published previews when the app is updated (seen on the API 37 emulator), and the
- * previews hold translated text, so each widget's preview is published once per install or update and language.
- * A widget the platform refused is tried again on a later start; the others keep their published preview.
+ * two an hour) and drops published previews when the app is updated (seen on the API 37 emulator) and, on Android
+ * 15, when the phone restarts. They hold translated text, so each widget's preview is published once per install or
+ * update and language, and again when the platform has none. A widget the platform refused is tried again on a later
+ * start; the others keep their published preview.
  */
 object WidgetPreviews {
     suspend fun publishIfNeeded(context: Context) {
@@ -35,11 +37,14 @@ object WidgetPreviews {
         val installed = app.packageManager.getPackageInfo(app.packageName, PackageManager.PackageInfoFlags.of(0))
         val stamp = "${installed.lastUpdateTime}:${app.resources.configuration.locales[0].toLanguageTag()}"
         val manager = GlanceAppWidgetManager(app)
+        val kept = AppWidgetManager.getInstance(app).getInstalledProvidersForPackage(app.packageName, null)
+            .filter { it.generatedPreviewCategories != 0 }
+            .map { it.provider.className }
         try {
             val published = app.widgetDataStore.data.first()
             for (receiver in Widgets.receivers) {
                 val key = stringPreferencesKey("previews_published_${receiver.simpleName}")
-                if (published[key] == stamp) continue
+                if (published[key] == stamp && receiver.java.name in kept) continue
                 val result = manager.setWidgetPreviews(receiver)
                 if (result == GlanceAppWidgetManager.SET_WIDGET_PREVIEWS_RESULT_SUCCESS) {
                     app.widgetDataStore.edit { it[key] = stamp }
