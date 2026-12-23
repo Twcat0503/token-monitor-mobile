@@ -22,10 +22,10 @@ In this order; each row is one pull request unless it says otherwise. Done so fa
 
 ### Checks before the first release
 
-The release build is shrunk by R8. A tick below means that a release build signed with a throwaway key was checked on emulators, with the date and the API levels; a real phone has only run debug builds so far.
+The release build is shrunk by R8. A tick below means that a release build signed with a throwaway key was checked on emulators, with the date and the API levels.
 
 - [x] Release build: connect to a hub, refresh, open every tab, place each widget and tap its refresh, start and stop live mode, restart the phone (2026-12-23, API 26, 31 and 35, without the refresh on the widgets; on API 37 all but the widgets and the restart)
-- [ ] The same on a phone, with the build that will be published
+- [x] The same on a phone, with a real hub and the refresh on the widgets included (2026-12-23, `v0.1.0-rc.1`, ColorOS 17, API 37)
 - [x] The hub secret survives an update from one signed version to the next (2026-12-23, API 26, 30 and 31, through the in-app update)
 - [ ] An in-app update on ColorOS and other phones, from the real GitHub address: install the pre-release `v0.1.0-rc.1` and update it to `v0.1.0` as soon as that is published
 - [x] Live mode's notification and the widgets on Android 8, 12 and 15 emulators, below Live Updates (2026-12-23)
@@ -52,7 +52,7 @@ The Quick Settings tile, the diagnostics export and further OEM guidance go to `
    - sets `versionName` and `versionCode` in `app/build.gradle.kts`,
    - moves `[Unreleased]` in `CHANGELOG.md` under `[X.Y.Z] - YYYY-MM-DD`, leaves an empty `[Unreleased]` and adds the compare links,
    - adds the [release notes](release-notes/README.md) that the app shows, in both languages,
-   - brings both READMEs, both user guides (how to install), `SECURITY.md`, `privacy.md` and the roadmap up to date.
+   - brings both READMEs with their screenshots (sample data only), both user guides (how to install), `SECURITY.md`, `privacy.md` and the roadmap up to date.
 3. Merge it once CI passes.
 
 A test version needs only the version numbers and the release notes. Its changes stay under `[Unreleased]` until the stable release. When publishing it, mark the GitHub release as a pre-release.

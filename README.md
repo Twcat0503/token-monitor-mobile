@@ -7,7 +7,18 @@ An unofficial Android app for [Token Monitor](https://github.com/Javis603/token-
 Token Monitor collects the usage of AI coding tools on your computers and brings it together in a hub that you run yourself. This app reads that hub and shows the numbers on your phone. It only reads: it never changes anything on the hub and collects nothing on the phone. The only other server it contacts is GitHub, when you check for an app update.
 
 > [!NOTE]
-> There is no stable release yet. The [user guide](docs/guide.md) explains what you need and how to try the app today.
+> There is no stable release yet. A test version is on the [Releases page](../../releases); the [user guide](docs/guide.md) explains what you need and how to install it.
+
+<p align="center">
+  <img src="docs/images/en/overview.png" width="30%" alt="Overview: 18% of a limit left, when it resets, and the other limits below">
+  <img src="docs/images/en/trends.png" width="30%" alt="Usage, Trends: tokens per day for 30 days and a calendar of the past months">
+  <img src="docs/images/en/limits.png" width="30%" alt="Limits: each account's windows, credits and subscription">
+</p>
+<p align="center">
+  <img src="docs/images/en/widgets.png" width="45%" alt="Two home-screen widgets: all limits, and a summary with today's tokens and cost">
+  <img src="docs/images/en/live.png" width="45%" alt="Live mode's notification: 18% left, with a bar and a Stop button">
+</p>
+<p align="center"><sub>Overview, trends, limits, two of the four widgets, and the live notification, with the app's sample data.</sub></p>
 
 ## Features
 
