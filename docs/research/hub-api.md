@@ -4,8 +4,8 @@
 | --- | --- |
 | Upstream | [Javis603/token-monitor](https://github.com/Javis603/token-monitor) |
 | Pinned commit | [`2eef652`](https://github.com/Javis603/token-monitor/tree/2eef652975eddb8cf2a1d132081e263704107fd2) on `main` (2026-12-05), desktop release v0.105.0 |
-| Primary sources | `docs/API.md`, `worker/README.md`, `src/shared/hubProtocol.js`, `src/hub/server.js` at the pinned commit |
-| Last reviewed | 2026-12-07 |
+| Primary sources | `docs/API.md`, `worker/README.md`, `src/shared/hubProtocol.js`, `src/shared/hubDelta.js`, `src/hub/server.js` at the pinned commit |
+| Last reviewed | 2026-12-23 (the stream section; the rest 2026-12-07) |
 | Live check | A self-hosted Node hub answered `GET /api/health` with `runtime: node-hub`, `hubBuild.coreRevision: 154`, `secretRequired: true` (2026-12-05). The same hub's `/api/health` and `/api/stats` responses were read by the app's `core` parser with every documented section present: all three periods, provider statuses `ok` and `notConfigured`, window kinds `session` / `weekly` / `billing` with metric `credits`, and devices without `displayName` (2026-12-05; only field presence and counts were inspected, no values were recorded). |
 
 This file summarizes only what this app relies on. It is not a copy of the upstream documentation: when they disagree, upstream at the pinned commit wins. When upstream changes the protocol, update this file (and the pinned commit) before changing code.
@@ -380,7 +380,7 @@ Request headers: `Authorization: Bearer <secret>`, `Accept: text/event-stream`, 
 | `snapshot` | `{ "type": "stats", "reason": "snapshot", "stats": {…}, "at": "…", "revision"?: n }` | First event of every connection |
 | `stats` | `{ "type": "stats", "reason": "…", "stats": {…}, "at": "…", "revision"?: n }` | Complete state (also used to recover from backpressure) |
 | `delta` | `{ "type": "delta", "reason": "…", "baseRevision": n, "revision": n + 1, "patch": [ … ], "at": "…" }` | RFC 6902 `add` / `remove` / `replace`; RFC 6901 paths relative to the `stats` object; arrays may be replaced whole |
-| `freshness` | `{ "type": "freshness", "reason": "…", "stats": { timestamps only }, "baseRevision"?: n, "revision"?: n + 1 }` | Timestamp-only renewal; applies to existing state only |
+| `freshness` | `{ "type": "freshness", "reason": "…", "stats": { timestamps only }, "baseRevision"?: n, "revision"?: n + 1 }` | Timestamp-only renewal; applies to existing state only (see below). The hub always sends both revisions to a client that asked for version 4 |
 | `: hb` | SSE comment | Heartbeat every 30 s (skipped while the connection is backpressured) |
 
 Client rules:
@@ -391,6 +391,21 @@ Client rules:
 4. An unrevisioned initial snapshot is allowed; the next complete `stats` event bootstraps the revision chain.
 5. Older hubs ignore the v4 header and send complete `stats` events only; the client must handle both.
 6. The hub coalesces ingests in 100 ms windows; updates are not rate-limited on healthy connections.
+7. Event names other than these four are ignored.
+
+How a `freshness` event is merged (`applyFreshnessEvent` in `src/shared/hubProtocol.js`). It only refreshes what the baseline already holds; it never adds a device or a session:
+
+| In the event's `stats` | Effect on the baseline |
+| --- | --- |
+| `updatedAt`, `staleAfterMs` | Replace the top-level values when present |
+| `limits` (`updatedAt`) | Merged key by key into `limits` |
+| `devices[]` (`deviceId`, `updatedAt`, `receivedAt`, `ageMs`, `stale`) | Merged key by key into the device with the same `deviceId`; unknown devices are skipped |
+| `devices[].clientHealthObservedAt` | Becomes `clientHealth.observedAt` of that device, if it has a `clientHealth` |
+| `sessionActivityObservedAt` (top level, for aggregate sessions, and per device): period → session key → time | Becomes `liveActivity.observedAt` of that session, if it has a `liveActivity` |
+
+How the hub builds a patch (`statsPatch` in `src/shared/hubDelta.js`): object members are added, removed and replaced one by one; a session or project row is replaced whole; an array of unchanged length is compared by index, any other change replaces the array. Its own client (`applyStatsPatch`) also accepts insertion and removal by index, `-` for appending and a replaced root, and rejects every other operation.
+
+When the hub sends a complete event instead of a delta: after changes to shared settings, subscriptions, privacy or the device list; when the patch would be no smaller; and after a slow connection skipped updates (more than about 1 MiB unsent). A connection's first `stats` event after an unrevisioned snapshot is complete too.
 
 App-side choices (not upstream requirements): treat roughly 75 s without any bytes (2.5 heartbeats) as a dead connection; reconnect with exponential backoff and jitter; poll `/api/stats` when streaming keeps failing.
 

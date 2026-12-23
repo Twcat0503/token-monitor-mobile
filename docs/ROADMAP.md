@@ -70,11 +70,12 @@ Added on 2026-12-06 at the maintainer's request: the hub already sends more than
 - [x] Check the four screens against a real hub on the primary test device (2026-12-23, portrait). It led to the compact-row, meter and caption fixes in the changelog
 - [ ] Check TalkBack speech on the four screens on the primary test device
 
-## Phase 6 — Live data and baseline notification · Planned
+## Phase 6 — Live data and baseline notification · In progress
 
 Was Phase 4 until 2026-12-05 and Phase 5 until 2026-12-06. [ADR-0007](adr/0007-hub-http-client-in-core.md)'s "Phase 4 SSE client" and [ADR-0008](adr/0008-last-snapshot-cache-for-surfaces.md)'s "from Phase 5, the stream baseline" refer to this phase.
 
-- [ ] SSE client: v4 deltas, revision checks, atomic JSON Patch, backoff, polling fallback
+- [x] SSE client in `core`: v4 deltas, revision checks, atomic JSON Patch, backoff, polling fallback (2026-12-23; tested with synthetic data only)
+- [ ] Check the SSE client against a real hub, together with live mode, its first user
 - [ ] Live mode: user-started, time-bounded foreground service with an ongoing notification and a Stop action
 - [ ] Redacted diagnostics export
 
