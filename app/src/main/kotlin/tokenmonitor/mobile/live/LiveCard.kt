@@ -32,6 +32,8 @@ internal data class LiveCard(
     val note: String?,
     /** The status bar chip and OEM capsules show about seven characters, so this is one short figure. */
     val chip: String?,
+    /** The figure that leads [text], with its unit or what it counts. */
+    val figure: String?,
     /** What is left, 0..100, as on every meter of the app. */
     val progress: Int?,
     val critical: Boolean,
@@ -65,6 +67,7 @@ internal class LiveCards(private val context: Context) {
                 tag,
                 until(state.session, now),
             ).joinToString(SEPARATOR).ifEmpty { null },
+            figure = rate?.liveText(context.resources, display) ?: remaining?.let { share(it, display) },
             chip = rate?.chipText(context.resources, display) ?: remaining?.let { percentText(display.shown(it)) },
             progress = remaining?.let { (it * FULL).roundToInt() },
             critical = remaining != null && row.isCritical,
@@ -88,13 +91,16 @@ internal class LiveCards(private val context: Context) {
     ): String = listOfNotNull(
         context.getString(R.string.overview_critical).takeIf { row.isCritical },
         rate,
-        row.remainingShare?.let { context.getString(display.shareValue(), percentText(display.shown(it))) },
+        row.remainingShare?.let { share(it, display) },
         if (outdated != null) {
             context.getString(R.string.widget_as_of, clockText(context, outdated, now))
         } else {
             clock(row, now)?.let { context.getString(R.string.live_resets, it) }
         },
     ).joinToString(BREAKING_SEPARATOR) { it.unbroken() }.ifEmpty { context.getString(R.string.overview_no_reset) }
+
+    private fun share(remaining: Double, display: DisplaySettings): String =
+        context.getString(display.shareValue(), percentText(display.shown(remaining)))
 
     private fun clock(row: QuotaRow, now: Instant): String? = row.window.resetsAt?.let { clockText(context, it, now) }
 

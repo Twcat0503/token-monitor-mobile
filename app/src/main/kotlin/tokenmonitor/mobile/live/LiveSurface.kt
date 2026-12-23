@@ -53,8 +53,13 @@ internal object OngoingSurface : LiveSurface {
     override val available = true
 
     override fun dress(context: Context, builder: NotificationCompat.Builder, card: LiveCard) {
-        builder.setStyle(NotificationCompat.BigTextStyle().bigText(card.text))
-        card.progress?.let { builder.setProgress(FULL, it, false) }
+        builder.setStyle(NotificationCompat.BigTextStyle().setBigContentTitle(card.title).bigText(card.text))
+        val progress = card.progress ?: return
+        builder.setProgress(FULL, progress, false)
+        // Since Android 12 the collapsed notification drops its text for the bar, so the title brings the figure.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && card.figure != null) {
+            builder.setContentTitle("${card.title} · ${card.figure}")
+        }
     }
 }
 
