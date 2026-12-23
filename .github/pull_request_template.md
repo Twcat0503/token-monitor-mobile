@@ -13,7 +13,7 @@
 
 <!-- List what you actually ran and saw. State what you could not test. -->
 
-- [ ] `check assembleDebug` passes locally (build, unit tests, Android lint, detekt)
+- [ ] `check assembleDebug assembleRelease` passes locally (both builds, unit tests, Android lint, detekt)
 - [ ] UI checked on an emulator or device — screenshots below use sample data only
 - [ ] Persistent surface change verified on a real device (system version and API level, for example ColorOS 17, API 37): …, or marked `docs-only`
 
