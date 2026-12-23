@@ -16,6 +16,7 @@ Each entry describes the change from a user's or contributor's point of view. Ad
 - Project records: file sitemap, roadmap, privacy notes and architecture decision records ADR-0001 to ADR-0005.
 - Research notes: hub API reference pinned to upstream commit `2eef652`, survey of related open-source clients, and a survey of persistent display mechanisms (Live Updates, foreground services, widgets, tiles, OPPO / Samsung / Xiaomi / vivo / Honor / Huawei capsules) with evidence levels and a Find X8 verification backlog.
 - Decisions: Android-only Kotlin + Compose app distributed as an APK; read-only hub client with a stream-first update model; persistent surfaces as adapters with Live Updates used only during user-started live sessions; logging through one redacting wrapper.
+- Decision ADR-0009: updating the app from inside, from GitHub Releases, with the checks made before installing. Nothing is built yet.
 - Gradle build: wrapper 9.9.3 pinned by checksum, version catalog, Android Gradle Plugin 9.5.3 with built-in Kotlin 2.5.0, a pure Kotlin/JVM `core` module and a Compose + Material 3 `app` module (`minSdk 26`, `targetSdk 37`, `compileSdk` 37.2).
 - App data is excluded from Android cloud backup and device-to-device transfer.
 - CI workflow (build, unit tests, Android lint) with actions pinned by commit SHA, and Dependabot for Gradle and GitHub Actions.
