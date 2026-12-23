@@ -230,6 +230,7 @@ Android application. Planned contents still to come: Quick Settings tile, diagno
 | `app/src/main/kotlin/tokenmonitor/mobile/live/LiveService.kt` | The `specialUse` foreground service that lives as long as a session and is never restarted by the system |
 | `app/src/main/kotlin/tokenmonitor/mobile/live/LiveSupport.kt` | Whether the phone allows notifications and Live Updates, what its maker calls the place and the switch (data with verification status), the system pages to open |
 | `app/src/main/kotlin/tokenmonitor/mobile/live/LiveSurface.kt` | Surface adapters that dress the live notification: Live Update from API 36, plain ongoing notification as the fallback (ADR-0004) |
+| `app/src/main/kotlin/tokenmonitor/mobile/live/MomentAlarm.kt` | Wakes live mode when its notification has to change or the session ends; exact where Android allows it without a permission |
 | `app/src/main/kotlin/tokenmonitor/mobile/log/AppLog.kt` | The app's only logging entry point; debug and verbose calls are compiled out of release builds |
 | `app/src/main/kotlin/tokenmonitor/mobile/log/AndroidLogSink.kt` | Writes redacted lines to logcat; the only file allowed to import `android.util.Log` |
 | `app/src/main/kotlin/tokenmonitor/mobile/update/Updater.kt` | The update's course: checking, offering, downloading, installing, and why it failed; the daily check |
@@ -334,6 +335,7 @@ Android application. Planned contents still to come: Quick Settings tile, diagno
 | `app/src/debug/kotlin/tokenmonitor/mobile/debug/SurfaceProbeReceiver.kt` | Debug-only probe for the persistent display survey: posts synthetic Live Update, `MetricStyle` and plain ongoing notifications on an adb command and logs whether the system promoted them |
 | `app/src/debug/kotlin/tokenmonitor/mobile/debug/ProbeTileService.kt` | Debug-only Quick Settings tile with synthetic text, to see whether a device's tile editor offers it and how it is drawn |
 | `app/src/androidTest/kotlin/tokenmonitor/mobile/data/` | Instrumented tests for the Keystore cipher and the settings, snapshot, refresh and update stores |
+| `app/src/androidTest/kotlin/tokenmonitor/mobile/live/MomentAlarmTest.kt` | Live mode's alarm without the exact-alarm permission: on time, once, replaced, cancelled |
 | `app/src/androidTest/kotlin/tokenmonitor/mobile/update/ApkCheckTest.kt` | The APK check against the APKs on the device: the app's own, another package, another key |
 
 Not tracked: `local.properties` (SDK path) and `build/` outputs, both ignored by `.gitignore`.

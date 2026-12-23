@@ -1,10 +1,8 @@
 package tokenmonitor.mobile.live
 
 import android.annotation.SuppressLint
-import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationManager
-import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -266,34 +264,4 @@ private class BlockListener(private val context: Context, private val onChange: 
     }
 
     fun cancel() = context.unregisterReceiver(receiver)
-}
-
-/**
- * Runs [onTime] at a clock time, on the main thread, and wakes a sleeping phone for it: a delay stands still while
- * the phone sleeps. A listener alarm needs no exact-alarm permission and is gone with the process, but waits while
- * the phone is in Doze. [atEnd] gets through Doze, though Android may send it late by three quarters of the time
- * that was left, so a session on a sleeping phone ends too.
- */
-private class MomentAlarm(context: Context, private val atEnd: PendingIntent, private val onTime: () -> Unit) {
-    private val alarms = context.getSystemService(AlarmManager::class.java)
-    private var moment: Instant? = null
-    private var last: Instant? = null
-    private val listener = AlarmManager.OnAlarmListener {
-        moment = null
-        onTime()
-    }
-
-    fun set(at: Instant, end: Instant) {
-        if (end != last) alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, end.toEpochMilli(), atEnd)
-        last = end
-        if (at == moment) return
-        moment = at
-        alarms.setExact(AlarmManager.RTC_WAKEUP, at.toEpochMilli(), "live-mode", listener, null)
-    }
-
-    fun cancel() {
-        moment = null
-        alarms.cancel(listener)
-        alarms.cancel(atEnd)
-    }
 }
