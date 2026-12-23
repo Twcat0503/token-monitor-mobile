@@ -12,18 +12,16 @@ Everything on `main` (Overview, Usage, Limits, Devices, four widgets, live mode)
 
 ### What blocks it
 
-In this order; each row is one pull request unless it says otherwise.
+In this order; each row is one pull request unless it says otherwise. The dependency updates and the decision on the live notification's look ([ADR-0011](adr/0011-progress-style-on-every-version.md)) are done.
 
 | # | Work | Done when |
 | --- | --- | --- |
-| 1 | Merge the open dependency updates, one at a time | `main` is green after each |
-| 2 | ADR for `ProgressStyle` on every Android version, superseding the `MetricStyle` row of [ADR-0004](adr/0004-persistent-surface-adapters.md) | Accepted and listed in the ADR index |
-| 3 | Settle the `applicationId` and create the signing key (outside the repository) | The key opens from an offline backup on a second medium. Neither can change after the first release without everyone reinstalling |
-| 4 | Release signing in the build, *not built yet* | `assembleRelease` signs when the gitignored `keystore.properties` is present and still builds an unsigned APK without it, as in CI |
-| 5 | Registration of the package name and key in the [open-source app registry](https://developer.android.com/developer-verification/guides/open-source-app-registration) (no pull request) | The registry lists the app |
-| 6 | In-app updates, part 1, *not built yet*: the build task that writes `update.json`; manifest, version comparison and checked download in `core` | Unit tests cover a wrong size, a wrong checksum, a refused redirect and an older version |
-| 7 | In-app updates, part 2, *not built yet*: Settings → About → Updates, the installer session, and every text that says the hub is the only server the app contacts (READMEs, user guides, privacy page, `AGENTS.md`) | Two signed test versions update on ColorOS and on Android 8, 11 and 12 emulators |
-| 8 | Checks of the signed release build, listed below | Every line is ticked or its gap is named in the release notes |
+| 1 | Create the signing key, outside the repository (no pull request). The `applicationId` stays as it is | The key opens from an offline backup on a second medium. Neither can change after the first release without everyone reinstalling |
+| 2 | Release signing in the build, *not built yet* | `assembleRelease` signs when the gitignored `keystore.properties` is present and still builds an unsigned APK without it, as in CI |
+| 3 | Registration of the package name and key in the [open-source app registry](https://developer.android.com/developer-verification/guides/open-source-app-registration) (no pull request) | The registry lists the app |
+| 4 | In-app updates, part 1, *not built yet*: the build task that writes `update.json`; manifest, version comparison and checked download in `core` | Unit tests cover a wrong size, a wrong checksum, a refused redirect and an older version |
+| 5 | In-app updates, part 2, *not built yet*: Settings → About → Updates, the installer session, and every text that says the hub is the only server the app contacts (READMEs, user guides, privacy page, `AGENTS.md`) | Two signed test versions update on ColorOS and on Android 8, 11 and 12 emulators |
+| 6 | Checks of the signed release build, listed below | Every line is ticked or its gap is named in the release notes |
 
 ### Checks before the first release
 
