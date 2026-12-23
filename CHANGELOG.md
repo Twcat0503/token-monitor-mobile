@@ -53,7 +53,7 @@ Nothing has been released yet, so this section describes the app as the first re
 
 - Two modules: `core`, plain Kotlin with the hub client, parsing and calculations, and `app`, the Android side. Unit tests run without a phone or a hub.
 - CI with both builds, unit tests, Android lint and detekt; Dependabot for dependencies.
-- Release builds are signed when the maintainer's key is present, and build unsigned for everyone else.
+- Release builds are signed when the maintainer's key is present, and build unsigned for everyone else. The `releaseFiles` task prepares the APK, its checksum and the `update.json` that in-app updates will read.
 - One logging wrapper that removes addresses, secrets, emails, account keys and device names before anything is logged.
 - A debug-only probe that posts test notifications and a test tile, for checking how a phone shows them.
 - Documentation: a user guide in English and Traditional Chinese, a [documentation index](docs/README.md), project rules, architecture decisions, a hub API reference, a survey of persistent display across phone makers, and a [release plan](docs/RELEASING.md).

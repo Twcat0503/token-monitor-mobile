@@ -10,7 +10,7 @@ The app is usable today if you [build it yourself](../CONTRIBUTING.md#developmen
 
 The [release plan](RELEASING.md) has the details and the order of work.
 
-- [ ] Signed release builds
+- [x] Release builds can be signed, and one task prepares the files of a release
 - [ ] Updates from inside the app ([ADR-0009](adr/0009-in-app-updates-from-github-releases.md))
 - [ ] Registration of the app for Android developer verification
 - [ ] An accessibility pass, including how TalkBack reads every screen aloud

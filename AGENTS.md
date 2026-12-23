@@ -38,6 +38,7 @@ Gradle needs a JDK 17 or newer in `JAVA_HOME` (Android Studio's bundled JBR work
 | --- | --- | --- |
 | Build debug APK | `./gradlew assembleDebug` | `.\gradlew.bat assembleDebug` |
 | Build release APK (shrunk; signed only if you have a key, see [RELEASING](docs/RELEASING.md#signing-key)) | `./gradlew assembleRelease` | `.\gradlew.bat assembleRelease` |
+| Files of a release: signed APK, checksum, `update.json` (needs the key and [release notes](docs/release-notes/README.md)) | `./gradlew releaseFiles` | `.\gradlew.bat releaseFiles` |
 | Unit tests | `./gradlew test` | `.\gradlew.bat test` |
 | Android lint | `./gradlew lint` | `.\gradlew.bat lint` |
 | Static analysis and formatting check (detekt) | `./gradlew detekt` | `.\gradlew.bat detekt` |
@@ -45,7 +46,7 @@ Gradle needs a JDK 17 or newer in `JAVA_HOME` (Android Studio's bundled JBR work
 | Everything CI runs | `./gradlew check assembleDebug assembleRelease` | `.\gradlew.bat check assembleDebug assembleRelease` |
 | Instrumented tests (one running emulator or device; with several connected, name one in `ANDROID_SERIAL`) | `./gradlew connectedDebugAndroidTest` | `.\gradlew.bat connectedDebugAndroidTest` |
 
-The APKs are written to `app/build/outputs/apk/debug/` and `…/release/`. Keep this table in step with the build — never leave commands here that do not work.
+The APKs are written to `app/build/outputs/apk/debug/` and `…/release/`, the files of a release to `app/build/release/`. Keep this table in step with the build — never leave commands here that do not work.
 
 ## 4. Repository map
 
