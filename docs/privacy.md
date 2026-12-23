@@ -1,6 +1,6 @@
 # Privacy
 
-These are design commitments for the app. The app is not released yet; this page will be updated if an implementation detail changes, and every change is listed in the changelog.
+These are design commitments for the app. The app has no stable release yet; this page will be updated if an implementation detail changes, and every change is listed in the changelog.
 
 ## What the app stores on the device
 

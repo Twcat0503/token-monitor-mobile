@@ -4,7 +4,7 @@ What works, what comes next, and what this project will not do. Finished work is
 
 ## Where the project stands
 
-The app is usable today if you [build it yourself](../CONTRIBUTING.md#development-setup). It connects to a hub, shows Overview, Usage, Limits and Devices, keeps the last data for offline use, has four home-screen widgets, and follows one limit or the token speed live in a notification. No version has been released yet.
+The app is usable today if you [build it yourself](../CONTRIBUTING.md#development-setup). It connects to a hub, shows Overview, Usage, Limits and Devices, keeps the last data for offline use, has four home-screen widgets, and follows one limit or the token speed live in a notification. There is no stable release yet.
 
 ## Next: the first release, `v0.1.0`
 

@@ -1,0 +1,2 @@
+第一個版本的測試版。
+從你自己的 Token Monitor hub 讀取 token 用量、成本與額度，並提供四種 widget 與 Live 模式。

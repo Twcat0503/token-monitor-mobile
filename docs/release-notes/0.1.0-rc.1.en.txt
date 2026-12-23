@@ -1,0 +1,2 @@
+Test version of the first release.
+Token usage, cost and limits from your own Token Monitor hub, four home-screen widgets, and live mode.
