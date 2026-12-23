@@ -99,10 +99,15 @@ class SetupFlow internal constructor(
     }
 }
 
-/** A log-safe name: never the payload, which may carry hub details. */
+/** A log-safe name: never the payload, which may carry hub details. Spelled out, since R8 shortens class names. */
 internal fun ConnectionResult.logName(): String = when (this) {
+    is ConnectionResult.Connected -> "Connected"
+    ConnectionResult.SecretMissing -> "SecretMissing"
+    ConnectionResult.SecretRejected -> "SecretRejected"
+    ConnectionResult.HubHasNoSecret -> "HubHasNoSecret"
+    ConnectionResult.HubStopping -> "HubStopping"
+    ConnectionResult.NotAHub -> "NotAHub"
     is ConnectionResult.NetworkFailure -> "NetworkFailure.${kind.name}"
     is ConnectionResult.HttpError -> "HttpError.$code"
     is ConnectionResult.Redirected -> "Redirected.$code"
-    else -> this::class.simpleName ?: "Unknown"
 }
