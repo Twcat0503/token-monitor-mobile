@@ -57,6 +57,7 @@ Design records written by the Impeccable design workflow. Its runtime folders (`
 | `docs/SITEMAP.md` | This file |
 | `docs/ROADMAP.md` | What works, what comes next, known gaps and scope |
 | `docs/RELEASING.md` | Release plan for `v0.1.0`, versioning, and the checklist for every release |
+| `docs/images/` | The screenshots in both READMEs, one folder per language, taken with the app's sample data |
 | `docs/release-notes/` | The short notes the app shows for each update, in English and Traditional Chinese |
 | `docs/privacy.md` | What the app stores and sends |
 | `docs/adr/README.md` | ADR index and template |

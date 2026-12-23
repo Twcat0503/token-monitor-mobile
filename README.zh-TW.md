@@ -7,7 +7,18 @@
 Token Monitor 會收集你電腦上各種 AI 程式開發工具的用量，集中到你自己架設的 hub。本 App 讀取這個 hub，把數字顯示在手機上。它只會讀取：不會更改 hub 上的任何東西，也不會在手機上收集用量。除了 hub，只有在你檢查 App 更新時才會連線到 GitHub。
 
 > [!NOTE]
-> 目前還沒有正式版本。需要準備什麼、現在如何試用，請見[使用指南](docs/guide.zh-TW.md)。
+> 目前還沒有正式版本。測試版放在 [Releases 頁面](../../releases)；需要準備什麼、如何安裝，請見[使用指南](docs/guide.zh-TW.md)。
+
+<p align="center">
+  <img src="docs/images/zh-TW/overview.png" width="30%" alt="總覽：一個額度剩餘 18%、重置時間，下方是其他額度">
+  <img src="docs/images/zh-TW/trends.png" width="30%" alt="用量的趨勢頁：30 天的每日 token 數，以及過去幾個月的月曆">
+  <img src="docs/images/zh-TW/limits.png" width="30%" alt="額度：各帳號的額度、點數餘額與訂閱">
+</p>
+<p align="center">
+  <img src="docs/images/zh-TW/widgets.png" width="45%" alt="兩種主畫面小工具：所有額度，以及包含今日 token 與成本的摘要">
+  <img src="docs/images/zh-TW/live.png" width="45%" alt="Live 模式的通知：剩餘 18%，附進度條與停止按鈕">
+</p>
+<p align="center"><sub>總覽、趨勢、額度、四種小工具中的兩種，以及 Live 通知。圖片使用 App 內建的範例資料。</sub></p>
 
 ## 功能
 
