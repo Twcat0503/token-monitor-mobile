@@ -4,10 +4,11 @@
 
 | Version | Supported |
 | --- | --- |
-| Latest commit on `main` (pre-release) | Yes |
-| Anything older | No |
+| 0.1.x, newest release | Yes |
+| Latest commit on `main` | Yes |
+| Test versions (`-rc`) and anything older | No |
 
-After the first stable release, only the latest minor release receives security fixes.
+Security fixes come as a new release; older ones are not patched.
 
 ## Reporting a vulnerability
 

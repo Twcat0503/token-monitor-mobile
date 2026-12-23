@@ -4,11 +4,13 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
 
-Each entry describes the change from a user's or contributor's point of view, in a sentence or two. Add entries under `[Unreleased]` in the same pull request as the change; the release process moves them under a version heading. Compare links are added at the bottom with the first release.
+Each entry describes the change from a user's or contributor's point of view, in a sentence or two. Add entries under `[Unreleased]` in the same pull request as the change; the release process moves them under a version heading. The links at the bottom compare the versions.
 
 ## [Unreleased]
 
-Nothing has been released yet, so this section describes the app as the first release will ship it. Fixes to features that were never released are not listed; they are in the Git history.
+## [0.1.0] - 2026-12-24
+
+The first release. Fixes to features that were never released are not listed; they are in the Git history.
 
 ### Added
 
@@ -54,8 +56,11 @@ Nothing has been released yet, so this section describes the app as the first re
 
 - Two modules: `core`, plain Kotlin with the hub client, parsing and calculations, and `app`, the Android side. Unit tests run without a phone or a hub.
 - CI with both builds, unit tests, Android lint and detekt; Dependabot for dependencies.
-- Release builds are signed when the maintainer's key is present, and build unsigned for everyone else. The `releaseFiles` task prepares the APK, its checksum and the `update.json` that in-app updates will read.
+- Release builds are signed when the maintainer's key is present, and build unsigned for everyone else. The `releaseFiles` task prepares the APK, its checksum and the `update.json` that in-app updates read.
 - One logging wrapper that removes addresses, secrets, emails, account keys and device names before anything is logged.
 - A debug-only probe that posts test notifications and a test tile, for checking how a phone shows them.
-- Documentation: READMEs with screenshots and a user guide in English and Traditional Chinese, a [documentation index](docs/README.md), project rules, architecture decisions, a hub API reference, a survey of persistent display across phone makers, and a [release plan](docs/RELEASING.md).
+- Documentation: READMEs with screenshots and a user guide in English and Traditional Chinese, a [documentation index](docs/README.md), project rules, architecture decisions, a hub API reference, a survey of persistent display across phone makers, and a [release checklist](docs/RELEASING.md).
 - No document describes anyone's own phone, computer, network or usage; `AGENTS.md` makes that a rule.
+
+[Unreleased]: ../../compare/v0.1.0...HEAD
+[0.1.0]: ../../releases/tag/v0.1.0

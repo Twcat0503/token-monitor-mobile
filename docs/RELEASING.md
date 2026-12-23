@@ -1,28 +1,16 @@
 # Releasing
 
-How a release is made, and what is left before the first one. Phases and their status stay in the [roadmap](ROADMAP.md); the reasons behind updates and signing are in [ADR-0009](adr/0009-in-app-updates-from-github-releases.md).
+How a release is made, and what was checked for the first one. Phases and their status stay in the [roadmap](ROADMAP.md); the reasons behind updates and signing are in [ADR-0009](adr/0009-in-app-updates-from-github-releases.md).
 
-Last updated: 2026-12-23. There is no stable release yet; `v0.1.0-rc.1` is the test version that comes before it.
+Last updated: 2026-12-24. The first release is `v0.1.0`; `v0.1.0-rc.1` was its test version.
 
-## Plan for `v0.1.0`
+## The first release, `v0.1.0`
 
-### What it contains
+It contains Overview, Usage, Limits, Devices, four widgets, live mode, and updates from inside the app. ADR-0009 puts the updates in the first release, because a version without them cannot update itself.
 
-Everything on `main` (Overview, Usage, Limits, Devices, four widgets, live mode) plus updates from inside the app. ADR-0009 puts the updates in the first release, because a version without them cannot update itself.
+### What was checked
 
-### What blocks it
-
-In this order; each row is one pull request unless it says otherwise. Done so far: the dependency updates, the decision on the live notification's look ([ADR-0011](adr/0011-progress-style-on-every-version.md)), release signing in the build, and the in-app updates, tried with two versions signed by a throwaway key on Android 8, 11 and 12 emulators against a local stand-in for GitHub.
-
-| # | Work | Done when |
-| --- | --- | --- |
-| 1 | Create the [signing key](#signing-key), outside the repository (no pull request). The `applicationId` stays as it is | The key opens from an offline backup on a second medium. Neither can change after the first release without everyone reinstalling |
-| 2 | Register the package name and the key's fingerprint in the Android Developer Console, as Google's [guide for open-source apps](https://developer.android.com/developer-verification/guides/open-source-app-registration) describes (no pull request; needs a verified account) | The console lists the app |
-| 3 | Checks of the signed release build, listed below | Every line is ticked or its gap is named in the release notes |
-
-### Checks before the first release
-
-The release build is shrunk by R8. A tick below means that a release build signed with a throwaway key was checked on emulators, with the date and the API levels.
+The release build is shrunk by R8, so debug builds do not stand in for it. The checks on emulators used a throwaway key, the one on a phone the real key. The release notes name what is not ticked.
 
 - [x] Release build: connect to a hub, refresh, open every tab, place each widget and tap its refresh, start and stop live mode, restart the phone (2026-12-23, API 26, 31 and 35, without the refresh on the widgets; on API 37 all but the widgets and the restart)
 - [x] The same on a phone, with a real hub and the refresh on the widgets included (2026-12-23, `v0.1.0-rc.1`, ColorOS 17, API 37)
@@ -37,11 +25,13 @@ The release build is shrunk by R8. A tick below means that a release build signe
 
 The Quick Settings tile, the diagnostics export and further OEM guidance go to `v0.2.0`. Nothing in `v0.1.0` depends on them, and a first release brings the device reports they need.
 
+Registering the app for Android developer verification is not needed yet: Google extends the check to APKs from any source during 2027. From then on, people who install or update an unregistered app have to go through a one-time setup first. The [survey](research/persistent-display.md#6-distribution-note-android-developer-verification) compares the two kinds of account. Registering ties the app to a person's legal identity, so the maintainer decides on it, before March 2027.
+
 ## Versioning
 
 - `versionName` follows [SemVer](https://semver.org/). Between releases, `main` carries the next version with `-dev`, such as `0.2.0-dev`.
 - `versionCode` goes up by one for every signed APK that is handed to anyone, test versions included. Android and the in-app update compare this number, so it is never reused or lowered.
-- Test versions are GitHub pre-releases such as `v0.1.0-rc.1`. GitHub's "latest release" address skips drafts and pre-releases, so the in-app update never offers them. `v0.1.0-rc.1` has `versionCode` 1, so `v0.1.0` gets 2 or more.
+- Test versions are GitHub pre-releases such as `v0.1.0-rc.1`. GitHub's "latest release" address skips drafts and pre-releases, so the in-app update never offers them. `v0.1.0-rc.1` had `versionCode` 1 and `v0.1.0` has 2.
 
 ## Every release
 
