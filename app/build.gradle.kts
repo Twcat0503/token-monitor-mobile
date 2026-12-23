@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -8,6 +10,14 @@ detekt {
     buildUponDefaultConfig = true
     config.setFrom(rootDir.resolve("config/detekt/detekt.yml"))
 }
+
+// Where the release key is and how to open it (docs/RELEASING.md, "Signing key"); never in the repository.
+val releaseKey: Properties? =
+    providers.fileContents(rootProject.layout.projectDirectory.file("keystore.properties")).asText.orNull
+        ?.let { text -> Properties().apply { load(text.reader()) } }
+
+fun Properties.required(name: String): String =
+    getProperty(name)?.takeIf { it.isNotBlank() } ?: throw GradleException("keystore.properties has no $name")
 
 android {
     namespace = "tokenmonitor.mobile"
@@ -27,8 +37,24 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        releaseKey?.let { key ->
+            create("release") {
+                storeFile = rootProject.file(key.required("storeFile"))
+                storePassword = key.required("storePassword")
+                keyAlias = key.required("keyAlias")
+                // A PKCS12 keystore, keytool's default, has one password for both.
+                keyPassword = key.getProperty("keyPassword") ?: storePassword
+                // Version 3 signatures allow changing the key later on Android 9 and newer.
+                enableV3Signing = true
+            }
+        }
+    }
+
     buildTypes {
         release {
+            // Without a key, as in CI, the build ends in an unsigned APK.
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -47,6 +73,12 @@ android {
         compose = true
         // AppLog gates debug logging on BuildConfig.DEBUG so release builds compile it out.
         buildConfig = true
+    }
+
+    // The list of dependencies AGP can embed is encrypted for Google Play; nobody else can read it.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
 
     // Lists en and zh-TW for Android 13+ per-app language settings (system settings and the in-app picker).

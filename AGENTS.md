@@ -37,14 +37,15 @@ Gradle needs a JDK 17 or newer in `JAVA_HOME` (Android Studio's bundled JBR work
 | Task | macOS / Linux | Windows |
 | --- | --- | --- |
 | Build debug APK | `./gradlew assembleDebug` | `.\gradlew.bat assembleDebug` |
+| Build release APK (shrunk; signed only if you have a key, see [RELEASING](docs/RELEASING.md#signing-key)) | `./gradlew assembleRelease` | `.\gradlew.bat assembleRelease` |
 | Unit tests | `./gradlew test` | `.\gradlew.bat test` |
 | Android lint | `./gradlew lint` | `.\gradlew.bat lint` |
 | Static analysis and formatting check (detekt) | `./gradlew detekt` | `.\gradlew.bat detekt` |
 | Fix formatting automatically | `./gradlew detekt --auto-correct` | `.\gradlew.bat detekt --auto-correct` |
-| Everything CI runs | `./gradlew check assembleDebug` | `.\gradlew.bat check assembleDebug` |
+| Everything CI runs | `./gradlew check assembleDebug assembleRelease` | `.\gradlew.bat check assembleDebug assembleRelease` |
 | Instrumented tests (one running emulator or device; with several connected, name one in `ANDROID_SERIAL`) | `./gradlew connectedDebugAndroidTest` | `.\gradlew.bat connectedDebugAndroidTest` |
 
-The debug APK is written to `app/build/outputs/apk/debug/`. Keep this table in step with the build — never leave commands here that do not work.
+The APKs are written to `app/build/outputs/apk/debug/` and `…/release/`. Keep this table in step with the build — never leave commands here that do not work.
 
 ## 4. Repository map
 
@@ -128,7 +129,7 @@ Code comments explain *why*, not *what*; no commented-out code, no change histor
 
 ## 11. Definition of done
 
-1. Build, unit tests, Android lint and detekt pass (`check assembleDebug`; CI runs the same).
+1. Build, unit tests, Android lint and detekt pass (`check assembleDebug assembleRelease`; CI runs the same).
 2. UI changes are checked on an emulator or device; the PR includes screenshots with synthetic data.
 3. Surface changes are verified on at least one real device, or explicitly marked `docs-only`.
 4. Records in section 9 are updated.

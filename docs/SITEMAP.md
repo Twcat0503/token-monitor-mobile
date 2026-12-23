@@ -44,7 +44,7 @@ Design records written by the Impeccable design workflow. Its runtime folders (`
 | `.github/ISSUE_TEMPLATE/persistent_display_report.yml` | Device compatibility report for persistent surfaces |
 | `.github/ISSUE_TEMPLATE/config.yml` | Disables blank issues; links upstream for hub problems |
 | `.github/pull_request_template.md` | PR checklist: verification, records, privacy |
-| `.github/workflows/ci.yml` | CI: build, unit tests and Android lint on pushes to `main` and on pull requests; actions pinned by commit SHA |
+| `.github/workflows/ci.yml` | CI: debug and release builds, unit tests, Android lint and detekt on pushes to `main` and on pull requests; actions pinned by commit SHA |
 | `.github/dependabot.yml` | Weekly updates for Gradle (Kotlin + AGP grouped, AndroidX grouped) and GitHub Actions |
 
 ## `docs/`
