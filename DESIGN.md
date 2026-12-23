@@ -451,9 +451,11 @@ Glance cannot load the bundled Geist, set letter spacing or turn on tabular figu
 
 A single compact column on a flush-left grid. Every screen shares one left edge: the 16dp page margin, which the top app bar title also uses. Content lists are lazy columns of full-width rows separated by inset hairlines (inset 16dp at both ends).
 
+Wide windows (600dp and up: a phone on its side, an unfolded foldable, a tablet) restructure instead of stretching. The navigation bar becomes a rail under the full-width navy bar, and a page's column stops at 640dp on the shared left edge, so a figure stays near the name it belongs to; the room beside it stays empty and still scrolls the list. Overview puts the board in a pane of its own when the room beside the rail holds both: 44% of it, between 300 and 400dp, next to a list of at least 320dp. Narrower than that, the board stays on top of the list. Lists and the board pane run to the bottom edge and clear the system's navigation area with their own padding. On windows shorter than 480dp the top app bar drops from 64 to 48dp, the height of its targets.
+
 Overview reads top to bottom in priority order: the navy board (tightest window as identity line, hero figure, meter, return time with the countdown at the line's end, critical line), then the freshness line, a stale-device line when any device is stale, the departure rows sorted by reset time, a three-cell today strip (tokens, cost, devices reporting) and month and all-time rows.
 
-A departure row is three columns with 16dp gaps: a time column (reset time over countdown), a flexible middle (window name, optional detail line, meter, 6dp apart) and a right-aligned figure column of at least 56dp. Rows pad 14dp vertically. Section headings sit 28dp below the previous block and 8dp above their rows.
+A departure row is three columns with 16dp gaps: a time column (reset time over countdown), a flexible middle (window name, optional detail line, meter, 6dp apart) and a right-aligned figure column wide enough for any percentage ("100%", or two figures with the critical square), so the meters of a list are equally long. Rows pad 14dp vertically. Section headings sit 28dp below the previous block and 8dp above their rows.
 
 Limits is one block per provider account: the headline-sm provider heading, its departure rows (a balance's grants and spend captions under its first credits row), then the account's subscription rows, closed by a hairline. After the last block come the Subscriptions section, the hidden-accounts line and the not-set-up toggle. Subscription rows share the departure row's measured time column, so their days line up with reset times above them.
 
@@ -485,7 +487,7 @@ The system is flat. There are no shadows, no gradients and no tonal elevation: t
 ### Named Rules
 **The Flat Board Rule.** Nothing casts a shadow or carries a gradient. Separate with a hairline or with the navy field, never with elevation or a tinted card.
 
-**The One Band Rule.** On Overview the navy top bar flows straight into the navy board with no rule or gap between them; they read as one field.
+**The One Band Rule.** On Overview the navy top bar flows straight into the navy board with no rule or gap between them; they read as one field. On a wide window the board is a navy pane hanging from the bar down to the bottom edge, still without a rule or gap.
 
 A Usage detail (tool, model, project, session or day) does not float over the main screen: it replaces it whole, with no shadow, scrim or transition.
 
@@ -522,6 +524,7 @@ A widget's outer edge takes the launcher's own widget radius (the platform's sys
 ### Navigation
 - **Top app bar:** navy-shell container in every state (scrolled too), white title in Geist title-lg on one line (a title that does not fit ends in an ellipsis), white icons. Settings lives in the app bar as an icon button; sub-screens show a back arrow.
 - **Navigation bar:** four destinations (Overview, Usage, Limits, Devices) on the page ground with a hairline above, tonal elevation 0 and a transparent indicator. Icons are Material Symbols pairs (Usage takes `analytics`). The selected item shows its filled icon in primary navy and its label in ink; unselected items use outlined icons and muted ink.
+- **Navigation rail:** the same four destinations, icons and colors down the start side of a wide window, 80dp wide on the page ground under the navy bar, closed by a vertical hairline. It scrolls when large text makes it taller than the window.
 - **Usage page switch:** pinned under the top app bar on the Usage tab, on the page ground: "Tools & models", "Projects", "Sessions" and "Trends" in the period switch's grammar at full width (see Ranking row and period switch), the first word on the left page margin and the last on the right, a full-width hairline under the row. When large text leaves no room for all four (360dp at font scale 1.3), the row scrolls sideways and brings the chosen word into view; the words never wrap or shrink. The choice is remembered, like the period.
 - **Details:** tool, model, project, session and day details stack over the main screen with no navigation bar (see Usage detail).
 
@@ -590,7 +593,7 @@ A conversation as a ranking row with a second line: its name on body-lg (two lin
 
 ### Figure cell
 
-A figure on the row step (Geist 500, 26sp, tabular, ink) over its caption in body-sm muted ink, read by TalkBack as one item. A long figure steps down toward the inline step on one line instead of wrapping; an absent figure is "—", read as "Unknown". Cells sit side by side with 16dp gaps, tokens taking one share of the width and cost 1.3 shares. Used by the today strip (tokens, cost, devices reporting) and by Usage totals: tokens and "Estimated cost" for a period, plus "Of the period" on a detail. That share is never rounded down to a false zero: anything above 0 and under 1% reads "<1%".
+A figure on the row step (Geist 500, 26sp, tabular, ink) over its caption in body-sm muted ink, read by TalkBack as one item. A long figure steps down toward the inline step on one line instead of wrapping, in the full step's height so the captions of neighbouring cells stay level; an absent figure is "—", read as "Unknown". Cells sit side by side with 16dp gaps, tokens taking one share of the width and cost 1.3 shares. Used by the today strip (tokens, cost, devices reporting) and by Usage totals: tokens and "Estimated cost" for a period, plus "Of the period" on a detail. That share is never rounded down to a false zero: anything above 0 and under 1% reads "<1%".
 
 - **Metric switch:** on Trends the range's tokens and estimated cost are the Tokens | Cost switch; there is no second control. Each cell is a selectable tab at least 48dp tall; the chosen figure is ink over a 2dp ink rule 4dp under its caption, the other figure muted, and both captions stay muted. The pair keeps the 1 : 1.3 split. A range without rows reads 0 and $0.00 (no row is no recorded usage).
 - **Activity:** "Active days", "Current streak" and "Longest streak" as three cells in thirds; streak figures carry their unit ("6 days") so the captions stay short enough for one line at font scale 1.3.
@@ -649,7 +652,7 @@ A muted sentence where figures would be, for something the hub did not send: bod
 
 ### Compact and text window rows
 
-The all-windows section's alternatives to the departure row. Compact: one line with provider, window kind and account tag, measured by priority (the tag keeps its width, then the window kind, and the provider ellipsizes first), a 4dp meter 48dp wide with its hand, the figure at inline medium and the reset as a clock time today or a weekday later. Text: the same line without the meter and with the full reset time (weekday and clock time); an 8dp red square leads the figure when critical, as on the departure row. In both, the figure and reset columns share one width per section, measured from the widest text, so figures line up. Both keep critical red on the figure (and the compact meter fill) and read as one sentence to TalkBack. Every Overview section, month and all time included, starts with its own heading, so any order keeps sections apart.
+The all-windows section's alternatives to the departure row. Compact: one line with provider, window kind and account tag, measured by priority (the tag keeps its width, then the window kind, and the provider ellipsizes first; when fewer than four of its characters would be left, the line breaks instead: provider and tag, then the window kind on a second line), a 4dp meter 48dp wide with its hand, the figure at inline medium and the reset as a clock time today or a weekday later. Text: the same line without the meter and with the full reset time (weekday and clock time); an 8dp red square leads the figure when critical, as on the departure row. In both, the figure and reset columns share one width per section, measured from the widest text, so figures line up. Both keep critical red on the figure (and the compact meter fill) and read as one sentence to TalkBack. Every Overview section, month and all time included, starts with its own heading, so any order keeps sections apart.
 
 ### Unknown value
 An absent value renders as an em dash ("—") on its normal style, and TalkBack reads it as "Unknown". Absent is never shown as zero. A whole missing breakdown (no split by kind, tool, model or project) is a Note, not a row of dashes, an empty state or zeros.

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -23,7 +24,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import tokenmonitor.mobile.R
 import tokenmonitor.mobile.core.model.PeriodSummary
@@ -75,7 +78,8 @@ fun UsageScreen(
     val view = display.usageView
     val lists = UsageView.entries.associateWith { rememberLazyListState() }
     Column(modifier) {
-        ViewSwitch(view, actions.onView)
+        val end = contentPadding.calculateEndPadding(LocalLayoutDirection.current)
+        ViewSwitch(view, actions.onView, end)
         LazyColumn(Modifier.weight(1f), state = lists.getValue(view), contentPadding = contentPadding) {
             item(key = "status") { status() }
             val page = UsagePage(snapshot, display, now, actions)
@@ -115,12 +119,16 @@ internal class UsagePage(
 /**
  * The page switch: the period switch's words at the width of the page, the first on the left margin and the last
  * on the right one, over a hairline. When large text leaves no room for all four, the row scrolls sideways and
- * keeps the chosen word in view.
+ * keeps the chosen word in view. [end] is the room beside the page column, which the hairline still crosses.
  */
 @Composable
-private fun ViewSwitch(view: UsageView, onView: (UsageView) -> Unit) {
+private fun ViewSwitch(view: UsageView, onView: (UsageView) -> Unit, end: Dp) {
     Column {
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
+        BoxWithConstraints(
+            Modifier
+                .fillMaxWidth()
+                .padding(end = end),
+        ) {
             Row(
                 Modifier
                     .horizontalScroll(rememberScrollState())

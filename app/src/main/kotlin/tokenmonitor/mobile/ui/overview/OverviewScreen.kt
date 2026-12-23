@@ -3,10 +3,12 @@ package tokenmonitor.mobile.ui.overview
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -15,6 +17,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,10 +53,12 @@ import tokenmonitor.mobile.ui.common.DepartureRow
 import tokenmonitor.mobile.ui.common.FigureCell
 import tokenmonitor.mobile.ui.common.Hairline
 import tokenmonitor.mobile.ui.common.Meter
+import tokenmonitor.mobile.ui.common.PageColumn
 import tokenmonitor.mobile.ui.common.PageMargin
 import tokenmonitor.mobile.ui.common.SectionHeading
 import tokenmonitor.mobile.ui.common.SignalLine
 import tokenmonitor.mobile.ui.common.boardDescription
+import tokenmonitor.mobile.ui.common.boardPaneWidth
 import tokenmonitor.mobile.ui.common.clockText
 import tokenmonitor.mobile.ui.common.countdownText
 import tokenmonitor.mobile.ui.common.durationText
@@ -87,6 +93,7 @@ private object Columns {
 /**
  * The Overview in the user's layout (Settings → Overview layout): the board first unless hidden, then the
  * sections in their chosen order. The freshness line always follows the board, or opens the page without it.
+ * Where the window has room, the board stays put beside the list instead of scrolling away above it.
  */
 @Composable
 fun OverviewScreen(
@@ -111,44 +118,97 @@ fun OverviewScreen(
         expanded =
             if (section in expanded) expanded - section else expanded + section
     }
-    LazyColumn(modifier = modifier, contentPadding = contentPadding) {
-        if (OverviewSection.Board !in layout.shown) item(key = "status") { status() }
-        layout.shown.forEach { section ->
-            when (section) {
-                OverviewSection.Board -> {
-                    item(key = "board") { Board(boardRow, boardRow?.let(tag), now, display) }
-                    item(key = "status") { status() }
+    val board = @Composable { Board(boardRow, boardRow?.let(tag), now, display) }
+    BoxWithConstraints(modifier) {
+        val pane = if (OverviewSection.Board in layout.shown) boardPaneWidth(maxWidth) else null
+        val page = OverviewPage(
+            snapshot = snapshot,
+            display = display,
+            devices = devices,
+            windows = QuotaSummary.sorted(rows, layout.sort),
+            view = { section -> WindowsView(now, display, tag, section in expanded) { toggle(section) } },
+            board = board.takeIf { pane == null },
+            status = status,
+            onOpenDevices = onOpenDevices,
+            onRankPeriod = onRankPeriod,
+            onOpen = onOpen,
+        )
+        Row {
+            if (pane != null) BoardPane(pane, contentPadding.calculateBottomPadding(), board)
+            PageColumn(contentPadding, Modifier.weight(1f)) { padding ->
+                LazyColumn(contentPadding = padding) {
+                    if (OverviewSection.Board !in layout.shown) item(key = "status") { status() }
+                    layout.shown.forEach { section(it, page) }
+                    item(key = "end") { Spacer(Modifier.height(16.dp)) }
                 }
-
-                OverviewSection.StaleDevices -> if (devices.stale.isNotEmpty()) {
-                    item(key = "stale") { StaleDevicesLine(devices, onOpenDevices) }
-                }
-
-                OverviewSection.Windows -> if (rows.isNotEmpty()) {
-                    windows(
-                        QuotaSummary.sorted(rows, layout.sort),
-                        WindowsView(now, display, tag, section in expanded) { toggle(section) },
-                    )
-                }
-
-                OverviewSection.Today -> item(key = "today") {
-                    TodayStrip(snapshot.periods.today, display, devices.total - devices.stale.size, devices.total)
-                }
-
-                OverviewSection.Periods -> item(key = "periods") { EarlierPeriods(snapshot, display) }
-
-                OverviewSection.Models, OverviewSection.Tools -> ranking(
-                    section,
-                    snapshot,
-                    display,
-                    section in expanded,
-                    onToggle = { toggle(section) },
-                    onPeriod = { onRankPeriod(section, it) },
-                    onOpen = onOpen,
-                )
             }
         }
-        item(key = "end") { Spacer(Modifier.height(16.dp)) }
+    }
+}
+
+/** What the Overview's sections draw from; [board] is null where the board has its own pane beside the list. */
+private class OverviewPage(
+    val snapshot: StatsSnapshot,
+    val display: DisplaySettings,
+    val devices: DeviceHealth,
+    val windows: List<QuotaRow>,
+    val view: (OverviewSection) -> WindowsView,
+    val board: (@Composable () -> Unit)?,
+    val status: @Composable () -> Unit,
+    val onOpenDevices: () -> Unit,
+    val onRankPeriod: (OverviewSection, RankPeriod) -> Unit,
+    val onOpen: (UsageTarget) -> Unit,
+)
+
+/** One section of the list. The freshness line always follows the board, wherever the board is drawn. */
+private fun LazyListScope.section(section: OverviewSection, page: OverviewPage) {
+    val devices = page.devices
+    when (section) {
+        OverviewSection.Board -> {
+            page.board?.let { board -> item(key = "board") { board() } }
+            item(key = "status") { page.status() }
+        }
+
+        OverviewSection.StaleDevices -> if (devices.stale.isNotEmpty()) {
+            item(key = "stale") { StaleDevicesLine(devices, page.onOpenDevices) }
+        }
+
+        OverviewSection.Windows -> if (page.windows.isNotEmpty()) windows(page.windows, page.view(section))
+
+        OverviewSection.Today -> item(key = "today") {
+            val today = page.snapshot.periods.today
+            TodayStrip(today, page.display, devices.total - devices.stale.size, devices.total)
+        }
+
+        OverviewSection.Periods -> item(key = "periods") { EarlierPeriods(page.snapshot, page.display) }
+
+        OverviewSection.Models, OverviewSection.Tools -> {
+            val view = page.view(section)
+            ranking(
+                section,
+                page.snapshot,
+                page.display,
+                view.expanded,
+                onToggle = view.onToggle,
+                onPeriod = { page.onRankPeriod(section, it) },
+                onOpen = page.onOpen,
+            )
+        }
+    }
+}
+
+/** The board as a navy pane from the bar to the bottom edge; it scrolls only when large text outgrows it. */
+@Composable
+private fun BoardPane(width: Dp, bottomInset: Dp, board: @Composable () -> Unit) {
+    Column(
+        Modifier
+            .width(width)
+            .fillMaxHeight()
+            .background(Station.colors.shell)
+            .verticalScroll(rememberScrollState())
+            .padding(bottom = bottomInset),
+    ) {
+        board()
     }
 }
 
@@ -174,7 +234,7 @@ private fun StaleDevicesLine(devices: DeviceHealth, onOpenDevices: () -> Unit) {
     )
 }
 
-/** What the all-windows section needs besides its rows. */
+/** What the all-windows section needs besides its rows; the rankings share its [expanded] and [onToggle]. */
 private class WindowsView(
     val now: Instant,
     val display: DisplaySettings,
@@ -361,24 +421,27 @@ private fun ResetLine(resetClock: String?, countdown: String?) {
         )
         return
     }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        Column(Modifier.weight(1f)) {
+    Column {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(
                 stringResource(R.string.overview_resets_label),
                 style = Station.figures.inline,
                 color = Station.colors.onShellMuted,
+                modifier = Modifier
+                    .weight(1f)
+                    .alignByBaseline(),
             )
-            Text(resetClock, style = Station.figures.row, color = Station.colors.onShell)
+            if (countdown != null) {
+                Text(
+                    countdown,
+                    style = Station.figures.inline,
+                    color = Station.colors.onShellMuted,
+                    textAlign = TextAlign.End,
+                    modifier = Modifier.alignByBaseline(),
+                )
+            }
         }
-        if (countdown != null) {
-            Text(
-                countdown,
-                style = Station.figures.inline,
-                color = Station.colors.onShellMuted,
-                textAlign = TextAlign.End,
-                modifier = Modifier.alignByBaseline(),
-            )
-        }
+        Text(resetClock, style = Station.figures.row, color = Station.colors.onShell)
     }
 }
 
