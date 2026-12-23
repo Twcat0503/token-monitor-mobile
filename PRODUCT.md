@@ -20,7 +20,7 @@ Success: the question "how much quota do I have left, and when does it come back
 
 ## Positioning
 
-A native Android client that reads only the user's own hub: no account, no cloud service, no analytics, and no network peer other than the hub. It brings the hub's numbers to Android's persistent surfaces instead of asking the user to open an app or a desktop window.
+A native Android client that reads only the user's own hub: no account, no cloud service, no analytics, and no network peer other than the hub, except GitHub when the user checks for an app update. It brings the hub's numbers to Android's persistent surfaces instead of asking the user to open an app or a desktop window.
 
 ## Operating Context
 

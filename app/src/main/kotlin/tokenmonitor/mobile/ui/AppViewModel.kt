@@ -48,6 +48,7 @@ import tokenmonitor.mobile.data.snapshotDataStore
 import tokenmonitor.mobile.live.LiveMode
 import tokenmonitor.mobile.live.LiveNews
 import tokenmonitor.mobile.log.AppLog
+import tokenmonitor.mobile.update.Updater
 import tokenmonitor.mobile.widget.HubRefreshWork
 import tokenmonitor.mobile.widget.SurfaceUpdates
 import tokenmonitor.mobile.widget.WidgetUpdates
@@ -96,6 +97,7 @@ class AppViewModel(
     private val snapshotStore: SnapshotStore,
     private val refreshStore: RefreshStore,
     private val surfaces: SurfaceUpdates,
+    updaterIn: (CoroutineScope) -> Updater?,
     private val scheduleBackground: (BackgroundRefresh) -> Unit,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(UiState())
@@ -117,6 +119,9 @@ class AppViewModel(
 
     /** Display preference writes; [state] follows them through the store. */
     val prefs = DisplayPrefs(viewModelScope, displayStore, surfaces)
+
+    /** Null in copies of the app that cannot update themselves. */
+    val updater: Updater? = updaterIn(viewModelScope)
 
     private val names = ModelNamesLoader(viewModelScope, snapshotStore) { settings ->
         withContext(Dispatchers.IO) { client(settings).fetchModelNames() }
@@ -324,6 +329,7 @@ class AppViewModel(
                     SnapshotStore(app.snapshotDataStore),
                     RefreshStore(app.refreshDataStore),
                     WidgetUpdates(app),
+                    updaterIn = { Updater.of(app, it) },
                 ) { HubRefreshWork.schedule(app, it) }
             }
         }

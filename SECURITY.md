@@ -28,6 +28,7 @@ In scope:
 
 - storage and handling of the hub secret,
 - network and TLS behavior, including the cleartext-traffic policy,
+- in-app updates: where they come from and what is checked before installing,
 - leakage through logs, exported diagnostics, notifications, lock-screen surfaces or widgets,
 - exported Android components, intents, deep links and pending intents.
 

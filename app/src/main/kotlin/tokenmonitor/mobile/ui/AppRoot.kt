@@ -309,6 +309,7 @@ private fun SettingsRoute(
             display = state.display,
             background = state.background,
             sharedNames = state.sharedNames,
+            updater = viewModel.updater,
             actions = SettingsActions(
                 onChangeHub = onChangeHub,
                 onDisconnect = viewModel::disconnect,
@@ -442,9 +443,7 @@ private fun MainRoute(
         topBar = {
             StationTopBar(stringResource(tab.label)) {
                 LiveButton { nav.onScreen(Screen.Live) }
-                IconButton(onClick = onSettings) {
-                    Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.action_settings))
-                }
+                SettingsButton(viewModel.updater, onSettings)
             }
         },
         bottomBar = { if (!wide) StationNavigationBar(tab, onTab) },

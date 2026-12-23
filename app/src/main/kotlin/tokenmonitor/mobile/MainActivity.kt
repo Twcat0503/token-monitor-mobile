@@ -19,6 +19,7 @@ import tokenmonitor.mobile.log.AppLog
 import tokenmonitor.mobile.ui.AppRoot
 import tokenmonitor.mobile.ui.AppViewModel
 import tokenmonitor.mobile.ui.Tab
+import tokenmonitor.mobile.ui.UpdateWatch
 import tokenmonitor.mobile.ui.theme.TokenMonitorTheme
 import tokenmonitor.mobile.ui.theme.isDark
 import tokenmonitor.mobile.widget.WidgetPreviews
@@ -50,6 +51,7 @@ class MainActivity : ComponentActivity() {
                 onDispose {}
             }
             TokenMonitorTheme(darkTheme = dark) {
+                UpdateWatch(viewModel.updater)
                 AppRoot(viewModel)
             }
         }

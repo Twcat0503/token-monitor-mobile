@@ -6,7 +6,7 @@ import java.math.RoundingMode
 /**
  * Display currencies for the hub's USD cost estimates. The list, symbols, fraction digits and built-in rates
  * come from upstream Token Monitor's `src/shared/currency.js` (MIT, commit 2eef652). Upstream also fetches a
- * daily rate; this app does not, because its only network peer is the hub, so a manual rate replaces it.
+ * daily rate; this app does not, because it asks nobody but the hub for figures, so a manual rate replaces it.
  */
 @Suppress("MagicNumber") // The constructor arguments are the upstream table itself; names would add nothing.
 enum class DisplayCurrency(val symbol: String, val builtInRate: Double, val fractionDigits: Int) {

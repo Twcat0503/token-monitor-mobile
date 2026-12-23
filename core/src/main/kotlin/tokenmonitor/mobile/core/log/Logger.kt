@@ -9,6 +9,7 @@ enum class LogArea(val tag: String) {
     Storage("TMM/Storage"),
     Stream("TMM/Stream"),
     Surface("TMM/Surface"),
+    Update("TMM/Update"),
     Widget("TMM/Widget"),
 }
 
