@@ -15,11 +15,12 @@ What this release takes over from the desktop app, and what it leaves out, is ex
 - [x] Sessions: search, filter by tool, and sort by time, tokens or cost
 - [x] Overview: optional sections for the last 7 days, projects and sessions
 - [x] Hiding single windows of an account
-- [x] Quick Settings tile that starts and stops live mode (checked on Android 8, 12, 15 and 17 emulators)
+- [x] Quick Settings tile that starts and stops live mode (checked on Android 8, 12, 15 and 17 emulators, and on a phone with ColorOS 17)
 - [x] Diagnostics report for bug reports, without addresses, secrets, names or figures
 - [x] The interface rebuilt on Material 3 Expressive, with page motion, predictive back, wallpaper colors, and widgets and icon to match (checked on Android 8, 15 and 17 emulators)
 - [x] New pictures for the README
-- [ ] The new interface, the tile and the widgets on a phone, then the [release checklist](RELEASING.md)
+- [x] The tile, the widgets, live mode and the back gesture on a phone with ColorOS 17
+- [ ] The other pages of the new interface on a phone, then the [release checklist](RELEASING.md)
 
 ## Next
 
