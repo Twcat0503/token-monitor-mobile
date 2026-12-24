@@ -1,16 +1,17 @@
 package tokenmonitor.mobile.ui
 
-import androidx.activity.BackEventCompat
-import androidx.activity.compose.PredictiveBackHandler
+import android.os.Build
+import android.view.RoundedCorner
+import android.view.View
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentScope
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.PathEasing
 import androidx.compose.animation.core.SeekableTransitionState
 import androidx.compose.animation.core.Transition
 import androidx.compose.animation.core.animate
@@ -23,7 +24,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.SaveableStateHolder
@@ -31,43 +31,53 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.GraphicsLayerScope
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.util.lerp
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
-import kotlin.coroutines.cancellation.CancellationException
+import tokenmonitor.mobile.ui.common.FadeThrough
 
+/**
+ * Android's own change between activities, which Material asks apps to use for moving forward and back. Sources:
+ * docs/research/android-ui.md, sections 1 and 2.
+ */
 private object PageMotion {
-    /** The part of the way out that a back gesture shows before the user lets go. */
-    const val PREVIEW = 0.4f
-    const val LEAVE_MS = 360
+    /** Both pages move this far, one after the other. */
+    val TRAVEL = 96.dp
+    const val MOVE_MS = 450
 
-    /** How far a page travels in, and out again once a gesture is let go, as shares of the width. */
-    const val ENTER_SHIFT = 0.25f
-    const val LEAVE_SHIFT = 0.4f
-    const val BEHIND_SHADE = 0.24f
+    /** The upper page is seen or gone long before the movement has come to rest. */
+    const val FADE_MS = 90
+    const val FADE_IN_DELAY_MS = 50
 
-    /** Android's predictive back guide: the page shrinks to 90 % and stops 8 dp short of the edge it came from. */
-    const val PREVIEW_SCALE = 0.9f
-    const val EDGE_PART = 20f
-    val EDGE_MARGIN = 8.dp
+    /** The shade over the page that a back gesture leads to; on a dark page a light one would not show. */
+    const val SHADE_LIGHT = 0.2f
+    const val SHADE_DARK = 0.8f
+    const val HALF = 0.5f
+
+    /** For a screen that does not tell how round its corners are. */
     val CORNER = 32.dp
-    val Settle = CubicBezierEasing(0.1f, 0.1f, 0f, 1f)
+
+    /** Material's emphasized curve, which cannot be written as one Bézier curve. */
+    val Emphasized = PathEasing(
+        Path().apply {
+            moveTo(0f, 0f)
+            cubicTo(0.05f, 0f, 0.133333f, 0.06f, 0.166666f, 0.4f)
+            cubicTo(0.208333f, 0.82f, 0.25f, 1f, 1f, 1f)
+        },
+    )
     const val NANOS_PER_MS = 1_000_000
 }
 
 /** A page and how deep in the stack it lies, which is all the motion needs to know. */
 private data class Level<T>(val page: T, val depth: Int)
-
-/** A back gesture under way: how far it has come and the edge it started from. */
-private class BackGesture {
-    var active by mutableStateOf(false)
-    var progress by mutableFloatStateOf(0f)
-    var fromRight by mutableStateOf(false)
-}
 
 /**
  * The open [pages], the last one on top. Opening one slides it in over the page it came from; a back gesture shrinks
@@ -89,25 +99,10 @@ fun <T : Any> PageStack(
     val seek = remember { SeekableTransitionState(top) }
     val transition = rememberTransition(seek, label = "pages")
     val gesture = remember { BackGesture() }
-    PredictiveBackHandler(enabled = behind != null) { events ->
-        try {
-            events.collect { event ->
-                gesture.fromRight = event.swipeEdge == BackEventCompat.EDGE_RIGHT
-                gesture.progress = event.progress
-                gesture.active = true
-            }
-            gesture.active = false
-            onBack()
-        } catch (_: CancellationException) {
-            gesture.active = false
-        }
-    }
-    if (gesture.active && behind != null) {
-        LaunchedEffect(gesture.progress, behind) {
-            seek.seekTo(PageMotion.Settle.transform(gesture.progress) * PageMotion.PREVIEW, behind)
-        }
-    } else {
-        LaunchedEffect(top) { settle(seek, transition, top) }
+    BackGestureHandler(gesture, enabled = behind != null, onBack)
+    val previewed = behind.takeIf { gesture.active }
+    LaunchedEffect(previewed, top) {
+        if (previewed != null) seek.seekTo(0f, previewed) else settle(seek, transition, gesture, top)
     }
     transition.AnimatedContent(
         modifier = modifier,
@@ -122,25 +117,30 @@ fun <T : Any> PageStack(
             )
         },
     ) { level ->
-        MovingPage(level, transition, gesture.fromRight) {
+        val open = key(level.page) == key(top.page)
+        MovingPage(level, transition, gesture, if (open) Modifier else Untouchable) {
             saved.SaveableStateProvider(key(level.page)) { content(level.page) }
         }
     }
 }
 
-/** Runs to [top], or takes a cancelled gesture back to where it began. */
-private suspend fun <T> settle(seek: SeekableTransitionState<Level<T>>, transition: Transition<*>, top: Level<T>) {
+/** Runs to [top], or takes a cancelled change back to where it began. */
+private suspend fun <T> settle(
+    seek: SeekableTransitionState<Level<T>>,
+    transition: Transition<*>,
+    gesture: BackGesture,
+    top: Level<T>,
+) = coroutineScope {
     if (seek.currentState != top) {
+        launch { gesture.absorb() }
         seek.animateTo(top)
-        return
+        return@coroutineScope
     }
-    if (seek.fraction == 0f) return seek.snapTo(top)
+    val release = launch { gesture.release() }
     val rest = (seek.fraction * transition.totalDurationNanos / PageMotion.NANOS_PER_MS).toInt()
-    coroutineScope {
-        animate(seek.fraction, 0f, animationSpec = tween(rest)) { value, _ ->
-            launch { if (value > 0f) seek.seekTo(value) else seek.snapTo(top) }
-        }
-    }
+    if (rest > 0) animate(seek.fraction, 0f, animationSpec = tween(rest)) { value, _ -> launch { seek.seekTo(value) } }
+    release.join()
+    seek.snapTo(top)
 }
 
 @Composable
@@ -153,66 +153,94 @@ private fun ForgetClosed(keys: List<String>, saved: SaveableStateHolder) {
 }
 
 /**
- * How [level] moves against the page it changes places with: the deeper of the two travels, the other stays behind it
- * under a light shade, and two pages of one depth (a day and the next) fade.
+ * How [level] moves against the page it changes places with. The deeper of the two comes from the end and leaves to
+ * it, over the other one, which moves along on the other side; two pages of one depth (a day and the next) fade.
  */
 @Composable
 private fun <T> AnimatedContentScope.MovingPage(
     level: Level<T>,
     pages: Transition<Level<T>>,
-    fromRight: Boolean,
+    gesture: BackGesture,
+    modifier: Modifier,
     content: @Composable () -> Unit,
 ) {
     val change = pages.segment
     val arriving = level == change.targetState
     val other = if (arriving) change.initialState else change.targetState
-    val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
-    val shown by transition.animateFloat(
-        transitionSpec = {
-            if (change.targetState.depth < change.initialState.depth) {
-                tween(PageMotion.LEAVE_MS, easing = LinearEasing)
-            } else {
-                spatial
-            }
-        },
-        label = "page",
-    ) { if (it == EnterExitState.Visible) 1f else 0f }
-    val gone = { (1f - shown).coerceIn(0f, 1f) }
+    val back = change.targetState.depth < change.initialState.depth
+    val peers = other.depth == level.depth
+    val away by animate(tween(PageMotion.MOVE_MS, easing = PageMotion.Emphasized), "away")
+    val dark by animate(tween(PageMotion.MOVE_MS, easing = LinearEasing), "shade")
+    val hidden by animate(fade(arriving, peers), "fade")
+    val view = LocalView.current
     val motion = when {
-        other.depth > level.depth -> Modifier.behindAnother(gone)
+        other.depth > level.depth ->
+            Modifier
+                .shaded { if (back && gesture.shows) dark else 0f }
+                .graphicsLayer {
+                    if (back) hold(gesture, away, view)
+                    translationX = -PageMotion.TRAVEL.toPx() * away
+                }
 
-        other.depth < level.depth && arriving -> Modifier.graphicsLayer {
-            translationX = size.width * PageMotion.ENTER_SHIFT * gone()
-            alpha = 1f - gone()
-        }
+        !peers ->
+            Modifier
+                .placedWhile { hidden < 1f }
+                .graphicsLayer {
+                    if (back) hold(gesture, 1f - away, view)
+                    translationX = (if (back) with(gesture) { aside(1f) } else 0f) + PageMotion.TRAVEL.toPx() * away
+                    alpha = 1f - hidden
+                }
 
-        other.depth < level.depth -> Modifier.graphicsLayer { leave(gone(), fromRight) }
-
-        arriving -> Modifier.graphicsLayer { alpha = 1f - gone() }
-
-        else -> Modifier
+        else -> Modifier.graphicsLayer { alpha = 1f - hidden }
     }
-    Box(motion) { content() }
+    Box(motion.then(modifier)) { content() }
 }
 
-/** It stays put: moved aside, it would leave a bare strip beside the shrunken page of a back gesture. */
-private fun Modifier.behindAnother(gone: () -> Float): Modifier = drawWithContent {
-    drawContent()
-    drawRect(Color.Black, alpha = PageMotion.BEHIND_SHADE * gone())
+/** 0 for the page as it lies open, 1 for how it is when it is not there. */
+@Composable
+private fun AnimatedContentScope.animate(spec: FiniteAnimationSpec<Float>, label: String) =
+    transition.animateFloat({ spec }, label) { if (it == EnterExitState.Visible) 0f else 1f }
+
+private fun fade(arriving: Boolean, peers: Boolean): FiniteAnimationSpec<Float> = when {
+    peers -> if (arriving) FadeThrough.into() else FadeThrough.out()
+    arriving -> tween(PageMotion.FADE_MS, PageMotion.FADE_IN_DELAY_MS, LinearEasing)
+    else -> tween(PageMotion.FADE_MS, easing = LinearEasing)
 }
 
-/** First what a gesture previews, a smaller page held near the edge; then, once let go, out and away. */
-private fun GraphicsLayerScope.leave(gone: Float, fromRight: Boolean) {
-    val held = (gone / PageMotion.PREVIEW).coerceAtMost(1f)
-    val away = FastOutLinearInEasing.transform(
-        ((gone - PageMotion.PREVIEW) / (1f - PageMotion.PREVIEW)).coerceIn(0f, 1f),
-    )
-    val scale = lerp(1f, PageMotion.PREVIEW_SCALE, held)
-    val edge = (size.width / PageMotion.EDGE_PART - PageMotion.EDGE_MARGIN.toPx()) * held
-    scaleX = scale
-    scaleY = scale
-    translationX = (if (fromRight) -edge else edge) + size.width * PageMotion.LEAVE_SHIFT * away
-    alpha = 1f - away
-    shape = RoundedCornerShape(PageMotion.CORNER * held)
-    clip = held > 0f
+/** Shrinks a page as [gesture] holds it, with the corners of the screen it no longer fills. */
+private fun GraphicsLayerScope.hold(gesture: BackGesture, part: Float, view: View) {
+    with(gesture) { hold(part) }
+    shape = RoundedCornerShape(screenCorner(view) ?: (PageMotion.CORNER.toPx() * part))
+    clip = gesture.shrinks
+}
+
+/** How round the screen is, in pixels; nothing before Android 12 or while the window does not reach the corner. */
+private fun screenCorner(view: View): Float? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+    view.rootWindowInsets?.getRoundedCorner(RoundedCorner.POSITION_TOP_LEFT)?.radius?.toFloat()
+} else {
+    null
+}
+
+/** For a page on its way out or behind another: a second tap on it would open a page twice or close one too many. */
+private val Untouchable = Modifier.pointerInput(Unit) {
+    awaitPointerEventScope {
+        while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
+    }
+}
+
+/** A page that has faded out must not catch the taps meant for the one that is already there. */
+private fun Modifier.placedWhile(seen: () -> Boolean): Modifier = layout { measurable, constraints ->
+    val page = measurable.measure(constraints)
+    layout(page.width, page.height) { if (seen()) page.place(0, 0) }
+}
+
+/** Darkens the page and the strip beside it that it has moved out of. */
+@Composable
+private fun Modifier.shaded(part: () -> Float): Modifier {
+    val colors = MaterialTheme.colorScheme
+    val shade = if (colors.onSurface.luminance() > PageMotion.HALF) PageMotion.SHADE_DARK else PageMotion.SHADE_LIGHT
+    return drawWithContent {
+        drawContent()
+        drawRect(colors.scrim, alpha = shade * part())
+    }
 }

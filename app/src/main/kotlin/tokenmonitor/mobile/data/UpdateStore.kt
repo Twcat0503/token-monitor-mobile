@@ -14,7 +14,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.time.Instant
 
-internal val Context.updateDataStore: DataStore<Preferences> by preferencesDataStore(name = "update")
+internal val Context.updateDataStore: DataStore<Preferences> by
+    preferencesDataStore(name = "update", corruptionHandler = startingOver("update"))
 
 /** The automatic update check, off by default, and what the last check found (ADR-0009). */
 class UpdateStore(private val dataStore: DataStore<Preferences>) {

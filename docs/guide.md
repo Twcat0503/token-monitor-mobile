@@ -130,7 +130,7 @@ Live mode follows one window in real time and keeps it in a notification while y
 
 It ends by itself, when you tap **Stop**, or when you swipe the notification away. It never starts or resumes on its own.
 
-**Quick Settings tile:** the **Live mode** tile starts live mode with the window and length you chose last, and stops it again, without opening the app. On Android 13 and later, add it from the live mode screen under **On this phone**. On older versions, open Quick Settings, tap the pencil and drag the tile in. When live mode cannot start, for example because notifications are off, the tile opens the app instead.
+**Quick Settings tile:** the **Live mode** tile starts live mode with the window and length you chose last, and stops it again, without opening the app. On Android 13 and later, add it from the live mode screen under **On this phone**. On older versions, open Quick Settings, tap the pencil and drag the tile in. When live mode cannot start that way, for example because notifications are off or that window is gone, the tile opens the live mode screen instead.
 
 **Shown first** decides what leads the notification and stands in the status bar. You can change it while live mode runs:
 
@@ -183,7 +183,8 @@ Tried it on your phone? A [persistent display report](../SUPPORT.md) helps fill 
 | "The hub redirects elsewhere" | Enter the address it redirects to. The app does not follow redirects, to protect your secret |
 | "Public addresses need https://" | Set up HTTPS for the hub, or reach it through your network or VPN |
 | "Secure connection failed" | The hub's HTTPS certificate is invalid or has expired |
-| "Local network access is off" | Allow it for the app in Android's settings |
+| "Local network access is off" | Allow "Nearby devices" for the app in Android's settings, under its permissions |
+| "Only letters without accents, digits and symbols work" | Copy the secret again without the spaces or line breaks around it, or type it |
 | "Signed with a different key, so it was not installed" | The file is not from this project, or your copy of the app is not. Do not install it by hand; look at the release page first |
 | Live mode ends early | Allow background activity for the app in Android's settings; some phones close apps in the background |
 | Widgets show old figures | Turn on background refresh, or tap a widget to open the app |

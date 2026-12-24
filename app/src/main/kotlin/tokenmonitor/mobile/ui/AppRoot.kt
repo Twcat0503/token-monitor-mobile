@@ -1,6 +1,5 @@
 package tokenmonitor.mobile.ui
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -24,6 +23,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -110,16 +110,21 @@ private sealed interface Page {
     }
 }
 
-/** Where the user is: a tab, the Usage details open over it, and a screen over those. */
+/**
+ * Where the user is: a tab, the Usage details open over it, and a screen over those. [notificationsOff]: Live was
+ * opened by the Quick Settings tile, which could not start it for that reason.
+ */
 @Stable
 private class Navigator(
     screen: MutableState<Screen>,
     tab: MutableState<Tab>,
     details: MutableState<List<UsageTarget>>,
+    notificationsOff: MutableState<Boolean>,
 ) {
     var screen by screen
     var tab by tab
     var details by details
+    var notificationsOff by notificationsOff
 
     val pages: List<Page>
         get() = buildList {
@@ -144,7 +149,12 @@ private class Navigator(
     }
 
     fun open(target: UsageTarget) {
-        details = details + target
+        if (target != details.lastOrNull()) details = details + target
+    }
+
+    fun openLive(notificationsOff: Boolean = false) {
+        this.notificationsOff = notificationsOff
+        screen = Screen.Live
     }
 }
 
@@ -153,7 +163,8 @@ private fun rememberNavigator(): Navigator {
     val screen = rememberSaveable { mutableStateOf(Screen.Main) }
     val tab = rememberSaveable { mutableStateOf(Tab.Overview) }
     val details = rememberSaveable(stateSaver = UsageTarget.StackSaver) { mutableStateOf(emptyList<UsageTarget>()) }
-    return remember { Navigator(screen, tab, details) }
+    val notificationsOff = rememberSaveable { mutableStateOf(false) }
+    return remember { Navigator(screen, tab, details, notificationsOff) }
 }
 
 @Composable
@@ -166,7 +177,8 @@ fun AppRoot(viewModel: AppViewModel) {
         viewModel.startPolling()
         onStopOrDispose { viewModel.stopPolling() }
     }
-    OpeningEffect(viewModel, nav::go)
+    OpeningEffect(viewModel, nav)
+    SetupEffect(viewModel, state.source, nav)
     LaunchedEffect(setup.saved) {
         if (setup.saved) {
             viewModel.setup.finish()
@@ -189,11 +201,15 @@ fun AppRoot(viewModel: AppViewModel) {
     }
     val pages = if (state.source == Source.Unset) listOf(Page.Welcome) else nav.pages
     // From another tab Back returns to Overview before it leaves the app.
-    BackHandler(enabled = pages.last() == Page.Main && nav.tab != Tab.Overview) { nav.tab = Tab.Overview }
+    val tabBack = remember { BackGesture() }
+    BackGestureHandler(tabBack, enabled = pages.last() == Page.Main && nav.tab != Tab.Overview) {
+        nav.tab = Tab.Overview
+    }
+    LaunchedEffect(tabBack.active) { if (!tabBack.active) tabBack.release() }
     val shown = rememberShown(viewModel, state, nav)
-    PageStack(pages, Page::key, nav::back) { page ->
+    PageStack(pages, Page::key, nav::back, Modifier.background(Look.tones.ground)) { page ->
         when (page) {
-            Page.Main -> MainRoute(viewModel, state, shown, nav)
+            Page.Main -> MainRoute(viewModel, state, shown, nav, tabBack)
             Page.Welcome -> SetupRoute(viewModel, setup, onBack = null)
             is Page.Detail -> DetailRoute(state, shown, page.target, detailActions(viewModel, nav, page))
             is Page.Sub -> SubRoute(page.screen, viewModel, state, setup, nav)
@@ -210,23 +226,36 @@ private fun SubRoute(screen: Screen, viewModel: AppViewModel, state: UiState, se
         Screen.Accounts -> AccountsRoute(viewModel, state, onBack)
         Screen.OverviewLayout -> OverviewLayoutRoute(viewModel, state, onBack)
         Screen.Diagnostics -> DiagnosticsRoute(onBack)
-        Screen.Live -> LiveRoute(viewModel, state, onBack)
+        Screen.Live -> LiveRoute(viewModel, state, nav.notificationsOff, onBack)
         Screen.Settings -> SettingsRoute(viewModel, state, nav)
     }
 }
 
 /** Goes where something outside the app asked to, once. */
 @Composable
-private fun OpeningEffect(viewModel: AppViewModel, onOpen: (Screen, Tab) -> Unit) {
+private fun OpeningEffect(viewModel: AppViewModel, nav: Navigator) {
     val opening by viewModel.opening.collectAsStateWithLifecycle()
     LaunchedEffect(opening) {
         when (val asked = opening) {
             null -> Unit
-            is Opening.Live -> onOpen(Screen.Live, Tab.Overview)
-            is Opening.OnTab -> onOpen(Screen.Main, asked.tab)
+
+            is Opening.Live -> {
+                nav.go(Screen.Main, Tab.Overview)
+                nav.openLive(asked.notificationsOff)
+            }
+
+            is Opening.OnTab -> nav.go(Screen.Main, asked.tab)
         }
         viewModel.openingShown()
     }
+}
+
+/** Ties the connection form to the two pages that show it: the welcome page and "Change hub". */
+@Composable
+private fun SetupEffect(viewModel: AppViewModel, source: Source, nav: Navigator) {
+    if (source == Source.Loading) return
+    val shown = source == Source.Unset || nav.screen == Screen.Setup
+    LaunchedEffect(shown) { if (shown) viewModel.setup.open() else viewModel.setup.leave() }
 }
 
 /** Whether the shown screen reads History: the Trends page, the Overview's last 7 days, or a detail made of days. */
@@ -294,7 +323,7 @@ private fun SetupRoute(viewModel: AppViewModel, setup: SetupState, onBack: (() -
                 actions = SetupActions(
                     onAddress = viewModel.setup::onAddressChange,
                     onSecret = viewModel.setup::onSecretChange,
-                    validate = viewModel.setup::validateAddress,
+                    validate = viewModel.setup::validate,
                     test = viewModel.setup::testAndSave,
                     onTrySample = if (editing) null else ({ viewModel.prefs.update { setSampleMode(true) } }),
                 ),
@@ -323,7 +352,7 @@ private fun SettingsRoute(viewModel: AppViewModel, state: UiState, nav: Navigato
             updater = viewModel.updater,
             actions = SettingsActions(
                 onChangeHub = {
-                    viewModel.setup.start()
+                    viewModel.setup.open()
                     nav.screen = Screen.Setup
                 },
                 onDisconnect = viewModel::disconnect,
@@ -357,7 +386,7 @@ private fun SettingsRoute(viewModel: AppViewModel, state: UiState, nav: Navigato
 }
 
 @Composable
-private fun LiveRoute(viewModel: AppViewModel, state: UiState, onBack: () -> Unit) {
+private fun LiveRoute(viewModel: AppViewModel, state: UiState, notificationsOff: Boolean, onBack: () -> Unit) {
     val status by LiveMode.status.collectAsStateWithLifecycle()
     val now = rememberMinuteClock()
     SubPage(stringResource(R.string.live_title), onBack) { padding ->
@@ -367,6 +396,7 @@ private fun LiveRoute(viewModel: AppViewModel, state: UiState, onBack: () -> Uni
             state.display,
             now,
             padding,
+            notificationsOff,
             onFigure = { figure -> viewModel.prefs.update { setLook(liveFigure = figure) } },
             onStarted = { choice -> viewModel.prefs.update { setLook(live = choice) } },
         )
@@ -461,7 +491,7 @@ private fun DetailRoute(state: UiState, shown: Shown, target: UsageTarget, actio
 }
 
 @Composable
-private fun MainRoute(viewModel: AppViewModel, state: UiState, shown: Shown, nav: Navigator) {
+private fun MainRoute(viewModel: AppViewModel, state: UiState, shown: Shown, nav: Navigator, back: BackGesture) {
     val onTab = { tab: Tab -> nav.tab = tab }
     val wide = isWideWindow()
     val saved = rememberSaveableStateHolder()
@@ -469,7 +499,7 @@ private fun MainRoute(viewModel: AppViewModel, state: UiState, shown: Shown, nav
         title = stringResource(nav.tab.label),
         actions = {
             BarPair(
-                { shapes -> LiveButton(shapes) { nav.screen = Screen.Live } },
+                { shapes -> LiveButton(shapes, nav::openLive) },
                 { shapes -> SettingsButton(viewModel.updater, shapes) { nav.screen = Screen.Settings } },
             )
         },
@@ -478,9 +508,12 @@ private fun MainRoute(viewModel: AppViewModel, state: UiState, shown: Shown, nav
     ) { insets ->
         RefreshBox(shown.refreshing, shown.onRefresh) {
             AnimatedContent(nav.tab, transitionSpec = { fadeThrough() }, label = "tab") { tab ->
-                // Another source is other data, which starts at its top.
-                saved.SaveableStateProvider("${tab.name}-${if (state.source == Source.Sample) "sample" else "hub"}") {
-                    MainContent(state, tab, viewModel, nav, shown, insets)
+                // Another source is other data, which starts at its top and without the last one's search.
+                val source = if (state.source == Source.Sample) "sample" else state.hubAddress.hashCode().toString()
+                saved.SaveableStateProvider("${tab.name}-$source") {
+                    // A back gesture only ever leads to Overview, so that tab has nothing to give way to.
+                    val held = if (tab == Tab.Overview) Modifier else Modifier.graphicsLayer { with(back) { hold(1f) } }
+                    Box(held) { MainContent(state, tab, viewModel, nav, shown, insets) }
                 }
             }
         }

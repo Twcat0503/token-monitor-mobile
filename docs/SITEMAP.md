@@ -227,7 +227,8 @@ Android application.
 | `app/src/main/kotlin/tokenmonitor/mobile/MainActivity.kt` | Entry activity: edge-to-edge with system bar icons that follow the theme, hosts `AppRoot`; opens the tab a widget tap asks for, or the live mode screen for the tile; publishes widget previews |
 | `app/src/main/kotlin/tokenmonitor/mobile/data/DisplaySettingsStore.kt` | DataStore for display currency, manual exchange rate, sample mode, the not-set-up providers switch, account choices, the account label, the low-limit threshold, theme, token units and percentages, model names, what live mode shows first and what it followed last, the Usage tab's period, page and session order, the trend range and metric; Restore defaults |
 | `app/src/main/kotlin/tokenmonitor/mobile/data/HubSettingsStore.kt` | DataStore for the hub address and encrypted secret; registers both with the log redactor |
-| `app/src/main/kotlin/tokenmonitor/mobile/data/HubRefresher.kt` | The single writer of the saved snapshot: records every fetch's outcome (snapshot or failure mark) and asks surfaces to redraw |
+| `app/src/main/kotlin/tokenmonitor/mobile/data/Damage.kt` | Lets a settings file that cannot be read start over with its defaults |
+| `app/src/main/kotlin/tokenmonitor/mobile/data/HubRefresher.kt` | The single writer of the saved snapshot: records every fetch's outcome (snapshot or failure mark) while its hub is still the configured one, and asks surfaces to redraw |
 | `app/src/main/kotlin/tokenmonitor/mobile/data/OverviewStorage.kt` | The Overview layout's keys in the display DataStore, read with defaults and repaired order |
 | `app/src/main/kotlin/tokenmonitor/mobile/data/RefreshStore.kt` | DataStore for the background refresh settings and the last failed fetch (hub address digest and time) |
 | `app/src/main/kotlin/tokenmonitor/mobile/data/SecretCipher.kt` | AES-256-GCM encryption of the hub secret with an Android Keystore key |
@@ -251,6 +252,7 @@ Android application.
 | `app/src/main/kotlin/tokenmonitor/mobile/update/UpdateInstaller.kt` | The `PackageInstaller` session and the receiver for Android's answers |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/AppRoot.kt` | Which page is on top: setup, the tabs, Usage details, settings and their sub-pages, live mode; each tab keeps its scroll position per data source; polling tied to the lifecycle, History and the subscription list fetched while something drawn from them is shown; what was asked for from outside the app |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/AppViewModel.kt` | Data source (hub, sample or none), latest snapshot, polling `/api/stats` every 60 s while started (recorded through `HubRefresher`), states a live session receives, display and background refresh settings, the History and subscription loaders; tells surfaces when the source or anything widgets draw changes. `DisplayPrefs` writes display preferences |
+| `app/src/main/kotlin/tokenmonitor/mobile/ui/BackGesture.kt` | A back gesture as the page under the finger shows it, with the values of Android's guide and system |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/UpdatePrompts.kt` | What updating needs on every screen: the daily check, Android's confirmation page, and the marker on the Settings button |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/HistoryLoader.kt` | Fetches History only while a screen shows it: again when `historyRevision` moves (at most every 5 minutes) or on pull to refresh, 30 s after a failure; keeps the last good copy |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/ModelNamesLoader.kt` | Fetches the shared model names once per revision the hub announces, 30 s after a failure at the earliest; keeps them beside the snapshot |
@@ -266,9 +268,10 @@ Android application.
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/common/Caption.kt` | Caption lines whose parts break only between parts on a shared baseline; money parts may wrap rather than be cut |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/common/Components.kt` | Shared pieces: section heading, quiet and signal lines, the critical mark, figure with caption, column width, empty and loading states, main and side buttons |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/common/Fact.kt` | Label and value rows, such as the facts of a session or a day |
+| `app/src/main/kotlin/tokenmonitor/mobile/ui/common/FadeThrough.kt` | The change between equals: tabs, titles, one day and the next |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/common/Frame.kt` | Every page's frame: title and round buttons on the ground, the sheet lists scroll on, the ground behind the system's three buttons |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/common/PaceMeter.kt` | The meter: what is left, the rest, and a dot at the time left; a moving wave while live mode follows the window, still when animations are off |
-| `app/src/main/kotlin/tokenmonitor/mobile/ui/common/Refresh.kt` | Pull to refresh with its indicator, and the change between tabs |
+| `app/src/main/kotlin/tokenmonitor/mobile/ui/common/Refresh.kt` | Pull to refresh with its indicator |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/common/Segments.kt` | Groups of rows whose segments share outer corners: panels, value, switch and choice rows, and the shapes and colors they press to |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/common/Sheets.kt` | The floating bottom sheet, with a list of choices or a form in it, and the confirmation dialog |
 | `app/src/main/kotlin/tokenmonitor/mobile/ui/common/Switches.kt` | Connected buttons that switch a page, period or range, alone or beside a heading |
@@ -357,9 +360,12 @@ Android application.
 | `app/src/debug/AndroidManifest.xml` | Debug builds only: the surface probe receiver (only the shell can send to it, through the `DUMP` permission) and the probe Quick Settings tile |
 | `app/src/debug/kotlin/tokenmonitor/mobile/debug/SurfaceProbeReceiver.kt` | Debug-only probe for the persistent display survey: posts synthetic Live Update, `MetricStyle` and plain ongoing notifications on an adb command and logs whether the system promoted them |
 | `app/src/debug/kotlin/tokenmonitor/mobile/debug/ProbeTileService.kt` | Debug-only Quick Settings tile with synthetic text, to see whether a device's tile editor offers it and how it is drawn |
-| `app/src/androidTest/kotlin/tokenmonitor/mobile/data/` | Instrumented tests for the Keystore cipher and the settings, snapshot, refresh and update stores |
+| `app/src/androidTest/kotlin/tokenmonitor/mobile/data/` | Instrumented tests for the Keystore cipher, the settings, snapshot, refresh and update stores, and what `HubRefresher` keeps of a removed hub |
 | `app/src/androidTest/kotlin/tokenmonitor/mobile/live/MomentAlarmTest.kt` | Live mode's alarm without the exact-alarm permission: on time, once, replaced, cancelled |
 | `app/src/androidTest/kotlin/tokenmonitor/mobile/ui/AppViewModelTest.kt` | Loading against a hub that never answers: another source does not wait for it, a refresh joins it |
+| `app/src/androidTest/kotlin/tokenmonitor/mobile/ui/BackGestureTest.kt` | A back gesture that leads back, one that is cancelled, and the back button after a gesture |
+| `app/src/androidTest/kotlin/tokenmonitor/mobile/ui/LoadersTest.kt` | History and subscriptions recover by themselves after a failed refresh |
+| `app/src/androidTest/kotlin/tokenmonitor/mobile/ui/SetupFlowTest.kt` | The connection form: saving an accepted hub, leaving during a test, secrets that cannot be sent |
 | `app/src/androidTest/kotlin/tokenmonitor/mobile/update/ApkCheckTest.kt` | The APK check against the APKs on the device: the app's own, another package, another key |
 
 Not tracked: `local.properties` (SDK path) and `build/` outputs, both ignored by `.gitignore`.

@@ -84,9 +84,20 @@ class RefreshStoreTest {
         assertTrue(assertNotNull(store.failure.first()).isFor(otherHub))
     }
 
+    @Test
+    fun aDamagedFileStartsOverWithTheDefaults() = runBlocking {
+        file.writeBytes(byteArrayOf(0x7f, 0x7f, 0x7f))
+        val store = newStore()
+
+        assertEquals(BackgroundRefresh(), store.background.first())
+
+        store.setBackground(BackgroundRefresh(enabled = true))
+        assertTrue(store.background.first().enabled)
+    }
+
     private fun newStore(): RefreshStore {
         val scope = CoroutineScope(Dispatchers.IO + SupervisorJob()).also(scopes::add)
-        return RefreshStore(PreferenceDataStoreFactory.create(scope = scope) { file })
+        return RefreshStore(PreferenceDataStoreFactory.create(startingOver("test"), scope = scope) { file })
     }
 
     /** DataStore allows one active instance per file; a cancelled scope releases it once its job completes. */

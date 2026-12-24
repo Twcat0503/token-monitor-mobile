@@ -108,7 +108,9 @@ fun OverviewScreen(
 ) {
     val layout = display.overview
     val rows = QuotaSummary.rows(snapshot, now, display.view)
-    val leadRow = layout.board?.let { key -> rows.firstOrNull(key::matches) } ?: QuotaSummary.tightest(rows)
+    // A pinned balance has no share to lead with.
+    val pinned = layout.board?.let { key -> rows.firstOrNull { key.matches(it) && it.remainingShare != null } }
+    val leadRow = pinned ?: QuotaSummary.tightest(rows)
     val devices = QuotaSummary.devices(snapshot)
     val providers = snapshot.limits?.providers.orEmpty()
     val tag = { row: QuotaRow -> AccountLabels.distinguishing(row.provider, providers, display.view) }
@@ -256,7 +258,7 @@ private fun LazyListScope.windows(rows: List<QuotaRow>, view: SectionView) {
             }
 
             QuotaStyle.Compact -> Segment(index, list.segments, Modifier.animateItem(), padding = LinePadding) {
-                val columns = windowColumns(list.shown, view.now, view.display, short = true)
+                val columns = windowColumns(list.shown, view.now, view.display, short = true, tag = view.tag)
                 CompactQuotaRow(row, view.now, view.display, tag, columns)
             }
 

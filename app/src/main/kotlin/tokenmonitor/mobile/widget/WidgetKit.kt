@@ -175,6 +175,8 @@ internal fun GlanceModifier.filled(shape: Int, color: ColorProvider): GlanceModi
 /** What is left, the rest, and a dot at the share of window time left, as on the app's meters. */
 @Composable
 internal fun Meter(remaining: Double?, timeLeft: Double?, width: Dp, bar: Dp, colors: WidgetMeter) {
+    // Large text can leave less than a dot of the row for it.
+    if (width < bar) return
     val share = (remaining ?: 0.0).toFloat()
     // A thin fill still ends in a round cap, so 1 % reads as a dot and not as nothing.
     val fill = if (share > 0f) (width * share).coerceIn(bar, width) else 0.dp

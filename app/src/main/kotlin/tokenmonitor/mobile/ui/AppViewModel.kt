@@ -107,7 +107,7 @@ class AppViewModel(
     val opening: StateFlow<Opening?> = mutableOpening.asStateFlow()
 
     private val http = HubClient.defaultHttpClient()
-    private val refresher = HubRefresher(snapshotStore, refreshStore, surfaces)
+    private val refresher = HubRefresher(hubStore, snapshotStore, refreshStore, surfaces)
     private var underWay: Pair<Source, Job>? = null
     private var pollJob: Job? = null
     private var savedHub: HubSettings? = null
@@ -157,7 +157,7 @@ class AppViewModel(
                 val address = hub?.address?.baseUrl
                 mutableState.update {
                     if (changed) {
-                        UiState(source = source, display = display, hubAddress = address)
+                        UiState(source, display = display, hubAddress = address, background = it.background)
                     } else {
                         it.copy(display = display, hubAddress = address)
                     }
@@ -222,9 +222,12 @@ class AppViewModel(
         mutableOpening.value = null
     }
 
-    /** Disconnecting and switching hubs both pass through here, so the saved copy never outlives its hub. */
+    /**
+     * Disconnecting and switching hubs both pass through here, so the saved copy never outlives its hub. A start
+     * without a hub does too, in case the app was closed before the copy was gone.
+     */
     private fun forgetSavedIfHubChanged(address: HubAddress?) {
-        if (hubRead && address != savedHub?.address) {
+        if (if (hubRead) address != savedHub?.address else address == null) {
             viewModelScope.launch {
                 snapshotStore.clear()
                 refreshStore.clearFailure()

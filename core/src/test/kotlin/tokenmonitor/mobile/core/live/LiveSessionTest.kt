@@ -58,9 +58,22 @@ class LiveSessionTest {
 
     @Test
     fun `a window that started over early ends the session at once`() {
-        val session = start(LiveLength.UntilReset, reset)
+        val session = start(LiveLength.UntilReset, reset).following(reset, now)
 
         assertEquals(now, session.following(reset.plus(Duration.ofHours(5)), now).endsAt)
+    }
+
+    @Test
+    fun `the first word from the hub corrects a saved reset however far it has moved`() {
+        val session = start(LiveLength.UntilReset, reset)
+        val moved = reset.plus(Duration.ofHours(3))
+
+        val corrected = session.following(moved, now)
+
+        assertEquals(moved, corrected.endsAt)
+        assertEquals(now, corrected.following(moved.plus(Duration.ofHours(1)), now).endsAt)
+        assertEquals(now.plus(LiveSession.LONGEST), session.following(now.plus(Duration.ofDays(5)), now).endsAt)
+        assertEquals(session, session.following(null, now), "no reset sent confirms nothing")
     }
 
     @Test

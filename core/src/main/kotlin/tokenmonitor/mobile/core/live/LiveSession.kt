@@ -42,16 +42,27 @@ enum class LiveEnd {
     Hidden,
 }
 
-/** One user-started session that follows [window] until [endsAt]. */
-data class LiveSession(val window: WindowKey, val startedAt: Instant, val endsAt: Instant, val untilReset: Boolean) {
+/**
+ * One user-started session that follows [window] until [endsAt]. [confirmed]: the hub has said during this session
+ * when the window resets; until then [endsAt] comes from the reading it was started with.
+ */
+data class LiveSession(
+    val window: WindowKey,
+    val startedAt: Instant,
+    val endsAt: Instant,
+    val untilReset: Boolean,
+    val confirmed: Boolean = false,
+) {
     /**
      * The session once the hub says the window resets at [reported]. A small move is the hub correcting itself, and
-     * the end moves along; a jump means the window has already started over, so the session ends now.
+     * the end moves along; a jump means the window has already started over, so the session ends now. The first word
+     * from the hub only corrects the end: a session can start from a saved reading, and the reset of a window that
+     * is not in use moves on with the clock.
      */
     fun following(reported: Instant?, now: Instant): LiveSession = when {
         !untilReset || reported == null -> this
-        reported.isAfter(endsAt.plus(DRIFT)) -> copy(endsAt = minOf(now, endsAt))
-        else -> copy(endsAt = minOf(reported, startedAt.plus(LONGEST)))
+        confirmed && reported.isAfter(endsAt.plus(DRIFT)) -> copy(endsAt = minOf(now, endsAt))
+        else -> copy(endsAt = minOf(reported, startedAt.plus(LONGEST)), confirmed = true)
     }
 
     companion object {

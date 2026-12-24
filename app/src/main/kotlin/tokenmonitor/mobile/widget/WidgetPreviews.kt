@@ -18,10 +18,12 @@ import androidx.glance.layout.height
 import androidx.glance.layout.width
 import kotlinx.coroutines.flow.first
 import tokenmonitor.mobile.core.log.LogArea
+import tokenmonitor.mobile.data.startingOver
 import tokenmonitor.mobile.log.AppLog
 import java.io.IOException
 
-private val Context.widgetDataStore: DataStore<Preferences> by preferencesDataStore(name = "widgets")
+private val Context.widgetDataStore: DataStore<Preferences> by
+    preferencesDataStore(name = "widgets", corruptionHandler = startingOver("widgets"))
 
 /**
  * Publishes the widget picker's generated previews on Android 15+. The platform rate-limits these calls (about

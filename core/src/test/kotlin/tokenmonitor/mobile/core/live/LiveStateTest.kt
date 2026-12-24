@@ -44,9 +44,19 @@ class LiveStateTest {
     fun `an early reset ends a waiting session but not a timed one`() {
         val startedOver = snapshot(now.plus(Duration.ofHours(5)))
         val at = now.plusSeconds(60)
+        fun after(length: LiveLength) = state(length).received(snapshot(reset), now).received(startedOver, at)
 
-        assertEquals(LiveEnd.WindowReset, state(LiveLength.UntilReset).received(startedOver, at).end(at))
-        assertNull(state(LiveLength.OneHour).received(startedOver, at).end(at))
+        assertEquals(LiveEnd.WindowReset, after(LiveLength.UntilReset).end(at))
+        assertNull(after(LiveLength.OneHour).end(at))
+    }
+
+    @Test
+    fun `a session started from an old reading takes over the reset the hub gives first`() {
+        val current = now.plus(Duration.ofHours(5))
+        val state = state(LiveLength.UntilReset).received(snapshot(current), now)
+
+        assertNull(state.end(reset))
+        assertEquals(LiveEnd.WindowReset, state.end(current))
     }
 
     @Test

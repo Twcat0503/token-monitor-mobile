@@ -118,13 +118,13 @@ class SurfaceReadingTest {
     }
 
     @Test
-    fun `choices leave out windows the hub says have no meter and repeat no key`() {
+    fun `choices leave out windows without a known share and repeat no key`() {
         val credits = window("credits", remaining = 50.0, resetsAt = null).copy(showMeter = false)
-        val unknown = window("daily", remaining = null, resetsAt = null)
+        val balance = window("balance", remaining = null, resetsAt = null).copy(remaining = 12.5, currency = "USD")
 
-        val keys = SurfaceReading.choices(snapshot(weekly, session, credits, session, unknown), now).map { it.first }
+        val keys = SurfaceReading.choices(snapshot(weekly, session, credits, session, balance), now).map { it.first }
 
-        assertEquals(listOf("session", "weekly", "daily"), keys.map { it.kind })
+        assertEquals(listOf("session", "weekly"), keys.map { it.kind })
     }
 
     @Test

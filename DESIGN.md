@@ -241,7 +241,7 @@ At large text a switch leaves its heading's line and takes the full width, a com
 
 ## Elevation & Depth
 
-There are no shadows. Depth is tone alone: ground, sheet, inset. What lies above the page is a floating sheet over a scrim, and during a back gesture the page behind is shaded by up to 24 %.
+There are no shadows. Depth is tone alone: ground, sheet, inset. What lies above the page is a floating sheet over a scrim, and during a back gesture the page behind is shaded as the system does it: by 20 %, in the dark theme by 80 %.
 
 **The No Lines Rule.** Groups are set apart by the 2 dp gap and their corners. There are no dividers and no outlined boxes; the only outline is that of Material's filter chips on the Sessions page.
 
@@ -301,7 +301,7 @@ Four Glance widgets in the app's own palette, light and dark with the system. "Q
 
 ### The live notification
 
-The system's `ProgressStyle` with the app's meter colors: what is left, the rest, and a point at the time that is left. It has no custom layout, so that Android can promote it.
+The system's `ProgressStyle` with the app's meter colors: what is left and the rest, with a break at the low limit, and red once what is left falls below it. It has no custom layout, so that Android can promote it.
 
 ### Icon
 
@@ -309,11 +309,13 @@ Two meters in white on indigo, one long and one short. The themed layer is the s
 
 ### Motion
 
-Shapes, meters and arriving pages run on Material's expressive springs. Where Android or Material prescribes a time, it is used: 360 ms on the curve of the predictive back guide for a page that leaves, 90 and 210 ms for the change between tabs. Android's "Remove animations" setting stops all of it.
+Shapes and meters run on Material's expressive springs. Changing pages takes the times and curves of Android's own change between activities, as Material asks for moving forward and back, so the app feels like the system around it. The sources are in [docs/research/android-ui.md](docs/research/android-ui.md). Android's "Remove animations" setting stops all of it.
 
-- **Opening a page:** it slides in over the one before it by a quarter of the width while it fades in; the old page stays where it is and fades out.
-- **Going back by gesture:** the page follows the finger, shrinks to 90 % with 32 dp corners and shows the real page behind it. Letting go finishes the way out, moving back cancels it.
-- **Changing tabs:** the old page fades out before the new one fades in. Tabs are equals, so nothing slides.
+- **Opening a page:** both pages move 96 dp to the left in 450 ms on the emphasized curve. The new one fades in within 90 ms, after 50 ms.
+- **Going back:** the same way in the other direction. The page that leaves is gone after 90 ms, and the one below takes touches from then on.
+- **Going back by gesture:** the page shrinks to 90 % with the corners of the screen and follows the finger up and down, always 8 dp clear of the edge. From the left edge it moves to the right, from the right edge it shrinks in place. The real page behind it moves along, 96 dp to the left and shaded. Letting go finishes the way back; a quick flick presses both pages down for a moment first. Moving the finger back cancels it.
+- **Going back from another tab to Overview by gesture:** the content of the tab shrinks in the same way, then the tabs change.
+- **Changing tabs, or one day for the next:** the old page fades out in 90 ms before the new one fades in within 210 ms. They are equals, so nothing slides.
 - **Figures and meters:** a new value rolls or grows from the old one. Nothing plays on first show.
 
 ## Do's and Don'ts

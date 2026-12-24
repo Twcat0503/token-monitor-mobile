@@ -231,6 +231,20 @@ class SubscriptionsTest {
         assertNull(TopUps.projection(plan(), 150.0, usd, day("2026-08-11"), rates))
         val untouched = requireNotNull(TopUps.projection(ledger, 200.0, usd, day("2026-08-11"), rates))
         assertEquals(TopUps.Projection(0.0, null, null), untouched)
+        // 200 as a sum of floating-point grants. Taken for spending, it would run out after the last date there is.
+        val noisy = requireNotNull(TopUps.projection(ledger, 199.99999999999997, usd, day("2026-08-02"), rates))
+        assertEquals(untouched, noisy)
+    }
+
+    @Test
+    fun `a run-out date is only told when it can be foreseen`() {
+        val usd = DisplayCurrency.USD
+        val ledger = ledger("currency" to "USD", "topUps" to listOf("2026-08-01" to 20_000))
+        val slow = requireNotNull(TopUps.projection(ledger, 199.99, usd, day("2026-08-11"), rates))
+        assertEquals(0.001, slow.dailyBurn, 1e-9)
+        assertNull(slow.runsOut)
+        val overdrawn = requireNotNull(TopUps.projection(ledger, -10.0, usd, day("2026-08-11"), rates))
+        assertEquals(day("2026-08-11"), overdrawn.runsOut)
     }
 
     private fun read(vararg records: JsonObject): List<Subscription> = assertIs<ParseResult.Success<SubscriptionList>>(

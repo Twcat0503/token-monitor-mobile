@@ -36,10 +36,15 @@ data class HistoryState(
 
 /**
  * Fetches History only while a screen shows it (docs/research/hub-api.md, "`/api/history`"): first when [want] is
- * called, again when the snapshot's `historyRevision` moves (at most every 5 minutes) or on pull to refresh, and
- * no sooner than 30 s after a failure. The last good copy is kept through failures and dropped with its source.
+ * called, again when the snapshot's `historyRevision` moves (at most every 5 minutes), on pull to refresh, or after
+ * a failure, then no sooner than [retryAfter] later. The last good copy is kept through failures and dropped with its
+ * source.
  */
-class HistoryLoader(private val scope: CoroutineScope, private val fetch: suspend (HubSettings) -> HistoryResult) {
+class HistoryLoader(
+    private val scope: CoroutineScope,
+    private val retryAfter: Duration = RETRY_AFTER,
+    private val fetch: suspend (HubSettings) -> HistoryResult,
+) {
     private val mutableState = MutableStateFlow(HistoryState())
     val state: StateFlow<HistoryState> = mutableState.asStateFlow()
 
@@ -84,7 +89,7 @@ class HistoryLoader(private val scope: CoroutineScope, private val fetch: suspen
         val current = mutableState.value
         val missing = current.history == null && !current.unsupported
         val moved = revision != null && revision != fetchedFor && current.history != null
-        val due = !(current.loading || pending?.isActive == true) && (missing || moved)
+        val due = !(current.loading || pending?.isActive == true) && (missing || moved || current.failure != null)
         if (!force && !due) return
         val wait = if (force) Duration.ZERO else waitBefore(current)
         pending?.cancel()
@@ -96,7 +101,7 @@ class HistoryLoader(private val scope: CoroutineScope, private val fetch: suspen
 
     private fun waitBefore(current: HistoryState): Duration {
         val last = lastAttempt ?: return Duration.ZERO
-        val gap = if (current.failure != null) RETRY_AFTER else REFETCH_AFTER
+        val gap = if (current.failure != null) retryAfter else REFETCH_AFTER
         return Duration.between(Instant.now(), last.plus(gap)).coerceAtLeast(Duration.ZERO)
     }
 

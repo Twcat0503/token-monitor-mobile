@@ -85,7 +85,8 @@ object Sessions {
 
     /**
      * The groups [filter] leaves, in the order of [sort]. A group matches when each word of the query is in the
-     * title, project, tool, models or id of one of its members; case does not matter.
+     * title, project, tool or models of one of its members; case does not matter. Ids are left out: no screen
+     * shows them, so a match on one would look like a mistake.
      */
     fun listed(groups: List<SessionGroup>, filter: SessionFilter, sort: SessionSort): List<SessionGroup> {
         val words = filter.query.lowercase().split(WHITESPACE).filter { it.isNotEmpty() }
@@ -102,8 +103,8 @@ object Sessions {
 
     private val SessionGroup.tools: List<String> get() = members.mapNotNull { it.session.client }.distinct()
 
-    private fun SessionGroup.searchText(): String = members.flatMap { (key, session) ->
-        listOfNotNull(session.title?.value, session.projectLabel?.value, session.client, session.latestModel, key) +
+    private fun SessionGroup.searchText(): String = members.flatMap { (_, session) ->
+        listOfNotNull(session.title?.value, session.projectLabel?.value, session.client, session.latestModel) +
             session.models.orEmpty().keys
     }.joinToString("\n").lowercase()
 

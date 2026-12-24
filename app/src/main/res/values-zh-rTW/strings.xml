@@ -434,6 +434,7 @@
     <string name="setup_secret">密鑰</string>
     <string name="setup_secret_help">加密儲存在這支手機</string>
     <string name="setup_secret_keep">留空：保留已儲存的密鑰</string>
+    <string name="setup_secret_invalid">只能用半形英文字母、數字和符號，可能多複製了看不見的字元。</string>
     <string name="setup_show_secret">顯示密鑰</string>
     <string name="setup_hide_secret">隱藏密鑰</string>
     <string name="setup_connect">測試並連線</string>
@@ -464,7 +465,7 @@
     <string name="conn_cleartext_blocked">Android 封鎖了未加密的連線。</string>
     <string name="conn_too_large">hub 的回應太大。</string>
     <string name="conn_network">網路錯誤。</string>
-    <string name="conn_local_network_denied">區域網路存取已關閉，請到 App 設定中允許。</string>
+    <string name="conn_local_network_denied">區域網路存取已關閉，請到 App 的權限中允許「鄰近裝置」。</string>
     <string name="widget_single_name">單一額度</string>
     <string name="widget_single_description">單一額度的剩餘量與重置時間</string>
     <string name="widget_connect_title">連線到 hub</string>

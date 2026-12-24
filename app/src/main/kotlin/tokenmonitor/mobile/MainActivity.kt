@@ -64,7 +64,7 @@ class MainActivity : ComponentActivity() {
     private fun openWhatWasAsked(intent: Intent) {
         // The second action is the system's, for a long press on the Quick Settings tile.
         if (intent.action == ACTION_LIVE || intent.action == TileService.ACTION_QS_TILE_PREFERENCES) {
-            return viewModel.open(Opening.Live)
+            return viewModel.open(Opening.Live(intent.getBooleanExtra(EXTRA_NOTIFICATIONS_OFF, false)))
         }
         val name = intent.getStringExtra(EXTRA_TAB) ?: return
         Tab.entries.firstOrNull { it.name == name }?.let { viewModel.open(Opening.OnTab(it)) }
@@ -72,6 +72,7 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         private const val EXTRA_TAB = "tokenmonitor.mobile.extra.TAB"
+        private const val EXTRA_NOTIFICATIONS_OFF = "tokenmonitor.mobile.extra.NOTIFICATIONS_OFF"
         private const val ACTION_LIVE = "tokenmonitor.mobile.action.OPEN_LIVE"
         private const val OPEN_FLAGS =
             Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
@@ -85,8 +86,10 @@ class MainActivity : ComponentActivity() {
             .addFlags(OPEN_FLAGS)
             .apply { if (tab != null) putExtra(EXTRA_TAB, tab.name) }
 
-        /** Opens the app on the Live screen. */
-        fun live(context: Context): Intent =
-            Intent(context, MainActivity::class.java).setAction(ACTION_LIVE).addFlags(OPEN_FLAGS)
+        /** Opens the app on the Live screen, which with [notificationsOff] says why live mode did not start. */
+        fun live(context: Context, notificationsOff: Boolean): Intent = Intent(context, MainActivity::class.java)
+            .setAction(ACTION_LIVE)
+            .addFlags(OPEN_FLAGS)
+            .putExtra(EXTRA_NOTIFICATIONS_OFF, notificationsOff)
     }
 }

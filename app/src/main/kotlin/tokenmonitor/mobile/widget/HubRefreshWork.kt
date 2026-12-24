@@ -101,7 +101,8 @@ class HubRefreshWorker(context: Context, params: WorkerParameters) : CoroutineWo
         val app = applicationContext
         val background = inputData.getBoolean(HubRefreshWork.KEY_BACKGROUND, false)
         if (DisplaySettingsStore(app.displayDataStore).settings.first().sampleMode) return Result.success()
-        val hub = HubSettingsStore(app.hubDataStore).settings.first() ?: return Result.success()
+        val hubs = HubSettingsStore(app.hubDataStore)
+        val hub = hubs.settings.first() ?: return Result.success()
         if (background && Widgets.placed(app) == 0) return Result.success()
         val updates = WidgetUpdates(app)
         if (!background) {
@@ -113,6 +114,7 @@ class HubRefreshWorker(context: Context, params: WorkerParameters) : CoroutineWo
                 HubClient(hub.address, hub.secret, http = HubClient.defaultHttpClient()).fetchStats()
             }
             val refresher = HubRefresher(
+                hubs,
                 SnapshotStore(app.snapshotDataStore),
                 RefreshStore(app.refreshDataStore),
                 updates,

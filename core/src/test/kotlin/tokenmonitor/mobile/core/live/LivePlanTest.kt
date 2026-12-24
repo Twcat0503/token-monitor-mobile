@@ -7,8 +7,10 @@ import tokenmonitor.mobile.core.surface.WindowKey
 import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class LivePlanTest {
     private val now = Instant.parse("2026-01-15T08:00:00Z")
@@ -43,6 +45,18 @@ class LivePlanTest {
         assertEquals(LiveLength.OneHour, of(far, LiveLength.UntilReset).length)
         assertEquals(LiveLength.UntilReset, of(soon, null).length)
         assertEquals(LiveLength.OneHour, of(null, null).length)
+
+        assertTrue(of(soon, LiveLength.UntilReset).asChosen)
+        assertTrue(of(null, null).asChosen, "nothing was chosen, so nothing was replaced")
+        assertFalse(of(far, LiveLength.UntilReset).asChosen)
+    }
+
+    @Test
+    fun `a window that stands in for the chosen one says so`() {
+        val last = windows[1].first
+
+        assertTrue(plan(LiveChoice(window = last), board = null).asChosen)
+        assertFalse(plan(LiveChoice(window = WindowKey("gone", "session", null)), board = last).asChosen)
     }
 
     private fun plan(choice: LiveChoice, board: WindowKey?) = assertNotNull(LivePlan.of(windows, choice, board, now))

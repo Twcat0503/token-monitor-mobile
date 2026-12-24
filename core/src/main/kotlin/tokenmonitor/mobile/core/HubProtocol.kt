@@ -20,4 +20,10 @@ object HubProtocol {
     }
 
     fun bearer(secret: String): String = "Bearer $secret"
+
+    /**
+     * Whether [secret] can be sent at all: a header takes printable ASCII only, so a secret with any other character,
+     * such as an invisible one copied along with it, never matches what the hub compares it with.
+     */
+    fun canSend(secret: String): Boolean = secret.all { it in ' '..'~' }
 }

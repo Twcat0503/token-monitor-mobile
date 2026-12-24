@@ -58,6 +58,9 @@ import java.time.Instant
 
 private object RowColumns {
     val METER_WIDTH = 48.dp
+
+    /** A compact row's meter gives up this much of its width before a name is cut. */
+    val METER_LEAST = 28.dp
     val MARKER = 16.dp
     val MARKER_GAP = 4.dp
     val TAG_GAP = 6.dp
@@ -78,9 +81,18 @@ internal val LinePadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp)
 
 /**
  * Column widths shared by every row of the all-windows section, sized to its widest figure (with the critical sign
- * where a row carries it) and reset text.
+ * where a row carries it) and reset text. [names] is what each row's name and account tag take uncut.
  */
-internal class WindowColumns(val figure: Dp, val reset: Dp)
+internal class WindowColumns(val figure: Dp, val reset: Dp, private val names: List<Dp>) {
+    /**
+     * How wide the meters of compact rows are when names, meters and nothing else share [room]. A name too long
+     * even beside the shortest meter breaks into two lines, so it does not count.
+     */
+    fun meter(room: Dp): Dp {
+        val name = names.filter { it <= room - RowColumns.METER_LEAST }.maxOrNull() ?: 0.dp
+        return (room - name).coerceIn(RowColumns.METER_LEAST, RowColumns.METER_WIDTH)
+    }
+}
 
 @Composable
 internal fun windowColumns(
@@ -88,6 +100,7 @@ internal fun windowColumns(
     now: Instant,
     display: DisplaySettings,
     short: Boolean,
+    tag: (QuotaRow) -> String? = { null },
 ): WindowColumns {
     val (critical, others) = rows.partition { it.isCritical }
     val marker = if (critical.isEmpty()) 0.dp else RowColumns.MARKER + RowColumns.MARKER_GAP
@@ -98,12 +111,25 @@ internal fun windowColumns(
             widestWidth(critical.map { figureText(it, display) }, figureStyle(), 0.dp) + marker,
         ),
         reset = widestWidth(resets, Look.figures.inline, 0.dp),
+        names = if (short) rows.map { nameWidth(it, tag(it)) } else emptyList(),
     )
+}
+
+@Composable
+private fun nameWidth(row: QuotaRow, tag: String?): Dp {
+    val window = stringResource(R.string.window_after_provider, windowName(row.window))
+    val name = providerName(row.provider.provider) + window
+    val tagged = tag?.let {
+        RowColumns.TAG_GAP + widestWidth(listOf(it), MaterialTheme.typography.bodyMedium, 0.dp)
+            .coerceAtMost(RowColumns.TAG_MAX)
+    }
+    return widestWidth(listOf(name), MaterialTheme.typography.bodyLarge, 0.dp) + (tagged ?: 0.dp)
 }
 
 /**
  * One window on one line: name and account tag, a short meter, the figure, and the reset as a clock time today or a
- * weekday later. The window name gives way first, so the tag that tells accounts apart stays readable.
+ * weekday later. When a name needs the room, the meters of all rows get shorter alike; then the name gives way, so
+ * the tag that tells accounts apart stays readable.
  */
 @Composable
 internal fun CompactQuotaRow(
@@ -117,12 +143,13 @@ internal fun CompactQuotaRow(
     BoxWithConstraints {
         val nameRoom = maxWidth - columns.figure - columns.reset - RowColumns.GAP * 3
         val bodySize = with(LocalDensity.current) { MaterialTheme.typography.bodyLarge.fontSize.toDp() }
-        val meter = nameRoom - RowColumns.METER_WIDTH >= bodySize * RowColumns.NAME_EMS
-        CompactLine(row, now, display, tag, columns, description, meter)
+        val meter = columns.meter(nameRoom)
+        val drawn = nameRoom - meter >= bodySize * RowColumns.NAME_EMS
+        CompactLine(row, now, display, tag, columns, description, meter.takeIf { drawn })
     }
 }
 
-/** [meter]: drawn only when the name keeps room for a few words beside it, as at large font sizes it would not. */
+/** [meter] is its width; null when the name keeps no room for a few words beside it, as at large font sizes. */
 @Suppress("LongParameterList")
 @Composable
 private fun CompactLine(
@@ -132,12 +159,12 @@ private fun CompactLine(
     tag: String?,
     columns: WindowColumns,
     description: String,
-    meter: Boolean,
+    meter: Dp?,
 ) {
     OneLine(description) {
         NameAndTag(row, tag, Modifier.weight(1f))
-        if (meter) {
-            Box(Modifier.width(RowColumns.METER_WIDTH)) { if (row.remainingShare != null) RowMeter(row) }
+        if (meter != null) {
+            Box(Modifier.width(meter)) { if (row.remainingShare != null) RowMeter(row) }
         }
         Figure(row, display, columns.figure)
         Reset(row, now, columns.reset, short = true)

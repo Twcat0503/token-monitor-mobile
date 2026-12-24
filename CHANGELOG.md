@@ -22,7 +22,7 @@ Each entry describes the change from a user's or contributor's point of view, in
 ### Changed
 
 - **A new look for the whole app**, built from Material 3 Expressive: rounded sheets and grouped rows, one filled block for the window with the least left, choices in sheets from the bottom of the screen, and larger touch targets.
-- **Motion**: pages slide over each other, a back gesture shows the page it leads to before you let go, controls answer a touch, and the bar of the window that live mode follows moves as a wave. Android's "Remove animations" setting turns all of it off.
+- **Motion**: pages change with the times and curves of Android itself, a back gesture shows the page it leads to before you let go and follows your finger, also from another tab back to Overview (ColorOS 17 does not report the finger's way to apps, so there the page moves once you let go), controls answer a touch, and the bar of the window that live mode follows moves as a wave. Android's "Remove animations" setting turns all of it off.
 - Widgets, their previews, the live notification and the app icon follow the new look.
 - The large window on the Overview is now called "Main window", and the time left in a period is a dot on the bar instead of a line.
 - For contributors: the interface has a [decision record](docs/adr/0012-material-3-expressive-interface.md), a [survey of the current Android guidance](docs/research/android-ui.md) and a new [design system](DESIGN.md).
@@ -36,6 +36,20 @@ Each entry describes the change from a user's or contributor's point of view, in
 - Trends and the last 7 days load by themselves once the hub answers again after a failure, without a pull to refresh.
 - The Overview counts the time since a computer last reported up to now, as Devices does, instead of up to the last refresh.
 - With very large text, Usage no longer breaks the names of the token parts in the middle of a word.
+- Leaving "Change hub" while the connection test runs keeps the hub you had. The test used to go on and could still switch it.
+- An answer that arrives after you disconnect or change the hub is thrown away. It could bring the old hub's figures back to the widgets.
+- Background refresh keeps showing the interval you chose after you change the hub or turn on sample data.
+- A secret with a character that cannot be sent, such as a hidden one that was copied along, now gets a message under its field instead of failing in the test.
+- A damaged settings file no longer keeps the app from starting: that file starts over with its defaults.
+- The result of a connection test is no longer hidden behind the keyboard.
+- Limits no longer closes the app when almost nothing of a top-up has been spent.
+- A live session whose reset time the hub corrects by more than 30 minutes right after the start goes on until the corrected time instead of ending.
+- A balance without a limit can no longer be the main window of the Overview or be followed by live mode, where it had nothing to show.
+- Two quick taps on a row open its page once.
+- Searching sessions no longer finds them by an internal id you cannot see.
+- With large text, the "All windows" widget keeps the names of its limits and leaves out the reset times when there is no room for both.
+- Compact rows on the Overview shorten the bar before they cut a name.
+- The message about local network access names the permission as Android does: "Nearby devices".
 
 ## [0.1.0] - 2026-12-24
 

@@ -8,8 +8,17 @@ import java.time.Instant
 /** The window and end of the last session the user started; null where none was chosen yet. */
 data class LiveChoice(val window: WindowKey? = null, val length: LiveLength? = null)
 
-/** The session a start would begin now: [window] as [row] shows it, ending after [length], one of [lengths]. */
-class LivePlan(val window: WindowKey, val row: QuotaRow, val lengths: List<LiveLength>, val length: LiveLength) {
+/**
+ * The session a start would begin now: [window] as [row] shows it, ending after [length], one of [lengths].
+ * [asChosen]: false when the window or end the user chose is not there any more and another one stands in for it.
+ */
+class LivePlan(
+    val window: WindowKey,
+    val row: QuotaRow,
+    val lengths: List<LiveLength>,
+    val length: LiveLength,
+    val asChosen: Boolean,
+) {
     fun start(now: Instant): LiveSession? = LiveSession.start(window, length, row.window.resetsAt, now)
 
     companion object {
@@ -30,7 +39,9 @@ class LivePlan(val window: WindowKey, val row: QuotaRow, val lengths: List<LiveL
                 ?: windows.firstOrNull()
                 ?: return null
             val lengths = LiveLength.offered(row.window.resetsAt, now)
-            return LivePlan(key, row, lengths, choice.length?.takeIf { it in lengths } ?: lengths.first())
+            val length = choice.length?.takeIf { it in lengths } ?: lengths.first()
+            val asChosen = choice.window?.matches(row) != false && (choice.length ?: length) == length
+            return LivePlan(key, row, lengths, length, asChosen)
         }
     }
 }

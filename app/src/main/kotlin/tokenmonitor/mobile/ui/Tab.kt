@@ -13,5 +13,6 @@ enum class Tab(val label: Int, val icon: Int, val selectedIcon: Int) {
 sealed interface Opening {
     data class OnTab(val tab: Tab) : Opening
 
-    data object Live : Opening
+    /** [notificationsOff]: the Quick Settings tile could not start live mode, because nothing would show it. */
+    data class Live(val notificationsOff: Boolean = false) : Opening
 }

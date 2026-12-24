@@ -40,7 +40,10 @@ object LiveMode {
     private val mutableNews = MutableStateFlow<LiveNews?>(null)
     val news: StateFlow<LiveNews?> = mutableNews.asStateFlow()
 
-    /** Starts [session], in place of a running one. Call it from a visible screen, as Android 12+ requires. */
+    /**
+     * Starts [session], in place of a running one. From Android 12 on the system throws an [IllegalStateException]
+     * unless the user has just acted on the app: on a visible screen, or on its tile where the version counts that.
+     */
     fun start(context: Context, session: LiveSession) =
         ContextCompat.startForegroundService(context, LiveService.start(context, session))
 

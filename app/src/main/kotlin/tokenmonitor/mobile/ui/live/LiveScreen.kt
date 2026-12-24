@@ -32,7 +32,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -83,6 +85,7 @@ import java.time.Instant
 /**
  * Starts and stops live mode: which window to follow, what to show first, until when, and whether this phone shows
  * it outside the notification shade. A running session takes the place of the choices but what to show first.
+ * [notificationsOff]: the Quick Settings tile led here, because notifications are off; the page says so first.
  */
 @Composable
 fun LiveScreen(
@@ -91,6 +94,7 @@ fun LiveScreen(
     display: DisplaySettings,
     now: Instant,
     contentPadding: PaddingValues,
+    notificationsOff: Boolean,
     onFigure: (LiveFigure) -> Unit,
     onStarted: (LiveChoice) -> Unit,
     modifier: Modifier = Modifier,
@@ -110,6 +114,7 @@ fun LiveScreen(
             FigureSection(display, status, now, onFigure)
         } else {
             Intro()
+            if (notificationsOff && !support.notifications) NotificationsOff()
             Setup(status, snapshot, display, now, support, onFigure, onStarted)
         }
         PhoneSection(support, status)
@@ -368,24 +373,31 @@ private fun StartButton(support: LiveSupport, onStart: (Context) -> Unit) {
         }
     }
     MainButton(stringResource(R.string.live_start), start, WideButton)
-    if (refused && !support.notifications) {
-        Row(
-            Modifier.padding(start = TextEdge, end = TextEdge, top = 16.dp, bottom = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            CriticalMark()
-            Text(
-                stringResource(R.string.live_notifications_off),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.error,
-            )
-        }
-        SideButton(
-            stringResource(R.string.live_open_notifications),
-            { LiveSettings.openNotifications(context) },
-            Modifier.padding(start = TextEdge),
+    if (refused && !support.notifications) NotificationsOff()
+}
+
+/** Why live mode did not start, and the way to the switch. */
+@Composable
+private fun NotificationsOff() {
+    val context = LocalContext.current
+    Row(
+        Modifier
+            .padding(start = TextEdge, end = TextEdge, top = 16.dp, bottom = 8.dp)
+            .semantics { liveRegion = LiveRegionMode.Polite },
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        CriticalMark()
+        Text(
+            stringResource(R.string.live_notifications_off),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.error,
         )
     }
+    SideButton(
+        stringResource(R.string.live_open_notifications),
+        { LiveSettings.openNotifications(context) },
+        Modifier.padding(start = TextEdge),
+    )
 }
 
 private fun needsPermission(context: Context): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&

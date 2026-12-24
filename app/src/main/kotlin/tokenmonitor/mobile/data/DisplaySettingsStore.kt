@@ -29,7 +29,8 @@ import tokenmonitor.mobile.core.summary.SessionSort
 import tokenmonitor.mobile.core.summary.TrendRange
 import tokenmonitor.mobile.core.surface.WindowKey
 
-internal val Context.displayDataStore: DataStore<Preferences> by preferencesDataStore(name = "display")
+internal val Context.displayDataStore: DataStore<Preferences> by
+    preferencesDataStore(name = "display", corruptionHandler = startingOver("display"))
 
 /** The app's light or dark look; widgets always follow the system theme. */
 enum class ThemeMode { System, Light, Dark }

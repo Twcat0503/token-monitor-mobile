@@ -18,6 +18,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import tokenmonitor.mobile.core.hub.HubAddress
+import tokenmonitor.mobile.data.BackgroundRefresh
 import tokenmonitor.mobile.data.DisplaySettingsStore
 import tokenmonitor.mobile.data.HubSettingsStore
 import tokenmonitor.mobile.data.RefreshStore
@@ -48,6 +49,7 @@ class AppViewModelTest {
     private val cipher = SecretCipher(alias = "test-view-model")
     private val hubStore = HubSettingsStore(preferences("hub"), cipher)
     private val displayStore = DisplaySettingsStore(preferences("display"))
+    private val refreshStore = RefreshStore(preferences("refresh"))
     private val hub = SilentHub()
     private lateinit var viewModel: AppViewModel
 
@@ -59,7 +61,7 @@ class AppViewModelTest {
                 hubStore,
                 displayStore,
                 SnapshotStore(DataStoreFactory.create(SnapshotSerializer, scope = scope) { File(folder, "snapshot") }),
-                RefreshStore(preferences("refresh")),
+                refreshStore,
                 surfaces = {},
                 updaterIn = { null },
                 scheduleBackground = {},
@@ -107,6 +109,20 @@ class AppViewModelTest {
 
         assertFalse(hub.asked(within = 1))
         assertEquals(true, viewModel.state.first().refreshing)
+    }
+
+    @Test
+    fun anotherSourceKeepsTheBackgroundRefreshSettings() = runBlocking {
+        val background = BackgroundRefresh(enabled = true, intervalMinutes = 15, unmeteredOnly = true)
+        refreshStore.setBackground(background)
+        withTimeout(5.seconds) { viewModel.state.first { it.background == background } }
+
+        displayStore.setSampleMode(true)
+
+        assertEquals(
+            background,
+            withTimeout(5.seconds) { viewModel.state.first { it.source == Source.Sample } }.background,
+        )
     }
 
     private fun preferences(name: String) =

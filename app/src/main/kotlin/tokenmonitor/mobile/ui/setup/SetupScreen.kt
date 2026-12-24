@@ -38,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -91,8 +92,11 @@ fun SetupScreen(
         pending?.let { actions.test(it, granted) }
         pending = null
     }
+    val focus = LocalFocusManager.current
     val submit = {
         actions.validate()?.let { address ->
+            // What the test finds is said under the form, where the keyboard would cover it.
+            focus.clearFocus()
             if (needsLocalNetworkRequest(context, address)) {
                 pending = address
                 permission.launch(LocalNetwork.PERMISSION)
@@ -191,11 +195,13 @@ private fun Form(state: SetupState, actions: SetupActions, submit: () -> Unit) {
 @Composable
 private fun SecretField(state: SetupState, onSecret: (String) -> Unit, submit: () -> Unit) {
     var visible by rememberSaveable { mutableStateOf(false) }
+    val invalid = state.outcome == SetupOutcome.InvalidSecret
     OutlinedTextField(
         value = state.secret,
         onValueChange = onSecret,
         label = { Text(stringResource(R.string.setup_secret)) },
         singleLine = true,
+        isError = invalid,
         enabled = !state.testing,
         shape = MaterialTheme.shapes.large,
         visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
@@ -214,7 +220,15 @@ private fun SecretField(state: SetupState, onSecret: (String) -> Unit, submit: (
             }
         },
         supportingText = {
-            Text(stringResource(if (state.keepsSavedSecret) R.string.setup_secret_keep else R.string.setup_secret_help))
+            Text(
+                stringResource(
+                    when {
+                        invalid -> R.string.setup_secret_invalid
+                        state.keepsSavedSecret -> R.string.setup_secret_keep
+                        else -> R.string.setup_secret_help
+                    },
+                ),
+            )
         },
         modifier = Modifier.fillMaxWidth(),
     )
@@ -226,7 +240,7 @@ private fun Outcome(outcome: SetupOutcome?) {
     val message = when (outcome) {
         is SetupOutcome.Failed -> connectionMessage(outcome.reason)
         SetupOutcome.LocalNetworkDenied -> stringResource(R.string.conn_local_network_denied)
-        is SetupOutcome.InvalidAddress, null -> null
+        is SetupOutcome.InvalidAddress, SetupOutcome.InvalidSecret, null -> null
     } ?: return
     Column(
         Modifier

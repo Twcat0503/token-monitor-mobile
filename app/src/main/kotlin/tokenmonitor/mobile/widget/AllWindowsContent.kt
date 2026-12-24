@@ -35,7 +35,7 @@ private object Rows {
 
     /** What a row may take above and below of the height that is too little for another row. */
     val MAX_STRETCH: Dp = 6.dp
-    val COLUMN_GAP: Dp = 12.dp
+    val COLUMN_GAP: Dp = 8.dp
     val NAME_TO_METER: Dp = 5.dp
     val ABOVE_FOOTER: Dp = 6.dp
 
@@ -45,34 +45,47 @@ private object Rows {
     /** Glance drops every child of a Row or Column past the tenth, so rows sit in a column of their own. */
     const val MAX_ROWS = 10
 
+    /** Below this many caption lines of width a name says nothing, so the row drops its time. */
+    const val NAME_LINES = 2.5f
+
     const val TAG_SEPARATOR = " · "
     const val ELLIPSIS = "…"
 
     /** A provider cut shorter than this ("Cl…") names nothing, so the row drops it instead. */
     const val MIN_PROVIDER_KEPT = 4
+
+    /** What stays at least of a window name so that the tag after it can be read; one CJK character says something. */
+    const val MIN_WINDOW_KEPT = 1
 }
 
 /**
  * The app's compact-row priority: the plan tag and the window kind keep their width and the provider gives way
- * first ("Antigra… · Gemini 5-hour", then "Session · Max"), so two windows of one provider still read apart; the
- * end is cut only when even the window kind and tag do not fit. One measured string, so no gap opens after the cut.
+ * first ("Antigra… · Gemini 5-hour", then "Session · Max"), so two windows of one provider still read apart. When
+ * those two do not fit either, the window kind is cut ("Sess… · Max"), because without the tag the rows of two
+ * accounts would be the same. One measured string, so no gap opens after the cut.
  */
 private fun rowName(row: WindowRowView, width: Dp, fit: TextFit, context: Context): String {
     val tag = row.plan?.let { Rows.TAG_SEPARATOR + it }.orEmpty()
     val whole = context.getString(R.string.provider_window, row.provider, row.window) + tag
     if (fit.fits(whole, WidgetText.CAPTION, width)) return whole
     val rest = context.getString(R.string.window_after_provider, row.window) + tag
-    return (row.provider.length - 1 downTo Rows.MIN_PROVIDER_KEPT)
-        .map { row.provider.take(it).trimEnd() + Rows.ELLIPSIS + rest }
-        .firstOrNull { fit.fits(it, WidgetText.CAPTION, width) }
-        ?: (row.window + tag)
+    val shorter = cuts(row.provider, Rows.MIN_PROVIDER_KEPT, rest) + (row.window + tag) +
+        if (tag.isEmpty()) emptySequence() else cuts(row.window, Rows.MIN_WINDOW_KEPT, tag)
+    return shorter.firstOrNull { fit.fits(it, WidgetText.CAPTION, width) } ?: (row.window + tag)
 }
 
-/** How many rows fit and the column widths every row shares, so times and figures line up. */
+/** [text] cut shorter and shorter, down to [least] characters, each time with [after] behind it. */
+private fun cuts(text: String, least: Int, after: String): Sequence<String> =
+    (text.length - 1 downTo least).asSequence().map { text.take(it).trimEnd() + Rows.ELLIPSIS + after }
+
+/**
+ * How many rows fit and the column widths every row shares, so times and figures line up. [time] is null when large
+ * text on a narrow widget leaves no room for it beside a name; the spoken text still has it.
+ */
 private data class RowsPlan(
     val shown: Int,
     val more: Int,
-    val time: Dp,
+    val time: Dp?,
     val figure: Dp,
     val figureSize: TextUnit,
     val middle: Dp,
@@ -115,31 +128,41 @@ private class RowsHeight(
     }
 }
 
-/** The time column is as wide as its wider line, the time of day or the day under it. */
+/**
+ * The time column is as wide as its wider line, the time of day or the day under it. Only rows that show count, so a
+ * long time or a sign in a hidden one takes nothing from the names; the caption size is the one most rows fit with.
+ */
 private fun plan(view: AllWindowsView.Rows, size: DpSize, fit: TextFit, refresh: Boolean): RowsPlan {
     val width = size.width - (Rows.MARGIN + Rows.INSET) * 2
     val caption = fit.line(WidgetText.CAPTION)
-    val time = view.rows.maxOf {
+    fun heights(figure: TextUnit): RowsHeight {
+        val content = maxOf(caption + Rows.NAME_TO_METER + WidgetMarks.ROW_METER, fit.line(figure))
+        return RowsHeight(view, size.height - Rows.MARGIN * 2, caption, content, refresh)
+    }
+    val visible = view.rows.take(heights(WidgetText.CAPTION).shown)
+    val time = visible.maxOf {
         maxOf(
             fit.width(it.time, WidgetText.CAPTION, medium = true),
             it.day?.let { day -> fit.width(day, WidgetText.CAPTION) } ?: 0.dp,
         )
     }
-    val sign = if (view.rows.any { it.critical }) WidgetMarks.SIGN + WidgetSpace.MARK_GAP else 0.dp
-    fun figureWidth(size: TextUnit) = view.rows.maxOf { fit.width(it.figure, size, medium = true) } + sign
+    val sign = if (visible.any { it.critical }) WidgetMarks.SIGN + WidgetSpace.MARK_GAP else 0.dp
+    fun figureWidth(size: TextUnit) = visible.maxOf { fit.width(it.figure, size, medium = true) } + sign
     val figureSize = listOf(WidgetText.STRIP, WidgetText.CAPTION).firstOrNull {
         width - time - figureWidth(it) - Rows.COLUMN_GAP * 2 >= Rows.MIN_NAME
     } ?: WidgetText.CAPTION
     val figure = figureWidth(figureSize)
-    val content = maxOf(caption + Rows.NAME_TO_METER + WidgetMarks.ROW_METER, fit.line(figureSize))
-    val rows = RowsHeight(view, size.height - Rows.MARGIN * 2, caption, content, refresh)
+    val withoutTime = width - figure - Rows.COLUMN_GAP
+    val withTime = withoutTime - time - Rows.COLUMN_GAP
+    val showsTime = withTime >= caption * Rows.NAME_LINES
+    val rows = heights(figureSize)
     return RowsPlan(
         rows.shown,
         rows.more,
-        time,
+        time.takeIf { showsTime },
         figure,
         figureSize,
-        width - time - figure - Rows.COLUMN_GAP * 2,
+        (if (showsTime) withTime else withoutTime).coerceAtLeast(0.dp),
         Rows.ROW_PADDING + rows.stretch,
         rows.row,
     )
@@ -224,19 +247,21 @@ private fun RowContent(row: WindowRowView, name: String, plan: RowsPlan) {
             .height(plan.rowHeight)
             .padding(horizontal = Rows.INSET, vertical = plan.rowPadding),
     ) {
-        Column(GlanceModifier.width(plan.time)) {
-            Text(
-                row.time,
-                style = widgetStyle(
-                    if (row.timeMuted) WidgetColors.sheet.muted else WidgetColors.sheet.ink,
-                    WidgetText.CAPTION,
-                    FontWeight.Medium,
-                ),
-                maxLines = 1,
-            )
-            row.day?.let { Caption(it, WidgetColors.sheet.muted) }
+        if (plan.time != null) {
+            Column(GlanceModifier.width(plan.time)) {
+                Text(
+                    row.time,
+                    style = widgetStyle(
+                        if (row.timeMuted) WidgetColors.sheet.muted else WidgetColors.sheet.ink,
+                        WidgetText.CAPTION,
+                        FontWeight.Medium,
+                    ),
+                    maxLines = 1,
+                )
+                row.day?.let { Caption(it, WidgetColors.sheet.muted) }
+            }
+            Spacer(GlanceModifier.width(Rows.COLUMN_GAP))
         }
-        Spacer(GlanceModifier.width(Rows.COLUMN_GAP))
         Column(GlanceModifier.width(plan.middle)) {
             Caption(name, WidgetColors.sheet.ink)
             if (row.meter) {

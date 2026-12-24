@@ -47,7 +47,7 @@ class ProjectsAndSessionsTest {
         assertEquals(listOf("claude:session-1"), found("call sites"), "a subagent's title finds its parent")
         assertEquals(listOf("codex:session-9"), found("website"))
         assertEquals(listOf("codex:session-9"), found("model-b"))
-        assertEquals(listOf("claude:session-3"), found("session-3"))
+        assertEquals(emptyList(), found("session-3"), "no screen shows the id")
         assertEquals(emptyList(), found("parser website"), "every word must be there")
         assertEquals(listOf("claude:session-1"), found("parser", tool = "claude"))
         assertEquals(emptyList(), found("parser", tool = "codex"))

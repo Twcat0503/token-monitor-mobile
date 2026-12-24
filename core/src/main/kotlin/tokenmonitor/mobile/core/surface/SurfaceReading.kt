@@ -41,15 +41,15 @@ object SurfaceReading {
     }
 
     /**
-     * The windows a single-window surface can follow, one per [WindowKey], in the Overview's order. Windows the hub
-     * marks `showMeter = false` (absolute-amount buckets such as credits) have no share to show and are left out.
+     * The windows a single-window surface can follow, one per [WindowKey], in the Overview's order. Windows without
+     * a known share, such as balances and the absolute amounts the hub marks `showMeter = false`, are left out.
      */
     fun choices(
         snapshot: StatsSnapshot,
         now: Instant,
         prefs: ViewPrefs = ViewPrefs(),
     ): List<Pair<WindowKey, QuotaRow>> = QuotaSummary.rows(snapshot, now, prefs)
-        .filter { it.window.showMeter != false }
+        .filter { it.remainingShare != null }
         .mapNotNull { row -> WindowKey.of(row)?.let { it to row } }
         .distinctBy { it.first }
 

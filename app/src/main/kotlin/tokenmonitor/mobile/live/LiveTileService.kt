@@ -30,7 +30,8 @@ import java.time.Instant
 
 /**
  * The Quick Settings tile: a tap stops live mode, or starts it with the last window and length the user chose. Where
- * it cannot start (no data yet, notifications off, or the system refuses), it opens the Live screen, which says why.
+ * it cannot start as chosen (no data yet, a window or end that is not on offer now, notifications off, or the system
+ * refuses), it opens the Live screen instead of starting something else.
  */
 class LiveTileService : TileService() {
     private val scope = MainScope()
@@ -58,6 +59,8 @@ class LiveTileService : TileService() {
 
     private fun show(session: LiveSession?) {
         val tile = qsTile ?: return
+        // The title in the manifest follows the phone's language, the text under it the app's own.
+        tile.label = getString(R.string.live_title)
         tile.state = if (session != null) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             tile.subtitle = session?.let { getString(R.string.tile_until, clockText(this, it.endsAt, Instant.now())) }
@@ -71,7 +74,8 @@ class LiveTileService : TileService() {
         if (!LiveSupport.of(this).notifications) return false
         val display = data.display
         val windows = SurfaceReading.choices(data.snapshot, now, display.view)
-        val session = LivePlan.of(windows, display.live, display.overview.board, now)?.start(now) ?: return false
+        val plan = LivePlan.of(windows, display.live, display.overview.board, now)
+        val session = plan?.takeIf { it.asChosen }?.start(now) ?: return false
         return try {
             LiveMode.start(this, session)
             true
@@ -84,9 +88,10 @@ class LiveTileService : TileService() {
 
     @SuppressLint("StartActivityAndCollapseDeprecated") // The replacement came with Android 14.
     private fun openLiveScreen() {
-        val intent = MainActivity.live(this)
+        val intent = MainActivity.live(this, notificationsOff = !LiveSupport.of(this).notifications)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            startActivityAndCollapse(PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE))
+            val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            startActivityAndCollapse(PendingIntent.getActivity(this, 0, intent, flags))
         } else {
             @Suppress("DEPRECATION")
             startActivityAndCollapse(intent)
