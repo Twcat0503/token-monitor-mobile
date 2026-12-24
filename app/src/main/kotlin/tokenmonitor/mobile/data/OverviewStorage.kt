@@ -19,6 +19,9 @@ import tokenmonitor.mobile.core.surface.WindowKey
 internal object OverviewStorage {
     private val ORDER = stringPreferencesKey("overview_order")
     private val HIDDEN = stringPreferencesKey("overview_hidden")
+
+    /** The optional sections the user turned on; [HIDDEN] alone would show them after an update that brings them. */
+    private val ADDED = stringPreferencesKey("overview_added")
     private val BOARD = stringPreferencesKey("overview_board")
     private val SORT = stringPreferencesKey("quota_sort")
     private val STYLE = stringPreferencesKey("quota_style")
@@ -27,10 +30,14 @@ internal object OverviewStorage {
         OverviewSection.Windows to intPreferencesKey("windows_limit"),
         OverviewSection.Models to intPreferencesKey("models_limit"),
         OverviewSection.Tools to intPreferencesKey("tools_limit"),
+        OverviewSection.Projects to intPreferencesKey("projects_limit"),
+        OverviewSection.Sessions to intPreferencesKey("sessions_limit"),
     )
     private val RANKED = listOf(
         OverviewSection.Models to stringPreferencesKey("models_period"),
         OverviewSection.Tools to stringPreferencesKey("tools_period"),
+        OverviewSection.Projects to stringPreferencesKey("projects_period"),
+        OverviewSection.Sessions to stringPreferencesKey("sessions_period"),
     )
     private const val LIST = ","
 
@@ -38,14 +45,14 @@ internal object OverviewStorage {
     private const val ALL = 0
 
     /** Every key here, for Restore defaults. */
-    val KEYS: List<Preferences.Key<*>> = listOf(ORDER, HIDDEN, BOARD, SORT, STYLE, METRIC) +
+    val KEYS: List<Preferences.Key<*>> = listOf(ORDER, HIDDEN, ADDED, BOARD, SORT, STYLE, METRIC) +
         LIMITED.map { it.second } + RANKED.map { it.second }
 
     fun read(prefs: Preferences): OverviewPrefs {
         val defaults = OverviewPrefs()
         return OverviewPrefs(
             order = prefs[ORDER]?.let { OverviewPrefs.normalizedOrder(it.split(LIST)) } ?: defaults.order,
-            hidden = prefs[HIDDEN]?.let { OverviewPrefs.sections(it.split(LIST)) } ?: defaults.hidden,
+            hidden = sections(prefs[HIDDEN]) + (OverviewPrefs.OPTIONAL - sections(prefs[ADDED])),
             board = WindowKey.decode(prefs[BOARD]),
             sort = QuotaSort.entries.firstOrNull { it.name == prefs[SORT] } ?: defaults.sort,
             style = QuotaStyle.entries.firstOrNull { it.name == prefs[STYLE] } ?: defaults.style,
@@ -60,9 +67,13 @@ internal object OverviewStorage {
         )
     }
 
+    private fun sections(stored: String?): Set<OverviewSection> =
+        stored?.let { OverviewPrefs.sections(it.split(LIST)) }.orEmpty()
+
     fun write(prefs: MutablePreferences, overview: OverviewPrefs) {
         prefs[ORDER] = overview.order.joinToString(LIST) { it.name }
-        prefs[HIDDEN] = overview.hidden.joinToString(LIST) { it.name }
+        prefs[HIDDEN] = (overview.hidden - OverviewPrefs.OPTIONAL).joinToString(LIST) { it.name }
+        prefs[ADDED] = (OverviewPrefs.OPTIONAL - overview.hidden).joinToString(LIST) { it.name }
         overview.board?.let { prefs[BOARD] = it.encode() } ?: prefs.remove(BOARD)
         prefs[SORT] = overview.sort.name
         prefs[STYLE] = overview.style.name

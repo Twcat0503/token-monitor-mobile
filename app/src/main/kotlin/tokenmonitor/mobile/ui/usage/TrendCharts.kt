@@ -1,6 +1,7 @@
 package tokenmonitor.mobile.ui.usage
 
 import android.text.format.DateFormat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -18,7 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,7 +28,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -39,7 +42,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import tokenmonitor.mobile.R
@@ -49,10 +51,9 @@ import tokenmonitor.mobile.core.prefs.RankMetric
 import tokenmonitor.mobile.core.summary.TrendDay
 import tokenmonitor.mobile.core.summary.Trends
 import tokenmonitor.mobile.data.DisplaySettings
-import tokenmonitor.mobile.ui.common.PageMargin
 import tokenmonitor.mobile.ui.common.moneyText
 import tokenmonitor.mobile.ui.common.tokensText
-import tokenmonitor.mobile.ui.theme.Station
+import tokenmonitor.mobile.ui.theme.Look
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -60,23 +61,26 @@ import java.time.temporal.WeekFields
 import java.util.Locale
 
 private object Chart {
-    val HEIGHT = 120.dp
-    val MIN_BAR = 1.dp
-    val GAP = 2.dp
-    val NARROW_GAP = 1.dp
-    val NARROW = 6.dp
-    val BASELINE = 1.dp
+    val HEIGHT = 132.dp
+
+    /** A day with next to no usage is still a dot, not an empty place. */
+    val MIN_BAR = 3.dp
+    val GAP = 4.dp
+    val NARROW_GAP = 1.5.dp
+    val NARROW = 9.dp
+    val CORNER = 8.dp
     val CELL_GAP = 2.dp
+    val CELL = RoundedCornerShape(30)
     val MONTH_GAP = 12.dp
     val RING = 1.5.dp
-    val KEY = 10.dp
+    val KEY = 12.dp
     const val MONTHS_PER_ROW = 3
     const val DAYS_PER_WEEK = 7
 }
 
 /**
- * One ink column per day of the range, scaled to the range's busiest day, whose figure sits at the peak line.
- * Days without usage stay blank; a day with usage opens its detail.
+ * One column per day of the range, scaled to the range's busiest day, whose figure stands at the top. Days without
+ * usage stay blank; a day with usage opens its detail. A changed metric or range grows the columns to their new height.
  */
 @Composable
 internal fun DailyBars(days: List<TrendDay>, metric: RankMetric, display: DisplaySettings, onDay: (LocalDate) -> Unit) {
@@ -84,20 +88,16 @@ internal fun DailyBars(days: List<TrendDay>, metric: RankMetric, display: Displa
     val peak = values.maxOrNull() ?: 0.0
     val locale = LocalConfiguration.current.locales[0]
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .padding(start = PageMargin, end = PageMargin, top = 8.dp),
-    ) {
+    Column(Modifier.fillMaxWidth()) {
         Text(
             metricText(peak, metric, display),
             style = MaterialTheme.typography.bodySmall,
             color = muted,
             modifier = Modifier
                 .align(Alignment.End)
+                .padding(bottom = 4.dp)
                 .clearAndSetSemantics {},
         )
-        HorizontalDivider(thickness = Dp.Hairline, color = Station.colors.hairline)
         ExactTargets {
             Row(
                 Modifier
@@ -115,8 +115,11 @@ internal fun DailyBars(days: List<TrendDay>, metric: RankMetric, display: Displa
                 }
             }
         }
-        HorizontalDivider(thickness = Chart.BASELINE, color = MaterialTheme.colorScheme.outline)
-        Row(Modifier.fillMaxWidth().padding(top = 6.dp)) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp),
+        ) {
             val format = remember(locale) { dateFormat(locale, "MMMd") }
             Text(days.first().date.format(format), style = MaterialTheme.typography.bodySmall, color = muted)
             Spacer(Modifier.weight(1f))
@@ -127,12 +130,13 @@ internal fun DailyBars(days: List<TrendDay>, metric: RankMetric, display: Displa
 
 /**
  * The column is the target, the full height of the chart, so a short bar is as easy to hit as a tall one. A press
- * shows as the meter's empty track behind the bar, since a ripple would not read on a column this narrow.
+ * lights the whole column behind the bar, since a ripple would not read on one this narrow.
  */
 @Composable
 private fun DayColumn(share: Float, spoken: String?, modifier: Modifier, onClick: () -> Unit) {
-    val ink = Station.colors.meterFill
-    val track = Station.colors.meterTrack
+    val ink = MaterialTheme.colorScheme.primary
+    val lit = Look.tones.meter.track
+    val shown by animateFloatAsState(share, MaterialTheme.motionScheme.defaultSpatialSpec(), label = "day")
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val target = if (spoken != null) {
@@ -154,10 +158,11 @@ private fun DayColumn(share: Float, spoken: String?, modifier: Modifier, onClick
                 val gap = (if (size.width > Chart.NARROW.toPx()) Chart.GAP else Chart.NARROW_GAP).toPx()
                 val width = (size.width - gap).coerceAtLeast(1f)
                 val left = (size.width - width) / 2
-                if (pressed) drawRect(track, Offset(left, 0f), Size(width, size.height))
+                val corner = CornerRadius(minOf(width / 2, Chart.CORNER.toPx()))
+                if (pressed) drawRoundRect(lit, Offset(left, 0f), Size(width, size.height), corner)
                 if (share > 0f) {
-                    val height = maxOf(size.height * share, Chart.MIN_BAR.toPx())
-                    drawRect(ink, Offset(left, size.height - height), Size(width, height))
+                    val height = (size.height * shown).coerceIn(Chart.MIN_BAR.toPx(), size.height)
+                    drawRoundRect(ink, Offset(left, size.height - height), Size(width, height), corner)
                 }
             },
     )
@@ -165,7 +170,7 @@ private fun DayColumn(share: Float, spoken: String?, modifier: Modifier, onClick
 
 /**
  * Twelve small months, three to a row, each week a line starting on the locale's first weekday. A day's square
- * takes its heat level on the composition ramp, a day without usage is the empty track, and today is ringed in
+ * takes its heat level on the composition ramp, a day without usage is a hole to the sheet, and today is ringed in
  * ink; days before History begins and after the last day are left out. The key names the metric shaded.
  */
 @Composable
@@ -179,9 +184,7 @@ internal fun YearCalendar(
     val locale = LocalConfiguration.current.locales[0]
     val byDate = remember(history) { history.daily.orEmpty().associateBy { it.date } }
     Column(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = PageMargin),
+        Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         ExactTargets {
@@ -285,10 +288,11 @@ private fun DayCell(level: Int, today: Boolean, spoken: String?, shown: Boolean,
     Box(
         Modifier
             .fillMaxSize()
+            .clip(Chart.CELL)
             .then(target)
-            .then(if (today) Modifier.border(Chart.RING, ink) else Modifier)
+            .then(if (today) Modifier.border(Chart.RING, ink, Chart.CELL) else Modifier)
             .padding(if (today) Chart.RING * 2 else 0.dp)
-            .background(fill),
+            .background(fill, Chart.CELL),
     )
 }
 
@@ -317,7 +321,7 @@ private fun LevelKey(metric: RankMetric) {
 private fun LevelSteps(muted: Color) {
     Row(
         Modifier.clearAndSetSemantics {},
-        horizontalArrangement = Arrangement.spacedBy(Chart.CELL_GAP),
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(stringResource(R.string.trends_less), style = MaterialTheme.typography.bodySmall, color = muted)
@@ -326,7 +330,7 @@ private fun LevelSteps(muted: Color) {
             Box(
                 Modifier
                     .size(Chart.KEY)
-                    .background(levelColor(level)),
+                    .background(levelColor(level), Chart.CELL),
             )
         }
         Spacer(Modifier.size(4.dp))
@@ -334,17 +338,12 @@ private fun LevelSteps(muted: Color) {
     }
 }
 
-/** The composition bar's ramp: empty track, pale grey up to ink. No hue: red and amber mean other things. */
+/** A hole for no usage, then the composition's ramp from pale to strong. */
 @Composable
 private fun levelColor(level: Int): Color {
-    val ramp = listOf(
-        Station.colors.meterTrack,
-        Station.colors.paleInk,
-        MaterialTheme.colorScheme.outline,
-        MaterialTheme.colorScheme.onSurfaceVariant,
-        Station.colors.meterFill,
-    )
-    return ramp[level.coerceIn(0, ramp.lastIndex)]
+    val tones = Look.tones
+    val steps = listOf(tones.sheet) + tones.ramp.asReversed()
+    return steps[level.coerceIn(0, steps.lastIndex)]
 }
 
 /** A day's figure in [metric]: tokens in the user's units, cost in their currency. */

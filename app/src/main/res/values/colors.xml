@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copies of the app's palette (ui/theme/Colors.kt) for what cannot read Kotlin values: the window before the
+     first frame, the static widget previews and the live notification. Placed widgets take their colors from WidgetColors instead. -->
+<resources>
+    <color name="ground">#FFECEDF5</color>
+    <color name="widget_accent">#FF3D4CB8</color>
+    <color name="widget_lead">#FFDFE2FF</color>
+    <color name="widget_on_lead">#FF17206B</color>
+    <color name="widget_lead_track">#FFB4BEF0</color>
+    <color name="widget_sheet">#FFFFFFFF</color>
+    <color name="widget_ink">#FF15161D</color>
+    <color name="widget_ink_muted">#FF545867</color>
+    <color name="widget_row">#FFECEDF5</color>
+    <color name="widget_track">#FFBEC7E9</color>
+    <color name="widget_critical">#FFBA1F18</color>
+    <color name="widget_critical_track">#FFE7C1C0</color>
+</resources>

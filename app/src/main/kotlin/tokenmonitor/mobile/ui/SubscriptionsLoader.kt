@@ -36,12 +36,13 @@ data class SubscriptionsState(
 
 /**
  * Fetches the shared subscription list only while Limits shows it (docs/research/hub-api.md, "`/api/subscriptions`"):
- * first when [want] is called, again when the snapshot's `subscriptionsUpdatedAt` moves or on pull to refresh, and no
- * sooner than 30 s after a failure. A list that was never written (`""`) is known to be empty without a request. The
- * copy lives in memory only and is dropped with its source.
+ * first when [want] is called, again when the snapshot's `subscriptionsUpdatedAt` moves, on pull to refresh, or after
+ * a failure, then no sooner than [retryAfter] later. A list that was never written (`""`) is known to be empty without
+ * a request. The copy lives in memory only and is dropped with its source.
  */
 class SubscriptionsLoader(
     private val scope: CoroutineScope,
+    private val retryAfter: Duration = RETRY_AFTER,
     private val fetch: suspend (HubSettings) -> SubscriptionsResult,
 ) {
     private val mutableState = MutableStateFlow(SubscriptionsState())
@@ -91,7 +92,7 @@ class SubscriptionsLoader(
         val current = mutableState.value
         val missing = current.list == null && !current.unsupported
         val moved = updatedAt != null && updatedAt != fetchedFor && current.list != null
-        val due = !(current.loading || pending?.isActive == true) && (missing || moved)
+        val due = !(current.loading || pending?.isActive == true) && (missing || moved || current.failure != null)
         if (!force && !due) return
         val wait = if (force) Duration.ZERO else retryWait()
         pending?.cancel()
@@ -103,7 +104,7 @@ class SubscriptionsLoader(
 
     private fun retryWait(): Duration {
         val failed = failedAt ?: return Duration.ZERO
-        return Duration.between(Instant.now(), failed.plus(RETRY_AFTER)).coerceAtLeast(Duration.ZERO)
+        return Duration.between(Instant.now(), failed.plus(retryAfter)).coerceAtLeast(Duration.ZERO)
     }
 
     private suspend fun load(source: Source.Hub, updatedAt: String?) {

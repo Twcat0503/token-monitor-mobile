@@ -8,6 +8,9 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
 import tokenmonitor.mobile.R
 import java.time.Duration
@@ -25,13 +28,19 @@ private object Units {
     const val WEEK_AHEAD = 6L
 }
 
-/** The current time, stepping once a minute on the minute, so countdowns tick like a station clock. */
+/**
+ * The current time, stepping once a minute on the minute, so countdowns never lag behind the clock. It is read again
+ * whenever the screen comes back: a delay does not run on while the phone sleeps.
+ */
 @Composable
 fun rememberMinuteClock(): Instant {
-    val now by produceState(Instant.now()) {
-        while (true) {
-            delay(Units.MINUTE_MS - System.currentTimeMillis() % Units.MINUTE_MS)
-            value = Instant.now()
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val now by produceState(Instant.now(), lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                value = Instant.now()
+                delay(Units.MINUTE_MS - System.currentTimeMillis() % Units.MINUTE_MS)
+            }
         }
     }
     return now
@@ -48,7 +57,7 @@ fun countdownText(resetsAt: Instant, now: Instant): String = if (hasPassed(reset
     stringResource(R.string.overview_resets_in, durationText(Duration.between(now, resetsAt)))
 }
 
-/** The reset as TalkBack reads it for a row or the board; [expiry] for a boundary that ends the window instead. */
+/** The reset as TalkBack reads it for a window; [expiry] for a boundary that ends the window instead. */
 @Composable
 fun resetDescription(resetsAt: Instant?, now: Instant, expiry: Boolean = false): String = when {
     resetsAt == null -> stringResource(R.string.overview_no_reset)
@@ -126,7 +135,7 @@ fun clockText(
     )
 }
 
-/** Just the time of day, for the departure column where the countdown already says how far away it is. */
+/** Just the time of day, where the countdown already says how far away it is. */
 @Composable
 fun timeOfDayText(at: Instant): String =
     format(LocalConfiguration.current.locales[0], at, hourSkeleton(LocalContext.current))
@@ -136,7 +145,7 @@ fun timeOfDayText(context: Context, at: Instant): String =
     format(context.resources.configuration.locales[0], at, hourSkeleton(context))
 
 /**
- * The day under a widget departure row's time: null for today, the weekday within the coming week, the date
+ * The day under a widget row's time: null for today, the weekday within the coming week, the date
  * beyond it, as [clockText] would prefix them.
  */
 fun dayText(context: Context, at: Instant, now: Instant): String? {

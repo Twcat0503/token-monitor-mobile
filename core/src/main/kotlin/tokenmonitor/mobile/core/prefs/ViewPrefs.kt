@@ -1,9 +1,12 @@
 package tokenmonitor.mobile.core.prefs
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import tokenmonitor.mobile.core.model.LimitWindow
 import tokenmonitor.mobile.core.model.ProviderLimit
 import tokenmonitor.mobile.core.parse.boolean
 import tokenmonitor.mobile.core.parse.string
@@ -22,9 +25,25 @@ enum class AccountNote {
     PlanOnly,
 }
 
-/** The user's own name and plan for one account, and whether it is hidden everywhere. Kept on the phone only. */
-data class AccountChoice(val nickname: String? = null, val plan: String? = null, val hidden: Boolean = false) {
-    val isDefault: Boolean get() = nickname.nonBlank() == null && plan.nonBlank() == null && !hidden
+/**
+ * The user's own name and plan for one account, and whether it is [hidden] everywhere, or only [hiddenWindows] of it
+ * ([windowRef]). Kept on the phone only.
+ */
+data class AccountChoice(
+    val nickname: String? = null,
+    val plan: String? = null,
+    val hidden: Boolean = false,
+    val hiddenWindows: Set<String> = emptySet(),
+) {
+    val isDefault: Boolean
+        get() = nickname.nonBlank() == null && plan.nonBlank() == null && !hidden && hiddenWindows.isEmpty()
+
+    fun hides(window: LimitWindow): Boolean = windowRef(window) in hiddenWindows
+
+    companion object {
+        /** Names a window among its account's own: its kind and the hub's label. */
+        fun windowRef(window: LimitWindow): String = "${window.kind.orEmpty()}/${window.label.orEmpty()}"
+    }
 }
 
 /**
@@ -43,6 +62,12 @@ data class ViewPrefs(
         AccountLabels.ref(provider)?.let(accounts::get) ?: AccountChoice()
 
     fun isHidden(provider: ProviderLimit): Boolean = choice(provider).hidden
+
+    /** The windows of [provider] the user left on; none when the whole account is hidden. */
+    fun shownWindows(provider: ProviderLimit): List<LimitWindow> {
+        val choice = choice(provider)
+        return if (choice.hidden) emptyList() else provider.windows.orEmpty().filterNot(choice::hides)
+    }
 
     /** [choice] for the account [ref], dropping the entry once it holds nothing but defaults. */
     fun with(ref: String, choice: AccountChoice): ViewPrefs =
@@ -63,6 +88,7 @@ object AccountChoicesCodec {
     private const val NICKNAME = "nickname"
     private const val PLAN = "plan"
     private const val HIDDEN = "hidden"
+    private const val HIDDEN_WINDOWS = "hiddenWindows"
 
     fun encode(accounts: Map<String, AccountChoice>): String = buildJsonObject {
         accounts.filterValues { !it.isDefault }.forEach { (ref, choice) ->
@@ -72,6 +98,9 @@ object AccountChoicesCodec {
                     choice.nickname.nonBlank()?.let { put(NICKNAME, it) }
                     choice.plan.nonBlank()?.let { put(PLAN, it) }
                     if (choice.hidden) put(HIDDEN, true)
+                    if (choice.hiddenWindows.isNotEmpty()) {
+                        put(HIDDEN_WINDOWS, JsonArray(choice.hiddenWindows.sorted().map(::JsonPrimitive)))
+                    }
                 },
             )
         }
@@ -87,6 +116,9 @@ object AccountChoicesCodec {
                     nickname = json.string(NICKNAME).nonBlank(),
                     plan = json.string(PLAN).nonBlank(),
                     hidden = json.boolean(HIDDEN) == true,
+                    hiddenWindows = (json[HIDDEN_WINDOWS] as? JsonArray).orEmpty()
+                        .mapNotNull { (it as? JsonPrimitive)?.takeIf(JsonPrimitive::isString)?.content }
+                        .toSet(),
                 )
                 if (!choice.isDefault) put(ref, choice)
             }

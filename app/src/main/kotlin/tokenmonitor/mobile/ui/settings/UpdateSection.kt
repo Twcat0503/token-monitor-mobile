@@ -2,11 +2,12 @@ package tokenmonitor.mobile.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -16,7 +17,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -28,10 +28,15 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tokenmonitor.mobile.R
-import tokenmonitor.mobile.ui.common.PageMargin
+import tokenmonitor.mobile.ui.common.CriticalMark
+import tokenmonitor.mobile.ui.common.GroupRow
+import tokenmonitor.mobile.ui.common.MainButton
+import tokenmonitor.mobile.ui.common.RowGroup
 import tokenmonitor.mobile.ui.common.SectionHeading
-import tokenmonitor.mobile.ui.theme.FieldShape
-import tokenmonitor.mobile.ui.theme.Station
+import tokenmonitor.mobile.ui.common.Segment
+import tokenmonitor.mobile.ui.common.SwitchRow
+import tokenmonitor.mobile.ui.common.ValueRow
+import tokenmonitor.mobile.ui.theme.Look
 import tokenmonitor.mobile.update.UpdateFailure
 import tokenmonitor.mobile.update.UpdateState
 import tokenmonitor.mobile.update.UpdateSupport
@@ -43,21 +48,32 @@ import java.util.Locale
 internal fun UpdateSection(updater: Updater) {
     val state by updater.state.collectAsStateWithLifecycle()
     val automatic by updater.automatic.collectAsStateWithLifecycle(initialValue = false)
+    val block: (@Composable () -> Unit)? = when (val shown = state) {
+        is UpdateState.CheckFailed -> ({ Problem(shown.failure, updater.page) })
+        is UpdateState.Available -> ({ Offer(shown, updater) })
+        is UpdateState.Downloading -> ({ Downloading(shown, updater::cancel) })
+        is UpdateState.Installing -> ({ Installing(updater::cancel) })
+        else -> null
+    }
     Column {
         SectionHeading(stringResource(R.string.update_heading))
-        ValueRow(stringResource(R.string.update_check), checkText(state), onClick = updater::check)
-        when (val shown = state) {
-            is UpdateState.CheckFailed -> Problem(shown.failure, updater.page)
-            is UpdateState.Available -> Offer(shown, updater)
-            is UpdateState.Downloading -> Downloading(shown, updater::cancel)
-            is UpdateState.Installing -> Installing(updater::cancel)
-            else -> Unit
-        }
-        SwitchRow(
-            title = stringResource(R.string.update_automatic),
-            body = stringResource(R.string.update_automatic_body),
-            checked = automatic,
-            onChange = { updater.setAutomatic(it) },
+        RowGroup(
+            listOfNotNull<GroupRow>(
+                { index, count ->
+                    ValueRow(stringResource(R.string.update_check), checkText(state), index, count, updater::check)
+                },
+                block?.let { { index, count -> Segment(index, count, content = it) } },
+                { index, count ->
+                    SwitchRow(
+                        stringResource(R.string.update_automatic),
+                        stringResource(R.string.update_automatic_body),
+                        automatic,
+                        { updater.setAutomatic(it) },
+                        index,
+                        count,
+                    )
+                },
+            ),
         )
     }
 }
@@ -80,10 +96,10 @@ private fun Offer(state: UpdateState.Available, updater: Updater) {
         allowed = UpdateSupport.mayInstall(context)
         onPauseOrDispose {}
     }
-    Column(Modifier.padding(horizontal = PageMargin, vertical = 8.dp), Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             stringResource(R.string.update_available, manifest.versionName),
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.semantics {
                 heading()
                 liveRegion = LiveRegionMode.Polite
@@ -92,90 +108,86 @@ private fun Offer(state: UpdateState.Available, updater: Updater) {
         manifest.notesIn(LocalConfiguration.current.locales[0].noteTag())?.let {
             Text(it, style = MaterialTheme.typography.bodyMedium)
         }
-        Body(stringResource(if (allowed) R.string.update_closes else R.string.update_allow_body))
+        Text(
+            stringResource(if (allowed) R.string.update_closes else R.string.update_allow_body),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        val wide = Modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp)
+        if (allowed) {
+            val install = stringResource(R.string.update_install, megabytes(manifest.apkBytes))
+            MainButton(install, { updater.install(manifest) }, wide)
+        } else {
+            MainButton(stringResource(R.string.update_allow), { UpdateSupport.openPermission(context) }, wide)
+        }
+        if (state.failure == null) PageLink(updater.page) else Problem(state.failure, updater.page)
     }
-    if (allowed) {
-        WideButton(stringResource(R.string.update_install, megabytes(manifest.apkBytes))) { updater.install(manifest) }
-    } else {
-        WideButton(stringResource(R.string.update_allow)) { UpdateSupport.openPermission(context) }
-    }
-    if (state.failure == null) PageLink(updater.page) else Problem(state.failure, updater.page)
 }
 
 @Composable
 private fun Downloading(state: UpdateState.Downloading, onCancel: () -> Unit) {
     val total = state.manifest.apkBytes
-    Column(Modifier.padding(horizontal = PageMargin, vertical = 8.dp), Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
             stringResource(R.string.update_downloading, megabytes(state.bytes), megabytes(total)),
             style = MaterialTheme.typography.bodyLarge,
         )
-        LinearProgressIndicator(
+        LinearWavyProgressIndicator(
             progress = { state.bytes.toFloat() / total },
             modifier = Modifier.fillMaxWidth(),
-            color = Station.colors.meterFill,
-            trackColor = Station.colors.meterTrack,
-            strokeCap = StrokeCap.Butt,
-            gapSize = 0.dp,
-            drawStopIndicator = {},
+            color = Look.tones.meter.fill,
+            trackColor = Look.tones.meter.track,
         )
+        Link(stringResource(R.string.action_cancel), onCancel)
     }
-    InsetTextButton(stringResource(R.string.action_cancel), onCancel)
 }
 
 @Composable
 private fun Installing(onCancel: () -> Unit) {
-    Column(Modifier.padding(horizontal = PageMargin, vertical = 8.dp)) {
+    Column {
         Text(
             stringResource(R.string.update_installing),
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
+        Link(stringResource(R.string.action_cancel), onCancel)
     }
-    InsetTextButton(stringResource(R.string.action_cancel), onCancel)
 }
 
 @Composable
 private fun Problem(failure: UpdateFailure, page: String) {
-    Text(
-        stringResource(failure.message()),
-        style = MaterialTheme.typography.bodyMedium,
-        color = Station.colors.critical,
-        modifier = Modifier
-            .padding(start = PageMargin, end = PageMargin, top = 12.dp)
-            .semantics { liveRegion = LiveRegionMode.Polite },
-    )
-    PageLink(page)
+    Column {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            CriticalMark()
+            Text(
+                stringResource(failure.message()),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
+        PageLink(page)
+    }
 }
 
 /** The way out when the app cannot update itself. */
 @Composable
 private fun PageLink(page: String) {
     val context = LocalContext.current
-    InsetTextButton(stringResource(R.string.update_page)) { UpdateSupport.openPage(context, page) }
+    Link(stringResource(R.string.update_page)) { UpdateSupport.openPage(context, page) }
 }
 
+/** A text button whose label, not its padding, lines up with the text above it. */
 @Composable
-private fun InsetTextButton(text: String, onClick: () -> Unit) {
-    TextButton(onClick = onClick, modifier = Modifier.padding(horizontal = PageMargin - TextButtonInset)) { Text(text) }
+private fun Link(text: String, onClick: () -> Unit) {
+    TextButton(onClick = onClick, shapes = ButtonDefaults.shapes(), modifier = Modifier.offset(x = -LinkInset)) {
+        Text(text)
+    }
 }
 
-@Composable
-private fun Body(text: String) {
-    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-}
-
-@Composable
-private fun WideButton(text: String, onClick: () -> Unit) {
-    Button(
-        onClick = onClick,
-        shape = FieldShape,
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = PageMargin, vertical = 8.dp),
-    ) { Text(text) }
-}
+private val LinkInset = 12.dp
 
 private fun UpdateFailure.message(): Int = when (this) {
     UpdateFailure.NoConnection -> R.string.update_failed_connection

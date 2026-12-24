@@ -4,21 +4,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -34,12 +31,17 @@ import tokenmonitor.mobile.core.summary.QuotaSummary
 import tokenmonitor.mobile.core.summary.SubscriptionBoard
 import tokenmonitor.mobile.data.DisplaySettings
 import tokenmonitor.mobile.ui.SubscriptionsState
-import tokenmonitor.mobile.ui.common.DepartureRow
 import tokenmonitor.mobile.ui.common.EmptyState
-import tokenmonitor.mobile.ui.common.Hairline
-import tokenmonitor.mobile.ui.common.PageMargin
+import tokenmonitor.mobile.ui.common.HeadingGap
+import tokenmonitor.mobile.ui.common.QuietLine
+import tokenmonitor.mobile.ui.common.QuotaItem
+import tokenmonitor.mobile.ui.common.SectionGap
+import tokenmonitor.mobile.ui.common.Segment
+import tokenmonitor.mobile.ui.common.SheetMargin
+import tokenmonitor.mobile.ui.common.SwitchRow
+import tokenmonitor.mobile.ui.common.TextEdge
 import tokenmonitor.mobile.ui.common.providerName
-import tokenmonitor.mobile.ui.theme.Station
+import tokenmonitor.mobile.ui.theme.Look
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -72,7 +74,7 @@ fun LimitsScreen(
             it.subscriptions,
             snapshot.limits?.providers.orEmpty(),
             display.view::isHidden,
-            snapshot.periods?.month,
+            snapshot.periods.month,
             today,
             rates,
         )
@@ -98,17 +100,24 @@ fun LimitsScreen(
             )
         }
         subscriptionsSection(board, subscriptions, display, today, rates)
-        if (hidden > 0) item(key = "hidden") { HiddenAccounts(hidden) }
+        val hiddenWindows = QuotaSummary.hiddenWindowCount(snapshot, display.view)
+        if (hidden + hiddenWindows > 0) item(key = "hidden") { HiddenNote(hidden, hiddenWindows) }
         if (notConfigured.isNotEmpty()) {
+            val shown = if (display.showNotConfigured) notConfigured else emptyList()
+            val count = shown.size + 1
             item(key = "toggle") {
-                NotConfiguredToggle(notConfigured.size, display.showNotConfigured, onShowNotConfigured)
+                val title = stringResource(R.string.limits_show_not_configured, notConfigured.size)
+                Column(Modifier.padding(top = SheetMargin)) {
+                    SwitchRow(title, null, display.showNotConfigured, onShowNotConfigured, 0, count)
+                }
             }
-            if (display.showNotConfigured) {
-                notConfigured.forEachIndexed { index, provider ->
-                    item(key = "nc-$index") { NotConfiguredRow(provider) }
+            shown.forEachIndexed { index, provider ->
+                item(key = "nc-$index") {
+                    Segment(index + 1, count, Modifier.animateItem()) { NotConfiguredRow(provider) }
                 }
             }
         }
+        item(key = "end") { Spacer(Modifier.height(16.dp)) }
     }
 }
 
@@ -125,20 +134,23 @@ private fun LazyListScope.group(
 ) {
     item(key = "provider-$index") { ProviderHeader(provider, display.view) }
     val balanceRow = rows.firstOrNull { Balances.isCredits(it.window) }
+    val records = place.board?.under(provider).orEmpty()
+    val count = rows.size + records.size
     rows.forEachIndexed { rowIndex, row ->
         item(key = "provider-$index-$rowIndex") {
-            Hairline(Modifier.padding(horizontal = PageMargin))
             val captions = if (row === balanceRow) balanceCaptions(row, place.now) else emptyList()
-            DepartureRow(row, place.now, display, showProvider = false, captions = captions)
+            Segment(rowIndex, count) {
+                QuotaItem(row, place.now, display, showProvider = false, captions = captions)
+            }
         }
     }
-    place.board?.under(provider).orEmpty().forEachIndexed { recordIndex, record ->
+    records.forEachIndexed { recordIndex, record ->
         item(key = "provider-$index-record-$recordIndex") {
-            Hairline(Modifier.padding(horizontal = PageMargin))
-            SubscriptionRow(record, provider, place.today, place.rates, showProvider = false)
+            Segment(rows.size + recordIndex, count) {
+                SubscriptionRow(record, provider, place.today, place.rates, showProvider = false)
+            }
         }
     }
-    item(key = "provider-$index-end") { Hairline(Modifier.padding(horizontal = PageMargin)) }
 }
 
 @Composable
@@ -146,12 +158,12 @@ private fun ProviderHeader(provider: ProviderLimit, prefs: ViewPrefs) {
     Column(
         Modifier
             .fillMaxWidth()
-            .padding(start = PageMargin, end = PageMargin, top = 28.dp, bottom = 10.dp),
+            .padding(start = TextEdge, end = TextEdge, top = SectionGap, bottom = HeadingGap),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
                 providerName(provider.provider),
-                style = MaterialTheme.typography.headlineSmall,
+                style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier
                     .alignByBaseline()
                     .semantics { heading() },
@@ -171,44 +183,21 @@ private fun ProviderHeader(provider: ProviderLimit, prefs: ViewPrefs) {
             Text(
                 stringResource(R.string.limits_provider_stale),
                 style = MaterialTheme.typography.bodySmall,
-                color = Station.colors.stale,
+                color = Look.tones.stale,
                 modifier = Modifier.padding(top = 4.dp),
             )
         }
     }
 }
 
-/** Accounts hidden in Settings leave every list; this line says so, so a missing provider is not a surprise. */
+/** What is hidden in Settings leaves every list; this line says so, so a missing row is not a surprise. */
 @Composable
-private fun HiddenAccounts(count: Int) {
-    Text(
-        pluralStringResource(R.plurals.limits_hidden_accounts, count, count),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = PageMargin, end = PageMargin, top = 20.dp),
+private fun HiddenNote(accounts: Int, windows: Int) {
+    val lines = listOfNotNull(
+        accounts.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.limits_hidden_accounts, it, it) },
+        windows.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.limits_hidden_windows, it, it) },
     )
-}
-
-@Composable
-private fun NotConfiguredToggle(count: Int, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(top = 20.dp)
-            .heightIn(min = 56.dp)
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
-            .padding(horizontal = PageMargin),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Text(
-            stringResource(R.string.limits_show_not_configured, count),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f),
-        )
-        Switch(checked = checked, onCheckedChange = null)
-    }
+    QuietLine(lines.joinToString("\n"), Modifier.padding(top = SheetMargin))
 }
 
 @Composable
@@ -216,7 +205,6 @@ private fun NotConfiguredRow(provider: ProviderLimit) {
     Column(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = PageMargin, vertical = 12.dp)
             .semantics(mergeDescendants = true) {},
     ) {
         Text(providerName(provider.provider), style = MaterialTheme.typography.bodyLarge)

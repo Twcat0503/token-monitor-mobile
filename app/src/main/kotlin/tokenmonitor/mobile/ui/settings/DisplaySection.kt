@@ -5,11 +5,8 @@ import android.content.Context
 import android.os.Build
 import android.os.LocaleList
 import androidx.annotation.RequiresApi
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -20,10 +17,15 @@ import tokenmonitor.mobile.core.names.ModelNames
 import tokenmonitor.mobile.core.names.SharedModelNames
 import tokenmonitor.mobile.data.DisplaySettings
 import tokenmonitor.mobile.data.ThemeMode
-import tokenmonitor.mobile.ui.common.Hairline
-import tokenmonitor.mobile.ui.common.PageMargin
+import tokenmonitor.mobile.ui.common.ChoiceSheet
+import tokenmonitor.mobile.ui.common.ConfirmDialog
+import tokenmonitor.mobile.ui.common.GroupRow
+import tokenmonitor.mobile.ui.common.RowGroup
+import tokenmonitor.mobile.ui.common.SectionGap
 import tokenmonitor.mobile.ui.common.SectionHeading
-import tokenmonitor.mobile.ui.theme.FieldShape
+import tokenmonitor.mobile.ui.common.SwitchRow
+import tokenmonitor.mobile.ui.common.ValueRow
+import tokenmonitor.mobile.ui.theme.WallpaperColors
 
 /**
  * The app's own language on Android 13+, through the platform's per-app language setting, so it matches
@@ -58,42 +60,79 @@ enum class AppLanguage(val tag: String?, val nativeName: String?) {
     }
 }
 
-/** Settings rows for the look of the app; the language row needs Android 13. */
+/** Settings rows for the look of the app; the language row needs Android 13, wallpaper colors Android 12. */
 @Composable
-internal fun DisplaySection(display: DisplaySettings, onLayout: () -> Unit, onPick: (DisplayChoice) -> Unit) {
+internal fun DisplaySection(
+    display: DisplaySettings,
+    onWallpaperColors: (Boolean) -> Unit,
+    onLayout: () -> Unit,
+    onPick: (DisplayChoice) -> Unit,
+) {
     val context = LocalContext.current
-    Column {
-        SectionHeading(stringResource(R.string.settings_display))
-        ValueRow(stringResource(R.string.settings_theme), themeText(display.theme)) { onPick(DisplayChoice.Theme) }
-        if (AppLanguage.supported) {
-            Hairline(Modifier.padding(horizontal = PageMargin))
-            ValueRow(stringResource(R.string.settings_language), languageText(AppLanguage.current(context))) {
-                onPick(DisplayChoice.Language)
-            }
-        }
-        Hairline(Modifier.padding(horizontal = PageMargin))
-        ValueRow(stringResource(R.string.settings_units), unitsText(display.units)) { onPick(DisplayChoice.Units) }
-        Hairline(Modifier.padding(horizontal = PageMargin))
-        ValueRow(stringResource(R.string.settings_share), shareText(display.showUsed)) { onPick(DisplayChoice.Share) }
-        Hairline(Modifier.padding(horizontal = PageMargin))
-        ValueRow(stringResource(R.string.settings_model_names), namesText(display.modelNames)) {
-            onPick(DisplayChoice.ModelNames)
-        }
-        Hairline(Modifier.padding(horizontal = PageMargin))
-        ValueRow(
-            stringResource(R.string.settings_overview_layout),
-            stringResource(R.string.settings_overview_layout_body),
-            onLayout,
-        )
-        Hairline(Modifier.padding(horizontal = PageMargin))
-    }
+    SectionHeading(stringResource(R.string.settings_display))
+    RowGroup(
+        listOfNotNull<GroupRow>(
+            { index, count ->
+                ValueRow(stringResource(R.string.settings_theme), themeText(display.theme), index, count) {
+                    onPick(DisplayChoice.Theme)
+                }
+            },
+            wallpaperRow(display.wallpaperColors, onWallpaperColors).takeIf { WallpaperColors.supported },
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                languageRow(context) { onPick(DisplayChoice.Language) }
+            } else {
+                null
+            },
+            { index, count ->
+                ValueRow(stringResource(R.string.settings_units), unitsText(display.units), index, count) {
+                    onPick(DisplayChoice.Units)
+                }
+            },
+            { index, count ->
+                ValueRow(stringResource(R.string.settings_share), shareText(display.showUsed), index, count) {
+                    onPick(DisplayChoice.Share)
+                }
+            },
+            { index, count ->
+                ValueRow(stringResource(R.string.settings_model_names), namesText(display.modelNames), index, count) {
+                    onPick(DisplayChoice.ModelNames)
+                }
+            },
+            { index, count ->
+                val body = stringResource(R.string.settings_overview_layout_body)
+                ValueRow(stringResource(R.string.settings_overview_layout), body, index, count, onLayout)
+            },
+        ),
+    )
+}
+
+private fun wallpaperRow(on: Boolean, onChange: (Boolean) -> Unit): GroupRow = { index, count ->
+    SwitchRow(
+        stringResource(R.string.settings_wallpaper),
+        stringResource(R.string.settings_wallpaper_body),
+        on,
+        onChange,
+        index,
+        count,
+    )
+}
+
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
+private fun languageRow(context: Context, onClick: () -> Unit): GroupRow = { index, count ->
+    ValueRow(
+        stringResource(R.string.settings_language),
+        languageText(AppLanguage.current(context)),
+        index,
+        count,
+        onClick,
+    )
 }
 
 internal enum class DisplayChoice { Theme, Language, Units, Share, ModelNames }
 
-/** The single-choice dialog for one [DisplayChoice]. */
+/** The single choice for one [DisplayChoice]. */
 @Composable
-internal fun DisplayDialog(
+internal fun DisplaySheet(
     choice: DisplayChoice,
     display: DisplaySettings,
     sharedNames: SharedModelNames?,
@@ -102,7 +141,7 @@ internal fun DisplayDialog(
 ) {
     val context = LocalContext.current
     when (choice) {
-        DisplayChoice.Theme -> ChoiceDialog(
+        DisplayChoice.Theme -> ChoiceSheet(
             title = stringResource(R.string.settings_theme),
             options = ThemeMode.entries,
             current = display.theme,
@@ -112,7 +151,7 @@ internal fun DisplayDialog(
             onDismiss = onDismiss,
         )
 
-        DisplayChoice.Language -> ChoiceDialog(
+        DisplayChoice.Language -> ChoiceSheet(
             title = stringResource(R.string.settings_language),
             options = AppLanguage.entries,
             current = if (AppLanguage.supported) AppLanguage.current(context) else AppLanguage.System,
@@ -121,7 +160,7 @@ internal fun DisplayDialog(
             onDismiss = onDismiss,
         )
 
-        DisplayChoice.Units -> ChoiceDialog(
+        DisplayChoice.Units -> ChoiceSheet(
             title = stringResource(R.string.settings_units),
             options = TokenUnits.entries,
             current = display.units,
@@ -130,7 +169,7 @@ internal fun DisplayDialog(
             onDismiss = onDismiss,
         )
 
-        DisplayChoice.Share -> ChoiceDialog(
+        DisplayChoice.Share -> ChoiceSheet(
             title = stringResource(R.string.settings_share),
             options = listOf(false, true),
             current = display.showUsed,
@@ -140,7 +179,7 @@ internal fun DisplayDialog(
             onDismiss = onDismiss,
         )
 
-        DisplayChoice.ModelNames -> ChoiceDialog(
+        DisplayChoice.ModelNames -> ChoiceSheet(
             title = stringResource(R.string.settings_model_names),
             options = ModelNames.entries,
             current = display.modelNames,
@@ -156,28 +195,23 @@ internal fun DisplayDialog(
 /** The last section before About: one row that opens [ResetDialog]. */
 @Composable
 internal fun ResetSection(onReset: () -> Unit) {
-    Column {
-        SectionHeading(stringResource(R.string.settings_reset))
-        ValueRow(stringResource(R.string.settings_reset_row), stringResource(R.string.settings_reset_body), onReset)
-        Hairline(Modifier.padding(horizontal = PageMargin))
-    }
+    Spacer(Modifier.height(SectionGap))
+    ValueRow(
+        stringResource(R.string.settings_reset_row),
+        stringResource(R.string.settings_reset_body),
+        onClick = onReset,
+    )
 }
 
 /** Says exactly what is reset and what is kept before anything changes. */
 @Composable
 internal fun ResetDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        shape = FieldShape,
-        title = { Text(stringResource(R.string.settings_reset_title)) },
-        text = { Text(stringResource(R.string.settings_reset_text)) },
-        confirmButton = {
-            TextButton(onClick = {
-                onConfirm()
-                onDismiss()
-            }) { Text(stringResource(R.string.settings_reset_confirm)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    ConfirmDialog(
+        title = stringResource(R.string.settings_reset_title),
+        text = stringResource(R.string.settings_reset_text),
+        confirm = stringResource(R.string.settings_reset_confirm),
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
     )
 }
 

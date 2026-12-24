@@ -116,6 +116,6 @@ class TodayWidget : GlanceAppWidget() {
     }
 }
 
-class TodayReceiver : StationWidgetReceiver() {
+class TodayReceiver : AppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = TodayWidget()
 }

@@ -51,7 +51,7 @@ Releases can update themselves. Settings → Updates has:
 
 - **Check for updates** asks GitHub for a newer version and shows what is new in it.
 - **Download and install** fetches it, checks that the file is complete and signed with the same key, and hands it to Android. The first time, Android wants you to allow the app to install updates; the button leads to that page. Android closes the app while it installs, and live mode ends. Your hub, settings and widgets stay.
-- **Check automatically** is off at first. Turned on, the app asks once a day at most, while it is open. A square on the Settings icon says that an update waits; nothing is downloaded until you tap.
+- **Check automatically** is off at first. Turned on, the app asks once a day at most, while it is open. A dot on the Settings icon says that an update waits; nothing is downloaded until you tap.
 
 The section is missing in versions you built yourself, and when a store or an updater app installed the app.
 
@@ -61,7 +61,7 @@ The section is missing in versions you built yourself, and when a store or an up
 2. Enter the hub's **secret**. It is stored encrypted on the phone. Never put it in the address.
 3. Tap **Test and connect**. If something is wrong, the message says what; see [Troubleshooting](#troubleshooting).
 
-To try the app without a hub, tap **Try it with sample data**. You can switch sample data on and off later under Settings → Data.
+To try the app without a hub, tap **Try with sample data**. You can switch sample data on and off later under Settings → Data.
 
 Use `https://` wherever you can. Plain `http://` is accepted only for addresses in your own network or VPN. On Android 17 and later, the app asks for local network access when your hub is in your own network.
 
@@ -69,10 +69,11 @@ Use `https://` wherever you can. Plain `http://` is accepted only for addresses 
 
 | You see | It means |
 | --- | --- |
-| A large percentage at the top of Overview | What is left of the limit closest to running out. You can pin another one under Settings → Display → Overview layout |
-| A bar with a thin red or grey line across it | The bar is what is left of the limit; the line marks how much of the period's time is left. A bar shorter than its line means you are using the limit faster than time passes |
-| Red figures and a red square | Almost used up: 20 % or less is left. You can change the threshold to 10 or 30 % |
-| An amber square or "as of …" | The data is older than it should be, or a computer has stopped reporting |
+| A large percentage at the top of Overview | The main window: what is left of the limit closest to running out. You can pin another one under Settings → Display → Overview layout → Main window |
+| A bar with a dot on it | The bar is what is left of the limit; the dot marks how much of the period's time is left. A bar that ends before its dot means you are using the limit faster than time passes |
+| The bar moves as a wave | Live mode is following this limit |
+| Red with an exclamation mark | Almost used up: 20 % or less is left. You can change this to 10 or 30 % under Settings → Accounts → Low limit |
+| Amber, or "as of …" | The data is older than it should be, or a computer has stopped reporting |
 | "—" | Unknown. The hub did not send this value; it does not mean zero |
 
 Providers limit usage by periods such as five hours, a day or a week. The app calls each of them a **window**; one account can have several.
@@ -83,7 +84,7 @@ Tools can report one model under several names, such as `claude-opus-5` and `ant
 
 | Choice | What it does |
 | --- | --- |
-| Same as my computers (default) | Uses the aliases and grouping from Token Monitor on your computers. For this, turn on **Model aliases and grouping** under **Additional sync** there. Until then, names stay as reported |
+| Same as computers (default) | Uses the aliases and grouping from Token Monitor on your computers. For this, turn on **Model aliases and grouping** under **Additional sync** there. Until then, names stay as reported |
 | Merge duplicates | Puts names together that differ only in spelling or in the provider before the `/` |
 | Strip prefixes | The same, and drops the provider from every other name too |
 | As reported | Every name as the tools report it |
@@ -96,6 +97,28 @@ Costs are estimates by the hub, in US dollars. Prices you set for a model in Tok
 
 While the app is open it refreshes every 60 seconds; pull down to refresh at once. When the hub cannot be reached, the last figures stay on screen with their time.
 
+### Look closer
+
+- **Usage → Trends** shows 7, 30 or 90 days, how they compare with the same number of days before, and the tools and models of those days. Tap a tool or model for its own days, a bar or a calendar square for one day, and **Tokens** or **Estimated cost** to switch between the two.
+- **Usage → Sessions** has a search field for titles, projects, tools and models. Under it you choose the order (newest, most tokens or highest cost) and a single tool.
+- Rows with figures open a page with their details.
+
+Usage that the hub cannot assign to a tool, model or project is listed as **Unattributed** or **No project**, so that the rows add up to the total.
+
+## Make it yours
+
+Everything here is in **Settings** and stays on the phone.
+
+| To change | Go to |
+| --- | --- |
+| What Overview shows, in which order, and how many rows | Display → Overview layout. **Last 7 days**, **Projects** and **Sessions** are off at first |
+| An account's nickname or plan, or whether it is shown | Accounts → Manage accounts. Tap the account to choose which of its limits are shown; hidden ones leave Overview, Limits and the widgets |
+| How accounts are labelled | Accounts → Account label: nicknames only, or plans only, if you do not want to see email addresses |
+| Theme, language, token units, percentages as left or used | Display |
+| Colors taken from your wallpaper (Android 12 and later, off at first) | Display → Wallpaper colors. Widgets and the live notification keep the app's own colors |
+| Currency and exchange rate | Currency |
+| Everything back to the start | Restore defaults. Your hub and widgets stay |
+
 ## Live mode
 
 Live mode follows one window in real time and keeps it in a notification while you use other apps.
@@ -106,6 +129,8 @@ Live mode follows one window in real time and keeps it in a notification while y
 4. Tap **Start**.
 
 It ends by itself, when you tap **Stop**, or when you swipe the notification away. It never starts or resumes on its own.
+
+**Quick Settings tile:** the **Live mode** tile starts live mode with the window and length you chose last, and stops it again, without opening the app. On Android 13 and later, add it from the live mode screen under **On this phone**. On older versions, open Quick Settings, tap the pencil and drag the tile in. When live mode cannot start that way, for example because notifications are off or that window is gone, the tile opens the live mode screen instead.
 
 **Shown first** decides what leads the notification and stands in the status bar. You can change it while live mode runs:
 
@@ -128,7 +153,7 @@ Long-press your home screen, choose widgets, and look for Token Monitor Mobile.
 | Today's usage | 2×1 | Today's tokens and cost, and this month's on larger sizes |
 | Summary | 4×2 | The window with the least left, today's usage and how many computers are reporting |
 
-All of them can be resized. Widgets show the last data the app has fetched, and say from when it is. To keep them current while the app is closed, turn on **Settings → Widgets → Refresh in the background** (every 15 or 30 minutes or every hour, off by default). The refresh icon on larger widgets fetches once.
+All of them can be resized. Widgets show the last data the app has fetched, and say from when it is. To keep them current while the app is closed, turn on **Settings → Widgets → Background refresh** (every 15 or 30 minutes or every hour, off by default). The refresh icon on larger widgets fetches once.
 
 ## Supported phones
 
@@ -154,15 +179,20 @@ Tried it on your phone? A [persistent display report](../SUPPORT.md) helps fill 
 | "The hub could not be reached" | Check the address, and that the phone is on the right network or VPN |
 | "The hub rejected this secret" | Enter the secret again. It is the one your computers use |
 | "The hub has no secret set" | Set a secret on the hub first; without one it refuses data requests |
-| "It is not a Token Monitor hub" | Another service answers at this address. Check the port and path |
-| "The hub answered with a redirect" | Enter the address it redirects to. The app does not follow redirects, to protect your secret |
+| "This address is not a Token Monitor hub" | Another service answers at this address. Check the port and path |
+| "The hub redirects elsewhere" | Enter the address it redirects to. The app does not follow redirects, to protect your secret |
 | "Public addresses need https://" | Set up HTTPS for the hub, or reach it through your network or VPN |
-| "The secure connection failed" | The hub's HTTPS certificate is invalid or has expired |
-| "Local network access is off" | Allow it for the app in Android's settings |
-| "The update is signed with a different key" | The file is not from this project, or your copy of the app is not. Do not install it by hand; look at the release page first |
+| "Secure connection failed" | The hub's HTTPS certificate is invalid or has expired |
+| "Local network access is off" | Allow "Nearby devices" for the app in Android's settings, under its permissions |
+| "Only letters without accents, digits and symbols work" | Copy the secret again without the spaces or line breaks around it, or type it |
+| "Signed with a different key, so it was not installed" | The file is not from this project, or your copy of the app is not. Do not install it by hand; look at the release page first |
 | Live mode ends early | Allow background activity for the app in Android's settings; some phones close apps in the background |
 | Widgets show old figures | Turn on background refresh, or tap a widget to open the app |
-| A provider is missing | Limits hides providers that are not set up; the switch at the end of the page shows them. Also check Settings → Accounts for hidden accounts |
+| A provider is missing | Limits hides providers that are not set up; the switch at the end of the page shows them. Also check Settings → Accounts → Manage accounts for hidden accounts and limits |
+
+### Report a problem
+
+**Settings → About → Diagnostics** writes a report you can attach to a bug report: the app and Android version, the phone model, your display and refresh settings, how Android treats the app in the background, and what the app logged since it started. It leaves out your hub's address, the secret, emails, account keys, and every figure and name from your hub. Nothing is sent on its own: read the report first, then share or copy it.
 
 Still stuck? See [Support](../SUPPORT.md), and remove addresses, secrets, emails and device names from anything you post.
 

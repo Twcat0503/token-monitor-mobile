@@ -2,31 +2,27 @@ package tokenmonitor.mobile.ui.usage
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import tokenmonitor.mobile.R
 import tokenmonitor.mobile.core.model.PeriodSummary
@@ -35,18 +31,22 @@ import tokenmonitor.mobile.core.prefs.RankMetric
 import tokenmonitor.mobile.core.prefs.RankPeriod
 import tokenmonitor.mobile.core.summary.RankRow
 import tokenmonitor.mobile.core.summary.Rankings
+import tokenmonitor.mobile.core.summary.SessionSort
+import tokenmonitor.mobile.core.summary.Sessions
 import tokenmonitor.mobile.core.summary.TokenCompositions
+import tokenmonitor.mobile.core.summary.TrendKind
 import tokenmonitor.mobile.core.summary.TrendRange
 import tokenmonitor.mobile.data.DisplaySettings
 import tokenmonitor.mobile.data.UsageView
 import tokenmonitor.mobile.ui.HistoryState
-import tokenmonitor.mobile.ui.common.Hairline
-import tokenmonitor.mobile.ui.common.PageMargin
+import tokenmonitor.mobile.ui.common.ConnectedSwitch
+import tokenmonitor.mobile.ui.common.QuietLine
 import tokenmonitor.mobile.ui.common.SectionHeading
+import tokenmonitor.mobile.ui.common.SheetMargin
+import tokenmonitor.mobile.ui.overview.GroupPlace
+import tokenmonitor.mobile.ui.overview.PeriodHeading
 import tokenmonitor.mobile.ui.overview.RankingEmpty
-import tokenmonitor.mobile.ui.overview.RankingHeading
 import tokenmonitor.mobile.ui.overview.RankingRow
-import tokenmonitor.mobile.ui.overview.SwitchOption
 import tokenmonitor.mobile.ui.overview.rankColumns
 import java.time.Instant
 
@@ -57,7 +57,13 @@ class UsageActions(
     val onOpen: (UsageTarget) -> Unit,
     val onRange: (TrendRange) -> Unit,
     val onMetric: (RankMetric) -> Unit,
-)
+    val onSessionSort: (SessionSort) -> Unit,
+) {
+    /** A chart's switches; a day opens its detail, which keeps [period] for the tool or model opened after it. */
+    fun trends(period: RankPeriod) = TrendActions(onRange, onMetric) { date ->
+        onOpen(UsageTarget(UsageTarget.Kind.Day, date.toString(), period))
+    }
+}
 
 /**
  * Where the tokens went, on one of four pages picked at the top: tools and models (the period's totals and token
@@ -76,27 +82,29 @@ fun UsageScreen(
     history: HistoryState = HistoryState(),
 ) {
     val view = display.usageView
-    val lists = UsageView.entries.associateWith { rememberLazyListState() }
+    val scrolls = UsageView.entries.associateWith { rememberLazyListState() }
+    val page = UsagePage(snapshot, display, now, actions)
+    val groups = remember(page.summary, view) {
+        if (view == UsageView.Sessions) Sessions.groups(page.summary) else null
+    }
+    val finder = rememberSessionFinder(groups, display.sessionSort, actions.onSessionSort)
+    var open by rememberSaveable { mutableStateOf(emptySet<TrendKind>()) }
+    val lists = OpenLists(open) { kind -> open = if (kind in open) open - kind else open + kind }
     Column(modifier) {
-        val end = contentPadding.calculateEndPadding(LocalLayoutDirection.current)
-        ViewSwitch(view, actions.onView, end)
-        LazyColumn(Modifier.weight(1f), state = lists.getValue(view), contentPadding = contentPadding) {
+        ViewSwitch(view, actions.onView)
+        val direction = LocalLayoutDirection.current
+        val under = PaddingValues(
+            start = contentPadding.calculateStartPadding(direction),
+            end = contentPadding.calculateEndPadding(direction),
+            bottom = contentPadding.calculateBottomPadding(),
+        )
+        LazyColumn(Modifier.weight(1f), state = scrolls.getValue(view), contentPadding = under) {
             item(key = "status") { status() }
-            val page = UsagePage(snapshot, display, now, actions)
             when (view) {
                 UsageView.ToolsModels -> toolsAndModels(page)
-
                 UsageView.Projects -> projectsPage(page)
-
-                UsageView.Sessions -> sessionsPage(page)
-
-                UsageView.Trends -> trendsPage(
-                    page,
-                    history,
-                    TrendActions(actions.onRange, actions.onMetric) { date ->
-                        page.open(UsageTarget.Kind.Day, date.toString())
-                    },
-                )
+                UsageView.Sessions -> sessionsPage(page, finder)
+                UsageView.Trends -> trendsPage(page, history, actions.trends(page.period), lists)
             }
             item(key = "end") { Spacer(Modifier.height(16.dp)) }
         }
@@ -117,40 +125,24 @@ internal class UsagePage(
 }
 
 /**
- * The page switch: the period switch's words at the width of the page, the first on the left margin and the last
- * on the right one, over a hairline. When large text leaves no room for all four, the row scrolls sideways and
- * keeps the chosen word in view. [end] is the room beside the page column, which the hairline still crosses.
+ * The page switch over the list, where it stays while the list scrolls. When large text leaves no room for all four,
+ * the group scrolls sideways and keeps the chosen page in view.
  */
 @Composable
-private fun ViewSwitch(view: UsageView, onView: (UsageView) -> Unit, end: Dp) {
-    Column {
-        BoxWithConstraints(
-            Modifier
-                .fillMaxWidth()
-                .padding(end = end),
-        ) {
-            Row(
-                Modifier
-                    .horizontalScroll(rememberScrollState())
-                    .widthIn(min = maxWidth)
-                    .selectableGroup()
-                    .padding(horizontal = PageMargin - 8.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                UsageView.entries.forEach { option ->
-                    val chosen = option == view
-                    val seen = remember { BringIntoViewRequester() }
-                    LaunchedEffect(chosen) { if (chosen) seen.bringIntoView() }
-                    SwitchOption(
-                        stringResource(viewLabel(option)),
-                        chosen,
-                        Modifier.bringIntoViewRequester(seen),
-                    ) { onView(option) }
-                }
-            }
-        }
-        Hairline()
+private fun ViewSwitch(view: UsageView, onView: (UsageView) -> Unit) {
+    val scroll = rememberScrollState()
+    LaunchedEffect(view, scroll.maxValue) {
+        scroll.animateScrollTo(scroll.maxValue * view.ordinal / UsageView.entries.lastIndex)
     }
+    ConnectedSwitch(
+        UsageView.entries,
+        view,
+        { stringResource(viewLabel(it)) },
+        onView,
+        Modifier
+            .horizontalScroll(scroll)
+            .padding(start = SheetMargin, end = SheetMargin, top = SheetMargin - 4.dp),
+    )
 }
 
 @StringRes
@@ -165,10 +157,12 @@ private fun LazyListScope.toolsAndModels(page: UsagePage) {
     val summary = page.summary
     val metric = page.display.overview.metric
     item(key = "heading") {
-        RankingHeading(stringResource(R.string.usage_tokens), page.period, page.actions.onPeriod)
+        PeriodHeading(stringResource(R.string.usage_tokens), page.period, page.actions.onPeriod)
     }
-    item(key = "totals") { Totals(summary?.totalTokens, summary?.costUsd, share = null, page.display) }
-    item(key = "composition") { CompositionBlock(TokenCompositions.period(summary), page.display) }
+    tokenGroup(
+        TokenGroup(summary?.totalTokens, summary?.costUsd, TokenCompositions.period(summary)),
+        page.display,
+    )
     rankingList(
         RankingList("tools", R.string.overview_tools, tool = true, R.string.usage_period_tools_unknown),
         Rankings.tools(summary, metric).takeIf { summary.splitsTools() },
@@ -190,8 +184,7 @@ internal fun PeriodSummary?.splitsModels(): Boolean = this?.models != null || th
 /**
  * A list of tools, models or projects under its own heading ([title] null when the page heading names it already);
  * [unknown] explains a null list (the hub sent no split), [remainder] names the unattributed row, [label] gives a
- * row's shown name and [costs] whether the hub sends costs for this split at all; without them, [costSlot] sizes
- * the empty cost column like the page's other lists.
+ * row's shown name and [costs] whether the hub sends costs for this split at all.
  */
 internal class RankingList(
     val key: String,
@@ -201,32 +194,35 @@ internal class RankingList(
     @StringRes val remainder: Int = R.string.usage_unattributed,
     val label: (String) -> String? = { null },
     val costs: Boolean = true,
-    val costSlot: List<String> = emptyList(),
 )
 
-/** Every row of [rows], each opening its detail by name when [onOpen] is given; the remainder opens nothing. */
+/**
+ * Every row of [rows] as one group, each opening its detail by name when [onOpen] is given; the remainder opens
+ * nothing. With [continues] the caller ends the group with a segment of its own.
+ */
 internal fun LazyListScope.rankingList(
     list: RankingList,
     rows: List<RankRow>?,
     display: DisplaySettings,
+    continues: Boolean = false,
     onOpen: ((String) -> Unit)? = null,
 ) {
     val key = list.key
     list.title?.let { title -> item(key = "$key-heading") { SectionHeading(stringResource(title)) } }
     when {
-        rows == null -> item(key = "$key-unknown") { list.unknown?.let { Note(stringResource(it)) } }
+        rows == null -> item(key = "$key-unknown") { list.unknown?.let { QuietLine(stringResource(it)) } }
 
         rows.isEmpty() -> item(key = "$key-empty") { RankingEmpty() }
 
         else -> {
-            val columns = rankColumns(rows, display, list.costs, list.costSlot)
+            val columns = rankColumns(rows, display, list.costs)
+            val count = rows.size + if (continues) 1 else 0
             items(rows.size, key = { "$key-$it" }) { index ->
                 val row = rows[index]
                 val name = if (row.unattributed) stringResource(list.remainder) else list.label(row.name)
-                Hairline(Modifier.padding(horizontal = PageMargin))
-                RankingRow(row, index, columns, list.tool, name, onOpen?.let { open -> { open(row.name) } })
+                val place = GroupPlace(index, count, Modifier.animateItem())
+                RankingRow(row, place, columns, list.tool, name, onOpen?.let { open -> { open(row.name) } })
             }
-            item(key = "$key-end") { Hairline(Modifier.padding(horizontal = PageMargin)) }
         }
     }
 }

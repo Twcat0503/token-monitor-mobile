@@ -75,10 +75,16 @@ class SnapshotStore(private val dataStore: DataStore<SavedSnapshot>) {
         }
     }
 
-    suspend fun clear() {
+    /** Deletes the saved record, or with [of] only one that belongs to that hub. */
+    suspend fun clear(of: HubAddress? = null) {
+        val hubId = of?.let { SnapshotRecord.hubId(it.baseUrl) }
+        var cleared = false
         try {
-            dataStore.updateData { SavedSnapshot(null) }
-            AppLog.i(LogArea.Storage, "snapshot cleared")
+            dataStore.updateData { saved ->
+                cleared = saved.record != null && (hubId == null || saved.record.hubId == hubId)
+                if (cleared) SavedSnapshot(null) else saved
+            }
+            if (cleared) AppLog.i(LogArea.Storage, "snapshot cleared")
         } catch (e: IOException) {
             AppLog.w(LogArea.Storage, "snapshot clear failed", e)
         }

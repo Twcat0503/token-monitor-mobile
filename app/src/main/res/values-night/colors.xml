@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The night copies (see values/colors.xml). -->
+<resources>
+    <color name="ground">#FF0F1016</color>
+    <color name="widget_accent">#FFBBC3FF</color>
+    <color name="widget_lead">#FF333E8F</color>
+    <color name="widget_on_lead">#FFE4E7FF</color>
+    <color name="widget_lead_track">#FF505DAA</color>
+    <color name="widget_sheet">#FF1A1C25</color>
+    <color name="widget_ink">#FFE9EAF2</color>
+    <color name="widget_ink_muted">#FFB1B5C6</color>
+    <color name="widget_row">#FF272A36</color>
+    <color name="widget_track">#FF474B61</color>
+    <color name="widget_critical">#FFFF897C</color>
+    <color name="widget_critical_track">#FF574147</color>
+</resources>

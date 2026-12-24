@@ -16,21 +16,23 @@ import tokenmonitor.mobile.R
 import tokenmonitor.mobile.core.model.PeriodSummary
 import tokenmonitor.mobile.core.model.StatsSnapshot
 import tokenmonitor.mobile.core.prefs.RankMetric
-import tokenmonitor.mobile.core.prefs.RankPeriod
 import tokenmonitor.mobile.core.summary.Attribution
 import tokenmonitor.mobile.core.summary.OutputSpeed
 import tokenmonitor.mobile.core.summary.RankRow
 import tokenmonitor.mobile.core.summary.Rankings
 import tokenmonitor.mobile.core.summary.TokenComposition
 import tokenmonitor.mobile.core.summary.TokenCompositions
+import tokenmonitor.mobile.core.summary.TrendKind
 import tokenmonitor.mobile.data.DisplaySettings
-import tokenmonitor.mobile.ui.common.Hairline
-import tokenmonitor.mobile.ui.common.PageMargin
+import tokenmonitor.mobile.ui.common.Fact
+import tokenmonitor.mobile.ui.common.FactGroup
+import tokenmonitor.mobile.ui.common.QuietLine
+import tokenmonitor.mobile.ui.common.SheetMargin
 import tokenmonitor.mobile.ui.common.UNKNOWN
 import tokenmonitor.mobile.ui.common.providerName
 import tokenmonitor.mobile.ui.common.speedText
+import tokenmonitor.mobile.ui.overview.PeriodHeading
 import tokenmonitor.mobile.ui.overview.RankingEmpty
-import tokenmonitor.mobile.ui.overview.RankingHeading
 
 /** The detail of a tool, model, project or session, under [status], the freshness line. */
 @Composable
@@ -47,6 +49,8 @@ fun UsageDetailScreen(
             UsageTarget.Kind.Project -> projectDetail(page)
             UsageTarget.Kind.Session -> sessionDetail(page)
             UsageTarget.Kind.Day -> dayDetail(page)
+            UsageTarget.Kind.ToolTrend -> trendDetail(page, TrendKind.Tool)
+            UsageTarget.Kind.ModelTrend -> trendDetail(page, TrendKind.Model)
         }
         item(key = "end") { Spacer(Modifier.height(16.dp)) }
     }
@@ -58,9 +62,9 @@ fun UsageDetailScreen(
  */
 @Composable
 fun usageTitle(target: UsageTarget, snapshot: StatsSnapshot?): String = when (target.kind) {
-    UsageTarget.Kind.Tool -> providerName(target.name)
+    UsageTarget.Kind.Tool, UsageTarget.Kind.ToolTrend -> providerName(target.name)
 
-    UsageTarget.Kind.Model -> target.name
+    UsageTarget.Kind.Model, UsageTarget.Kind.ModelTrend -> target.name
 
     UsageTarget.Kind.Project -> projectTitle(target, snapshot)
 
@@ -91,22 +95,23 @@ private fun LazyListScope.rankDetail(page: DetailPage) {
     val summary = page.summary
     val detail = detail(target, summary, display.overview.metric)
     val tool = target.kind == UsageTarget.Kind.Tool
-    item(key = "heading") { RankingHeading(stringResource(R.string.usage_tokens), target.period, page.onPeriod) }
+    item(key = "heading") { PeriodHeading(stringResource(R.string.usage_tokens), target.period, page.onPeriod) }
     if (detail.tokens == null && detail.cost == null) {
-        item(key = "absent") { if (detail.split) RankingEmpty() else Note(stringResource(detail.unsplit)) }
+        item(key = "absent") { if (detail.split) RankingEmpty() else QuietLine(stringResource(detail.unsplit)) }
     } else {
-        item(key = "totals") {
-            Totals(detail.tokens, detail.cost, periodShare(detail.tokens, summary?.totalTokens), display)
-        }
-        item(key = "composition") { CompositionBlock(detail.composition, display) }
-        if (!tool) {
-            OutputSpeed.model(summary, target.name)?.let { speed ->
-                item(key = "speed") {
-                    FactRow(Fact(R.string.usage_output_speed, speedText(speed), figure = true))
-                    Hairline(Modifier.padding(horizontal = PageMargin))
-                }
-            }
-        }
+        val speed = if (tool) null else OutputSpeed.model(summary, target.name)
+        tokenGroup(
+            TokenGroup(
+                detail.tokens,
+                detail.cost,
+                detail.composition,
+                share = periodShare(detail.tokens, summary?.totalTokens),
+                facts = listOfNotNull(
+                    speed?.let { Fact(R.string.usage_output_speed, { speedText(it) }, figure = true) },
+                ),
+            ),
+            display,
+        )
         rankingList(
             RankingList(
                 key = "rows",
@@ -119,6 +124,13 @@ private fun LazyListScope.rankDetail(page: DetailPage) {
         ) { other ->
             val kind = if (tool) UsageTarget.Kind.Model else UsageTarget.Kind.Tool
             onOpen(UsageTarget(kind, other, target.period))
+        }
+        item(key = "trend") {
+            val kind = if (tool) UsageTarget.Kind.ToolTrend else UsageTarget.Kind.ModelTrend
+            val open = Fact(R.string.usage_view_trends, stringResource(R.string.trends_open)) {
+                onOpen(UsageTarget(kind, target.name, target.period))
+            }
+            FactGroup(listOf(open), Modifier.padding(top = SheetMargin))
         }
     }
 }

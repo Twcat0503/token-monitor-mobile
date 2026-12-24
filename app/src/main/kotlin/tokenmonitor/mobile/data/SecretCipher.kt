@@ -4,6 +4,7 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import java.security.GeneralSecurityException
 import java.security.KeyStore
+import java.security.ProviderException
 import java.util.Base64
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -36,6 +37,9 @@ class SecretCipher(private val alias: String = DEFAULT_ALIAS) {
         cipher.updateAAD(AAD)
         String(cipher.doFinal(bytes, HEADER_SIZE + ivSize, bytes.size - HEADER_SIZE - ivSize), Charsets.UTF_8)
     } catch (_: GeneralSecurityException) {
+        null
+    } catch (_: ProviderException) {
+        // How the Keystore reports that it is busy or broken; unchecked, it would take the app down with it.
         null
     } catch (_: IllegalArgumentException) {
         null

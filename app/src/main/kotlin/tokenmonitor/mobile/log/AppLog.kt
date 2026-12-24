@@ -1,6 +1,7 @@
 package tokenmonitor.mobile.log
 
 import tokenmonitor.mobile.BuildConfig
+import tokenmonitor.mobile.core.log.EventBuffer
 import tokenmonitor.mobile.core.log.LogArea
 import tokenmonitor.mobile.core.log.LogLevel
 import tokenmonitor.mobile.core.log.Logger
@@ -11,9 +12,15 @@ import tokenmonitor.mobile.core.log.Redactor
  * compile-time `BuildConfig.DEBUG` constant, so release builds drop the calls and their message lambdas.
  */
 object AppLog {
+    /** What happened since the app started, for the diagnostics report. */
+    val recent = EventBuffer()
+
     @PublishedApi
     internal val logger = Logger(
-        sink = AndroidLogSink,
+        sink = { level, tag, message ->
+            AndroidLogSink.write(level, tag, message)
+            recent.write(level, tag, message)
+        },
         redactor = Redactor(),
         minLevel = if (BuildConfig.DEBUG) LogLevel.Verbose else LogLevel.Info,
     )

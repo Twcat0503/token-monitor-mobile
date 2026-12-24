@@ -1,5 +1,6 @@
 package tokenmonitor.mobile.ui.usage
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -13,14 +14,21 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
@@ -31,10 +39,11 @@ import tokenmonitor.mobile.R
 import tokenmonitor.mobile.core.summary.TokenComposition
 import tokenmonitor.mobile.core.summary.TokenPart
 import tokenmonitor.mobile.data.DisplaySettings
+import tokenmonitor.mobile.ui.common.Fact
+import tokenmonitor.mobile.ui.common.FactSegment
 import tokenmonitor.mobile.ui.common.FigureCell
-import tokenmonitor.mobile.ui.common.Hairline
-import tokenmonitor.mobile.ui.common.PageMargin
-import tokenmonitor.mobile.ui.common.figureColumnWidth
+import tokenmonitor.mobile.ui.common.QuietLine
+import tokenmonitor.mobile.ui.common.Segment
 import tokenmonitor.mobile.ui.common.moneyText
 import tokenmonitor.mobile.ui.common.percentText
 import tokenmonitor.mobile.ui.common.spokenAs
@@ -42,30 +51,30 @@ import tokenmonitor.mobile.ui.common.tokensText
 import tokenmonitor.mobile.ui.common.unknownSpoken
 import tokenmonitor.mobile.ui.common.widestWidth
 import tokenmonitor.mobile.ui.overview.RankingEmpty
-import tokenmonitor.mobile.ui.theme.Station
+import tokenmonitor.mobile.ui.theme.Look
 
 private object Composition {
-    const val TOKEN_FIGURES = 4.3f
-    const val SHARE_FIGURES = 3f
     const val COST_WEIGHT = 1.3f
     const val ONE_PERCENT = 0.01
-    val BAR = 10.dp
+
+    /** Least column widths, which do not grow with the text: at large sizes the names need that room more. */
+    val TOKENS_MIN = 64.dp
+    val SHARE_MIN = 45.dp
+    val BAR = 14.dp
     val GAP = 2.dp
-    val MARKER = 8.dp
+    val SLIVER = 4.dp
+    val INNER_CORNER = 3.dp
+    val MARKER = 10.dp
+    val LINE = 1.dp
 }
 
 /**
- * Tokens and estimated cost on the row step, as the Overview's today strip sets them, and [share] (already a
+ * Tokens and estimated cost on the row step, as the Overview's panel for today sets them, and [share] (already a
  * text) when the figures are one tool's or model's part of the period.
  */
 @Composable
 internal fun Totals(tokens: Long?, costUsd: Double?, share: String?, display: DisplaySettings) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(start = PageMargin, end = PageMargin, top = 4.dp, bottom = 20.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         FigureCell(
             tokensText(tokens, display.units),
             stringResource(R.string.usage_caption_tokens),
@@ -82,43 +91,56 @@ internal fun Totals(tokens: Long?, costUsd: Double?, share: String?, display: Di
     }
 }
 
+/** What a page's token group shows: its figures, what they are made of, and further [facts] about them. */
+internal class TokenGroup(
+    val tokens: Long?,
+    val costUsd: Double?,
+    val composition: TokenComposition?,
+    val share: String? = null,
+    val facts: List<Fact> = emptyList(),
+    @param:StringRes val unsplit: Int = R.string.usage_not_split,
+)
+
+/**
+ * The figures, their composition and what else belongs to them as one group. A composition the hub did not send is a
+ * sentence under the group; it is never drawn as an empty bar.
+ */
+internal fun LazyListScope.tokenGroup(group: TokenGroup, display: DisplaySettings) {
+    val split = group.composition?.takeIf { it.parts.isNotEmpty() }
+    val count = 1 + group.facts.size + if (split != null) 1 else 0
+    item(key = "totals") { Segment(0, count) { Totals(group.tokens, group.costUsd, group.share, display) } }
+    if (split != null) item(key = "composition") { Segment(1, count) { CompositionBlock(split, display) } }
+    group.facts.forEachIndexed { index, fact ->
+        item(key = "fact-$index") { FactSegment(fact, count - group.facts.size + index, count) }
+    }
+    if (split == null) {
+        item(key = "composition") {
+            if (group.composition == null) QuietLine(stringResource(group.unsplit)) else RankingEmpty()
+        }
+    }
+}
+
 /** A share of a whole, never rounded down to a misleading 0%. */
 internal fun shareText(share: Double): String =
     if (share > 0 && share < Composition.ONE_PERCENT) "<1%" else percentText(share)
 
-/**
- * The token composition: one flat bar cut into the parts, then a row per part (marker, name, tokens, share) and
- * the cache-hit line. Absent components say so in words; they are never drawn as an empty bar.
- */
+/** The token composition: one bar cut into its parts, then a row per part and the cache-hit line. */
 @Composable
-internal fun CompositionBlock(composition: TokenComposition?, display: DisplaySettings) {
-    when {
-        composition == null -> Note(stringResource(R.string.usage_not_split))
-
-        composition.parts.isEmpty() -> RankingEmpty()
-
-        else -> Column(Modifier.fillMaxWidth()) {
-            val parts = composition.parts
-            CompositionBar(parts.map { partColor(it.first) to it.second })
-            Spacer(Modifier.height(12.dp))
-            val tokens = parts.map { tokensText(it.second, display.units) }
-            val shares = parts.map { shareText(it.second.toDouble() / composition.total) }
-            val hit = composition.cacheHitShare?.let(::shareText)
-            val figures = Station.figures.inline
-            val widths = Widths(
-                tokens = widestWidth(tokens, figures, figureColumnWidth(Composition.TOKEN_FIGURES)),
-                share = widestWidth(shares + listOfNotNull(hit), figures, figureColumnWidth(Composition.SHARE_FIGURES)),
-            )
-            parts.forEachIndexed { index, (part, _) ->
-                Hairline(Modifier.padding(horizontal = PageMargin))
-                PartRow(part, tokens[index], shares[index], widths)
-            }
-            Hairline(Modifier.padding(horizontal = PageMargin))
-            if (hit != null) {
-                CacheHitRow(hit, widths)
-                Hairline(Modifier.padding(horizontal = PageMargin))
-            }
-        }
+private fun CompositionBlock(composition: TokenComposition, display: DisplaySettings) {
+    Column(Modifier.fillMaxWidth()) {
+        val parts = composition.parts
+        CompositionBar(parts.map { it.first to it.second })
+        Spacer(Modifier.height(10.dp))
+        val tokens = parts.map { tokensText(it.second, display.units) }
+        val shares = parts.map { shareText(it.second.toDouble() / composition.total) }
+        val hit = composition.cacheHitShare?.let(::shareText)
+        val figures = Look.figures.inline
+        val widths = Widths(
+            tokens = widestWidth(tokens, figures, Composition.TOKENS_MIN),
+            share = widestWidth(shares + listOfNotNull(hit), figures, Composition.SHARE_MIN),
+        )
+        parts.forEachIndexed { index, (part, _) -> PartRow(part, tokens[index], shares[index], widths) }
+        if (hit != null) CacheHitRow(hit, widths)
     }
 }
 
@@ -127,11 +149,12 @@ private class Widths(val tokens: Dp, val share: Dp)
 
 /** The rows under the bar carry every figure, so the bar itself is silent to TalkBack. */
 @Composable
-private fun CompositionBar(segments: List<Pair<Color, Long>>) {
+private fun CompositionBar(segments: List<Pair<TokenPart, Long>>) {
+    val colors = segments.map { partColor(it.first) }
+    val outline = MaterialTheme.colorScheme.outline
     Canvas(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = PageMargin)
             .height(Composition.BAR)
             .clearAndSetSemantics {},
     ) {
@@ -139,12 +162,21 @@ private fun CompositionBar(segments: List<Pair<Color, Long>>) {
         val widths = segmentWidths(
             segments.map { it.second },
             size.width - gap * (segments.size - 1),
-            minimum = Composition.GAP.toPx(),
+            minimum = Composition.SLIVER.toPx(),
         )
         var x = 0f
-        segments.forEachIndexed { index, (color, _) ->
-            drawRect(color, Offset(x, 0f), Size(widths[index], size.height))
-            x += widths[index] + gap
+        segments.forEachIndexed { index, (part, _) ->
+            val width = widths[index]
+            val outer = CornerRadius(size.height / 2)
+            val inner = CornerRadius(minOf(Composition.INNER_CORNER.toPx(), width / 2))
+            val start = if (index == 0) outer else inner
+            val end = if (index == segments.lastIndex) outer else inner
+            val shape = Path().apply {
+                addRoundRect(RoundRect(Rect(Offset(x, 0f), Size(width, size.height)), start, end, end, start))
+            }
+            drawPath(shape, colors[index])
+            if (part == TokenPart.Unclassified) drawPath(shape, outline, style = Stroke(Composition.LINE.toPx()))
+            x += width + gap
         }
     }
 }
@@ -165,11 +197,11 @@ internal fun segmentWidths(values: List<Long>, available: Float, minimum: Float)
 
 @Composable
 private fun PartRow(part: TokenPart, tokens: String, share: String, widths: Widths) {
-    val figures = Station.figures.inline
+    val figures = Look.figures.inline
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = PageMargin, vertical = 12.dp)
+            .padding(vertical = 7.dp)
             .semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -201,7 +233,7 @@ private fun CacheHitRow(share: String, widths: Widths) {
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = PageMargin, vertical = 12.dp)
+            .padding(vertical = 7.dp)
             .semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -214,7 +246,7 @@ private fun CacheHitRow(share: String, widths: Widths) {
         )
         Text(
             share,
-            style = Station.figures.inline,
+            style = Look.figures.inline,
             textAlign = TextAlign.End,
             maxLines = 1,
             modifier = Modifier.width(widths.share),
@@ -222,32 +254,32 @@ private fun CacheHitRow(share: String, widths: Widths) {
     }
 }
 
-/** The 8 dp square key; the unclassified part is the empty track, so its square gets an outline to show. */
+/** A part's key; the unclassified one is a hole with an outline, as it is in the bar. */
 @Composable
 private fun Marker(part: TokenPart) {
-    val square = Modifier
+    val key = Modifier
         .size(Composition.MARKER)
-        .background(partColor(part))
+        .background(partColor(part), CircleShape)
     Box(
         if (part == TokenPart.Unclassified) {
-            square.border(1.dp, MaterialTheme.colorScheme.outline)
+            key.border(Composition.LINE, MaterialTheme.colorScheme.outline, CircleShape)
         } else {
-            square
+            key
         },
     )
 }
 
-/**
- * The neutral ramp from pale grey to ink; unclassified is the meter's empty track. No hue: red and amber mean
- * other things.
- */
+/** One hue from strong to pale; the order in the bar and the rows says which is which without it. */
 @Composable
-private fun partColor(part: TokenPart): Color = when (part) {
-    TokenPart.CacheRead -> Station.colors.paleInk
-    TokenPart.CacheWrite -> MaterialTheme.colorScheme.outline
-    TokenPart.Input -> MaterialTheme.colorScheme.onSurfaceVariant
-    TokenPart.Output -> Station.colors.meterFill
-    TokenPart.Unclassified -> Station.colors.meterTrack
+private fun partColor(part: TokenPart): Color {
+    val tones = Look.tones
+    return when (part) {
+        TokenPart.Output -> tones.ramp[0]
+        TokenPart.Input -> tones.ramp[1]
+        TokenPart.CacheWrite -> tones.ramp[2]
+        TokenPart.CacheRead -> tones.ramp.last()
+        TokenPart.Unclassified -> tones.sheet
+    }
 }
 
 @Composable
@@ -260,17 +292,6 @@ private fun partName(part: TokenPart): String = stringResource(
         TokenPart.Unclassified -> R.string.usage_part_unclassified
     },
 )
-
-/** A muted sentence where figures would be, for something the hub did not send. */
-@Composable
-internal fun Note(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = PageMargin, vertical = 14.dp),
-    )
-}
 
 /** Every money figure goes through the user's currency; used to hide a remainder that rounds to nothing. */
 internal fun roundsToZero(usd: Double?, display: DisplaySettings): Boolean =

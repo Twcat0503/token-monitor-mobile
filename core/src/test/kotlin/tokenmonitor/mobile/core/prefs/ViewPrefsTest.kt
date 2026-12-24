@@ -83,6 +83,22 @@ class ViewPrefsTest {
     }
 
     @Test
+    fun `a hidden window leaves its account's rows but not the account`() {
+        val weekly = max.windows!!.single().copy(kind = "weekly", label = "All models")
+        val account = max.copy(windows = max.windows!! + weekly)
+        val prefs = ViewPrefs().with(maxRef, AccountChoice(hiddenWindows = setOf(AccountChoice.windowRef(weekly))))
+        val snapshot = snapshot(account)
+
+        assertEquals(listOf("session"), QuotaSummary.rows(snapshot, now, prefs).map { it.window.kind })
+        assertEquals(1, QuotaSummary.hiddenWindowCount(snapshot, prefs))
+        assertEquals(0, QuotaSummary.hiddenCount(snapshot, prefs))
+        assertEquals(
+            0,
+            QuotaSummary.hiddenWindowCount(snapshot, ViewPrefs().with(maxRef, AccountChoice(hidden = true))),
+        )
+    }
+
+    @Test
     fun `the critical threshold follows the setting`() {
         val snapshot = snapshot(max, pro)
 
@@ -103,7 +119,7 @@ class ViewPrefsTest {
     fun `choices survive encoding, defaults are dropped and junk reads as nothing`() {
         val accounts = mapOf(
             maxRef to AccountChoice(nickname = "Work", plan = "Max 20x"),
-            proRef to AccountChoice(hidden = true),
+            proRef to AccountChoice(hidden = true, hiddenWindows = setOf("weekly/All models", "session/")),
             "claude:empty" to AccountChoice(nickname = " "),
         )
 

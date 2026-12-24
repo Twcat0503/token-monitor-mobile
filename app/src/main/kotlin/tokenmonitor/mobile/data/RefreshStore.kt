@@ -16,7 +16,8 @@ import tokenmonitor.mobile.core.cache.SnapshotRecord
 import tokenmonitor.mobile.core.hub.HubAddress
 import java.time.Instant
 
-internal val Context.refreshDataStore: DataStore<Preferences> by preferencesDataStore(name = "refresh")
+internal val Context.refreshDataStore: DataStore<Preferences> by
+    preferencesDataStore(name = "refresh", corruptionHandler = startingOver("refresh"))
 
 /** The optional background refresh that keeps widgets current while the app is closed; off by default (ADR-0003). */
 data class BackgroundRefresh(

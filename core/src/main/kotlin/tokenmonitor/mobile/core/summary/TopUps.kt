@@ -29,7 +29,9 @@ object TopUps {
     /**
      * Burn measured across the whole ledger: everything topped up, in the balance's currency, less the [balance] left,
      * over the days since the first top-up, assuming the balance was zero just before it. Money carried in from
-     * earlier is invisible here, which understates the burn: the safe side for a run-out date.
+     * earlier is invisible here, which understates the burn: the safe side for a run-out date. Less than half a
+     * hundredth is the noise of a balance summed in floating point, not spending; a run-out date that would be
+     * [FORESEEABLE_DAYS] away says nothing, and further on there is no such date at all.
      */
     fun projection(
         ledger: Subscription,
@@ -44,11 +46,13 @@ object TopUps {
         val days = ChronoUnit.DAYS.between(first, today)
         if (poured <= 0 || days <= 0) return null
         val spent = poured - balance
-        if (spent <= 0) return Projection(0.0, null, null)
+        if (spent < NOISE) return Projection(0.0, null, null)
         val burn = spent / days
-        val left = floor(balance / burn).toLong()
-        return Projection(burn, today.plusDays(left), left)
+        val left = floor(balance.coerceAtLeast(0.0) / burn).takeIf { it < FORESEEABLE_DAYS }?.toLong()
+        return Projection(burn, left?.let(today::plusDays), left)
     }
 
     private const val MINOR_PER_UNIT = 100.0
+    private const val NOISE = 0.005
+    private const val FORESEEABLE_DAYS = 36_500L
 }

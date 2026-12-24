@@ -40,6 +40,14 @@ data class SessionGroup(val key: String, val session: SessionSummary, val childr
     val composition: TokenComposition? get() = TokenCompositions.sessions(members.map { it.session })
 }
 
+/** How a list of sessions is ordered. */
+enum class SessionSort { Recent, Tokens, Cost }
+
+/** What a list of sessions is narrowed to: [query] in any order of its words, and the [tool] that ran them. */
+data class SessionFilter(val query: String = "", val tool: String? = null) {
+    val isActive: Boolean get() = query.isNotBlank() || tool != null
+}
+
 object Sessions {
     /**
      * The period's sessions, each with the sessions it started folded in, most recently used first. Null when
@@ -66,6 +74,39 @@ object Sessions {
         val session = summary?.sessions?.get(key) ?: return null
         return groups(summary)?.firstOrNull { it.key == key } ?: SessionGroup(key, session, emptyList())
     }
+
+    /** The tools that ran [groups], subagents included, the one with the most sessions first. */
+    fun tools(groups: List<SessionGroup>): List<String> = groups.flatMap { it.tools }
+        .groupingBy { it }
+        .eachCount()
+        .entries
+        .sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key })
+        .map { it.key }
+
+    /**
+     * The groups [filter] leaves, in the order of [sort]. A group matches when each word of the query is in the
+     * title, project, tool or models of one of its members; case does not matter. Ids are left out: no screen
+     * shows them, so a match on one would look like a mistake.
+     */
+    fun listed(groups: List<SessionGroup>, filter: SessionFilter, sort: SessionSort): List<SessionGroup> {
+        val words = filter.query.lowercase().split(WHITESPACE).filter { it.isNotEmpty() }
+        val left = groups.filter { group ->
+            (filter.tool == null || filter.tool in group.tools) &&
+                (words.isEmpty() || group.searchText().let { text -> words.all { it in text } })
+        }
+        return when (sort) {
+            SessionSort.Recent -> left
+            SessionSort.Tokens -> left.sortedWith(compareBy(nullsLast(reverseOrder())) { it.totalTokens })
+            SessionSort.Cost -> left.sortedWith(compareBy(nullsLast(reverseOrder())) { it.costUsd })
+        }
+    }
+
+    private val SessionGroup.tools: List<String> get() = members.mapNotNull { it.session.client }.distinct()
+
+    private fun SessionGroup.searchText(): String = members.flatMap { (_, session) ->
+        listOfNotNull(session.title?.value, session.projectLabel?.value, session.client, session.latestModel) +
+            session.models.orEmpty().keys
+    }.joinToString("\n").lowercase()
 
     /** The groups whose top session belongs to the project filed under [projectKey]. */
     fun inProject(groups: List<SessionGroup>, projectKey: String): List<SessionGroup> =
@@ -97,6 +138,8 @@ object Sessions {
             current = parent
         }
     }
+
+    private val WHITESPACE = Regex("\\s+")
 
     private val RECENT_ENTRY = compareBy<SessionEntry, Instant?>(nullsLast(reverseOrder())) { it.session.lastUsedAt }
         .thenBy { it.key }

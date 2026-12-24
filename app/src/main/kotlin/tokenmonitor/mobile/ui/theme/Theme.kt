@@ -1,18 +1,15 @@
 package tokenmonitor.mobile.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Shapes
+import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
 import tokenmonitor.mobile.data.ThemeMode
-
-/** Square fields: corners stay at the minimum that still reads as a control, never pills or cards. */
-val FieldShape = RoundedCornerShape(2.dp)
 
 /** Whether [theme] is dark here: the user's choice, or the system's when they follow it. */
 @Composable
@@ -23,39 +20,42 @@ fun isDark(theme: ThemeMode): Boolean = when (theme) {
     ThemeMode.Dark -> true
 }
 
-private val StationShapes = Shapes(
-    extraSmall = FieldShape,
-    small = FieldShape,
-    medium = FieldShape,
-    large = RoundedCornerShape(0.dp),
-    extraLarge = RoundedCornerShape(0.dp),
-)
-
-private val LocalFigures = staticCompositionLocalOf { StationFigures }
+private val LocalFigures = staticCompositionLocalOf { AppFigures }
 
 /**
- * A fixed palette rather than dynamic color: the navy shell, the red hand and the amber stale state carry
- * meaning, and wallpaper-derived colors would blur it.
+ * Material 3 Expressive (ADR-0012) in the app's indigo, or in [wallpaperColors] where the phone has them. Motion is
+ * Material's expressive spring scheme; the system's "Remove animations" setting stops it, as it does for all Compose.
  */
 @Composable
-fun TokenMonitorTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    CompositionLocalProvider(
-        LocalStationColors provides if (darkTheme) DarkStation else LightStation,
-        LocalFigures provides StationFigures,
+fun TokenMonitorTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    wallpaperColors: Boolean = false,
+    content: @Composable () -> Unit,
+) {
+    val context = LocalContext.current
+    val scheme = when {
+        wallpaperColors && WallpaperColors.supported -> WallpaperColors.scheme(context, darkTheme)
+        darkTheme -> DarkScheme
+        else -> LightScheme
+    }
+    MaterialExpressiveTheme(
+        colorScheme = scheme,
+        motionScheme = MotionScheme.expressive(),
+        typography = AppTypography,
     ) {
-        MaterialTheme(
-            colorScheme = if (darkTheme) DarkScheme else LightScheme,
-            typography = StationTypography,
-            shapes = StationShapes,
+        CompositionLocalProvider(
+            LocalTones provides remember(scheme, darkTheme) { tonesOf(scheme, darkTheme) },
+            LocalFigures provides AppFigures,
             content = content,
         )
     }
 }
 
-object Station {
-    val colors: StationColors
+/** What the app adds to `MaterialTheme`. */
+object Look {
+    val tones: Tones
         @Composable @ReadOnlyComposable
-        get() = LocalStationColors.current
+        get() = LocalTones.current
 
     val figures: Figures
         @Composable @ReadOnlyComposable

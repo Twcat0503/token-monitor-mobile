@@ -77,7 +77,7 @@ internal class LiveRun(
     private val hubs = HubSettingsStore(app.hubDataStore)
     private val displays = DisplaySettingsStore(app.displayDataStore)
     private val snapshots = SnapshotStore(app.snapshotDataStore)
-    private val refresher = HubRefresher(snapshots, RefreshStore(app.refreshDataStore), WidgetUpdates(app))
+    private val refresher = HubRefresher(hubs, snapshots, RefreshStore(app.refreshDataStore), WidgetUpdates(app))
 
     // The service's own context, unlike the application's, always has the app's current language.
     private val cards = LiveCards(context)
@@ -208,8 +208,7 @@ internal class LiveRun(
         arrivals.filterNotNull().collect {
             delay(saving.waitAt(System.nanoTime()).toMillis())
             val newest = arrivals.value
-            // A disconnect deletes the saved snapshot; a state still on its way must not bring it back.
-            if (newest == null || newest === saved || hubs.settings.first() != hub) return@collect
+            if (newest == null || newest === saved) return@collect
             val stats = newest.stats
             val result = withContext(Dispatchers.Default) { StatsResult.Loaded(stats.snapshot, stats.body) }
             refresher.record(hub.address, result, newest.at, urgent = false)

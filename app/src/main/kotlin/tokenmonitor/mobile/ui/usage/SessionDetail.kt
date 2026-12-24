@@ -1,12 +1,8 @@
 package tokenmonitor.mobile.ui.usage
 
-import androidx.annotation.StringRes
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.MaterialTheme
@@ -18,7 +14,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import tokenmonitor.mobile.R
 import tokenmonitor.mobile.core.model.SessionSummary
@@ -28,16 +23,20 @@ import tokenmonitor.mobile.core.summary.SessionGroup
 import tokenmonitor.mobile.core.summary.Sessions
 import tokenmonitor.mobile.data.DisplaySettings
 import tokenmonitor.mobile.ui.common.Caption
-import tokenmonitor.mobile.ui.common.Hairline
-import tokenmonitor.mobile.ui.common.PageMargin
+import tokenmonitor.mobile.ui.common.Fact
+import tokenmonitor.mobile.ui.common.FactGroup
+import tokenmonitor.mobile.ui.common.HeadingGap
+import tokenmonitor.mobile.ui.common.QuietLine
+import tokenmonitor.mobile.ui.common.SectionGap
 import tokenmonitor.mobile.ui.common.SectionHeading
+import tokenmonitor.mobile.ui.common.TextEdge
 import tokenmonitor.mobile.ui.common.clockText
 import tokenmonitor.mobile.ui.common.providerName
 import tokenmonitor.mobile.ui.common.tokensText
+import tokenmonitor.mobile.ui.overview.GroupPlace
 import tokenmonitor.mobile.ui.overview.RankingRow
 import tokenmonitor.mobile.ui.overview.periodLabel
 import tokenmonitor.mobile.ui.overview.rankColumns
-import tokenmonitor.mobile.ui.theme.Station
 import java.text.NumberFormat
 import java.time.Instant
 
@@ -52,15 +51,20 @@ internal fun LazyListScope.sessionDetail(page: DetailPage) {
     val summary = page.summary
     val group = Sessions.find(summary, target.name)
     if (group == null) {
-        item(key = "gone") { Note(stringResource(R.string.usage_session_gone)) }
+        item(key = "gone") { QuietLine(stringResource(R.string.usage_session_gone)) }
         return
     }
     item(key = "name") { SessionName(group.session) }
-    item(key = "heading") { PeriodHeading(target.period) }
-    item(key = "totals") {
-        Totals(group.totalTokens, group.costUsd, periodShare(group.totalTokens, summary?.totalTokens), display)
-    }
-    item(key = "composition") { CompositionBlock(group.composition, display) }
+    item(key = "heading") { FixedPeriodHeading(target.period) }
+    tokenGroup(
+        TokenGroup(
+            group.totalTokens,
+            group.costUsd,
+            group.composition,
+            share = periodShare(group.totalTokens, summary?.totalTokens),
+        ),
+        display,
+    )
     item(key = "facts-heading") { SectionHeading(stringResource(R.string.usage_session_facts)) }
     item(key = "facts") { Facts(page, group) }
     rankingList(
@@ -79,11 +83,11 @@ private fun SessionName(session: SessionSummary) {
     Column(
         Modifier
             .fillMaxWidth()
-            .padding(start = PageMargin, end = PageMargin, top = 12.dp),
+            .padding(start = TextEdge, end = TextEdge, top = 12.dp),
     ) {
         Text(
             sessionName(session),
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.headlineSmall,
             modifier = Modifier.semantics { heading() },
         )
         if (session.isBackgroundReview) {
@@ -98,18 +102,16 @@ private fun SessionName(session: SessionSummary) {
 
 /** The Tokens heading with the period where the switch would be: a session belongs to its period. */
 @Composable
-private fun PeriodHeading(period: RankPeriod) {
+private fun FixedPeriodHeading(period: RankPeriod) {
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(start = PageMargin, end = PageMargin, top = 14.dp)
-            .heightIn(min = 48.dp),
+            .padding(start = TextEdge, end = TextEdge, top = SectionGap, bottom = HeadingGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             stringResource(R.string.usage_tokens),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.titleMedium,
             modifier = Modifier
                 .weight(1f)
                 .semantics { heading() },
@@ -121,17 +123,6 @@ private fun PeriodHeading(period: RankPeriod) {
         )
     }
 }
-
-/**
- * One line of a session's or day's facts; [figure] values are set in the figure face, and a fact that names another
- * session opens it with [onClick].
- */
-internal class Fact(
-    @StringRes val label: Int,
-    val value: String,
-    val figure: Boolean = false,
-    val onClick: (() -> Unit)? = null,
-)
 
 /**
  * What the hub says about the session itself; anything it did not send is left out. "Last used" is the group's,
@@ -159,47 +150,7 @@ private fun Facts(page: DetailPage, group: SessionGroup) {
         session.latestModel?.takeIf { it.isNotBlank() }?.let { add(Fact(R.string.usage_fact_latest_model, it)) }
         contextText(session, page.display)?.let { add(Fact(R.string.usage_fact_context, it, figure = true)) }
     }
-    Column(Modifier.fillMaxWidth()) {
-        facts.forEach { fact ->
-            Hairline(Modifier.padding(horizontal = PageMargin))
-            FactRow(fact)
-        }
-        Hairline(Modifier.padding(horizontal = PageMargin))
-    }
-}
-
-@Composable
-internal fun FactRow(fact: Fact) {
-    val open = fact.onClick
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .then(
-                if (open != null) {
-                    Modifier.clickable(onClickLabel = stringResource(R.string.action_open_detail), onClick = open)
-                } else {
-                    Modifier.semantics(mergeDescendants = true) {}
-                },
-            )
-            .padding(horizontal = PageMargin, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Text(
-            stringResource(fact.label),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.alignByBaseline(),
-        )
-        Text(
-            fact.value,
-            style = if (fact.figure) Station.figures.inline else MaterialTheme.typography.bodyLarge,
-            textAlign = TextAlign.End,
-            modifier = Modifier
-                .weight(1f)
-                .alignByBaseline(),
-        )
-    }
+    FactGroup(facts)
 }
 
 /** "118K of 200K · 59%", only when the hub read both the context and the window it fills. */
@@ -233,14 +184,13 @@ private fun LazyListScope.subagents(
     }
     item(key = "subagents-heading") { SectionHeading(stringResource(heading)) }
     item(key = "subagents-self") {
-        Hairline(Modifier.padding(horizontal = PageMargin))
-        RankingRow(rows.first(), 0, columns, tool = false, name = stringResource(R.string.usage_this_session))
+        val name = stringResource(R.string.usage_this_session)
+        RankingRow(rows.first(), GroupPlace(0, rows.size), columns, tool = false, name = name)
     }
     items(group.children.size, key = { "subagents-${group.children[it].key}" }) { index ->
         val child = group.children[index]
         val alone = SessionGroup(child.key, child.session, emptyList())
-        Hairline(Modifier.padding(horizontal = PageMargin))
-        SessionRow(sessionName(child.session), sessionCaption(alone, now), index + 1, columns) { onOpen(child.key) }
+        val place = GroupPlace(index + 1, rows.size)
+        SessionRow(sessionName(child.session), sessionCaption(alone, now), place, columns) { onOpen(child.key) }
     }
-    item(key = "subagents-end") { Hairline(Modifier.padding(horizontal = PageMargin)) }
 }
