@@ -202,6 +202,60 @@ Round 1, disposition fix: subscription prices used the row figure and outweighed
 - "Almost used up" outranks the speed in the notification's text.
 - Model names are resolved before any screen reads the data, so lists, details, trends and shares agree. Nothing marks a merged name; "As reported" shows the originals.
 
+## Decisions from the desktop comparison build (2026-12-24)
+
+- Extension inside the established world; which desktop features came over and why is in `docs/research/desktop-features.md`.
+- Texts: a label says what a setting is, its second line gives the value or what the switch does. What leaves the phone, what is deleted and what uses battery stays on screen; the rest moved to the guide.
+- A trend of one tool or model is a page of the detail stack, not a filter on Trends: the page title says whose days these are, and Back returns to the whole.
+- The comparison with the days before is a sentence without an arrow or color. It disappears rather than compare a part with a whole.
+- An empty split from the hub reads as unknown, not as "nothing used": the day keeps its place without a column, and a note says so.
+- Session search, order and tool sit under the period switch. The order is remembered, the search and the tool are not, so a list never opens narrowed.
+- The new Overview sections are off at first, so an update changes nobody's Overview.
+- In Overview layout, "Lists" follows "Sections": its rows come and go with the sections, and above them they moved the switch under the finger.
+- Single limits are hidden with check boxes in the account's dialog, saved with the nickname and plan; the accounts list and the end of Limits say how many are hidden.
+- The tile starts the last window and length without a question; whatever keeps it from starting is explained on the live mode screen, which it opens instead.
+- Checked on emulators: API 26 and 35 (release build), 31 and 37; English and Traditional Chinese; light and dark; font scale 1.0 and 1.3; sample data and a stand-in hub with synthetic data. Not done: a phone, TalkBack's speech on the new parts, a separate finish review.
+
 ## Unresolved
 
 - None open.
+
+## Direction contract: Material 3 Expressive redesign (2026-12-24)
+
+Replaces the Station Clock world for every screen, widget and the live notification (no concept round: the direction is pinned by the request). All functions, texts and data rules of v0.2.0 stay; look, structure and motion change. Mode: Operate. Evidence: docs/research/android-ui.md, ADR-0012.
+
+THESIS: A calm instrument in the platform's own language: one figure says how much is left, one meter says whether it will last until the reset, and everything under the finger answers. Refuses the dashboard of equal cards, and refuses to pass for an official Claude or Token Monitor app.
+
+OWN-WORLD: Three tones: a pale indigo ground, a white sheet with 32 dp shoulders, insets in the ground's tone at 20 dp corners. In dark the sheet is lighter than the ground. Indigo is the only accent; red means nearly used up, amber means data stopped arriving, and both always come with a word or a sign. Geist for headings and all figures, Roboto for body copy. Filled segments with 2 dp gaps instead of rules; no shadows, gradients, blur, serif or borrowed brand signs. Optional wallpaper colors follow the same tone rules.
+
+STORY: The user opens the app and reads one large share and the time it returns; the meter's dot tells them whether the quota will last. They scan the other windows as one group, switch a period with one tap, open a detail that slides in over the page, and see where they are going before a back gesture completes.
+
+FIRST VIEWPORT: On the ground: the page's title and, at the right, Live and Settings as one connected pair. The sheet rises under it with round shoulders. First block on it: the leading window in primary container, its name, the share at 84 sp, a 16 dp pace meter, the reset time with its countdown. Below: a quiet freshness line, then "All windows" as segments, each with name and share on one line, a full-width meter, reset time and countdown. At the foot, on the sheet's own tone, the navigation bar with labels, filled icons and a pill.
+
+FORM: seed: none (pinned) "redo the front end's UI/UX, look up the newest Android component and motion guides and the system's components and animation, and use the Claude app's UI/UX as reference". Signature move: the pace meter, what is left as a rounded bar with a dot at the time that is left, the same in the app, the widgets and the notification; it becomes a moving wave only while live mode follows that window. Second: the back gesture that shows the real page behind.
+
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+
+### Decisions made while building
+
+- Selected choices use the secondary role; the primary one is kept for main actions and fills.
+- In dark the sheet is `surfaceContainerLow`, so that it also stands off its groups with wallpaper colors.
+- A critical row in the compact and text styles carries the round exclamation sign, not only red.
+- The page behind a back gesture does not move. Moved aside, it left a bare strip beside the shrunken page.
+- An account's address never breaks inside. A short plan stands beside the window's name, a longer label gets a line of its own.
+- Each tab keeps its scroll position per data source, so a newly connected hub starts at the top.
+- Widgets and the live notification keep the app's own palette, also when the app follows the wallpaper.
+
+### Finish review (2026-12-24)
+
+Run in the build thread, not by a separate reviewer.
+
+disposition: ship
+
+- persistence: pass. PRODUCT.md, ADR-0012, the survey, this contract and the new DESIGN.md exist. There was no comp round, because the request pins the direction.
+- fidelity: faithful to the contract. Adaptation: the freshness line stands under the main window instead of over the list, and rows show their meter in the full style only.
+- ceiling: reached for this mode. Material's shape changes, springs, the wave and the predictive back page are in use, each with a cause.
+- material_fixes: none open. Found and fixed in the review: an address that broke in the middle beside "Almost used up" at 1.3 text size, and a label on the live mode page that wrapped in Traditional Chinese.
+- keep: one filled block per page, and red and amber always with a sign or a word.
+
+Seen on emulators: API 26 and 35 (release build) and 37; English and Traditional Chinese; light, dark and wallpaper colors; text sizes 1.0, 1.3 and 1.5; a phone upright and on its side, a tablet; gesture and three-button navigation; animations removed; sample data and a stand-in hub with synthetic data. Not done: a phone, the ColorOS launcher and capsule with the new look, TalkBack's speech.

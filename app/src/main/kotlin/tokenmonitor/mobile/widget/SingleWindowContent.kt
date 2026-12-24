@@ -24,18 +24,18 @@ import androidx.glance.text.Text
 
 private object Space {
     val IDENTITY_GAP: Dp = 8.dp
-    val ABOVE_BOARD_METER: Dp = 4.dp
-    val BELOW_BOARD_METER: Dp = 8.dp
-    val ABOVE_COMPACT_METER: Dp = 6.dp
+    val ABOVE_BOARD_METER: Dp = 8.dp
+    val BELOW_BOARD_METER: Dp = 12.dp
+    val ABOVE_COMPACT_METER: Dp = 8.dp
 
     /** A one-row widget at least this wide puts the reset time beside the figure and the meter underneath. */
     val WIDE_MIN_WIDTH: Dp = 240.dp
 }
 
-private val BOARD_METER: Dp = 10.dp
+private val BOARD_METER: Dp = 12.dp
 
 /** A narrow panel's row meter with its gap to the figure above and to the reset line below. */
-private val NARROW_METER_BLOCK: Dp = Space.ABOVE_COMPACT_METER * 2 + meterHeight(WidgetMarks.ROW_METER)
+private val NARROW_METER_BLOCK: Dp = Space.ABOVE_COMPACT_METER * 2 + WidgetMarks.ROW_METER
 
 /** Which arrangement fits the panel's current size, and the texts chosen for it. */
 private sealed interface Layout {
@@ -105,7 +105,7 @@ private fun board(
         fit.width(reset, WidgetText.CAPTION) + WidgetSpace.TEXT_GAP + stampWidth(view, fit) <= width
     val stamp = if (oneRow) view.stamp else stampText(view, width, fit)
     val topHeight = if (identity) fit.line(WidgetText.CAPTION) + Space.IDENTITY_GAP else 0.dp
-    val body = topHeight + fit.line(figure) + Space.ABOVE_BOARD_METER + meterHeight(BOARD_METER) +
+    val body = topHeight + fit.line(figure) + Space.ABOVE_BOARD_METER + BOARD_METER +
         Space.BELOW_BOARD_METER + fit.line(WidgetText.CAPTION) * (if (oneRow) 1 else 2)
     if (body > height) return null
     val left = view.leftLabel?.takeIf {
@@ -128,7 +128,7 @@ private fun compact(
     val height = size.height - WidgetSpace.SHORT_PADDING * 2
     val caption = fit.line(WidgetText.CAPTION)
     if (width < Space.WIDE_MIN_WIDTH) return narrow(view, width, height, fit, figure, refresh)
-    val meter = Space.ABOVE_COMPACT_METER + meterHeight(WidgetMarks.ROW_METER)
+    val meter = Space.ABOVE_COMPACT_METER + WidgetMarks.ROW_METER
     val stamp = view.stamp != null && maxOf(fit.line(figure), caption * 2) + meter <= height
     val body = maxOf(fit.line(figure), caption * (if (stamp) 2 else 1)) + meter
     if (body > height) return null
@@ -144,7 +144,7 @@ private fun compact(
 /**
  * The figure over the reset time. Small square cells (ColorOS draws a 2×2 widget about 148 dp square) have height to
  * spare, which goes first to the identity line, since which window this is matters most, then to the meter; while
- * the snapshot is stale, to the amber stamp instead, since a bare square after the figure does not say what it means.
+ * the snapshot is stale, to the amber stamp instead, since a bare sign after the figure does not say what it means.
  */
 private fun narrow(
     view: SingleWindowView.Window,
@@ -203,7 +203,7 @@ private fun stampText(view: SingleWindowView.Window, width: Dp, fit: TextFit): S
     listOfNotNull(view.stamp, view.stampShort).firstOrNull { stampWidth(it, view.stale, fit) <= width }
         ?: view.stampShort ?: view.stamp
 
-/** [staleMark]: where no stamp is shown, staleness rides on the figure as its amber square. */
+/** [staleMark]: where no stamp is shown, staleness rides on the figure as its amber sign. */
 private fun figureWidth(
     figure: String,
     view: SingleWindowView.Window,
@@ -211,8 +211,8 @@ private fun figureWidth(
     fit: TextFit,
     staleMark: Boolean = false,
 ): Dp {
-    val critical = if (view.critical) WidgetMarks.SQUARE + WidgetSpace.MARK_GAP else 0.dp
-    val stale = if (staleMark && view.stale) WidgetSpace.MARK_GAP + WidgetMarks.SQUARE else 0.dp
+    val critical = if (view.critical) WidgetMarks.SIGN + WidgetSpace.MARK_GAP else 0.dp
+    val stale = if (staleMark && view.stale) WidgetSpace.MARK_GAP + WidgetMarks.SIGN else 0.dp
     return fit.width(figure, size, medium = true) + critical + stale
 }
 
@@ -222,24 +222,29 @@ private fun stampWidth(view: SingleWindowView.Window, fit: TextFit): Dp =
 /** The height a wide one-row panel needs to keep its identity line, for widgets that share their space with it. */
 internal fun identityPanelHeight(fit: TextFit): Dp = WidgetSpace.SHORT_PADDING * 2 + fit.line(WidgetText.CAPTION) +
     Space.IDENTITY_GAP + maxOf(fit.line(WidgetText.COMPACT), fit.line(WidgetText.CAPTION) * 2) +
-    Space.ABOVE_COMPACT_METER + meterHeight(WidgetMarks.ROW_METER)
+    Space.ABOVE_COMPACT_METER + WidgetMarks.ROW_METER
 
-/** The navy board at widget scale: the whole widget is one tap target and one TalkBack sentence. */
+/** What the window stands on: the leading block's indigo, or red once it is almost used up. */
+internal val SingleWindowView.Window.ground: WidgetGround
+    get() = if (critical) WidgetColors.criticalLead else WidgetColors.lead
+
+/** The Overview's leading block at widget scale: the whole widget is one tap target and one TalkBack sentence. */
 @Composable
 internal fun SingleWindowContent(view: SingleWindowView, onTap: Action, refresh: RefreshControl? = null) {
     val size = LocalSize.current
-    val root = widgetRoot(WidgetColors.shell, view.description, onTap)
     when (view) {
-        is SingleWindowView.Window -> Box(root) { WindowPanel(view, size, refresh) }
+        is SingleWindowView.Window -> Box(widgetRoot(view.ground, view.description, onTap)) {
+            WindowPanel(view, size, refresh)
+        }
 
-        is SingleWindowView.Message -> Box(root) {
-            SizedMessage(view.title, view.body, size, WidgetColors.onShell, WidgetColors.onShellMuted)
+        is SingleWindowView.Message -> Box(widgetRoot(WidgetColors.lead, view.description, onTap)) {
+            SizedMessage(view.title, view.body, size, WidgetColors.lead)
         }
     }
 }
 
 /**
- * One window on navy in whichever arrangement fits [size]; the summary widget draws its top band with it too. The
+ * One window in whichever arrangement fits [size]; the summary widget draws its leading block with it too. The
  * refresh action takes the top-right corner only where an identity line leaves it free.
  */
 @Composable
@@ -259,7 +264,7 @@ internal fun WindowPanel(view: SingleWindowView.Window, size: DpSize, refresh: R
             }
         }
         if (refresh != null && layout.corner) {
-            RefreshCorner(refresh, Alignment.TopEnd, WidgetColors.onShell, WidgetColors.onShellMuted)
+            RefreshCorner(refresh, Alignment.TopEnd, view.ground)
         }
     }
 }
@@ -267,26 +272,26 @@ internal fun WindowPanel(view: SingleWindowView.Window, size: DpSize, refresh: R
 @Composable
 private fun Board(view: SingleWindowView.Window, layout: Layout.Board, width: Dp) {
     Column(GlanceModifier.fillMaxSize()) {
-        layout.identity?.let { Identity(it) }
+        layout.identity?.let { Identity(it, view.ground) }
         Spacer(GlanceModifier.defaultWeight())
         Row(verticalAlignment = Alignment.Bottom) {
             Figure(view, layout.figure)
             layout.left?.let {
                 Spacer(GlanceModifier.width(WidgetSpace.MARK_GAP))
-                Caption(it, WidgetColors.onShellMuted, GlanceModifier.padding(bottom = layout.leftDrop))
+                Caption(it, view.ground.muted, GlanceModifier.padding(bottom = layout.leftDrop))
             }
         }
         Spacer(GlanceModifier.height(Space.ABOVE_BOARD_METER))
-        Meter(view.remaining, view.timeLeft, width, BOARD_METER, WidgetColors.boardMeter)
+        Meter(view.remaining, view.timeLeft, width, BOARD_METER, view.ground.meter)
         Spacer(GlanceModifier.height(Space.BELOW_BOARD_METER))
         if (layout.oneRow) {
             Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Caption(layout.reset, WidgetColors.onShell)
+                Caption(layout.reset, view.ground.ink)
                 Spacer(GlanceModifier.defaultWeight())
                 Stamp(view, layout.stamp)
             }
         } else {
-            Caption(layout.reset, WidgetColors.onShell)
+            Caption(layout.reset, view.ground.ink)
             Stamp(view, layout.stamp)
         }
     }
@@ -296,14 +301,14 @@ private fun Board(view: SingleWindowView.Window, layout: Layout.Board, width: Dp
  * One cell row high. Narrow: the figure over the reset time (over the sample mark in sample mode, since sample
  * resets mean nothing), with the meter between them where it fits, or the stamp under them while stale. Wide: reset
  * time and stamp beside the figure, and the meter across the bottom. Without the stamp, staleness is reduced to its
- * square after the figure. With an identity line, it takes the top, beside the refresh corner, and the rest sits at
+ * sign after the figure. With an identity line, it takes the top, beside the refresh corner, and the rest sits at
  * the bottom, as on the board.
  */
 @Composable
 private fun Compact(view: SingleWindowView.Window, layout: Layout.Compact, width: Dp) {
     Column(if (layout.identity != null) GlanceModifier.fillMaxSize() else GlanceModifier.fillMaxWidth()) {
         layout.identity?.let {
-            Identity(it)
+            Identity(it, view.ground)
             Spacer(GlanceModifier.height(Space.IDENTITY_GAP))
             Spacer(GlanceModifier.defaultWeight())
         }
@@ -313,21 +318,21 @@ private fun Compact(view: SingleWindowView.Window, layout: Layout.Compact, width
                 Spacer(GlanceModifier.defaultWeight())
                 if (layout.stamp != null) {
                     Column(horizontalAlignment = Alignment.End) {
-                        Caption(layout.second, WidgetColors.onShell)
+                        Caption(layout.second, view.ground.ink)
                         Stamp(view, layout.stamp)
                     }
                 } else {
-                    Caption(layout.second, WidgetColors.onShell)
+                    Caption(layout.second, view.ground.ink)
                 }
             }
         }
         if (layout.wide || layout.meter) {
             Spacer(GlanceModifier.height(Space.ABOVE_COMPACT_METER))
-            Meter(view.remaining, view.timeLeft, width, WidgetMarks.ROW_METER, WidgetColors.boardMeter)
+            Meter(view.remaining, view.timeLeft, width, WidgetMarks.ROW_METER, view.ground.meter)
         }
         if (!layout.wide) {
             if (layout.meter) Spacer(GlanceModifier.height(Space.ABOVE_COMPACT_METER))
-            Caption(layout.second, if (view.sample) WidgetColors.onShellMuted else WidgetColors.onShell)
+            Caption(layout.second, if (view.sample) view.ground.muted else view.ground.ink)
             Stamp(view, layout.stamp)
         }
     }
@@ -339,32 +344,32 @@ private fun Strip(view: SingleWindowView.Window, layout: Layout.Strip) {
     Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Figure(view, WidgetText.STRIP, staleMark = true)
         Spacer(GlanceModifier.defaultWeight())
-        layout.reset?.let { Caption(it, WidgetColors.onShell) }
+        layout.reset?.let { Caption(it, view.ground.ink) }
     }
 }
 
 @Composable
-private fun Identity(text: String) {
-    Text(text, style = widgetStyle(WidgetColors.onShell, WidgetText.CAPTION, FontWeight.Medium), maxLines = 1)
+private fun Identity(text: String, ground: WidgetGround) {
+    Text(text, style = widgetStyle(ground.ink, WidgetText.CAPTION, FontWeight.Medium), maxLines = 1)
 }
 
-/** The critical square leads the figure; [staleMark] puts the stale square after it where no stamp is shown. */
+/** The critical sign leads the figure; [staleMark] puts the stale sign after it where no stamp is shown. */
 @Composable
 private fun Figure(view: SingleWindowView.Window, size: TextUnit, staleMark: Boolean = false) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         if (view.critical) {
-            Square(WidgetColors.hand, GlanceModifier.padding(top = WidgetMarks.FIGURE_SQUARE_DROP))
+            Sign(WidgetColors.critical, GlanceModifier.padding(top = WidgetMarks.FIGURE_SIGN_DROP))
             Spacer(GlanceModifier.width(WidgetSpace.MARK_GAP))
         }
-        Text(view.figure, style = widgetStyle(WidgetColors.onShell, size, FontWeight.Medium), maxLines = 1)
+        Text(view.figure, style = widgetStyle(view.ground.ink, size, FontWeight.Medium), maxLines = 1)
         if (staleMark && view.stale) {
             Spacer(GlanceModifier.width(WidgetSpace.MARK_GAP))
-            Square(WidgetColors.staleOnShell, GlanceModifier.padding(top = WidgetMarks.FIGURE_SQUARE_DROP))
+            Sign(view.ground.amber, GlanceModifier.padding(top = WidgetMarks.FIGURE_SIGN_DROP))
         }
     }
 }
 
 @Composable
 private fun Stamp(view: SingleWindowView.Window, text: String?) {
-    text?.let { StampLine(it, view.stale, WidgetColors.onShellMuted, WidgetColors.staleOnShell) }
+    text?.let { StampLine(it, view.stale, view.ground) }
 }

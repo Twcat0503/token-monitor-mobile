@@ -18,10 +18,12 @@ class SettingsActions(
     val onAccountNote: (AccountNote) -> Unit,
     val onCriticalPercent: (Int) -> Unit,
     val onTheme: (ThemeMode) -> Unit,
+    val onWallpaperColors: (Boolean) -> Unit,
     val onLanguage: (AppLanguage) -> Unit,
     val onUnits: (TokenUnits) -> Unit,
     val onShowUsed: (Boolean) -> Unit,
     val onModelNames: (ModelNames) -> Unit,
     val onReset: () -> Unit,
     val onOverviewLayout: () -> Unit,
+    val onDiagnostics: () -> Unit,
 )

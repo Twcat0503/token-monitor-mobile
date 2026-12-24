@@ -30,7 +30,7 @@ import tokenmonitor.mobile.ui.common.timeOfDayText
 import tokenmonitor.mobile.ui.common.windowName
 import java.time.Instant
 
-/** One quota window as a widget departure row, every text resolved before layout. */
+/** One quota window as a widget row, every text resolved before layout. */
 internal data class WindowRowView(
     /** Reset time of day, or "—" without one. */
     val time: String,
@@ -90,8 +90,8 @@ internal object AllWindowsViews {
     }
 
     /**
-     * Rows keep the board's rule for a reset already behind: the refill is unknown, so the figure reads "—" and
-     * the meter shows only its track. [plan] tells apart several accounts of one provider; a widget never shows
+     * Rows keep the leading window's rule for a reset already behind: the refill is unknown, so the figure reads
+     * "—" and the meter shows only its track. [plan] tells apart several accounts of one provider; a widget never shows
      * the account name itself (privacy notes).
      */
     private fun row(
@@ -155,7 +155,7 @@ internal object AllWindowsViews {
     }
 }
 
-/** Every quota window as departure rows in reset order, drawn from the saved snapshot only (ADR-0008). */
+/** Every quota window in reset order, drawn from the saved snapshot only (ADR-0008). */
 class AllWindowsWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
 
@@ -184,6 +184,6 @@ class AllWindowsWidget : GlanceAppWidget() {
     }
 }
 
-class AllWindowsReceiver : StationWidgetReceiver() {
+class AllWindowsReceiver : AppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = AllWindowsWidget()
 }

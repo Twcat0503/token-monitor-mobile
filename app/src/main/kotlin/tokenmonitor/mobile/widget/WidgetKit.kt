@@ -13,7 +13,10 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.glance.ColorFilter
 import androidx.glance.GlanceModifier
+import androidx.glance.Image
+import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
 import androidx.glance.action.Action
 import androidx.glance.action.clickable
@@ -27,7 +30,6 @@ import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxHeight
 import androidx.glance.layout.fillMaxSize
-import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
@@ -39,6 +41,7 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
+import tokenmonitor.mobile.R
 import kotlin.math.ceil
 
 /**
@@ -68,18 +71,19 @@ internal object WidgetSpace {
 }
 
 internal object WidgetMarks {
-    val SQUARE: Dp = 8.dp
-    val HAND: Dp = 2.dp
-    val ROW_METER: Dp = 4.dp
+    /** The sign of a window that is almost used up, or of data that stopped arriving. */
+    val SIGN: Dp = 14.dp
+    val ROW_METER: Dp = 6.dp
 
-    /** Centres a square beside a figure on the digits rather than on the line box, which sits higher. */
-    val FIGURE_SQUARE_DROP: Dp = 2.dp
+    /** Between a meter's fill and its track. */
+    val METER_GAP: Dp = 2.dp
+
+    /** The time mark's part of the meter's thickness, as on the app's meters. */
+    const val TIME_MARK = 0.42f
+
+    /** Centres a sign beside a figure on the digits rather than on the line box, which sits higher. */
+    val FIGURE_SIGN_DROP: Dp = 2.dp
 }
-
-/** A meter's full height: the bar plus the hand overhanging it above and below. */
-internal fun meterHeight(bar: Dp): Dp = bar + overhang(bar) * 2
-
-private fun overhang(bar: Dp): Dp = bar / 2 + 2.dp
 
 /**
  * Glance can neither measure text nor shrink it to fit, so layouts measure ahead with the paint the launcher's text
@@ -164,24 +168,34 @@ internal fun systemCorners(): GlanceModifier = if (Build.VERSION.SDK_INT >= Buil
     GlanceModifier
 }
 
-/** The colours of a meter on its ground: the empty track, the fill (share left) and the hand (time left). */
-internal data class MeterColors(val track: ColorProvider, val fill: ColorProvider, val hand: ColorProvider)
+/** A shape filled with [color]; Glance rounds corners by itself only from Android 12 on. */
+internal fun GlanceModifier.filled(shape: Int, color: ColorProvider): GlanceModifier =
+    background(ImageProvider(shape), colorFilter = ColorFilter.tint(color))
 
-/** Fill is the share left, the hand the share of window time left, as on the app's meters. */
+/** What is left, the rest, and a dot at the share of window time left, as on the app's meters. */
 @Composable
-internal fun Meter(remaining: Double?, timeLeft: Double?, width: Dp, bar: Dp, colors: MeterColors) {
-    Box(GlanceModifier.width(width).height(meterHeight(bar))) {
-        Column {
-            Spacer(GlanceModifier.height(overhang(bar)))
-            Row(GlanceModifier.width(width).height(bar).background(colors.track)) {
-                val fill = width * (remaining ?: 0.0).toFloat()
-                if (fill >= 1.dp) Box(GlanceModifier.width(fill).fillMaxHeight().background(colors.fill)) {}
+internal fun Meter(remaining: Double?, timeLeft: Double?, width: Dp, bar: Dp, colors: WidgetMeter) {
+    val share = (remaining ?: 0.0).toFloat()
+    // A thin fill still ends in a round cap, so 1 % reads as a dot and not as nothing.
+    val fill = if (share > 0f) (width * share).coerceIn(bar, width) else 0.dp
+    Box(GlanceModifier.width(width).height(bar)) {
+        Row(GlanceModifier.width(width).height(bar)) {
+            if (fill > 0.dp) {
+                Box(GlanceModifier.width(fill).fillMaxHeight().filled(R.drawable.widget_pill, colors.fill)) {}
+                Spacer(GlanceModifier.width(minOf(WidgetMarks.METER_GAP, width - fill)))
+            }
+            val rest = width - fill - if (fill > 0.dp) WidgetMarks.METER_GAP else 0.dp
+            if (rest >= 1.dp) {
+                Box(GlanceModifier.width(rest).fillMaxHeight().filled(R.drawable.widget_pill, colors.track)) {}
             }
         }
         timeLeft?.let { left ->
-            Row(GlanceModifier.fillMaxHeight()) {
-                Spacer(GlanceModifier.width((width * left.toFloat()).coerceIn(0.dp, width - WidgetMarks.HAND)))
-                Box(GlanceModifier.width(WidgetMarks.HAND).fillMaxHeight().background(colors.hand)) {}
+            val dot = bar * WidgetMarks.TIME_MARK
+            val start = (width * left.toFloat() - dot / 2).coerceIn(bar / 2 - dot / 2, width - bar / 2 - dot / 2)
+            val color = if (start + dot <= fill) colors.markOnFill else colors.mark
+            Row(GlanceModifier.fillMaxHeight(), verticalAlignment = Alignment.CenterVertically) {
+                Spacer(GlanceModifier.width(start))
+                Box(GlanceModifier.size(dot).filled(R.drawable.widget_pill, color)) {}
             }
         }
     }
@@ -197,9 +211,17 @@ internal fun Caption(
     Text(text, modifier = modifier, style = widgetStyle(color, WidgetText.CAPTION, align = align), maxLines = 1)
 }
 
+/** The sign that something needs a look; what it is stands beside it in words, or in the widget's description. */
 @Composable
-internal fun Square(color: ColorProvider, modifier: GlanceModifier = GlanceModifier) {
-    Box(modifier) { Box(GlanceModifier.size(WidgetMarks.SQUARE).background(color)) {} }
+internal fun Sign(color: ColorProvider, modifier: GlanceModifier = GlanceModifier) {
+    Box(modifier) {
+        Image(
+            ImageProvider(R.drawable.ic_critical),
+            contentDescription = null,
+            modifier = GlanceModifier.size(WidgetMarks.SIGN),
+            colorFilter = ColorFilter.tint(color),
+        )
+    }
 }
 
 internal fun widgetStyle(
@@ -210,10 +232,10 @@ internal fun widgetStyle(
 ) = TextStyle(color = color, fontSize = size, fontWeight = weight, textAlign = align)
 
 /** The whole widget: its ground, the system corners, one TalkBack sentence and one tap target. */
-internal fun widgetRoot(ground: ColorProvider, description: String, onTap: Action): GlanceModifier = GlanceModifier
+internal fun widgetRoot(ground: WidgetGround, description: String, onTap: Action): GlanceModifier = GlanceModifier
     .fillMaxSize()
     .appWidgetBackground()
-    .background(ground)
+    .background(ground.container)
     .then(systemCorners())
     .semantics { contentDescription = description }
     .clickable(onTap)
@@ -223,13 +245,7 @@ internal fun widgetRoot(ground: ColorProvider, description: String, onTap: Actio
  * body line fit.
  */
 @Composable
-internal fun SizedMessage(
-    title: String,
-    body: String,
-    size: DpSize,
-    titleColor: ColorProvider,
-    bodyColor: ColorProvider,
-) {
+internal fun SizedMessage(title: String, body: String, size: DpSize, ground: WidgetGround) {
     val fit = TextFit(LocalContext.current)
     val showBody = size.height - WidgetSpace.PADDING * 2 >= fit.line(WidgetText.CAPTION) * WidgetText.MESSAGE_LINES
     val padding = if (showBody) WidgetSpace.PADDING else WidgetSpace.SHORT_PADDING
@@ -238,32 +254,27 @@ internal fun SizedMessage(
         contentAlignment = if (showBody) Alignment.TopStart else Alignment.CenterStart,
     ) {
         Column {
-            Text(title, style = widgetStyle(titleColor, WidgetText.CAPTION, FontWeight.Medium), maxLines = 2)
+            Text(title, style = widgetStyle(ground.ink, WidgetText.CAPTION, FontWeight.Medium), maxLines = 2)
             if (showBody) {
                 Spacer(GlanceModifier.height(4.dp))
-                Text(body, style = widgetStyle(bodyColor, WidgetText.CAPTION), maxLines = 3)
+                Text(body, style = widgetStyle(ground.muted, WidgetText.CAPTION), maxLines = 3)
             }
         }
     }
 }
 
+/** "as of 21:14" or the sample mark; amber with its sign once the data is older than the hub's threshold. */
 @Composable
-internal fun Hairline(color: ColorProvider = WidgetColors.hairline) {
-    Box(GlanceModifier.fillMaxWidth().height(1.dp).background(color)) {}
-}
-
-/** "as of 21:14" or the sample mark; amber with its square once the data is older than the hub's threshold. */
-@Composable
-internal fun StampLine(text: String, stale: Boolean, muted: ColorProvider, amber: ColorProvider) {
+internal fun StampLine(text: String, stale: Boolean, ground: WidgetGround) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         if (stale) {
-            Square(amber)
+            Sign(ground.amber)
             Spacer(GlanceModifier.width(WidgetSpace.STAMP_GAP))
         }
-        Caption(text, if (stale) amber else muted)
+        Caption(text, if (stale) ground.amber else ground.muted)
     }
 }
 
 /** The width [StampLine] takes for [text]. */
 internal fun stampWidth(text: String, stale: Boolean, fit: TextFit): Dp =
-    fit.width(text, WidgetText.CAPTION) + if (stale) WidgetMarks.SQUARE + WidgetSpace.STAMP_GAP else 0.dp
+    fit.width(text, WidgetText.CAPTION) + if (stale) WidgetMarks.SIGN + WidgetSpace.STAMP_GAP else 0.dp

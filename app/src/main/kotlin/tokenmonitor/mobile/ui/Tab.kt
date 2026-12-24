@@ -8,3 +8,10 @@ enum class Tab(val label: Int, val icon: Int, val selectedIcon: Int) {
     Limits(R.string.nav_limits, R.drawable.ic_align_horizontal_left, R.drawable.ic_align_horizontal_left_filled),
     Devices(R.string.nav_devices, R.drawable.ic_computer, R.drawable.ic_computer_filled),
 }
+
+/** Where something outside the app, such as a widget, leads. */
+sealed interface Opening {
+    data class OnTab(val tab: Tab) : Opening
+
+    data object Live : Opening
+}

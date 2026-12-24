@@ -1,52 +1,51 @@
 package tokenmonitor.mobile.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.IconButtonShapes
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import tokenmonitor.mobile.R
+import tokenmonitor.mobile.core.prefs.OverviewSection
 import tokenmonitor.mobile.core.prefs.RankPeriod
 import tokenmonitor.mobile.data.UsageView
 import tokenmonitor.mobile.live.LiveMode
+import tokenmonitor.mobile.ui.common.BarButton
+import tokenmonitor.mobile.ui.common.BarPair
 import tokenmonitor.mobile.ui.common.EmptyState
+import tokenmonitor.mobile.ui.common.LoadingState
+import tokenmonitor.mobile.ui.common.MainButton
 import tokenmonitor.mobile.ui.common.PageColumn
-import tokenmonitor.mobile.ui.common.PageMargin
-import tokenmonitor.mobile.ui.common.StationTopBar
+import tokenmonitor.mobile.ui.common.PageFrame
+import tokenmonitor.mobile.ui.common.RefreshBox
 import tokenmonitor.mobile.ui.common.connectionMessage
+import tokenmonitor.mobile.ui.common.fadeThrough
 import tokenmonitor.mobile.ui.common.isWideWindow
 import tokenmonitor.mobile.ui.common.rememberMinuteClock
 import tokenmonitor.mobile.ui.devices.DevicesScreen
@@ -55,27 +54,29 @@ import tokenmonitor.mobile.ui.live.LiveScreen
 import tokenmonitor.mobile.ui.overview.OverviewScreen
 import tokenmonitor.mobile.ui.settings.AccountsScreen
 import tokenmonitor.mobile.ui.settings.AppLanguage
+import tokenmonitor.mobile.ui.settings.DiagnosticsScreen
 import tokenmonitor.mobile.ui.settings.OverviewLayoutScreen
 import tokenmonitor.mobile.ui.settings.SettingsActions
 import tokenmonitor.mobile.ui.settings.SettingsScreen
 import tokenmonitor.mobile.ui.setup.SetupActions
 import tokenmonitor.mobile.ui.setup.SetupScreen
-import tokenmonitor.mobile.ui.theme.FieldShape
-import tokenmonitor.mobile.ui.theme.Station
+import tokenmonitor.mobile.ui.theme.Look
 import tokenmonitor.mobile.ui.usage.DetailPage
+import tokenmonitor.mobile.ui.usage.TrendActions
 import tokenmonitor.mobile.ui.usage.UsageActions
 import tokenmonitor.mobile.ui.usage.UsageDetailScreen
 import tokenmonitor.mobile.ui.usage.UsageScreen
 import tokenmonitor.mobile.ui.usage.UsageTarget
 import tokenmonitor.mobile.ui.usage.usageTitle
 
-/** [parent] is where system Back leads; the main screen has none (Back leaves the app or returns to Overview). */
+/** [parent] is where Back leads; Live and Settings open over the main screen. */
 private enum class Screen {
     Main,
     Settings,
     Setup,
     Accounts,
     OverviewLayout,
+    Diagnostics,
     Live,
     ;
 
@@ -83,145 +84,165 @@ private enum class Screen {
         get() = when (this) {
             Main -> null
             Settings, Live -> Main
-            Setup, Accounts, OverviewLayout -> Settings
+            Setup, Accounts, OverviewLayout, Diagnostics -> Settings
         }
+}
+
+/** One page of the stack. */
+private sealed interface Page {
+    val key: String
+
+    data object Main : Page {
+        override val key = "main"
+    }
+
+    /** The first setup, which has nothing behind it to go back to. */
+    data object Welcome : Page {
+        override val key = "welcome"
+    }
+
+    data class Detail(val target: UsageTarget, val depth: Int) : Page {
+        override val key = "detail-$depth-${target.kind}-${target.name}"
+    }
+
+    data class Sub(val screen: Screen) : Page {
+        override val key = screen.name
+    }
+}
+
+/** Where the user is: a tab, the Usage details open over it, and a screen over those. */
+@Stable
+private class Navigator(
+    screen: MutableState<Screen>,
+    tab: MutableState<Tab>,
+    details: MutableState<List<UsageTarget>>,
+) {
+    var screen by screen
+    var tab by tab
+    var details by details
+
+    val pages: List<Page>
+        get() = buildList {
+            add(Page.Main)
+            details.forEachIndexed { index, target -> add(Page.Detail(target, index)) }
+            generateSequence(screen) { it.parent }
+                .filter { it != Screen.Main }
+                .toList()
+                .asReversed()
+                .forEach { add(Page.Sub(it)) }
+        }
+
+    fun back() {
+        val parent = screen.parent
+        if (parent != null) screen = parent else details = details.dropLast(1)
+    }
+
+    fun go(to: Screen, on: Tab) {
+        screen = to
+        details = emptyList()
+        tab = on
+    }
+
+    fun open(target: UsageTarget) {
+        details = details + target
+    }
+}
+
+@Composable
+private fun rememberNavigator(): Navigator {
+    val screen = rememberSaveable { mutableStateOf(Screen.Main) }
+    val tab = rememberSaveable { mutableStateOf(Tab.Overview) }
+    val details = rememberSaveable(stateSaver = UsageTarget.StackSaver) { mutableStateOf(emptyList<UsageTarget>()) }
+    return remember { Navigator(screen, tab, details) }
 }
 
 @Composable
 fun AppRoot(viewModel: AppViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val setup by viewModel.setup.state.collectAsStateWithLifecycle()
-    val tabRequest by viewModel.tabRequest.collectAsStateWithLifecycle()
-    var screen by rememberSaveable { mutableStateOf(Screen.Main) }
-    var tab by rememberSaveable { mutableStateOf(Tab.Overview) }
-    var details by rememberSaveable(stateSaver = UsageTarget.StackSaver) { mutableStateOf(emptyList<UsageTarget>()) }
+    val nav = rememberNavigator()
 
     LifecycleStartEffect(viewModel) {
         viewModel.startPolling()
         onStopOrDispose { viewModel.stopPolling() }
     }
-    LaunchedEffect(tabRequest) {
-        tabRequest?.let {
-            screen = Screen.Main
-            details = emptyList()
-            tab = it
-            viewModel.tabRequestShown()
-        }
-    }
+    OpeningEffect(viewModel, nav::go)
     LaunchedEffect(setup.saved) {
         if (setup.saved) {
             viewModel.setup.finish()
-            screen = Screen.Main
-            details = emptyList()
-            tab = Tab.Overview
+            nav.go(Screen.Main, Tab.Overview)
         }
     }
 
-    val source = state.source
-    val forcedSetup = source == Source.Unset
-    val parent = screen.parent
-    BackHandler(enabled = !forcedSetup && parent != null) { parent?.let { screen = it } }
-    TabBack(!forcedSetup && screen == Screen.Main, tab, details) { tab = Tab.Overview }
+    // The welcome page replaces every screen, so what comes after it starts from Overview.
+    LaunchedEffect(state.source == Source.Unset) {
+        if (state.source == Source.Unset) nav.go(Screen.Main, Tab.Overview)
+    }
 
-    when {
-        source == Source.Loading -> Box(
+    if (state.source == Source.Loading) {
+        Box(
             Modifier
                 .fillMaxSize()
-                .background(Station.colors.shell),
+                .background(Look.tones.ground),
         )
-
-        forcedSetup || screen == Screen.Setup ->
-            SetupRoute(viewModel, setup, editing = !forcedSetup) { screen = Screen.Settings }
-
-        screen == Screen.Accounts -> AccountsRoute(viewModel, state) { screen = Screen.Settings }
-
-        screen == Screen.OverviewLayout -> OverviewLayoutRoute(viewModel, state) { screen = Screen.Settings }
-
-        screen == Screen.Live -> LiveRoute(viewModel, state) { screen = Screen.Main }
-
-        screen == Screen.Settings -> SettingsRoute(
-            viewModel,
-            state,
-            onBack = { screen = Screen.Main },
-            onAccounts = { screen = Screen.Accounts },
-            onOverviewLayout = { screen = Screen.OverviewLayout },
-        ) {
-            viewModel.setup.start()
-            screen = Screen.Setup
-        }
-
-        else -> MainOrDetail(
-            viewModel,
-            state,
-            MainNavigation(tab, details, { tab = it }, { details = it }, onScreen = { screen = it }),
-        )
+        return
     }
-}
-
-/** The main screen's place: its tab, and the Usage details open over it, the last one on top. */
-private class MainNavigation(
-    val tab: Tab,
-    val details: List<UsageTarget>,
-    val onTab: (Tab) -> Unit,
-    val onDetails: (List<UsageTarget>) -> Unit,
-    val onScreen: (Screen) -> Unit,
-)
-
-/** On the main screen Back returns to Overview before it leaves the app; an open detail handles Back itself. */
-@Composable
-private fun TabBack(onMain: Boolean, tab: Tab, details: List<UsageTarget>, onOverview: () -> Unit) {
-    BackHandler(enabled = onMain && details.isEmpty() && tab != Tab.Overview, onBack = onOverview)
-}
-
-/**
- * The main screen, or the top detail over it. Each keeps its saved state (scroll position, expanded sections)
- * while a detail covers it, so Back returns to where the user was.
- */
-@Composable
-private fun MainOrDetail(viewModel: AppViewModel, state: UiState, nav: MainNavigation) {
-    val saved = rememberSaveableStateHolder()
-    val details = nav.details
-    val top = details.lastOrNull()
-    val key = { depth: Int, target: UsageTarget -> "detail-$depth-${target.kind}-${target.name}" }
+    val pages = if (state.source == Source.Unset) listOf(Page.Welcome) else nav.pages
+    // From another tab Back returns to Overview before it leaves the app.
+    BackHandler(enabled = pages.last() == Page.Main && nav.tab != Tab.Overview) { nav.tab = Tab.Overview }
     val shown = rememberShown(viewModel, state, nav)
-    if (top == null) {
-        saved.SaveableStateProvider("main") {
-            MainRoute(viewModel, state, shown, nav) { nav.onDetails(details + it) }
-        }
-    } else {
-        saved.SaveableStateProvider(key(details.size, top)) {
-            DetailRoute(
-                state = state,
-                shown = shown,
-                target = top,
-                actions = DetailActions(
-                    onBack = {
-                        saved.removeState(key(details.size, top))
-                        nav.onDetails(details.dropLast(1))
-                    },
-                    onPeriod = { period ->
-                        nav.onDetails(details.map { it.inPeriod(period) })
-                        if (nav.tab == Tab.Usage) viewModel.prefs.update { setUsage(period = period) }
-                    },
-                    onOpen = { nav.onDetails(details + it) },
-                    onStep = {
-                        saved.removeState(key(details.size, top))
-                        nav.onDetails(details.dropLast(1) + it)
-                    },
-                ),
-            )
+    PageStack(pages, Page::key, nav::back) { page ->
+        when (page) {
+            Page.Main -> MainRoute(viewModel, state, shown, nav)
+            Page.Welcome -> SetupRoute(viewModel, setup, onBack = null)
+            is Page.Detail -> DetailRoute(state, shown, page.target, detailActions(viewModel, nav, page))
+            is Page.Sub -> SubRoute(page.screen, viewModel, state, setup, nav)
         }
     }
 }
 
-/** Whether the shown screen reads History: the Trends page, or a day's detail over any screen. */
-private fun showsHistory(state: UiState, nav: MainNavigation): Boolean {
-    val top = nav.details.lastOrNull() ?: return nav.tab == Tab.Usage && state.display.usageView == UsageView.Trends
-    return top.kind == UsageTarget.Kind.Day
+@Composable
+private fun SubRoute(screen: Screen, viewModel: AppViewModel, state: UiState, setup: SetupState, nav: Navigator) {
+    val onBack = nav::back
+    when (screen) {
+        Screen.Main -> Unit
+        Screen.Setup -> SetupRoute(viewModel, setup, onBack)
+        Screen.Accounts -> AccountsRoute(viewModel, state, onBack)
+        Screen.OverviewLayout -> OverviewLayoutRoute(viewModel, state, onBack)
+        Screen.Diagnostics -> DiagnosticsRoute(onBack)
+        Screen.Live -> LiveRoute(viewModel, state, onBack)
+        Screen.Settings -> SettingsRoute(viewModel, state, nav)
+    }
+}
+
+/** Goes where something outside the app asked to, once. */
+@Composable
+private fun OpeningEffect(viewModel: AppViewModel, onOpen: (Screen, Tab) -> Unit) {
+    val opening by viewModel.opening.collectAsStateWithLifecycle()
+    LaunchedEffect(opening) {
+        when (val asked = opening) {
+            null -> Unit
+            is Opening.Live -> onOpen(Screen.Live, Tab.Overview)
+            is Opening.OnTab -> onOpen(Screen.Main, asked.tab)
+        }
+        viewModel.openingShown()
+    }
+}
+
+/** Whether the shown screen reads History: the Trends page, the Overview's last 7 days, or a detail made of days. */
+private fun showsHistory(state: UiState, nav: Navigator): Boolean {
+    val top = nav.details.lastOrNull()
+    return when {
+        nav.screen != Screen.Main -> false
+        top != null -> top.kind.readsHistory
+        nav.tab == Tab.Overview -> OverviewSection.Week in state.display.overview.shown
+        else -> nav.tab == Tab.Usage && state.display.usageView == UsageView.Trends
+    }
 }
 
 /** Whether the shown screen reads the shared subscription list: Limits, with no detail over it. */
-private fun showsSubscriptions(nav: MainNavigation): Boolean = nav.tab == Tab.Limits && nav.details.isEmpty()
+private fun showsSubscriptions(nav: Navigator): Boolean =
+    nav.screen == Screen.Main && nav.tab == Tab.Limits && nav.details.isEmpty()
 
 /** History and subscriptions as the shown screen needs them, and the pull to refresh that reloads what is shown. */
 private class Shown(
@@ -233,10 +254,10 @@ private class Shown(
 
 /**
  * Fetches History and the subscription list only while a screen reads them (docs/research/hub-api.md), and again as
- * the snapshot says they moved. Each poll asks for the list again, so a failed read is retried without a pull.
+ * the snapshot says they moved. Each poll asks for them again, so a failed read is retried without a pull.
  */
 @Composable
-private fun rememberShown(viewModel: AppViewModel, state: UiState, nav: MainNavigation): Shown {
+private fun rememberShown(viewModel: AppViewModel, state: UiState, nav: Navigator): Shown {
     val history by viewModel.shown.history.collectAsStateWithLifecycle()
     val subscriptions by viewModel.subscriptions.state.collectAsStateWithLifecycle()
     val readingHistory = showsHistory(state, nav)
@@ -244,7 +265,7 @@ private fun rememberShown(viewModel: AppViewModel, state: UiState, nav: MainNavi
     val source = state.source
     val revision = state.snapshot?.historyRevision
     val updatedAt = state.snapshot?.subscriptionsUpdatedAt
-    LaunchedEffect(readingHistory, source, revision) {
+    LaunchedEffect(readingHistory, source, revision, state.fetchedAt) {
         if (readingHistory) viewModel.history.want(source, revision) else viewModel.history.leave()
     }
     LaunchedEffect(readingSubscriptions, source, updatedAt, state.fetchedAt) {
@@ -262,47 +283,37 @@ private fun rememberShown(viewModel: AppViewModel, state: UiState, nav: MainNavi
     }
 }
 
+/** Setting up the hub, or changing it when there is a page to go [onBack] to. */
 @Composable
-private fun SetupRoute(viewModel: AppViewModel, setup: SetupState, editing: Boolean, onBack: () -> Unit) {
-    Scaffold(
-        topBar = {
-            StationTopBar(
-                title = stringResource(if (editing) R.string.settings_hub else R.string.app_name),
-                onBack = onBack.takeIf { editing },
+private fun SetupRoute(viewModel: AppViewModel, setup: SetupState, onBack: (() -> Unit)?) {
+    val editing = onBack != null
+    PageFrame(stringResource(if (editing) R.string.settings_hub else R.string.app_name), onBack = onBack) { padding ->
+        PageColumn(padding) { page ->
+            SetupScreen(
+                state = setup,
+                actions = SetupActions(
+                    onAddress = viewModel.setup::onAddressChange,
+                    onSecret = viewModel.setup::onSecretChange,
+                    validate = viewModel.setup::validateAddress,
+                    test = viewModel.setup::testAndSave,
+                    onTrySample = if (editing) null else ({ viewModel.prefs.update { setSampleMode(true) } }),
+                ),
+                contentPadding = page,
             )
-        },
-    ) { padding ->
-        SetupScreen(
-            state = setup,
-            actions = SetupActions(
-                onAddress = viewModel.setup::onAddressChange,
-                onSecret = viewModel.setup::onSecretChange,
-                validate = viewModel.setup::validateAddress,
-                test = viewModel.setup::testAndSave,
-                onTrySample = if (editing) null else ({ viewModel.prefs.update { setSampleMode(true) } }),
-            ),
-            contentPadding = padding,
-        )
+        }
     }
 }
 
-/** A sub-screen: its title and way back over one page column. */
+/** A sub-page: its title and way back over one page column. */
 @Composable
-private fun PageScaffold(title: String, onBack: () -> Unit, content: @Composable (PaddingValues) -> Unit) {
-    Scaffold(topBar = { StationTopBar(title, onBack = onBack) }) { insets -> PageColumn(insets, content = content) }
+private fun SubPage(title: String, onBack: () -> Unit, content: @Composable (PaddingValues) -> Unit) {
+    PageFrame(title, onBack = onBack) { insets -> PageColumn(insets, content = content) }
 }
 
 @Composable
-private fun SettingsRoute(
-    viewModel: AppViewModel,
-    state: UiState,
-    onBack: () -> Unit,
-    onAccounts: () -> Unit,
-    onOverviewLayout: () -> Unit,
-    onChangeHub: () -> Unit,
-) {
+private fun SettingsRoute(viewModel: AppViewModel, state: UiState, nav: Navigator) {
     val context = LocalContext.current
-    PageScaffold(stringResource(R.string.action_settings), onBack) { padding ->
+    SubPage(stringResource(R.string.action_settings), nav::back) { padding ->
         SettingsScreen(
             source = state.source,
             hubAddress = state.hubAddress,
@@ -311,16 +322,20 @@ private fun SettingsRoute(
             sharedNames = state.sharedNames,
             updater = viewModel.updater,
             actions = SettingsActions(
-                onChangeHub = onChangeHub,
+                onChangeHub = {
+                    viewModel.setup.start()
+                    nav.screen = Screen.Setup
+                },
                 onDisconnect = viewModel::disconnect,
                 onSampleMode = { enabled -> viewModel.prefs.update { setSampleMode(enabled) } },
                 onCurrency = { currency -> viewModel.prefs.update { setCurrency(currency) } },
                 onRate = { rate -> viewModel.prefs.update { setRateOverride(rate) } },
                 onBackground = { viewModel.setBackground(it) },
-                onAccounts = onAccounts,
+                onAccounts = { nav.screen = Screen.Accounts },
                 onAccountNote = { note -> viewModel.prefs.update { setAccountNote(note) } },
                 onCriticalPercent = { percent -> viewModel.prefs.update { setCriticalPercent(percent) } },
                 onTheme = { theme -> viewModel.prefs.update { setLook(theme = theme) } },
+                onWallpaperColors = { on -> viewModel.prefs.update { setLook(wallpaperColors = on) } },
                 onLanguage = {
                     AppLanguage.apply(context, it)
                     viewModel.prefs.languageChanged()
@@ -333,7 +348,8 @@ private fun SettingsRoute(
                     AppLanguage.apply(context, AppLanguage.System)
                     viewModel.prefs.languageChanged()
                 },
-                onOverviewLayout = onOverviewLayout,
+                onOverviewLayout = { nav.screen = Screen.OverviewLayout },
+                onDiagnostics = { nav.screen = Screen.Diagnostics },
             ),
             contentPadding = padding,
         )
@@ -344,16 +360,22 @@ private fun SettingsRoute(
 private fun LiveRoute(viewModel: AppViewModel, state: UiState, onBack: () -> Unit) {
     val status by LiveMode.status.collectAsStateWithLifecycle()
     val now = rememberMinuteClock()
-    Scaffold(topBar = { StationTopBar(stringResource(R.string.live_title), onBack = onBack) }) { padding ->
-        LiveScreen(status, state.snapshot, state.display, now, padding) { figure ->
-            viewModel.prefs.update { setLook(liveFigure = figure) }
-        }
+    SubPage(stringResource(R.string.live_title), onBack) { padding ->
+        LiveScreen(
+            status,
+            state.snapshot,
+            state.display,
+            now,
+            padding,
+            onFigure = { figure -> viewModel.prefs.update { setLook(liveFigure = figure) } },
+            onStarted = { choice -> viewModel.prefs.update { setLook(live = choice) } },
+        )
     }
 }
 
 @Composable
 private fun AccountsRoute(viewModel: AppViewModel, state: UiState, onBack: () -> Unit) {
-    PageScaffold(stringResource(R.string.settings_accounts), onBack) { padding ->
+    SubPage(stringResource(R.string.settings_accounts), onBack) { padding ->
         AccountsScreen(
             snapshot = state.snapshot,
             prefs = state.display.view,
@@ -364,9 +386,14 @@ private fun AccountsRoute(viewModel: AppViewModel, state: UiState, onBack: () ->
 }
 
 @Composable
+private fun DiagnosticsRoute(onBack: () -> Unit) {
+    SubPage(stringResource(R.string.settings_diagnostics), onBack) { padding -> DiagnosticsScreen(padding) }
+}
+
+@Composable
 private fun OverviewLayoutRoute(viewModel: AppViewModel, state: UiState, onBack: () -> Unit) {
     val now = rememberMinuteClock()
-    PageScaffold(stringResource(R.string.settings_overview_layout), onBack) { padding ->
+    SubPage(stringResource(R.string.settings_overview_layout), onBack) { padding ->
         OverviewLayoutScreen(
             snapshot = state.snapshot,
             now = now,
@@ -382,7 +409,19 @@ private class DetailActions(
     val onBack: () -> Unit,
     val onPeriod: (RankPeriod) -> Unit,
     val onOpen: (UsageTarget) -> Unit,
+    val trends: TrendActions,
     val onStep: (UsageTarget) -> Unit,
+)
+
+private fun detailActions(viewModel: AppViewModel, nav: Navigator, page: Page.Detail) = DetailActions(
+    onBack = nav::back,
+    onPeriod = { period ->
+        nav.details = nav.details.map { it.inPeriod(period) }
+        if (nav.tab == Tab.Usage) viewModel.prefs.update { setUsage(period = period) }
+    },
+    onOpen = nav::open,
+    trends = usageActions(viewModel, nav::open).trends(page.target.period),
+    onStep = { nav.details = nav.details.dropLast(1) + it },
 )
 
 /**
@@ -392,21 +431,14 @@ private class DetailActions(
  */
 @Composable
 private fun DetailRoute(state: UiState, shown: Shown, target: UsageTarget, actions: DetailActions) {
-    val onBack = actions.onBack
-    val title = usageTitle(target, state.snapshot)
     val now = rememberMinuteClock()
-    BackHandler(onBack = onBack)
-    Scaffold(topBar = { StationTopBar(title, onBack = onBack) }) { padding ->
-        PullToRefreshBox(
-            isRefreshing = shown.refreshing,
-            onRefresh = shown.onRefresh,
-            modifier = Modifier.padding(padding),
-        ) {
+    PageFrame(usageTitle(target, state.snapshot), onBack = actions.onBack) { insets ->
+        RefreshBox(shown.refreshing, shown.onRefresh) {
             val snapshot = state.snapshot
             if (snapshot == null) {
                 LoadingState()
             } else {
-                PageColumn(PaddingValues(0.dp)) { page ->
+                PageColumn(insets) { page ->
                     UsageDetailScreen(
                         page = DetailPage(
                             target,
@@ -415,6 +447,7 @@ private fun DetailRoute(state: UiState, shown: Shown, target: UsageTarget, actio
                             now,
                             actions.onPeriod,
                             actions.onOpen,
+                            actions.trends,
                             shown.history,
                             actions.onStep,
                         ),
@@ -428,80 +461,62 @@ private fun DetailRoute(state: UiState, shown: Shown, target: UsageTarget, actio
 }
 
 @Composable
-private fun MainRoute(
-    viewModel: AppViewModel,
-    state: UiState,
-    shown: Shown,
-    nav: MainNavigation,
-    onOpen: (UsageTarget) -> Unit,
-) {
-    val tab = nav.tab
-    val onTab = nav.onTab
-    val onSettings = { nav.onScreen(Screen.Settings) }
+private fun MainRoute(viewModel: AppViewModel, state: UiState, shown: Shown, nav: Navigator) {
+    val onTab = { tab: Tab -> nav.tab = tab }
     val wide = isWideWindow()
-    Scaffold(
-        topBar = {
-            StationTopBar(stringResource(tab.label)) {
-                LiveButton { nav.onScreen(Screen.Live) }
-                SettingsButton(viewModel.updater, onSettings)
-            }
+    val saved = rememberSaveableStateHolder()
+    PageFrame(
+        title = stringResource(nav.tab.label),
+        actions = {
+            BarPair(
+                { shapes -> LiveButton(shapes) { nav.screen = Screen.Live } },
+                { shapes -> SettingsButton(viewModel.updater, shapes) { nav.screen = Screen.Settings } },
+            )
         },
-        bottomBar = { if (!wide) StationNavigationBar(tab, onTab) },
-    ) { padding ->
-        val direction = LocalLayoutDirection.current
-        // On a wide window the page runs to the bottom edge; its lists and the board clear the system bar themselves.
-        val bottomInset = if (wide) padding.calculateBottomPadding() else 0.dp
-        Row(
-            Modifier.padding(
-                start = padding.calculateStartPadding(direction),
-                top = padding.calculateTopPadding(),
-                end = padding.calculateEndPadding(direction),
-                bottom = padding.calculateBottomPadding() - bottomInset,
-            ),
-        ) {
-            if (wide) StationNavigationRail(tab, onTab, bottomInset)
-            PullToRefreshBox(
-                isRefreshing = shown.refreshing,
-                onRefresh = shown.onRefresh,
-                modifier = Modifier.weight(1f),
-            ) {
-                MainContent(state, tab, viewModel, MainActions(onSettings, onTab, onOpen), shown, bottomInset)
+        rail = if (wide) ({ inset -> AppNavigationRail(nav.tab, onTab, inset) }) else null,
+        bottomBar = if (wide) null else ({ AppNavigationBar(nav.tab, onTab) }),
+    ) { insets ->
+        RefreshBox(shown.refreshing, shown.onRefresh) {
+            AnimatedContent(nav.tab, transitionSpec = { fadeThrough() }, label = "tab") { tab ->
+                // Another source is other data, which starts at its top.
+                saved.SaveableStateProvider("${tab.name}-${if (state.source == Source.Sample) "sample" else "hub"}") {
+                    MainContent(state, tab, viewModel, nav, shown, insets)
+                }
             }
         }
     }
 }
 
-/** Opens live mode from every tab; the filled icon says that a session runs. */
+/** Opens live mode from every tab; it is lit while a session runs. */
 @Composable
-private fun LiveButton(onClick: () -> Unit) {
+private fun LiveButton(shapes: IconButtonShapes, onClick: () -> Unit) {
     val status by LiveMode.status.collectAsStateWithLifecycle()
     val running = status.session != null
     val state = stringResource(R.string.live_running)
-    IconButton(onClick = onClick, modifier = Modifier.semantics { if (running) stateDescription = state }) {
-        Icon(
-            painterResource(if (running) R.drawable.ic_live_filled else R.drawable.ic_live),
-            stringResource(R.string.action_live),
-        )
-    }
+    BarButton(
+        if (running) R.drawable.ic_live_filled else R.drawable.ic_live,
+        stringResource(R.string.action_live),
+        onClick,
+        Modifier.semantics { if (running) stateDescription = state },
+        shapes,
+        lit = running,
+    )
 }
-
-/** Where the main screen's tabs lead: Settings, another tab, or a tool's or model's detail. */
-private class MainActions(val onSettings: () -> Unit, val onTab: (Tab) -> Unit, val onOpen: (UsageTarget) -> Unit)
 
 @Composable
 private fun MainContent(
     state: UiState,
     tab: Tab,
     viewModel: AppViewModel,
-    actions: MainActions,
+    nav: Navigator,
     shown: Shown,
-    bottomInset: Dp,
+    insets: PaddingValues,
 ) {
     val now = rememberMinuteClock()
     val snapshot = state.snapshot
-    val insets = PaddingValues(bottom = bottomInset)
     when {
-        snapshot == null && state.failure != null -> FirstLoadFailed(state, viewModel::refresh, actions.onSettings)
+        snapshot == null && state.failure != null ->
+            FirstLoadFailed(state, viewModel::refresh) { nav.screen = Screen.Settings }
 
         snapshot == null -> LoadingState()
 
@@ -513,7 +528,7 @@ private fun MainContent(
                     now = now,
                     display = state.display,
                     status = status,
-                    onOpenDevices = { actions.onTab(Tab.Devices) },
+                    onOpenDevices = { nav.tab = Tab.Devices },
                     contentPadding = insets,
                     onRankPeriod = { section, period ->
                         val layout = state.display.overview
@@ -523,7 +538,8 @@ private fun MainContent(
                             )
                         }
                     },
-                    onOpen = actions.onOpen,
+                    onOpen = nav::open,
+                    history = shown.history,
                 )
 
                 Tab.Usage -> PageColumn(insets) { page ->
@@ -532,7 +548,7 @@ private fun MainContent(
                         display = state.display,
                         now = now,
                         status = status,
-                        actions = usageActions(viewModel, actions.onOpen),
+                        actions = usageActions(viewModel, nav::open),
                         contentPadding = page,
                         history = shown.history,
                     )
@@ -564,23 +580,8 @@ private fun usageActions(viewModel: AppViewModel, onOpen: (UsageTarget) -> Unit)
     onOpen = onOpen,
     onRange = { range -> viewModel.prefs.update { setUsage(range = range) } },
     onMetric = { metric -> viewModel.prefs.update { setUsage(metric = metric) } },
+    onSessionSort = { sort -> viewModel.prefs.update { setUsage(sessionSort = sort) } },
 )
-
-/** The board's navy band with a quiet line, so the first load keeps the shell instead of flashing a spinner. */
-@Composable
-private fun LoadingState() {
-    Column(Modifier.fillMaxSize()) {
-        Text(
-            stringResource(R.string.status_loading),
-            style = MaterialTheme.typography.bodyMedium,
-            color = Station.colors.onShellMuted,
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Station.colors.shell)
-                .padding(start = PageMargin, end = PageMargin, top = 8.dp, bottom = 28.dp),
-        )
-    }
-}
 
 @Composable
 private fun FirstLoadFailed(state: UiState, onRetry: () -> Unit, onSettings: () -> Unit) {
@@ -589,9 +590,11 @@ private fun FirstLoadFailed(state: UiState, onRetry: () -> Unit, onSettings: () 
         title = stringResource(R.string.status_first_load_failed),
         body = connectionMessage(reason),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = onRetry, shape = FieldShape) { Text(stringResource(R.string.action_retry)) }
-            TextButton(onClick = onSettings) { Text(stringResource(R.string.action_settings)) }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            MainButton(stringResource(R.string.action_retry), onRetry)
+            TextButton(onClick = onSettings, shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(R.string.action_settings))
+            }
         }
     }
 }

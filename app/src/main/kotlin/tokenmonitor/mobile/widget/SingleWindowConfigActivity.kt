@@ -11,34 +11,28 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
@@ -53,9 +47,11 @@ import tokenmonitor.mobile.core.surface.WindowKey
 import tokenmonitor.mobile.data.DisplaySettings
 import tokenmonitor.mobile.data.DisplaySettingsStore
 import tokenmonitor.mobile.data.displayDataStore
-import tokenmonitor.mobile.ui.common.Hairline
-import tokenmonitor.mobile.ui.common.PageMargin
-import tokenmonitor.mobile.ui.common.StationTopBar
+import tokenmonitor.mobile.ui.common.CriticalMark
+import tokenmonitor.mobile.ui.common.OptionRow
+import tokenmonitor.mobile.ui.common.PageColumn
+import tokenmonitor.mobile.ui.common.PageFrame
+import tokenmonitor.mobile.ui.common.QuietLine
 import tokenmonitor.mobile.ui.common.UNKNOWN
 import tokenmonitor.mobile.ui.common.clockText
 import tokenmonitor.mobile.ui.common.percentText
@@ -64,8 +60,7 @@ import tokenmonitor.mobile.ui.common.shareLabel
 import tokenmonitor.mobile.ui.common.shareValue
 import tokenmonitor.mobile.ui.common.shown
 import tokenmonitor.mobile.ui.common.windowName
-import tokenmonitor.mobile.ui.common.withAccountTag
-import tokenmonitor.mobile.ui.theme.Station
+import tokenmonitor.mobile.ui.theme.Look
 import tokenmonitor.mobile.ui.theme.TokenMonitorTheme
 import tokenmonitor.mobile.ui.theme.isDark
 import java.time.Instant
@@ -98,11 +93,15 @@ class SingleWindowConfigActivity : ComponentActivity() {
             finish()
             return
         }
-        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
         val settings = DisplaySettingsStore(applicationContext.displayDataStore).settings
         setContent {
             val display by settings.collectAsStateWithLifecycle(DisplaySettings())
-            TokenMonitorTheme(darkTheme = isDark(display.theme)) {
+            val dark = isDark(display.theme)
+            DisposableEffect(dark) {
+                enableEdgeToEdge(barStyle(dark), barStyle(dark))
+                onDispose {}
+            }
+            TokenMonitorTheme(darkTheme = dark, wallpaperColors = display.wallpaperColors) {
                 val choices by produceState<Choices?>(null) { value = load(appWidgetId) }
                 ConfigScreen(choices, onPick = { pick(appWidgetId, it) }, onClose = ::finish)
             }
@@ -145,103 +144,78 @@ class SingleWindowConfigActivity : ComponentActivity() {
     }
 }
 
+private fun barStyle(dark: Boolean): SystemBarStyle = if (dark) {
+    SystemBarStyle.dark(Color.TRANSPARENT)
+} else {
+    SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+}
+
 @Composable
 private fun ConfigScreen(choices: Choices?, onPick: (WindowKey?) -> Unit, onClose: () -> Unit) {
-    Scaffold(topBar = { StationTopBar(stringResource(R.string.widget_config_title), onBack = onClose) }) { padding ->
-        if (choices == null) return@Scaffold
-        LazyColumn(Modifier.selectableGroup(), contentPadding = padding) {
-            item(key = "tightest") {
-                Option(
-                    title = AnnotatedString(stringResource(R.string.widget_config_tightest)),
-                    caption = stringResource(R.string.widget_config_tightest_body),
-                    selected = choices.current == null,
-                    onClick = { onPick(null) },
-                )
-            }
-            items(choices.windows, key = { it.first.encode() }) { (key, row) ->
-                val resetsAt = row.window.resetsAt
-                val name = stringResource(
-                    R.string.provider_window,
-                    providerName(row.provider.provider),
-                    windowName(row.window),
-                )
-                val account = AccountLabels.full(row.provider, choices.prefs)
-                    .takeIf { AccountLabels.hasOtherAccounts(row.provider, choices.providers, choices.prefs) }
-                Hairline(Modifier.padding(horizontal = PageMargin))
-                Option(
-                    title = withAccountTag(name, account, MaterialTheme.colorScheme.onSurfaceVariant),
-                    caption = if (resetsAt != null) {
-                        stringResource(R.string.overview_resets_at, clockText(resetsAt, choices.now))
-                    } else {
-                        stringResource(R.string.overview_no_reset)
-                    },
-                    selected = choices.current == key,
-                    onClick = { onPick(key) },
-                ) { WindowFigure(row, choices.display) }
-            }
-            if (choices.windows.isEmpty()) {
-                item(key = "empty") {
-                    Text(
-                        stringResource(
-                            if (choices.loaded) R.string.widget_config_no_windows else R.string.widget_config_empty,
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = PageMargin, vertical = 16.dp),
-                    )
-                }
-            }
-        }
+    PageFrame(stringResource(R.string.widget_config_title), onBack = onClose) { insets ->
+        if (choices != null) PageColumn(insets) { padding -> Options(choices, onPick, padding) }
     }
 }
 
 @Composable
-private fun Option(
-    title: AnnotatedString,
-    caption: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    figure: @Composable (() -> Unit)? = null,
-) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            .padding(horizontal = PageMargin, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        RadioButton(selected = selected, onClick = null)
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            Text(
-                caption,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+private fun Options(choices: Choices, onPick: (WindowKey?) -> Unit, padding: PaddingValues) {
+    val count = choices.windows.size + 1
+    LazyColumn(Modifier.selectableGroup(), contentPadding = padding) {
+        item(key = "tightest") {
+            val body = stringResource(R.string.widget_config_tightest_body)
+            OptionRow(choices.current == null, 0, count, onClick = { onPick(null) }, body = body) {
+                Text(stringResource(R.string.widget_config_tightest))
+            }
         }
-        figure?.invoke()
+        itemsIndexed(choices.windows, key = { _, choice -> choice.first.encode() }) { index, (key, row) ->
+            OptionRow(
+                selected = choices.current == key,
+                index = index + 1,
+                count = count,
+                onClick = { onPick(key) },
+                body = listOfNotNull(accountName(row, choices), resetText(row, choices.now)).joinToString("\n"),
+                figure = { WindowFigure(row, choices.display) },
+            ) {
+                Text(
+                    stringResource(
+                        R.string.provider_window,
+                        providerName(row.provider.provider),
+                        windowName(row.window),
+                    ),
+                )
+            }
+        }
+        if (choices.windows.isEmpty()) {
+            item(key = "empty") {
+                val text = if (choices.loaded) R.string.widget_config_no_windows else R.string.widget_config_empty
+                QuietLine(stringResource(text))
+            }
+        }
+        item(key = "end") { Spacer(Modifier.height(24.dp)) }
     }
 }
 
-/** The share left, marked as the app's rows mark it: a red square and red figure at the critical threshold. */
+/** The account, only where the provider has several. */
+private fun accountName(row: QuotaRow, choices: Choices): String? = AccountLabels.full(row.provider, choices.prefs)
+    .takeIf { AccountLabels.hasOtherAccounts(row.provider, choices.providers, choices.prefs) }
+
+@Composable
+private fun resetText(row: QuotaRow, now: Instant): String = row.window.resetsAt
+    ?.let { stringResource(R.string.overview_resets_at, clockText(it, now)) }
+    ?: stringResource(R.string.overview_no_reset)
+
+/** The share left, marked as the app's rows mark it: the sign and a red figure at the critical threshold. */
 @Composable
 private fun WindowFigure(row: QuotaRow, display: DisplaySettings) {
     val share = row.remainingShare?.let(display::shown)
     val critical = row.isCritical
-    val color = if (critical) Station.colors.critical else MaterialTheme.colorScheme.onSurface
+    val color = if (critical) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
     val criticalText = stringResource(R.string.overview_critical)
     val amount = share?.let { stringResource(display.shareValue(), percentText(it)) }
         ?: stringResource(R.string.value_unknown)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (critical) {
-            Box(
-                Modifier
-                    .size(8.dp)
-                    .background(Station.colors.critical)
-                    .semantics { contentDescription = criticalText },
-            )
+            CriticalMark(Modifier.semantics { contentDescription = criticalText })
         }
         Row(
             Modifier.clearAndSetSemantics { contentDescription = amount },
@@ -249,7 +223,7 @@ private fun WindowFigure(row: QuotaRow, display: DisplaySettings) {
         ) {
             Text(
                 share?.let(::percentText) ?: UNKNOWN,
-                style = Station.figures.inline,
+                style = Look.figures.inline,
                 color = color,
                 modifier = Modifier.alignByBaseline(),
             )

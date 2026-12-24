@@ -6,12 +6,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
@@ -19,7 +16,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import tokenmonitor.mobile.R
 import tokenmonitor.mobile.core.format.Money
@@ -31,16 +27,14 @@ import tokenmonitor.mobile.core.summary.Subscriptions
 import tokenmonitor.mobile.core.summary.TopUps
 import tokenmonitor.mobile.ui.common.Caption
 import tokenmonitor.mobile.ui.common.CaptionLine
-import tokenmonitor.mobile.ui.common.PageMargin
 import tokenmonitor.mobile.ui.common.amountText
 import tokenmonitor.mobile.ui.common.providerName
-import tokenmonitor.mobile.ui.common.timeColumnWidth
-import tokenmonitor.mobile.ui.theme.Station
+import tokenmonitor.mobile.ui.theme.Look
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 
-/** Where a record's row stands: what it is about, its day on the board, its parts and its figure. */
+/** Where a record's row stands: what it is about, its day, its parts and its figure. */
 private class RecordLine(
     val title: String,
     val day: LocalDate?,
@@ -52,10 +46,10 @@ private class RecordLine(
 )
 
 /**
- * A recorded subscription or top-up ledger as a departure row (docs/research/hub-api.md, "`/api/subscriptions`"):
- * the next charge, the end of what was paid for, or a ledger's run-out day over the days left; what the record is with
- * its parts; and its price or this month's top-ups as the figure, in the record's own currency, a step below
- * a window's figure so a price never outweighs what is left. An ended plan is muted, never red. [account] is the
+ * A recorded subscription or top-up ledger set like a quota window (docs/research/hub-api.md, "`/api/subscriptions`"):
+ * what the record is and its price or this month's top-ups, in the record's own currency and a step below a window's
+ * figure so a price never outweighs what is left; its parts; then the next charge, the end of what was paid for, or a
+ * ledger's run-out day with the days left. An ended plan is muted, never red. [account] is the
  * account the record binds to; [showProvider] names the provider for a record that binds to none.
  */
 @Composable
@@ -74,39 +68,39 @@ internal fun SubscriptionRow(
     val colors = MaterialTheme.colorScheme
     val ink = if (line.ended) colors.onSurfaceVariant else colors.onSurface
     val description = (listOf(line.title) + line.spoken + line.parts).filterNotNull().joinToString(". ")
-    Row(
+    Column(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = PageMargin, vertical = 14.dp)
             .clearAndSetSemantics { contentDescription = description },
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.Top,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Column(Modifier.width(timeColumnWidth())) {
-            line.day?.let {
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Text(
+                line.title,
+                style = MaterialTheme.typography.bodyLarge,
+                color = ink,
+                modifier = Modifier
+                    .weight(1f)
+                    .alignByBaseline(),
+            )
+            Text(line.figure, style = Look.figures.inline, color = ink, modifier = Modifier.alignByBaseline())
+        }
+        if (line.parts.isNotEmpty()) CaptionLine(line.parts, partMaxLines = Caption.MONEY_LINES)
+        if (line.day != null || line.dayNote != null) {
+            Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(
-                    calendarDayText(it, today, short = true),
-                    style = Station.figures.inline.copy(fontWeight = FontWeight.Medium),
+                    line.day?.let { calendarDayText(it, today) }.orEmpty(),
+                    style = Look.figures.inline.copy(fontWeight = FontWeight.Medium),
                     color = ink,
+                    modifier = Modifier.weight(1f),
                 )
+                line.dayNote?.let { Text(it, style = Look.figures.inline, color = colors.onSurfaceVariant) }
             }
-            line.dayNote?.let { Text(it, style = Station.figures.inline, color = colors.onSurfaceVariant) }
         }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(line.title, style = MaterialTheme.typography.bodyLarge, color = ink)
-            if (line.parts.isNotEmpty()) CaptionLine(line.parts, partMaxLines = Caption.MONEY_LINES)
-        }
-        Text(
-            line.figure,
-            style = Station.figures.inline,
-            color = ink,
-            textAlign = TextAlign.End,
-            modifier = Modifier.widthIn(min = 56.dp),
-        )
     }
 }
 
-/** Where a plan stands today, which decides its day on the board and how that day is read. */
+/** Where a plan stands today, which decides its day and how that day is read. */
 private enum class PlanState { Renewing, NotStarted, Ending, Ended }
 
 private fun planState(record: Subscription, today: LocalDate): PlanState = when {
@@ -196,11 +190,11 @@ private fun topUpLine(
                 )
             },
             stringResource(R.string.topup_total, Money.formatMinor(TopUps.totalMinor(record), record.currency)),
-            projection?.dailyBurn?.takeIf { it > 0 && currency != null }
+            projection?.dailyBurn?.takeIf { it > 0 }
                 ?.let {
                     stringResource(
                         if (runsOut != null) R.string.topup_burn_until else R.string.topup_burn,
-                        amountText(it, currency?.name),
+                        amountText(it, currency.name),
                     )
                 },
         ),
@@ -256,13 +250,10 @@ private fun daysLeftText(today: LocalDate, day: LocalDate): String {
     }
 }
 
-/**
- * A calendar day such as a renewal date, with its year only when that is not [today]'s. [short] leaves the year out
- * for the departure column, where the days left beneath it already say how far away it is.
- */
+/** A calendar day such as a renewal date, with its year only when that is not [today]'s. */
 @Composable
-internal fun calendarDayText(date: LocalDate, today: LocalDate, short: Boolean = false): String {
+internal fun calendarDayText(date: LocalDate, today: LocalDate): String {
     val locale = LocalConfiguration.current.locales[0]
-    val skeleton = if (short || date.year == today.year) "MMMd" else "yMMMd"
+    val skeleton = if (date.year == today.year) "MMMd" else "yMMMd"
     return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale).format(date)
 }

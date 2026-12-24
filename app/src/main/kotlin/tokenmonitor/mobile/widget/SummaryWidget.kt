@@ -27,7 +27,7 @@ internal sealed interface SummaryView {
     }
 
     /**
-     * [window] is the tightest window on navy, or a message there when the hub reports none. [reporting] is
+     * [window] is the tightest window in its block, or a message there when the hub reports none. [reporting] is
      * "fresh/total" devices, null when the hub lists no devices; [staleDevices] is only ever a count.
      */
     data class Summary(
@@ -84,7 +84,7 @@ internal object SummaryViews {
     }
 }
 
-/** The Overview at widget scale: the tightest window on navy over today's strip, from the saved snapshot only. */
+/** The Overview at widget scale: the tightest window over today's figures, from the saved snapshot only (ADR-0008). */
 class SummaryWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
 
@@ -113,6 +113,6 @@ class SummaryWidget : GlanceAppWidget() {
     }
 }
 
-class SummaryReceiver : StationWidgetReceiver() {
+class SummaryReceiver : AppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = SummaryWidget()
 }

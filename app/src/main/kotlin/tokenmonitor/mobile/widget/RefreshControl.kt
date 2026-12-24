@@ -17,7 +17,6 @@ import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.size
 import androidx.glance.semantics.contentDescription
 import androidx.glance.semantics.semantics
-import androidx.glance.unit.ColorProvider
 import tokenmonitor.mobile.R
 
 /** A widget's refresh action (an icon in a corner with a 48 dp target, on sizes with room). */
@@ -45,7 +44,7 @@ internal fun refreshReserve(padding: Dp): Dp = (TARGET + GLYPH) / 2 + GLYPH_GAP 
  * and further taps start nothing new (the work is unique).
  */
 @Composable
-internal fun RefreshCorner(control: RefreshControl, alignment: Alignment, tint: ColorProvider, dimmed: ColorProvider) {
+internal fun RefreshCorner(control: RefreshControl, alignment: Alignment, ground: WidgetGround) {
     val label = LocalContext.current.getString(
         if (control.refreshing) R.string.widget_refreshing else R.string.widget_refresh,
     )
@@ -61,7 +60,7 @@ internal fun RefreshCorner(control: RefreshControl, alignment: Alignment, tint: 
                 provider = ImageProvider(R.drawable.ic_refresh),
                 contentDescription = null,
                 modifier = GlanceModifier.size(GLYPH),
-                colorFilter = ColorFilter.tint(if (control.refreshing) dimmed else tint),
+                colorFilter = ColorFilter.tint(if (control.refreshing) ground.muted else ground.ink),
             )
         }
     }

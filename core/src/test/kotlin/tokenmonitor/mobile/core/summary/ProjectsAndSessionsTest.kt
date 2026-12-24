@@ -37,6 +37,39 @@ class ProjectsAndSessionsTest {
     }
 
     @Test
+    fun `sessions are found by any word of a member's title, project, tool or model`() {
+        val groups = assertNotNull(Sessions.groups(today))
+        fun found(query: String, tool: String? = null) =
+            Sessions.listed(groups, SessionFilter(query, tool), SessionSort.Recent).map { it.key }
+
+        assertEquals(groups.map { it.key }, found(" "))
+        assertEquals(listOf("claude:session-1"), found("PARSER fix"))
+        assertEquals(listOf("claude:session-1"), found("call sites"), "a subagent's title finds its parent")
+        assertEquals(listOf("codex:session-9"), found("website"))
+        assertEquals(listOf("codex:session-9"), found("model-b"))
+        assertEquals(listOf("claude:session-3"), found("session-3"))
+        assertEquals(emptyList(), found("parser website"), "every word must be there")
+        assertEquals(listOf("claude:session-1"), found("parser", tool = "claude"))
+        assertEquals(emptyList(), found("parser", tool = "codex"))
+    }
+
+    @Test
+    fun `sessions sort by tokens or cost with unknown figures last`() {
+        val sessions = mapOf(
+            "claude:a" to session("claude", cost = null),
+            "claude:b" to session("claude", cost = 0.2),
+            "codex:c" to session("codex", cost = 0.4),
+        )
+        val groups = assertNotNull(Sessions.groups(today.copy(sessions = sessions)))
+        val byCost = Sessions.listed(groups, SessionFilter(), SessionSort.Cost)
+
+        assertEquals(listOf("codex:c", "claude:b", "claude:a"), byCost.map { it.key })
+        assertEquals(listOf("claude", "codex"), Sessions.tools(groups))
+        val first = Sessions.listed(Sessions.groups(today)!!, SessionFilter(), SessionSort.Tokens).first()
+        assertEquals("claude:session-1", first.key)
+    }
+
+    @Test
     fun `a folded session opens on its own, a top-level one with its group`() {
         assertEquals(1, Sessions.find(today, "claude:session-1")?.children?.size)
         assertEquals(0, Sessions.find(today, "claude:session-2")?.children?.size)

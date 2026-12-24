@@ -102,22 +102,22 @@ object Trends {
         )
     }
 
-    /** The day's tools with an unattributed remainder; null when the hub sent no split by tool. */
-    fun tools(day: HistoryDay, metric: RankMetric): List<RankRow>? = breakdown(day.clients, day, metric)
+    /** As many days right before [days], or null when History does not reach that far back. */
+    fun before(history: History, days: List<TrendDay>): List<TrendDay>? {
+        val from = days.firstOrNull()?.date ?: return null
+        val earlier = from.minusDays(days.size.toLong())
+        return span(history, earlier, from.minusDays(1)).takeIf { history.firstDay?.isAfter(earlier) == false }
+    }
 
-    /** The day's models with an unattributed remainder; null when the hub sent no split by model. */
-    fun models(day: HistoryDay, metric: RankMetric): List<RankRow>? = breakdown(day.models, day, metric)
-
-    private fun breakdown(buckets: Map<String, HistoryBucket>?, day: HistoryDay, metric: RankMetric): List<RankRow>? =
-        buckets?.let { named ->
-            Attribution.breakdown(
-                tokens = named.mapNotNull { (name, bucket) -> bucket.tokens?.let { name to it } }.toMap(),
-                costs = named.mapNotNull { (name, bucket) -> bucket.costUsd?.let { name to it } }.toMap(),
-                totalTokens = day.tokens,
-                totalCost = day.costUsd,
-                metric = metric,
-            )
-        }
+    /**
+     * How much more or less [days] used than [before]: 0.12 is 12 % more. Null when nothing was used before or a
+     * day with usage lacks the figure, since a part of a sum is no ground for a comparison.
+     */
+    fun change(days: List<TrendDay>, before: List<TrendDay>, metric: RankMetric): Double? {
+        if ((days + before).any { it.usage != null && value(it.usage, metric) == null }) return null
+        val earlier = before.sumOf { value(it.usage, metric) ?: 0.0 }
+        return if (earlier > 0) days.sumOf { value(it.usage, metric) ?: 0.0 } / earlier - 1 else null
+    }
 
     private val HistoryDay?.active: Boolean get() = (this?.tokens ?: 0) > 0 || (this?.costUsd ?: 0.0) > 0
 

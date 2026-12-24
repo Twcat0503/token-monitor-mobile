@@ -23,7 +23,7 @@ sealed interface WindowReading {
 }
 
 object SurfaceReading {
-    /** The window [choice] names, or the tightest window when there is no choice, as the board picks it. */
+    /** The window [choice] names, or the tightest window when there is no choice, as the Overview picks it. */
     fun window(
         snapshot: StatsSnapshot,
         choice: WindowKey?,
@@ -41,7 +41,7 @@ object SurfaceReading {
     }
 
     /**
-     * The windows a single-window surface can follow, one per [WindowKey], in the board's order. Windows the hub
+     * The windows a single-window surface can follow, one per [WindowKey], in the Overview's order. Windows the hub
      * marks `showMeter = false` (absolute-amount buckets such as credits) have no share to show and are left out.
      */
     fun choices(

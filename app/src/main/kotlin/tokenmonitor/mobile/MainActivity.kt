@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
+import android.service.quicksettings.TileService
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -18,6 +19,7 @@ import tokenmonitor.mobile.core.log.LogArea
 import tokenmonitor.mobile.log.AppLog
 import tokenmonitor.mobile.ui.AppRoot
 import tokenmonitor.mobile.ui.AppViewModel
+import tokenmonitor.mobile.ui.Opening
 import tokenmonitor.mobile.ui.Tab
 import tokenmonitor.mobile.ui.UpdateWatch
 import tokenmonitor.mobile.ui.theme.TokenMonitorTheme
@@ -31,26 +33,23 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) {
             AppLog.i(LogArea.App, "started version=${BuildConfig.VERSION_NAME} debug=${BuildConfig.DEBUG}")
-            openRequestedTab(intent)
+            openWhatWasAsked(intent)
             lifecycleScope.launch { WidgetPreviews.publishIfNeeded(this@MainActivity) }
         }
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
             val dark = isDark(state.display.theme)
             DisposableEffect(dark) {
-                // Every screen opens on the navy shell, so the status bar always needs light icons; the navigation
-                // bar sits on the page and follows the app's theme, which may differ from the system's.
-                enableEdgeToEdge(
-                    statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
-                    navigationBarStyle = if (dark) {
-                        SystemBarStyle.dark(Color.TRANSPARENT)
-                    } else {
-                        SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
-                    },
-                )
+                // Both bars follow the app's theme, which may differ from the system's.
+                val bars = if (dark) {
+                    SystemBarStyle.dark(Color.TRANSPARENT)
+                } else {
+                    SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                }
+                enableEdgeToEdge(bars, bars)
                 onDispose {}
             }
-            TokenMonitorTheme(darkTheme = dark) {
+            TokenMonitorTheme(darkTheme = dark, wallpaperColors = state.display.wallpaperColors) {
                 UpdateWatch(viewModel.updater)
                 AppRoot(viewModel)
             }
@@ -59,16 +58,21 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        openRequestedTab(intent)
+        openWhatWasAsked(intent)
     }
 
-    private fun openRequestedTab(intent: Intent) {
+    private fun openWhatWasAsked(intent: Intent) {
+        // The second action is the system's, for a long press on the Quick Settings tile.
+        if (intent.action == ACTION_LIVE || intent.action == TileService.ACTION_QS_TILE_PREFERENCES) {
+            return viewModel.open(Opening.Live)
+        }
         val name = intent.getStringExtra(EXTRA_TAB) ?: return
-        Tab.entries.firstOrNull { it.name == name }?.let(viewModel::openTab)
+        Tab.entries.firstOrNull { it.name == name }?.let { viewModel.open(Opening.OnTab(it)) }
     }
 
     companion object {
         private const val EXTRA_TAB = "tokenmonitor.mobile.extra.TAB"
+        private const val ACTION_LIVE = "tokenmonitor.mobile.action.OPEN_LIVE"
         private const val OPEN_FLAGS =
             Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
 
@@ -80,5 +84,9 @@ class MainActivity : ComponentActivity() {
             .setAction("tokenmonitor.mobile.action.OPEN_${tab?.name ?: "APP"}")
             .addFlags(OPEN_FLAGS)
             .apply { if (tab != null) putExtra(EXTRA_TAB, tab.name) }
+
+        /** Opens the app on the Live screen. */
+        fun live(context: Context): Intent =
+            Intent(context, MainActivity::class.java).setAction(ACTION_LIVE).addFlags(OPEN_FLAGS)
     }
 }

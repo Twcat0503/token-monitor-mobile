@@ -3,15 +3,17 @@ package tokenmonitor.mobile.ui.settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,18 +40,42 @@ import tokenmonitor.mobile.core.summary.QuotaRow
 import tokenmonitor.mobile.core.surface.SurfaceReading
 import tokenmonitor.mobile.core.surface.WindowKey
 import tokenmonitor.mobile.data.DisplaySettings
-import tokenmonitor.mobile.ui.common.Hairline
-import tokenmonitor.mobile.ui.common.PageMargin
+import tokenmonitor.mobile.ui.common.AppSwitch
+import tokenmonitor.mobile.ui.common.ChoiceSheet
 import tokenmonitor.mobile.ui.common.SectionHeading
+import tokenmonitor.mobile.ui.common.Segment
+import tokenmonitor.mobile.ui.common.ValueRow
 import tokenmonitor.mobile.ui.common.providerName
 import tokenmonitor.mobile.ui.common.windowName
 import java.time.Instant
 
-private enum class LayoutDialog { None, Board, Sort, Style, Metric, WindowsLimit, ModelsLimit, ToolsLimit }
+/** The open choice; the last ones set how many rows [section] starts with. */
+private enum class LayoutDialog(val section: OverviewSection? = null) {
+    None,
+    Lead,
+    Sort,
+    Style,
+    Metric,
+    WindowsLimit(OverviewSection.Windows),
+    ModelsLimit(OverviewSection.Models),
+    ToolsLimit(OverviewSection.Tools),
+    ProjectsLimit(OverviewSection.Projects),
+    SessionsLimit(OverviewSection.Sessions),
+}
+
+/** The switches and buttons bring their own 48 dp of height. */
+private val SectionPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 6.dp)
+
+private val LISTS = listOf(
+    LayoutDialog.ModelsLimit,
+    LayoutDialog.ToolsLimit,
+    LayoutDialog.ProjectsLimit,
+    LayoutDialog.SessionsLimit,
+)
 
 /**
- * Settings → Overview layout: the board's window, how all windows are ordered, drawn and capped, how models and
- * tools are ranked and capped, and the order and visibility of every section. Each change applies at once.
+ * Settings → Overview layout: the leading window, how all windows are ordered, drawn and capped, how the
+ * lists on show are ranked and capped, and the order and visibility of every section. Each change applies at once.
  */
 @Composable
 fun OverviewLayoutScreen(
@@ -66,53 +92,65 @@ fun OverviewLayoutScreen(
     var dialog by rememberSaveable { mutableStateOf(LayoutDialog.None) }
     val open = { next: LayoutDialog -> dialog = next }
     LazyColumn(modifier = modifier, contentPadding = contentPadding) {
-        item(key = "board") {
-            SectionHeading(stringResource(R.string.layout_board))
+        item(key = "lead") {
+            SectionHeading(stringResource(R.string.layout_lead), first = true)
             val pinned = pinnedWindow(layout, windows)
             ValueRow(
-                stringResource(R.string.layout_board_window),
+                stringResource(R.string.layout_lead_window),
                 when {
                     layout.board == null -> stringResource(R.string.widget_config_tightest)
-                    pinned == null -> stringResource(R.string.layout_board_gone)
+                    pinned == null -> stringResource(R.string.layout_lead_gone)
                     else -> windowLabel(pinned.second)
                 },
-            ) { open(LayoutDialog.Board) }
-            Hairline(Modifier.padding(horizontal = PageMargin))
+            ) { open(LayoutDialog.Lead) }
         }
         item(key = "windows") {
             SectionHeading(stringResource(R.string.overview_windows))
-            ValueRow(stringResource(R.string.layout_sort), sortText(layout.sort)) { open(LayoutDialog.Sort) }
-            Hairline(Modifier.padding(horizontal = PageMargin))
-            ValueRow(stringResource(R.string.layout_style), styleText(layout.style)) { open(LayoutDialog.Style) }
-            Hairline(Modifier.padding(horizontal = PageMargin))
-            ValueRow(stringResource(R.string.layout_count), countText(layout.limit(OverviewSection.Windows))) {
-                open(LayoutDialog.WindowsLimit)
-            }
-            Hairline(Modifier.padding(horizontal = PageMargin))
-        }
-        item(key = "rankings") {
-            SectionHeading(stringResource(R.string.layout_rankings))
-            ValueRow(stringResource(R.string.layout_metric), metricText(layout.metric)) { open(LayoutDialog.Metric) }
-            Hairline(Modifier.padding(horizontal = PageMargin))
-            ValueRow(stringResource(R.string.layout_models_count), countText(layout.limit(OverviewSection.Models))) {
-                open(LayoutDialog.ModelsLimit)
-            }
-            Hairline(Modifier.padding(horizontal = PageMargin))
-            ValueRow(stringResource(R.string.layout_tools_count), countText(layout.limit(OverviewSection.Tools))) {
-                open(LayoutDialog.ToolsLimit)
-            }
-            Hairline(Modifier.padding(horizontal = PageMargin))
+            ChoiceRows(
+                listOf(
+                    Triple(stringResource(R.string.layout_sort), sortText(layout.sort), LayoutDialog.Sort),
+                    Triple(stringResource(R.string.layout_style), styleText(layout.style), LayoutDialog.Style),
+                    Triple(
+                        stringResource(R.string.layout_count),
+                        countText(layout.limit(OverviewSection.Windows)),
+                        LayoutDialog.WindowsLimit,
+                    ),
+                ),
+                open,
+            )
         }
         item(key = "sections") { SectionHeading(stringResource(R.string.layout_sections)) }
-        items(listOf(OverviewSection.Board) + layout.order, key = { it.name }) { section ->
-            SectionRow(section, layout, onChange)
-            Hairline(Modifier.padding(horizontal = PageMargin))
+        val sections = listOf(OverviewSection.Board) + layout.order
+        itemsIndexed(sections, key = { _, section -> section.name }) { index, section ->
+            Segment(index, sections.size, Modifier.animateItem(), padding = SectionPadding) {
+                SectionRow(section, layout, onChange)
+            }
+        }
+        // Last, so that a section switched on or off above never moves under the finger as its row comes and goes.
+        item(key = "rankings") {
+            SectionHeading(stringResource(R.string.layout_rankings))
+            val metric = Triple(stringResource(R.string.layout_metric), metricText(layout.metric), LayoutDialog.Metric)
+            val lists = LISTS.filter { it.section in layout.shown }.map { limit ->
+                val section = checkNotNull(limit.section)
+                val title = stringResource(R.string.layout_rows_of, sectionText(section))
+                Triple(title, countText(layout.limit(section)), limit)
+            }
+            ChoiceRows(listOf(metric) + lists, open)
+            Spacer(Modifier.height(24.dp))
         }
     }
     LayoutDialogs(dialog, layout, windows, providers, display, onChange) { dialog = LayoutDialog.None }
 }
 
-/** A section with its show switch and, except for the board, which always leads, buttons to move it. */
+/** Settings that each open one [LayoutDialog]: its name, what it is set to, and the choice itself. */
+@Composable
+private fun ChoiceRows(rows: List<Triple<String, String, LayoutDialog>>, onOpen: (LayoutDialog) -> Unit) {
+    rows.forEachIndexed { index, (title, value, dialog) ->
+        ValueRow(title, value, index, rows.size) { onOpen(dialog) }
+    }
+}
+
+/** A section with its show switch and, except for the leading window, buttons to move it. */
 @Composable
 private fun SectionRow(section: OverviewSection, layout: OverviewPrefs, onChange: (OverviewPrefs) -> Unit) {
     val name = sectionText(section)
@@ -121,8 +159,7 @@ private fun SectionRow(section: OverviewSection, layout: OverviewPrefs, onChange
     Row(
         Modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .padding(start = PageMargin, end = PageMargin),
+            .heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -143,12 +180,10 @@ private fun SectionRow(section: OverviewSection, layout: OverviewPrefs, onChange
             ) { onChange(layout.moved(section, up = false)) }
         }
         val showLabel = stringResource(R.string.accounts_show, name)
-        Switch(
-            checked = shown,
-            onCheckedChange = { show ->
-                onChange(layout.copy(hidden = if (show) layout.hidden - section else layout.hidden + section))
-            },
-            modifier = Modifier
+        AppSwitch(
+            shown,
+            { show -> onChange(layout.copy(hidden = if (show) layout.hidden - section else layout.hidden + section)) },
+            Modifier
                 .padding(start = 8.dp)
                 .semantics { contentDescription = showLabel },
         )
@@ -157,7 +192,7 @@ private fun SectionRow(section: OverviewSection, layout: OverviewPrefs, onChange
 
 @Composable
 private fun MoveButton(icon: Int, label: String, enabled: Boolean, onClick: () -> Unit) {
-    IconButton(onClick = onClick, enabled = enabled) {
+    IconButton(onClick = onClick, shapes = IconButtonDefaults.shapes(), enabled = enabled) {
         Icon(painterResource(icon), contentDescription = label)
     }
 }
@@ -173,21 +208,12 @@ private fun LayoutDialogs(
     onChange: (OverviewPrefs) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val limit = { section: OverviewSection ->
-        { value: Int? ->
-            onChange(
-                layout.copy(
-                    limits = if (value == null) layout.limits - section else layout.limits + (section to value),
-                ),
-            )
-        }
-    }
     when (dialog) {
         LayoutDialog.None -> Unit
 
-        LayoutDialog.Board -> BoardDialog(layout, windows, providers, display, onChange, onDismiss)
+        LayoutDialog.Lead -> LeadSheet(layout, windows, providers, display, onChange, onDismiss)
 
-        LayoutDialog.Sort -> ChoiceDialog(
+        LayoutDialog.Sort -> ChoiceSheet(
             title = stringResource(R.string.layout_sort),
             options = QuotaSort.entries,
             current = layout.sort,
@@ -196,7 +222,7 @@ private fun LayoutDialogs(
             onDismiss = onDismiss,
         )
 
-        LayoutDialog.Style -> ChoiceDialog(
+        LayoutDialog.Style -> ChoiceSheet(
             title = stringResource(R.string.layout_style),
             options = QuotaStyle.entries,
             current = layout.style,
@@ -206,7 +232,7 @@ private fun LayoutDialogs(
             onDismiss = onDismiss,
         )
 
-        LayoutDialog.Metric -> ChoiceDialog(
+        LayoutDialog.Metric -> ChoiceSheet(
             title = stringResource(R.string.layout_metric),
             options = RankMetric.entries,
             current = layout.metric,
@@ -215,33 +241,33 @@ private fun LayoutDialogs(
             onDismiss = onDismiss,
         )
 
-        LayoutDialog.WindowsLimit -> CountDialog(
-            stringResource(R.string.layout_count),
-            layout.limit(OverviewSection.Windows),
-            limit(OverviewSection.Windows),
-            onDismiss,
-        )
-
-        LayoutDialog.ModelsLimit -> CountDialog(
-            stringResource(R.string.layout_models_count),
-            layout.limit(OverviewSection.Models),
-            limit(OverviewSection.Models),
-            onDismiss,
-        )
-
-        LayoutDialog.ToolsLimit -> CountDialog(
-            stringResource(R.string.layout_tools_count),
-            layout.limit(OverviewSection.Tools),
-            limit(OverviewSection.Tools),
-            onDismiss,
-        )
+        LayoutDialog.WindowsLimit, LayoutDialog.ModelsLimit, LayoutDialog.ToolsLimit, LayoutDialog.ProjectsLimit,
+        LayoutDialog.SessionsLimit,
+        -> {
+            val section = checkNotNull(dialog.section)
+            ChoiceSheet(
+                title = if (section == OverviewSection.Windows) {
+                    stringResource(R.string.layout_count)
+                } else {
+                    stringResource(R.string.layout_rows_of, sectionText(section))
+                },
+                options = OverviewPrefs.LIMIT_OPTIONS,
+                current = layout.limit(section),
+                label = { countText(it) },
+                onSelect = { count ->
+                    val limits = if (count == null) layout.limits - section else layout.limits + (section to count)
+                    onChange(layout.copy(limits = limits))
+                },
+                onDismiss = onDismiss,
+            )
+        }
     }
 }
 
-/** The board's window: the one with the least left, or a window the user picks, with its account when needed. */
+/** The leading window: the one with the least left, or a window the user picks, with its account when needed. */
 @Suppress("LongParameterList")
 @Composable
-private fun BoardDialog(
+private fun LeadSheet(
     layout: OverviewPrefs,
     windows: List<Pair<WindowKey, QuotaRow>>,
     providers: List<ProviderLimit>,
@@ -252,14 +278,14 @@ private fun BoardDialog(
     val rowOf = { key: WindowKey? -> key?.let { k -> windows.firstOrNull { it.first == k }?.second } }
     val pinned = pinnedWindow(layout, windows)
     val gone = layout.board != null && pinned == null
-    ChoiceDialog(
-        title = stringResource(R.string.layout_board_window),
+    ChoiceSheet(
+        title = stringResource(R.string.layout_lead_window),
         options = listOf<WindowKey?>(null) + windows.map { it.first },
         current = pinned?.first,
         label = { key -> rowOf(key)?.let { windowLabel(it) } ?: stringResource(R.string.widget_config_tightest) },
         caption = { key ->
             if (key == null) {
-                stringResource(R.string.layout_board_gone_caption).takeIf { gone }
+                stringResource(R.string.layout_lead_gone_caption).takeIf { gone }
             } else {
                 rowOf(key)?.provider?.let { provider ->
                     AccountLabels.full(provider, display.view)
@@ -268,18 +294,6 @@ private fun BoardDialog(
             }
         },
         onSelect = { onChange(layout.copy(board = it)) },
-        onDismiss = onDismiss,
-    )
-}
-
-@Composable
-private fun CountDialog(title: String, current: Int?, onSelect: (Int?) -> Unit, onDismiss: () -> Unit) {
-    ChoiceDialog(
-        title = title,
-        options = OverviewPrefs.LIMIT_OPTIONS,
-        current = current,
-        label = { countText(it) },
-        onSelect = onSelect,
         onDismiss = onDismiss,
     )
 }
@@ -302,6 +316,9 @@ private fun sectionText(section: OverviewSection): String = stringResource(
         OverviewSection.Periods -> R.string.layout_section_periods
         OverviewSection.Models -> R.string.overview_models
         OverviewSection.Tools -> R.string.overview_tools
+        OverviewSection.Week -> R.string.layout_section_week
+        OverviewSection.Projects -> R.string.usage_view_projects
+        OverviewSection.Sessions -> R.string.usage_view_sessions
     },
 )
 

@@ -17,6 +17,7 @@ An architecture decision record (ADR) captures one significant decision: its con
 | [0009](0009-in-app-updates-from-github-releases.md) | In-app updates from GitHub Releases | Accepted |
 | [0010](0010-shared-model-names.md) | Shared model names from the hub | Accepted |
 | [0011](0011-progress-style-on-every-version.md) | One progress bar for the live notification on every Android version | Accepted |
+| [0012](0012-material-3-expressive-interface.md) | Material 3 Expressive interface with its own page stack | Accepted |
 
 ## Writing a new ADR
 

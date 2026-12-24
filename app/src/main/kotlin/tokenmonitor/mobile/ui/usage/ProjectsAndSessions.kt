@@ -1,12 +1,9 @@
 package tokenmonitor.mobile.ui.usage
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,14 +24,15 @@ import tokenmonitor.mobile.core.summary.Sessions
 import tokenmonitor.mobile.data.DisplaySettings
 import tokenmonitor.mobile.ui.common.Caption
 import tokenmonitor.mobile.ui.common.CaptionLine
-import tokenmonitor.mobile.ui.common.Hairline
-import tokenmonitor.mobile.ui.common.PageMargin
+import tokenmonitor.mobile.ui.common.QuietLine
+import tokenmonitor.mobile.ui.common.Segment
 import tokenmonitor.mobile.ui.common.clockText
 import tokenmonitor.mobile.ui.common.providerName
+import tokenmonitor.mobile.ui.overview.GroupPlace
+import tokenmonitor.mobile.ui.overview.PeriodHeading
 import tokenmonitor.mobile.ui.overview.RankColumns
 import tokenmonitor.mobile.ui.overview.RankFigures
 import tokenmonitor.mobile.ui.overview.RankingEmpty
-import tokenmonitor.mobile.ui.overview.RankingHeading
 import tokenmonitor.mobile.ui.overview.rankColumns
 import java.time.Instant
 
@@ -42,11 +40,11 @@ import java.time.Instant
 internal fun LazyListScope.projectsPage(page: UsagePage) {
     val summary = page.summary
     item(key = "heading") {
-        RankingHeading(stringResource(R.string.usage_view_projects), page.period, page.actions.onPeriod)
+        PeriodHeading(stringResource(R.string.usage_view_projects), page.period, page.actions.onPeriod)
     }
     val rows = Projects.rows(summary, page.display.overview.metric)
     if (rows != null && Projects.incomplete(page.snapshot, page.period)) {
-        item(key = "incomplete") { Note(stringResource(R.string.usage_projects_incomplete)) }
+        item(key = "incomplete") { QuietLine(stringResource(R.string.usage_projects_incomplete)) }
     }
     rankingList(
         RankingList(
@@ -62,16 +60,21 @@ internal fun LazyListScope.projectsPage(page: UsagePage) {
     ) { page.open(UsageTarget.Kind.Project, it) }
 }
 
-/** The period's sessions, most recently used first, each with what it started folded in. */
-internal fun LazyListScope.sessionsPage(page: UsagePage) {
+/** The period's sessions, each with what it started folded in, under the search and order in [finder]. */
+internal fun LazyListScope.sessionsPage(page: UsagePage, finder: SessionFinder) {
     item(key = "heading") {
-        RankingHeading(stringResource(R.string.usage_view_sessions), page.period, page.actions.onPeriod)
+        PeriodHeading(stringResource(R.string.usage_view_sessions), page.period, page.actions.onPeriod)
+    }
+    if (!finder.all.isNullOrEmpty()) {
+        item(key = "controls") { SessionControls(finder) }
+        // The controls already say that nothing matches.
+        if (finder.shown.isNullOrEmpty()) return
     }
     sessionList(
         SessionList(
             key = "sessions",
             period = page.period,
-            groups = Sessions.groups(page.summary),
+            groups = finder.shown,
             incomplete = Projects.sessionsIncomplete(page.snapshot, page.period),
         ),
         page.display,
@@ -82,7 +85,7 @@ internal fun LazyListScope.sessionsPage(page: UsagePage) {
 /**
  * Sessions to list: [groups] is null when the hub sent none for [period], which it never does for all time, and
  * [incomplete] when a device left some out to fit its upload. A project's own list leaves the project out of the
- * captions.
+ * captions. With [continues] the caller ends the group with a segment of its own.
  */
 internal class SessionList(
     val key: String,
@@ -90,6 +93,7 @@ internal class SessionList(
     val groups: List<SessionGroup>?,
     val incomplete: Boolean,
     val inProject: Boolean = false,
+    val continues: Boolean = false,
 )
 
 /** [list] as rows, or a sentence saying why there are none to show. */
@@ -103,28 +107,28 @@ internal fun LazyListScope.sessionList(
     val groups = list.groups
     when {
         list.period == RankPeriod.AllTime -> item(key = "$key-all-time") {
-            Note(stringResource(R.string.usage_sessions_all_time))
+            QuietLine(stringResource(R.string.usage_sessions_all_time))
         }
 
-        groups == null -> item(key = "$key-unknown") { Note(stringResource(R.string.usage_period_sessions_unknown)) }
+        groups == null -> item(key = "$key-unknown") {
+            QuietLine(stringResource(R.string.usage_period_sessions_unknown))
+        }
 
         else -> {
             if (list.incomplete) {
-                item(key = "$key-incomplete") { Note(stringResource(R.string.usage_sessions_incomplete)) }
+                item(key = "$key-incomplete") { QuietLine(stringResource(R.string.usage_sessions_incomplete)) }
             }
             if (groups.isEmpty()) {
                 item(key = "$key-empty") { RankingEmpty() }
             } else {
                 val columns = rankColumns(groups.map { RankRow(it.key, it.totalTokens, it.costUsd) }, display)
+                val count = groups.size + if (list.continues) 1 else 0
                 items(groups.size, key = { "$key-${groups[it].key}" }) { index ->
                     val group = groups[index]
-                    Hairline(Modifier.padding(horizontal = PageMargin))
                     val caption = sessionCaption(group, now, project = !list.inProject)
-                    SessionRow(sessionName(group.session), caption, index, columns) {
-                        onOpen(group.key)
-                    }
+                    val place = GroupPlace(index, count, Modifier.animateItem())
+                    SessionRow(sessionName(group.session), caption, place, columns) { onOpen(group.key) }
                 }
-                item(key = "$key-end") { Hairline(Modifier.padding(horizontal = PageMargin)) }
             }
         }
     }
@@ -135,24 +139,26 @@ internal fun LazyListScope.sessionList(
  * figures in the ranking's columns on the name's first baseline.
  */
 @Composable
-internal fun SessionRow(name: String, caption: List<String>, index: Int, columns: RankColumns, onClick: () -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .clickable(onClickLabel = stringResource(R.string.action_open_detail), onClick = onClick)
-            .padding(horizontal = PageMargin, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Column(
-            Modifier
-                .weight(1f)
-                .alignByBaseline(),
-        ) {
-            Text(name, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            if (caption.isNotEmpty()) CaptionLine(caption)
+internal fun SessionRow(
+    name: String,
+    caption: List<String>,
+    place: GroupPlace,
+    columns: RankColumns,
+    onClick: () -> Unit,
+) {
+    Segment(place.index, place.count, place.modifier, onClick, stringResource(R.string.action_open_detail)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(
+                Modifier
+                    .weight(1f)
+                    .alignByBaseline(),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(name, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (caption.isNotEmpty()) CaptionLine(caption)
+            }
+            RankFigures(columns, place.index, Modifier.alignByBaseline())
         }
-        RankFigures(columns, index, Modifier.alignByBaseline())
     }
 }
 

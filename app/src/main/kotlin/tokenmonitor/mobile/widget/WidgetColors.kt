@@ -1,41 +1,75 @@
 package tokenmonitor.mobile.widget
 
+import androidx.compose.material3.ColorScheme
+import androidx.compose.ui.graphics.Color
 import androidx.glance.color.ColorProvider
 import androidx.glance.unit.ColorProvider
+import tokenmonitor.mobile.ui.theme.BlockColors
 import tokenmonitor.mobile.ui.theme.DarkScheme
-import tokenmonitor.mobile.ui.theme.DarkStation
+import tokenmonitor.mobile.ui.theme.DarkTones
 import tokenmonitor.mobile.ui.theme.LightScheme
-import tokenmonitor.mobile.ui.theme.LightStation
+import tokenmonitor.mobile.ui.theme.LightTones
+import tokenmonitor.mobile.ui.theme.MeterColors
+import tokenmonitor.mobile.ui.theme.Tones
+
+/** The colors of a meter on its ground, as on the app's meters: what is left, the rest, and the time mark on each. */
+internal data class WidgetMeter(
+    val fill: ColorProvider,
+    val track: ColorProvider,
+    val mark: ColorProvider,
+    val markOnFill: ColorProvider,
+)
+
+/** A widget's ground and everything drawn on it. */
+internal data class WidgetGround(
+    val container: ColorProvider,
+    val ink: ColorProvider,
+    val muted: ColorProvider,
+    /** Data that stopped arriving. */
+    val amber: ColorProvider,
+    val meter: WidgetMeter,
+)
 
 /**
- * The app's Station Clock roles as fixed day / night pairs. Glance's default theme follows the wallpaper, and the
- * palette is fixed (DESIGN.md), so widgets take their colors from here instead.
+ * The app's own palette as day / night pairs. Widgets keep it whatever the app's colors are set to: which color a
+ * wallpaper gives is not known when a widget draws on the launcher, and red and amber have to read on it.
  */
 internal object WidgetColors {
-    val shell: ColorProvider = ColorProvider(day = LightStation.shell, night = DarkStation.shell)
-    val onShell: ColorProvider = ColorProvider(day = LightStation.onShell, night = DarkStation.onShell)
-    val onShellMuted: ColorProvider = ColorProvider(day = LightStation.onShellMuted, night = DarkStation.onShellMuted)
-    val shellTrack: ColorProvider = ColorProvider(day = LightStation.shellTrack, night = DarkStation.shellTrack)
-    val hand: ColorProvider = ColorProvider(day = LightStation.hand, night = DarkStation.hand)
+    /** One window as the Overview leads with it, and the same once the window is almost used up. */
+    val lead = block { it.lead }
+    val criticalLead = block { it.criticalLead }
 
-    /** The night theme's amber in both themes: the day amber fails contrast on navy (approved exception). */
-    val staleOnShell: ColorProvider = ColorProvider(day = DarkStation.stale, night = DarkStation.stale)
-
-    val paper: ColorProvider = ColorProvider(day = LightScheme.surface, night = DarkScheme.surface)
-    val ink: ColorProvider = ColorProvider(day = LightScheme.onSurface, night = DarkScheme.onSurface)
-    val inkMuted: ColorProvider = ColorProvider(day = LightScheme.onSurfaceVariant, night = DarkScheme.onSurfaceVariant)
-    val hairline: ColorProvider = ColorProvider(day = LightStation.hairline, night = DarkStation.hairline)
-    val critical: ColorProvider = ColorProvider(day = LightStation.critical, night = DarkStation.critical)
-    val stale: ColorProvider = ColorProvider(day = LightStation.stale, night = DarkStation.stale)
-
-    val boardMeter = MeterColors(track = shellTrack, fill = onShell, hand = hand)
-
-    /** A healthy row: ink fill and an outline-grey hand, as on the app's departure rows. */
-    val rowMeter = MeterColors(
-        track = ColorProvider(day = LightStation.meterTrack, night = DarkStation.meterTrack),
-        fill = ColorProvider(day = LightStation.meterFill, night = DarkStation.meterFill),
-        hand = ColorProvider(day = LightScheme.outline, night = DarkScheme.outline),
+    val sheet = WidgetGround(
+        container = tone { it.sheet },
+        ink = role { it.onSurface },
+        muted = role { it.onSurfaceVariant },
+        amber = tone { it.stale },
+        meter = meter { it.meter },
     )
 
-    val criticalRowMeter = rowMeter.copy(fill = critical, hand = critical)
+    /** The rows that stand on the sheet. */
+    val inset: ColorProvider = tone { it.inset }
+    val critical: ColorProvider = role { it.error }
+    val criticalMeter = meter { it.criticalMeter }
+
+    private fun tone(pick: (Tones) -> Color): ColorProvider =
+        ColorProvider(day = pick(LightTones), night = pick(DarkTones))
+
+    private fun role(pick: (ColorScheme) -> Color): ColorProvider =
+        ColorProvider(day = pick(LightScheme), night = pick(DarkScheme))
+
+    private fun meter(pick: (Tones) -> MeterColors) = WidgetMeter(
+        fill = tone { pick(it).fill },
+        track = tone { pick(it).track },
+        mark = tone { pick(it).mark },
+        markOnFill = tone { pick(it).markOnFill },
+    )
+
+    private fun block(pick: (Tones) -> BlockColors) = WidgetGround(
+        container = tone { pick(it).container },
+        ink = tone { pick(it).content },
+        muted = tone { pick(it).muted },
+        amber = tone { it.stale },
+        meter = meter { pick(it).meter },
+    )
 }

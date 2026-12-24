@@ -12,14 +12,27 @@ import java.time.Instant
 /**
  * A tool, model, project, session or History day whose detail is open, and the period it shows. Tool names are hub
  * client ids (`claude`), projects their canonical key, sessions the hub's `client:sessionId` key and days an ISO
- * date. A session belongs to its period and a day is its own, so their details never switch period.
+ * date. A session belongs to its period, and a day or a trend to History, so their details never switch period.
  */
 data class UsageTarget(val kind: Kind, val name: String, val period: RankPeriod) {
-    enum class Kind { Tool, Model, Project, Session, Day }
+    enum class Kind {
+        Tool,
+        Model,
+        Project,
+        Session,
+        Day,
+
+        /** A tool's or model's days in the range the Trends page shows, which has nothing to do with the period. */
+        ToolTrend,
+        ModelTrend,
+        ;
+
+        val readsHistory: Boolean get() = this == Day || this == ToolTrend || this == ModelTrend
+    }
 
     /** This detail in [other], or itself when it cannot switch. */
     fun inPeriod(other: RankPeriod): UsageTarget =
-        if (kind == Kind.Session || kind == Kind.Day) this else copy(period = other)
+        if (kind == Kind.Session || kind.readsHistory) this else copy(period = other)
 
     companion object {
         /** The open details, the last one on top, kept across configuration changes and process death. */
@@ -38,7 +51,7 @@ data class UsageTarget(val kind: Kind, val name: String, val period: RankPeriod)
     }
 }
 
-/** What an open detail draws from and where its controls lead; [history] is read by a day's detail only. */
+/** What an open detail draws from and where its controls lead; [history] is read by days and trends only. */
 class DetailPage(
     val target: UsageTarget,
     val snapshot: StatsSnapshot,
@@ -46,6 +59,7 @@ class DetailPage(
     val now: Instant,
     val onPeriod: (RankPeriod) -> Unit,
     val onOpen: (UsageTarget) -> Unit,
+    val trends: TrendActions,
     val history: HistoryState = HistoryState(),
     /** Puts another detail in this one's place, as a day's previous and next days do. */
     val onStep: (UsageTarget) -> Unit = onOpen,

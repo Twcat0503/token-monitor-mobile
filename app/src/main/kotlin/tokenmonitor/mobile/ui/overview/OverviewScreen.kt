@@ -1,8 +1,7 @@
 package tokenmonitor.mobile.ui.overview
 
-import androidx.compose.foundation.background
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,11 +11,9 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -30,9 +27,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -42,42 +36,46 @@ import tokenmonitor.mobile.core.model.PeriodSummary
 import tokenmonitor.mobile.core.model.StatsSnapshot
 import tokenmonitor.mobile.core.prefs.OverviewSection
 import tokenmonitor.mobile.core.prefs.QuotaStyle
+import tokenmonitor.mobile.core.prefs.RankMetric
 import tokenmonitor.mobile.core.prefs.RankPeriod
 import tokenmonitor.mobile.core.summary.AccountLabels
 import tokenmonitor.mobile.core.summary.DeviceHealth
+import tokenmonitor.mobile.core.summary.Projects
 import tokenmonitor.mobile.core.summary.QuotaRow
 import tokenmonitor.mobile.core.summary.QuotaSummary
+import tokenmonitor.mobile.core.summary.RankRow
 import tokenmonitor.mobile.core.summary.Rankings
+import tokenmonitor.mobile.core.summary.Sessions
+import tokenmonitor.mobile.core.summary.TrendRange
+import tokenmonitor.mobile.core.summary.Trends
 import tokenmonitor.mobile.data.DisplaySettings
-import tokenmonitor.mobile.ui.common.DepartureRow
+import tokenmonitor.mobile.ui.HistoryState
 import tokenmonitor.mobile.ui.common.FigureCell
-import tokenmonitor.mobile.ui.common.Hairline
-import tokenmonitor.mobile.ui.common.Meter
 import tokenmonitor.mobile.ui.common.PageColumn
-import tokenmonitor.mobile.ui.common.PageMargin
+import tokenmonitor.mobile.ui.common.Panel
+import tokenmonitor.mobile.ui.common.QuietLine
+import tokenmonitor.mobile.ui.common.QuotaItem
 import tokenmonitor.mobile.ui.common.SectionHeading
+import tokenmonitor.mobile.ui.common.Segment
+import tokenmonitor.mobile.ui.common.SheetMargin
 import tokenmonitor.mobile.ui.common.SignalLine
-import tokenmonitor.mobile.ui.common.boardDescription
-import tokenmonitor.mobile.ui.common.boardPaneWidth
-import tokenmonitor.mobile.ui.common.clockText
-import tokenmonitor.mobile.ui.common.countdownText
 import tokenmonitor.mobile.ui.common.durationText
 import tokenmonitor.mobile.ui.common.figureColumnWidth
+import tokenmonitor.mobile.ui.common.leadPaneWidth
 import tokenmonitor.mobile.ui.common.moneyText
-import tokenmonitor.mobile.ui.common.percentText
-import tokenmonitor.mobile.ui.common.providerName
-import tokenmonitor.mobile.ui.common.resetDescription
-import tokenmonitor.mobile.ui.common.shareLabel
-import tokenmonitor.mobile.ui.common.shown
 import tokenmonitor.mobile.ui.common.spokenAs
 import tokenmonitor.mobile.ui.common.tokensText
 import tokenmonitor.mobile.ui.common.unknownSpoken
 import tokenmonitor.mobile.ui.common.widestWidth
-import tokenmonitor.mobile.ui.common.windowName
-import tokenmonitor.mobile.ui.common.withAccountTag
-import tokenmonitor.mobile.ui.theme.Station
-import tokenmonitor.mobile.ui.usage.Note
+import tokenmonitor.mobile.ui.theme.Look
+import tokenmonitor.mobile.ui.usage.RangeBars
+import tokenmonitor.mobile.ui.usage.RangeDays
+import tokenmonitor.mobile.ui.usage.SessionList
+import tokenmonitor.mobile.ui.usage.Totals
 import tokenmonitor.mobile.ui.usage.UsageTarget
+import tokenmonitor.mobile.ui.usage.historyNote
+import tokenmonitor.mobile.ui.usage.projectLabel
+import tokenmonitor.mobile.ui.usage.sessionList
 import tokenmonitor.mobile.ui.usage.splitsModels
 import tokenmonitor.mobile.ui.usage.splitsTools
 import java.time.Duration
@@ -91,9 +89,9 @@ private object Columns {
 }
 
 /**
- * The Overview in the user's layout (Settings → Overview layout): the board first unless hidden, then the
- * sections in their chosen order. The freshness line always follows the board, or opens the page without it.
- * Where the window has room, the board stays put beside the list instead of scrolling away above it.
+ * The Overview in the user's layout (Settings → Overview layout): the leading window first unless hidden, then the
+ * sections in their chosen order. The freshness line always follows that window, or opens the page without it. On a
+ * wide sheet it stays put beside the list instead of scrolling away above it.
  */
 @Composable
 fun OverviewScreen(
@@ -106,10 +104,11 @@ fun OverviewScreen(
     modifier: Modifier = Modifier,
     onRankPeriod: (OverviewSection, RankPeriod) -> Unit = { _, _ -> },
     onOpen: (UsageTarget) -> Unit = {},
+    history: HistoryState = HistoryState(),
 ) {
     val layout = display.overview
     val rows = QuotaSummary.rows(snapshot, now, display.view)
-    val boardRow = layout.board?.let { key -> rows.firstOrNull(key::matches) } ?: QuotaSummary.tightest(rows)
+    val leadRow = layout.board?.let { key -> rows.firstOrNull(key::matches) } ?: QuotaSummary.tightest(rows)
     val devices = QuotaSummary.devices(snapshot)
     val providers = snapshot.limits?.providers.orEmpty()
     val tag = { row: QuotaRow -> AccountLabels.distinguishing(row.provider, providers, display.view) }
@@ -118,23 +117,26 @@ fun OverviewScreen(
         expanded =
             if (section in expanded) expanded - section else expanded + section
     }
-    val board = @Composable { Board(boardRow, boardRow?.let(tag), now, display) }
+    val lead = @Composable { modifier: Modifier ->
+        LeadWindow(leadRow, leadRow?.let(tag), now, display, modifier)
+    }
     BoxWithConstraints(modifier) {
-        val pane = if (OverviewSection.Board in layout.shown) boardPaneWidth(maxWidth) else null
+        val pane = if (OverviewSection.Board in layout.shown) leadPaneWidth(maxWidth) else null
         val page = OverviewPage(
             snapshot = snapshot,
+            history = history,
             display = display,
             devices = devices,
             windows = QuotaSummary.sorted(rows, layout.sort),
-            view = { section -> WindowsView(now, display, tag, section in expanded) { toggle(section) } },
-            board = board.takeIf { pane == null },
+            view = { section -> SectionView(now, display, tag, section in expanded) { toggle(section) } },
+            lead = lead.takeIf { pane == null },
             status = status,
             onOpenDevices = onOpenDevices,
             onRankPeriod = onRankPeriod,
             onOpen = onOpen,
         )
         Row {
-            if (pane != null) BoardPane(pane, contentPadding.calculateBottomPadding(), board)
+            if (pane != null) LeadPane(pane, contentPadding.calculateBottomPadding(), lead)
             PageColumn(contentPadding, Modifier.weight(1f)) { padding ->
                 LazyColumn(contentPadding = padding) {
                     if (OverviewSection.Board !in layout.shown) item(key = "status") { status() }
@@ -146,31 +148,34 @@ fun OverviewScreen(
     }
 }
 
-/** What the Overview's sections draw from; [board] is null where the board has its own pane beside the list. */
+/** What the Overview's sections draw from; [lead] is null where the leading window has its own pane beside the list. */
 private class OverviewPage(
     val snapshot: StatsSnapshot,
+    val history: HistoryState,
     val display: DisplaySettings,
     val devices: DeviceHealth,
     val windows: List<QuotaRow>,
-    val view: (OverviewSection) -> WindowsView,
-    val board: (@Composable () -> Unit)?,
+    val view: (OverviewSection) -> SectionView,
+    val lead: (@Composable (Modifier) -> Unit)?,
     val status: @Composable () -> Unit,
     val onOpenDevices: () -> Unit,
     val onRankPeriod: (OverviewSection, RankPeriod) -> Unit,
     val onOpen: (UsageTarget) -> Unit,
 )
 
-/** One section of the list. The freshness line always follows the board, wherever the board is drawn. */
+/** One section of the list. The freshness line always follows the leading window, wherever that is drawn. */
 private fun LazyListScope.section(section: OverviewSection, page: OverviewPage) {
     val devices = page.devices
     when (section) {
         OverviewSection.Board -> {
-            page.board?.let { board -> item(key = "board") { board() } }
+            page.lead?.let { lead -> item(key = "lead") { lead(Modifier.padding(horizontal = SheetMargin)) } }
             item(key = "status") { page.status() }
         }
 
         OverviewSection.StaleDevices -> if (devices.stale.isNotEmpty()) {
-            item(key = "stale") { StaleDevicesLine(devices, page.onOpenDevices) }
+            item(key = "stale") {
+                StaleDevicesLine(devices, page.snapshot, page.view(section).now, page.onOpenDevices)
+            }
         }
 
         OverviewSection.Windows -> if (page.windows.isNotEmpty()) windows(page.windows, page.view(section))
@@ -182,42 +187,34 @@ private fun LazyListScope.section(section: OverviewSection, page: OverviewPage) 
 
         OverviewSection.Periods -> item(key = "periods") { EarlierPeriods(page.snapshot, page.display) }
 
-        OverviewSection.Models, OverviewSection.Tools -> {
-            val view = page.view(section)
-            ranking(
-                section,
-                page.snapshot,
-                page.display,
-                view.expanded,
-                onToggle = view.onToggle,
-                onPeriod = { page.onRankPeriod(section, it) },
-                onOpen = page.onOpen,
-            )
-        }
+        OverviewSection.Models, OverviewSection.Tools, OverviewSection.Projects -> ranking(section, page)
+
+        OverviewSection.Sessions -> sessions(page)
+
+        OverviewSection.Week -> week(page)
     }
 }
 
-/** The board as a navy pane from the bar to the bottom edge; it scrolls only when large text outgrows it. */
+/** The leading window beside the list on a wide sheet: it fills the height and scrolls only under large text. */
 @Composable
-private fun BoardPane(width: Dp, bottomInset: Dp, board: @Composable () -> Unit) {
+private fun LeadPane(width: Dp, bottomInset: Dp, lead: @Composable (Modifier) -> Unit) {
     Column(
         Modifier
             .width(width)
             .fillMaxHeight()
-            .background(Station.colors.shell)
             .verticalScroll(rememberScrollState())
-            .padding(bottom = bottomInset),
+            .padding(start = SheetMargin, top = SheetMargin, bottom = SheetMargin + bottomInset),
     ) {
-        board()
+        lead(Modifier)
     }
 }
 
 @Composable
-private fun StaleDevicesLine(devices: DeviceHealth, onOpenDevices: () -> Unit) {
+private fun StaleDevicesLine(devices: DeviceHealth, snapshot: StatsSnapshot, now: Instant, onOpenDevices: () -> Unit) {
     val first = devices.stale.first()
     val text = if (devices.stale.size == 1) {
         val name = first.label?.value ?: stringResource(R.string.device_unnamed)
-        val age = first.ageMs?.let { durationText(Duration.ofMillis(it)) }
+        val age = QuotaSummary.lastSeen(first, snapshot)?.let { durationText(Duration.between(it, now)) }
         if (age != null) {
             stringResource(R.string.overview_stale_one, name, age)
         } else {
@@ -226,16 +223,18 @@ private fun StaleDevicesLine(devices: DeviceHealth, onOpenDevices: () -> Unit) {
     } else {
         pluralStringResource(R.plurals.overview_stale_many, devices.stale.size, devices.stale.size)
     }
-    SignalLine(
-        text,
-        Station.colors.stale,
-        onClick = onOpenDevices,
-        onClickLabel = stringResource(R.string.action_open_devices),
-    )
+    SignalLine(text, onClick = onOpenDevices, onClickLabel = stringResource(R.string.action_open_devices))
 }
 
-/** What the all-windows section needs besides its rows; the rankings share its [expanded] and [onToggle]. */
-private class WindowsView(
+/** A list cut to the user's count until it is opened; the row that opens it counts as the group's last segment. */
+private class Capped<T>(val all: List<T>, limit: Int?, expanded: Boolean) {
+    val isCapped = limit != null && all.size > limit
+    val shown = if (limit == null || expanded) all else all.take(limit)
+    val segments = shown.size + if (isCapped) 1 else 0
+}
+
+/** What a section's rows need besides the data, and whether the user opened the whole list. */
+private class SectionView(
     val now: Instant,
     val display: DisplaySettings,
     val tag: (QuotaRow) -> String?,
@@ -243,250 +242,168 @@ private class WindowsView(
     val onToggle: () -> Unit,
 )
 
-/** All windows in the chosen order and style, capped at the chosen count until "Show all". */
-private fun LazyListScope.windows(rows: List<QuotaRow>, view: WindowsView) {
+/** All windows in the chosen order and style as one group, capped at the chosen count until "Show all". */
+private fun LazyListScope.windows(rows: List<QuotaRow>, view: SectionView) {
     val layout = view.display.overview
-    val limit = layout.limit(OverviewSection.Windows)
-    val shown = if (limit == null || view.expanded) rows else rows.take(limit)
+    val list = Capped(rows, layout.limit(OverviewSection.Windows), view.expanded)
     item(key = "windows") { SectionHeading(stringResource(R.string.overview_windows)) }
-    items(shown.size, key = { "row-$it" }) { index ->
-        val row = shown[index]
-        Hairline(Modifier.padding(horizontal = PageMargin))
+    items(list.shown.size, key = { "row-$it" }) { index ->
+        val row = list.shown[index]
+        val tag = view.tag(row)
         when (layout.style) {
-            QuotaStyle.List -> DepartureRow(row, view.now, view.display, showProvider = true, tag = view.tag(row))
-
-            QuotaStyle.Compact -> {
-                val columns = windowColumns(shown, view.now, view.display, short = true)
-                CompactQuotaRow(row, view.now, view.display, view.tag(row), columns)
+            QuotaStyle.List -> Segment(index, list.segments, Modifier.animateItem()) {
+                QuotaItem(row, view.now, view.display, showProvider = true, tag = tag)
             }
 
-            QuotaStyle.Text -> {
-                val columns = windowColumns(shown, view.now, view.display, short = false)
-                TextQuotaRow(row, view.now, view.display, view.tag(row), columns)
+            QuotaStyle.Compact -> Segment(index, list.segments, Modifier.animateItem(), padding = LinePadding) {
+                val columns = windowColumns(list.shown, view.now, view.display, short = true)
+                CompactQuotaRow(row, view.now, view.display, tag, columns)
+            }
+
+            QuotaStyle.Text -> Segment(index, list.segments, Modifier.animateItem(), padding = LinePadding) {
+                val columns = windowColumns(list.shown, view.now, view.display, short = false)
+                TextQuotaRow(row, view.now, view.display, tag, columns)
             }
         }
     }
-    item(key = "rows-end") { Hairline(Modifier.padding(horizontal = PageMargin)) }
-    if (limit != null && rows.size > limit) {
-        item(key = "rows-all") { ShowAllRow(rows.size, view.expanded, view.onToggle) }
-    }
+    if (list.isCapped) item(key = "rows-all") { MoreSegment(list.segments, rows.size, view.expanded, view.onToggle) }
 }
 
-/** A models or tools ranking for the period chosen on the section itself. */
-@Suppress("LongParameterList")
-private fun LazyListScope.ranking(
-    section: OverviewSection,
-    snapshot: StatsSnapshot,
-    display: DisplaySettings,
-    expanded: Boolean,
-    onToggle: () -> Unit,
-    onPeriod: (RankPeriod) -> Unit,
-    onOpen: (UsageTarget) -> Unit,
-) {
-    val layout = display.overview
+/** A ranking of models, tools or projects for the period chosen on the section itself. */
+private fun LazyListScope.ranking(section: OverviewSection, page: OverviewPage) {
+    val layout = page.display.overview
     val period = layout.period(section)
-    val summary = Rankings.period(snapshot.periods, period)
-    val rows = if (section == OverviewSection.Models) {
-        Rankings.models(summary, layout.metric)
-    } else {
-        Rankings.tools(summary, layout.metric)
-    }
-    val limit = layout.limit(section)
-    val shown = if (limit == null || expanded) rows else rows.take(limit)
+    val rank = RankedList.of(section, Rankings.period(page.snapshot.periods, period), layout.metric)
+    val view = page.view(section)
     val key = section.name
     item(key = "$key-heading") {
-        val title = stringResource(
-            if (section == OverviewSection.Models) R.string.overview_models else R.string.overview_tools,
-        )
-        RankingHeading(title, period, onPeriod)
+        PeriodHeading(stringResource(rank.title), period) { page.onRankPeriod(section, it) }
     }
-    val tool = section == OverviewSection.Tools
-    if (rows.isEmpty()) {
-        val split = if (tool) summary.splitsTools() else summary.splitsModels()
-        val unsplit = if (tool) R.string.usage_period_tools_unknown else R.string.usage_period_models_unknown
-        item(key = "$key-empty") { if (split) RankingEmpty() else Note(stringResource(unsplit)) }
+    if (rank.rows.isNullOrEmpty()) {
+        item(key = "$key-empty") { if (rank.rows != null) RankingEmpty() else QuietLine(stringResource(rank.unsplit)) }
         return
     }
-    val columns = rankColumns(rows, display)
-    val kind = if (tool) UsageTarget.Kind.Tool else UsageTarget.Kind.Model
-    items(shown.size, key = { "$key-$it" }) { index ->
-        val row = shown[index]
-        Hairline(Modifier.padding(horizontal = PageMargin))
-        RankingRow(row, index, columns, tool) { onOpen(UsageTarget(kind, row.name, period)) }
+    val rows = rank.rows
+    val list = Capped(rows, layout.limit(section), view.expanded)
+    val columns = rankColumns(rows, page.display)
+    items(list.shown.size, key = { "$key-$it" }) { index ->
+        val row = list.shown[index]
+        val name = if (row.unattributed) stringResource(rank.remainder) else rank.label(row.name)
+        val place = GroupPlace(index, list.segments, Modifier.animateItem())
+        RankingRow(row, place, columns, rank.kind == UsageTarget.Kind.Tool, name) {
+            page.onOpen(UsageTarget(rank.kind, row.name, period))
+        }
     }
-    item(key = "$key-end") { Hairline(Modifier.padding(horizontal = PageMargin)) }
-    if (limit != null && rows.size > limit) {
-        item(key = "$key-all") { ShowAllRow(rows.size, expanded, onToggle) }
-    }
+    if (list.isCapped) item(key = "$key-all") { MoreSegment(list.segments, rows.size, view.expanded, view.onToggle) }
 }
 
-/** The navy board: the tightest window owns it, as one figure, one meter and one reset time. */
-@Composable
-private fun Board(row: QuotaRow?, tag: String?, now: Instant, display: DisplaySettings) {
-    val colors = Station.colors
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .background(colors.shell)
-            .padding(start = PageMargin, end = PageMargin, top = 4.dp, bottom = 20.dp),
-    ) {
-        val remaining = row?.remainingShare
-        if (row == null || remaining == null) {
-            Text(
-                stringResource(R.string.overview_no_limits_title),
-                style = MaterialTheme.typography.headlineSmall,
-                color = colors.onShell,
-                modifier = Modifier.semantics { heading() },
+/** One ranking section's rows, null when the hub did not split the period by it, and the words around them. */
+private class RankedList(
+    val kind: UsageTarget.Kind,
+    @param:StringRes val title: Int,
+    @param:StringRes val unsplit: Int,
+    val rows: List<RankRow>?,
+    @param:StringRes val remainder: Int = R.string.usage_unattributed,
+    val label: (String) -> String? = { null },
+) {
+    companion object {
+        fun of(section: OverviewSection, summary: PeriodSummary?, metric: RankMetric): RankedList = when (section) {
+            OverviewSection.Models -> RankedList(
+                UsageTarget.Kind.Model,
+                R.string.overview_models,
+                R.string.usage_period_models_unknown,
+                Rankings.models(summary, metric).takeIf { summary.splitsModels() },
             )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                stringResource(R.string.overview_no_limits_body),
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.onShellMuted,
+
+            OverviewSection.Projects -> RankedList(
+                UsageTarget.Kind.Project,
+                R.string.usage_view_projects,
+                R.string.usage_period_projects_unknown,
+                Projects.rows(summary, metric),
+                R.string.usage_no_project,
+            ) { projectLabel(summary, it) }
+
+            else -> RankedList(
+                UsageTarget.Kind.Tool,
+                R.string.overview_tools,
+                R.string.usage_period_tools_unknown,
+                Rankings.tools(summary, metric).takeIf { summary.splitsTools() },
             )
-        } else {
-            BoardFigures(row, tag, remaining, now, display)
         }
     }
 }
 
-@Composable
-private fun BoardFigures(row: QuotaRow, tag: String?, remaining: Double, now: Instant, display: DisplaySettings) {
-    val provider = providerName(row.provider.provider)
-    val window = windowName(row.window)
-    val resetsAt = row.window.resetsAt
-    val resetClock = resetsAt?.let { clockText(it, now) }
-    val countdown = resetsAt?.let { countdownText(it, now) }
-    val critical = stringResource(R.string.overview_critical).takeIf { row.isCritical }
-    val description = stringResource(
-        display.boardDescription(),
-        listOfNotNull(provider, tag).joinToString(" "),
-        window,
-        percentText(display.shown(remaining)),
-        resetDescription(resetsAt, now),
-    ) + critical?.let { " $it." }.orEmpty()
-    Column(Modifier.clearAndSetSemantics { contentDescription = description }) {
-        Text(
-            withAccountTag(
-                stringResource(R.string.provider_window, provider, window),
-                tag,
-                Station.colors.onShellMuted,
-            ),
-            style = MaterialTheme.typography.titleMedium,
-            color = Station.colors.onShell,
-        )
-        Spacer(Modifier.height(4.dp))
-        Hero(percentText(display.shown(remaining)), stringResource(display.shareLabel()))
-        Spacer(Modifier.height(12.dp))
-        Meter(
-            remaining = remaining,
-            timeLeft = row.elapsedShare?.let { 1 - it },
-            track = Station.colors.shellTrack,
-            fill = Station.colors.onShell,
-            hand = Station.colors.hand,
-            height = 10.dp,
-        )
-        Spacer(Modifier.height(12.dp))
-        ResetLine(resetClock, countdown)
-        critical?.let { CriticalMark(it) }
+/** The period's latest sessions; the Usage tab lists, searches and sorts all of them. */
+private fun LazyListScope.sessions(page: OverviewPage) {
+    val section = OverviewSection.Sessions
+    val layout = page.display.overview
+    val period = layout.period(section)
+    val view = page.view(section)
+    val groups = Sessions.groups(Rankings.period(page.snapshot.periods, period))
+    item(key = "sessions-heading") {
+        PeriodHeading(stringResource(R.string.usage_view_sessions), period) { page.onRankPeriod(section, it) }
+    }
+    val list = groups?.let { Capped(it, layout.limit(section), view.expanded) }
+    val capped = list?.isCapped == true
+    sessionList(
+        SessionList("sessions", period, list?.shown, incomplete = false, continues = capped),
+        page.display,
+        view.now,
+    ) { page.onOpen(UsageTarget(UsageTarget.Kind.Session, it, period)) }
+    if (list != null && capped) {
+        item(key = "sessions-all") { MoreSegment(list.segments, list.all.size, view.expanded, view.onToggle) }
     }
 }
 
-@Composable
-private fun Hero(figure: String, label: String) {
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(
-            figure,
-            style = Station.figures.hero,
-            color = Station.colors.onShell,
-            modifier = Modifier.alignByBaseline(),
-        )
-        Text(
-            label,
-            style = MaterialTheme.typography.titleMedium,
-            color = Station.colors.onShellMuted,
-            modifier = Modifier.alignByBaseline(),
-        )
-    }
-}
-
-/** The return time on the row step of the numeral ladder, so the board states what is left and when it comes back. */
-@Composable
-private fun ResetLine(resetClock: String?, countdown: String?) {
-    if (resetClock == null) {
-        Text(
-            stringResource(R.string.overview_no_reset),
-            style = Station.figures.inline,
-            color = Station.colors.onShellMuted,
-        )
+/** The last seven days as the Trends page draws them, in the figure the rankings use. */
+private fun LazyListScope.week(page: OverviewPage) {
+    val display = page.display
+    val metric = display.overview.metric
+    val history = page.history.history
+    item(key = "week-heading") { SectionHeading(stringResource(R.string.layout_section_week)) }
+    if (history?.daily.isNullOrEmpty()) {
+        item(key = "week-note") { historyNote(page.history)?.let { QuietLine(it) } }
         return
     }
-    Column {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(
-                stringResource(R.string.overview_resets_label),
-                style = Station.figures.inline,
-                color = Station.colors.onShellMuted,
-                modifier = Modifier
-                    .weight(1f)
-                    .alignByBaseline(),
-            )
-            if (countdown != null) {
-                Text(
-                    countdown,
-                    style = Station.figures.inline,
-                    color = Station.colors.onShellMuted,
-                    textAlign = TextAlign.End,
-                    modifier = Modifier.alignByBaseline(),
-                )
+    item(key = "week-days") {
+        val range = RangeDays.of(history, TrendRange.Week, page.view(OverviewSection.Week).now)
+        val totals = Trends.totals(range.days)
+        Panel {
+            Column {
+                Totals(totals.tokens, totals.costUsd, share = null, display)
+                RangeBars(range, metric, display) { date ->
+                    page.onOpen(UsageTarget(UsageTarget.Kind.Day, date.toString(), RankPeriod.Today))
+                }
             }
         }
-        Text(resetClock, style = Station.figures.row, color = Station.colors.onShell)
     }
 }
 
-@Composable
-private fun CriticalMark(text: String) {
-    Row(
-        Modifier.padding(top = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Box(
-            Modifier
-                .size(8.dp)
-                .background(Station.colors.hand),
-        )
-        Text(text, style = MaterialTheme.typography.labelLarge, color = Station.colors.onShell)
-    }
-}
-
-/** Today's figures on the row step, directly under the windows, as the contract's today strip. */
+/** Today's tokens, cost and reporting devices on the row step, in one panel. */
 @Composable
 private fun TodayStrip(today: PeriodSummary?, display: DisplaySettings, reporting: Int, total: Int) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = PageMargin, vertical = 18.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        FigureCell(
-            tokensText(today?.totalTokens, display.units),
-            stringResource(R.string.strip_tokens_today),
-            Modifier.weight(1f),
-        )
-        FigureCell(
-            moneyText(today?.costUsd, display),
-            stringResource(R.string.strip_cost_today),
-            Modifier.weight(Columns.COST_WEIGHT),
-        )
-        if (total > 0) {
-            val spoken = pluralStringResource(R.plurals.widget_reporting_spoken, total, reporting, total)
+    Panel(Modifier.padding(top = 12.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             FigureCell(
-                "$reporting/$total",
-                stringResource(R.string.strip_reporting),
-                Modifier.weight(1f).spokenAs(spoken),
+                tokensText(today?.totalTokens, display.units),
+                stringResource(R.string.strip_tokens_today),
+                Modifier.weight(1f),
             )
+            FigureCell(
+                moneyText(today?.costUsd, display),
+                stringResource(R.string.strip_cost_today),
+                Modifier.weight(Columns.COST_WEIGHT),
+            )
+            if (total > 0) {
+                val spoken = pluralStringResource(R.plurals.widget_reporting_spoken, total, reporting, total)
+                FigureCell(
+                    "$reporting/$total",
+                    stringResource(R.string.strip_reporting),
+                    Modifier
+                        .weight(1f)
+                        .spokenAs(spoken),
+                )
+            }
         }
     }
 }
@@ -495,14 +412,13 @@ private fun TodayStrip(today: PeriodSummary?, display: DisplaySettings, reportin
 private fun EarlierPeriods(snapshot: StatsSnapshot, display: DisplaySettings) {
     Column(Modifier.fillMaxWidth()) {
         SectionHeading(stringResource(R.string.layout_section_periods))
-        Hairline(Modifier.padding(horizontal = PageMargin))
         val periods = listOf(snapshot.periods.month, snapshot.periods.allTime)
         val costs = periods.map { moneyText(it?.costUsd, display) }
-        val costWidth = widestWidth(costs, Station.figures.inline, figureColumnWidth(Columns.TOKEN_FIGURES))
-        UsageRow(stringResource(R.string.period_month), snapshot.periods.month, display, costWidth)
-        Hairline(Modifier.padding(horizontal = PageMargin))
-        UsageRow(stringResource(R.string.period_all_time), snapshot.periods.allTime, display, costWidth)
-        Hairline(Modifier.padding(horizontal = PageMargin))
+        val costWidth = widestWidth(costs, Look.figures.inline, figureColumnWidth(Columns.TOKEN_FIGURES))
+        val labels = listOf(R.string.period_month, R.string.period_all_time)
+        labels.forEachIndexed { index, label ->
+            Segment(index, labels.size) { UsageRow(stringResource(label), periods[index], display, costWidth) }
+        }
     }
 }
 
@@ -512,7 +428,6 @@ private fun UsageRow(label: String, period: PeriodSummary?, display: DisplaySett
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = PageMargin, vertical = 14.dp)
             .semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -522,7 +437,7 @@ private fun UsageRow(label: String, period: PeriodSummary?, display: DisplaySett
         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         Text(
             tokens,
-            style = Station.figures.inline,
+            style = Look.figures.inline,
             textAlign = TextAlign.End,
             modifier = Modifier
                 .width(figureColumnWidth(Columns.TOKEN_FIGURES))
@@ -530,7 +445,7 @@ private fun UsageRow(label: String, period: PeriodSummary?, display: DisplaySett
         )
         Text(
             cost,
-            style = Station.figures.inline,
+            style = Look.figures.inline,
             textAlign = TextAlign.End,
             maxLines = 1,
             modifier = Modifier

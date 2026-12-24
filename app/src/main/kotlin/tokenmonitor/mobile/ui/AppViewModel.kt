@@ -17,7 +17,6 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 import tokenmonitor.mobile.core.format.DisplayCurrency
 import tokenmonitor.mobile.core.hub.ConnectionResult
@@ -102,14 +101,14 @@ class AppViewModel(
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(UiState())
 
-    private val mutableTabRequest = MutableStateFlow<Tab?>(null)
+    private val mutableOpening = MutableStateFlow<Opening?>(null)
 
-    /** A tab asked for from outside the app, such as a widget tap; cleared once shown. */
-    val tabRequest: StateFlow<Tab?> = mutableTabRequest.asStateFlow()
+    /** What was asked for from outside the app, such as by a widget tap; cleared once shown. */
+    val opening: StateFlow<Opening?> = mutableOpening.asStateFlow()
 
     private val http = HubClient.defaultHttpClient()
     private val refresher = HubRefresher(snapshotStore, refreshStore, surfaces)
-    private val loading = Mutex()
+    private var underWay: Pair<Source, Job>? = null
     private var pollJob: Job? = null
     private var savedHub: HubSettings? = null
     private var hubRead = false
@@ -191,7 +190,7 @@ class AppViewModel(
         if (pollJob?.isActive == true) return
         pollJob = viewModelScope.launch {
             while (isActive) {
-                load()
+                load().join()
                 delay(POLL_INTERVAL.toMillis())
             }
         }
@@ -203,7 +202,7 @@ class AppViewModel(
     }
 
     fun refresh() {
-        viewModelScope.launch { load() }
+        load()
     }
 
     fun disconnect() {
@@ -215,12 +214,12 @@ class AppViewModel(
 
     fun setBackground(background: BackgroundRefresh) = viewModelScope.launch { refreshStore.setBackground(background) }
 
-    fun openTab(tab: Tab) {
-        mutableTabRequest.value = tab
+    fun open(opening: Opening) {
+        mutableOpening.value = opening
     }
 
-    fun tabRequestShown() {
-        mutableTabRequest.value = null
+    fun openingShown() {
+        mutableOpening.value = null
     }
 
     /** Disconnecting and switching hubs both pass through here, so the saved copy never outlives its hub. */
@@ -263,21 +262,27 @@ class AppViewModel(
         startPolling()
     }
 
-    private suspend fun load() {
-        if (!loading.tryLock()) return
-        try {
-            when (val source = mutableState.value.source) {
-                Source.Sample -> mutableState.update {
-                    it.copy(snapshot = SampleSnapshot.create(Instant.now()), fetchedAt = Instant.now(), failure = null)
-                }
-
-                is Source.Hub -> loadFromHub(source)
-
-                Source.Loading, Source.Unset -> Unit
-            }
-        } finally {
-            loading.unlock()
+    /**
+     * The load under way for the current source, or a new one. A request to a hub that does not answer can take a
+     * minute to give up, so it belongs to its source: neither another source nor a pause in polling waits for it.
+     */
+    private fun load(): Job {
+        val source = mutableState.value.source
+        underWay?.let { (of, job) ->
+            if (of == source && job.isActive) return job
+            job.cancel()
         }
+        return viewModelScope.launch { loadFrom(source) }.also { underWay = source to it }
+    }
+
+    private suspend fun loadFrom(source: Source) = when (source) {
+        Source.Sample -> mutableState.update {
+            it.copy(snapshot = SampleSnapshot.create(Instant.now()), fetchedAt = Instant.now(), failure = null)
+        }
+
+        is Source.Hub -> loadFromHub(source)
+
+        Source.Loading, Source.Unset -> Unit
     }
 
     private suspend fun loadFromHub(source: Source.Hub) {

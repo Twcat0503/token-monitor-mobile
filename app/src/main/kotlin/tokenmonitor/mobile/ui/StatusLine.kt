@@ -1,20 +1,14 @@
 package tokenmonitor.mobile.ui
 
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import tokenmonitor.mobile.R
-import tokenmonitor.mobile.ui.common.PageMargin
+import tokenmonitor.mobile.ui.common.QuietLine
 import tokenmonitor.mobile.ui.common.SignalLine
 import tokenmonitor.mobile.ui.common.clockText
 import tokenmonitor.mobile.ui.common.connectionMessage
 import tokenmonitor.mobile.ui.common.durationText
-import tokenmonitor.mobile.ui.theme.Station
 import java.time.Duration
 import java.time.Instant
 
@@ -37,16 +31,13 @@ fun StatusLine(state: UiState, now: Instant) {
 
         failure != null -> {
             val from = state.fetchedAt?.let { " " + stringResource(R.string.status_showing_from, clockText(it, now)) }
-            SignalLine(
-                stringResource(R.string.status_refresh_failed, connectionMessage(failure)) + from.orEmpty(),
-                Station.colors.stale,
-            )
+            SignalLine(stringResource(R.string.status_refresh_failed, connectionMessage(failure)) + from.orEmpty())
         }
 
         state.fromSaved && state.fetchedAt != null ->
             Quiet(stringResource(R.string.status_saved_from, clockText(state.fetchedAt, now)))
 
-        hubStale -> SignalLine(stringResource(R.string.status_hub_stale), Station.colors.stale)
+        hubStale -> SignalLine(stringResource(R.string.status_hub_stale))
 
         updatedAt == null -> Unit
 
@@ -56,14 +47,6 @@ fun StatusLine(state: UiState, now: Instant) {
     }
 }
 
+/** The section below brings its own gap, so the line adds none. */
 @Composable
-private fun Quiet(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = PageMargin, vertical = 14.dp),
-    )
-}
+private fun Quiet(text: String) = QuietLine(text, bottom = 0.dp)

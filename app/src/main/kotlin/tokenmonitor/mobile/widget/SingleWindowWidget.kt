@@ -86,6 +86,6 @@ class SingleWindowWidget : GlanceAppWidget() {
     }
 }
 
-class SingleWindowReceiver : StationWidgetReceiver() {
+class SingleWindowReceiver : AppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = SingleWindowWidget()
 }

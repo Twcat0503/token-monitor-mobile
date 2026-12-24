@@ -1,25 +1,23 @@
 package tokenmonitor.mobile.ui.usage
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -28,26 +26,25 @@ import tokenmonitor.mobile.R
 import tokenmonitor.mobile.core.model.History
 import tokenmonitor.mobile.core.model.HistoryDay
 import tokenmonitor.mobile.core.summary.TokenCompositions
+import tokenmonitor.mobile.core.summary.TrendKind
+import tokenmonitor.mobile.core.summary.TrendParts
 import tokenmonitor.mobile.core.summary.Trends
-import tokenmonitor.mobile.ui.common.Hairline
-import tokenmonitor.mobile.ui.common.PageMargin
+import tokenmonitor.mobile.ui.common.Fact
+import tokenmonitor.mobile.ui.common.FactGroup
+import tokenmonitor.mobile.ui.common.QuietLine
 import tokenmonitor.mobile.ui.common.SectionHeading
-import tokenmonitor.mobile.ui.common.connectionMessage
+import tokenmonitor.mobile.ui.common.SheetMargin
 import tokenmonitor.mobile.ui.common.durationText
+import tokenmonitor.mobile.ui.theme.Look
 import java.text.NumberFormat
 import java.time.Duration
 import java.time.LocalDate
-import java.time.ZoneId
 import java.time.format.DateTimeParseException
 import java.time.temporal.ChronoUnit
 
 private object DayLimits {
     /** Devices upload token components for this many latest days (docs/research/hub-api.md, "`/api/history`"). */
     const val COMPONENT_DAYS = 30L
-    val STEP_PADDING = 12.dp
-
-    /** A chevron's glyph sits this far inside its 20 dp box; the outer side gives it back to meet the page margin. */
-    val CHEVRON_INSET = 7.dp
 }
 
 /**
@@ -60,16 +57,9 @@ internal fun LazyListScope.dayDetail(page: DetailPage) {
     val history = state.history
     val date = dayOf(page.target)
     val day = date?.let { wanted -> history?.daily?.firstOrNull { it.date == wanted } }
-    val reason = state.failure
     when {
-        history == null && reason != null && !state.loading -> item(key = "note") {
-            Note(stringResource(R.string.trends_failed, connectionMessage(reason)))
-        }
-
-        history == null -> item(key = "note") { Note(stringResource(R.string.trends_loading)) }
-
-        day == null -> item(key = "note") { Note(stringResource(R.string.day_gone)) }
-
+        history == null -> item(key = "note") { historyNote(state)?.let { QuietLine(it) } }
+        day == null -> item(key = "note") { QuietLine(stringResource(R.string.day_gone)) }
         else -> dayParts(page, history, day)
     }
 }
@@ -77,33 +67,35 @@ internal fun LazyListScope.dayDetail(page: DetailPage) {
 private fun LazyListScope.dayParts(page: DetailPage, history: History, day: HistoryDay) {
     val display = page.display
     val metric = display.trendMetric
-    val today = page.now.atZone(ZoneId.systemDefault()).toLocalDate()
+    val today = phoneDay(page.now)
     item(key = "steps") {
         DaySteps(history.dayBefore(day.date), history.dayAfter(day.date)) { date ->
             page.onStep(UsageTarget(UsageTarget.Kind.Day, date.toString(), page.target.period))
         }
     }
-    if (!day.date.isBefore(today)) item(key = "today") { Note(stringResource(R.string.day_today_note)) }
+    if (!day.date.isBefore(today)) item(key = "today") { QuietLine(stringResource(R.string.day_today_note)) }
     item(key = "heading") { SectionHeading(stringResource(R.string.usage_tokens)) }
-    item(key = "totals") { Totals(day.tokens, day.costUsd, share = null, display) }
-    item(key = "composition") {
-        val composition = TokenCompositions.day(day)
-        if (composition == null && ChronoUnit.DAYS.between(day.date, today) >= DayLimits.COMPONENT_DAYS) {
-            Note(stringResource(R.string.day_not_split_old))
-        } else {
-            CompositionBlock(composition, display)
-        }
-    }
+    val composition = TokenCompositions.day(day)
+    val gone = composition == null && ChronoUnit.DAYS.between(day.date, today) >= DayLimits.COMPONENT_DAYS
+    tokenGroup(
+        TokenGroup(
+            day.tokens,
+            day.costUsd,
+            composition,
+            unsplit = if (gone) R.string.day_not_split_old else R.string.usage_not_split,
+        ),
+        display,
+    )
     item(key = "facts-heading") { SectionHeading(stringResource(R.string.day_facts)) }
     item(key = "facts") { DayFacts(day) }
     rankingList(
         RankingList("tools", R.string.overview_tools, tool = true, R.string.day_tools_unknown),
-        Trends.tools(day, metric)?.let { visible(it, display) },
+        TrendParts.parts(day, TrendKind.Tool, metric)?.let { visible(it, display) },
         display,
     )
     rankingList(
         RankingList("models", R.string.overview_models, tool = false, R.string.day_models_unknown),
-        Trends.models(day, metric)?.let { visible(it, display) },
+        TrendParts.parts(day, TrendKind.Model, metric)?.let { visible(it, display) },
         display,
     )
 }
@@ -120,7 +112,7 @@ private fun DaySteps(previous: LocalDate?, next: LocalDate?, onStep: (LocalDate)
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = PageMargin - DayLimits.STEP_PADDING),
+            .padding(horizontal = SheetMargin, vertical = 4.dp),
     ) {
         previous?.let { date ->
             val description = stringResource(R.string.day_previous, date.format(spoken))
@@ -136,26 +128,26 @@ private fun DaySteps(previous: LocalDate?, next: LocalDate?, onStep: (LocalDate)
 
 @Composable
 private fun DayStep(label: String, spoken: String, icon: Int, leading: Boolean, onClick: () -> Unit) {
-    val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    Row(
-        Modifier
-            .heightIn(min = 48.dp)
-            .clickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = spoken }
-            .padding(
-                start = if (leading) DayLimits.STEP_PADDING - DayLimits.CHEVRON_INSET else DayLimits.STEP_PADDING,
-                end = if (leading) DayLimits.STEP_PADDING else DayLimits.STEP_PADDING - DayLimits.CHEVRON_INSET,
-            ),
-        verticalAlignment = Alignment.CenterVertically,
+    val glyph = @Composable { Icon(painterResource(icon), null, Modifier.size(20.dp)) }
+    val near = 12.dp
+    val far = 18.dp
+    FilledTonalButton(
+        onClick = onClick,
+        shapes = ButtonDefaults.shapes(),
+        modifier = Modifier.semantics { contentDescription = spoken },
+        colors = ButtonDefaults.filledTonalButtonColors(
+            containerColor = Look.tones.inset,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+        contentPadding = PaddingValues(start = if (leading) near else far, end = if (leading) far else near),
     ) {
-        val glyph = @Composable { Icon(painterResource(icon), null, Modifier.size(20.dp), tint = muted) }
         if (leading) glyph()
         Text(
             label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = muted,
             maxLines = 1,
-            modifier = Modifier.clearAndSetSemantics {},
+            modifier = Modifier
+                .padding(horizontal = 4.dp)
+                .clearAndSetSemantics {},
         )
         if (!leading) glyph()
     }
@@ -174,16 +166,10 @@ private fun DayFacts(day: HistoryDay) {
         }
     }
     if (facts.isEmpty()) {
-        Note(stringResource(R.string.day_facts_unknown))
+        QuietLine(stringResource(R.string.day_facts_unknown))
         return
     }
-    Column(Modifier.fillMaxWidth()) {
-        facts.forEach { fact ->
-            Hairline(Modifier.padding(horizontal = PageMargin))
-            FactRow(fact)
-        }
-        Hairline(Modifier.padding(horizontal = PageMargin))
-    }
+    FactGroup(facts)
 }
 
 /** The day a target names, or null for a name that is not an ISO date. */

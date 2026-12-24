@@ -10,7 +10,6 @@ import androidx.glance.GlanceModifier
 import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.Action
-import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
@@ -25,7 +24,10 @@ import androidx.glance.text.Text
 import tokenmonitor.mobile.R
 
 private object Strip {
+    /** Around the leading block, whose 20 dp corners then follow the widget's own. */
+    val MARGIN: Dp = 8.dp
     val PADDING: Dp = 12.dp
+    val SIDE: Dp = 20.dp
     val CELL_GAP: Dp = 16.dp
     val ABOVE_COUNT: Dp = 8.dp
     const val COST_WEIGHT = 1.3f
@@ -60,7 +62,7 @@ private fun cells(columns: List<StripColumn>, width: Dp, fit: TextFit): Pair<Lis
         for (caption in 0..1) {
             for (step in listOf(WidgetText.STRIP, WidgetText.CAPTION)) {
                 val needs = columns.map {
-                    val mark = if (it.staleMark) WidgetMarks.SQUARE + WidgetSpace.MARK_GAP else 0.dp
+                    val mark = if (it.staleMark) WidgetMarks.SIGN + WidgetSpace.MARK_GAP else 0.dp
                     maxOf(
                         fit.width(it.shown(short), step, medium = true) + mark,
                         fit.width(it.captions[caption], WidgetText.CAPTION),
@@ -116,8 +118,8 @@ private fun plan(view: SummaryView.Summary, size: DpSize, fit: TextFit, context:
             )
         },
     )
-    val (cells, figure) = cells(columns, size.width - Strip.PADDING * 2, fit)
-    val strip = Strip.PADDING * 2 + fit.line(figure) + fit.line(WidgetText.CAPTION)
+    val (cells, figure) = cells(columns, size.width - Strip.SIDE * 2, fit)
+    val strip = Strip.MARGIN + Strip.PADDING * 2 + fit.line(figure) + fit.line(WidgetText.CAPTION)
     val count = Strip.ABOVE_COUNT + fit.line(WidgetText.CAPTION)
     val countLine = stale && size.height - strip - count >= identityPanelHeight(fit)
     return SummaryPlan(size.height - strip - (if (countLine) count else 0.dp), cells, figure, countLine)
@@ -128,29 +130,29 @@ internal fun SummaryContent(view: SummaryView, onTap: Action, refresh: RefreshCo
     val size = LocalSize.current
     val context = LocalContext.current
     when (view) {
-        is SummaryView.Message -> Box(widgetRoot(WidgetColors.shell, view.message.description, onTap)) {
-            SizedMessage(view.message.title, view.message.body, size, WidgetColors.onShell, WidgetColors.onShellMuted)
+        is SummaryView.Message -> Box(widgetRoot(WidgetColors.lead, view.message.description, onTap)) {
+            SizedMessage(view.message.title, view.message.body, size, WidgetColors.lead)
         }
 
         is SummaryView.Summary -> {
             val plan = plan(view, size, TextFit(context), context)
-            val band = DpSize(size.width, plan.band)
-            Column(widgetRoot(WidgetColors.paper, view.description, onTap)) {
-                Box(GlanceModifier.fillMaxWidth().height(plan.band).background(WidgetColors.shell)) {
-                    when (val window = view.window) {
-                        is SingleWindowView.Window -> WindowPanel(window, band, refresh)
-
-                        is SingleWindowView.Message ->
-                            SizedMessage(
-                                window.title,
-                                window.body,
-                                band,
-                                WidgetColors.onShell,
-                                WidgetColors.onShellMuted,
-                            )
+            val block = DpSize(size.width - Strip.MARGIN * 2, plan.band)
+            val ground = (view.window as? SingleWindowView.Window)?.ground ?: WidgetColors.lead
+            Column(widgetRoot(WidgetColors.sheet, view.description, onTap)) {
+                Box(GlanceModifier.padding(start = Strip.MARGIN, top = Strip.MARGIN, end = Strip.MARGIN)) {
+                    Box(
+                        GlanceModifier
+                            .width(block.width)
+                            .height(block.height)
+                            .filled(R.drawable.widget_block, ground.container),
+                    ) {
+                        when (val window = view.window) {
+                            is SingleWindowView.Window -> WindowPanel(window, block, refresh)
+                            is SingleWindowView.Message -> SizedMessage(window.title, window.body, block, ground)
+                        }
                     }
                 }
-                Column(GlanceModifier.fillMaxWidth().padding(Strip.PADDING)) {
+                Column(GlanceModifier.fillMaxWidth().padding(horizontal = Strip.SIDE, vertical = Strip.PADDING)) {
                     Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
                         plan.cells.forEachIndexed { index, cell ->
                             if (index > 0) Spacer(GlanceModifier.width(Strip.CELL_GAP))
@@ -166,8 +168,7 @@ internal fun SummaryContent(view: SummaryView, onTap: Action, refresh: RefreshCo
                                 view.staleDevices,
                             ),
                             stale = true,
-                            muted = WidgetColors.inkMuted,
-                            amber = WidgetColors.stale,
+                            WidgetColors.sheet,
                         )
                     }
                 }
@@ -176,17 +177,17 @@ internal fun SummaryContent(view: SummaryView, onTap: Action, refresh: RefreshCo
     }
 }
 
-/** A strip cell; the devices cell leads its figure with the amber square while any device has stopped reporting. */
+/** A strip cell; the devices cell leads its figure with the amber sign while any device has stopped reporting. */
 @Composable
 private fun Cell(cell: StripCell, figure: TextUnit) {
     Column(GlanceModifier.width(cell.width)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (cell.staleMark) {
-                Square(WidgetColors.stale, GlanceModifier.padding(top = WidgetMarks.FIGURE_SQUARE_DROP))
+                Sign(WidgetColors.sheet.amber, GlanceModifier.padding(top = WidgetMarks.FIGURE_SIGN_DROP))
                 Spacer(GlanceModifier.width(WidgetSpace.MARK_GAP))
             }
-            Text(cell.figure, style = widgetStyle(WidgetColors.ink, figure, FontWeight.Medium), maxLines = 1)
+            Text(cell.figure, style = widgetStyle(WidgetColors.sheet.ink, figure, FontWeight.Medium), maxLines = 1)
         }
-        Caption(cell.caption, WidgetColors.inkMuted)
+        Caption(cell.caption, WidgetColors.sheet.muted)
     }
 }

@@ -7,8 +7,8 @@ import tokenmonitor.mobile.core.surface.SurfaceReading
 import tokenmonitor.mobile.core.surface.WindowKey
 import tokenmonitor.mobile.core.surface.WindowReading
 import tokenmonitor.mobile.ui.common.UNKNOWN
-import tokenmonitor.mobile.ui.common.boardDescription
 import tokenmonitor.mobile.ui.common.clockText
+import tokenmonitor.mobile.ui.common.leadDescription
 import tokenmonitor.mobile.ui.common.percentText
 import tokenmonitor.mobile.ui.common.providerName
 import tokenmonitor.mobile.ui.common.shareLabel
@@ -131,7 +131,7 @@ internal object SingleWindowViews {
             remaining == null -> context.getString(R.string.widget_share_unknown_spoken, provider, window, resetLine)
 
             else -> context.getString(
-                display.boardDescription(),
+                display.leadDescription(),
                 provider,
                 window,
                 percentText(display.shown(remaining)),

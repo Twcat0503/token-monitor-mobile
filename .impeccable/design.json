@@ -1,894 +1,751 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-07T11:14:48.000Z",
+  "generatedAt": "2026-12-23T18:57:03.000Z",
   "title": "Design System: Token Monitor Mobile",
   "extensions": {
     "colorMeta": {
-      "navy-shell": {
+      "indigo": {
         "role": "primary",
-        "displayName": "Departure-Board Navy",
-        "canonical": "#1F2A6B",
-        "oklch": "oklch(31.8% 0.113 271.2)",
+        "displayName": "Indigo",
+        "canonical": "#3D4CB8",
+        "oklch": "oklch(47.0% 0.170 272.1)",
         "tonalRamp": [
-          "#080B15",
-          "#182047",
-          "#2B387B",
-          "#47589D",
-          "#687BC4",
-          "#8BA0EC",
-          "#B9C9FB",
-          "#E9EEFE"
+          "#040627",
+          "#161D5B",
+          "#2A3492",
+          "#4455C2",
+          "#6277E8",
+          "#8AA1FD",
+          "#B7C8FF",
+          "#E6EEFF"
         ]
       },
-      "navy-shell-night": {
+      "on-indigo": {
         "role": "primary",
-        "displayName": "Night Departure-Board Navy",
-        "canonical": "#1A2359",
-        "oklch": "oklch(28.4% 0.097 271.6)",
-        "tonalRamp": [
-          "#080B13",
-          "#192142",
-          "#2E3A73",
-          "#4A5994",
-          "#6B7CBB",
-          "#8FA1E2",
-          "#BCC9F4",
-          "#EAEEFC"
-        ]
-      },
-      "on-shell": {
-        "role": "neutral",
-        "displayName": "On-Shell White",
+        "displayName": "On Indigo",
         "canonical": "#FFFFFF",
-        "oklch": "oklch(100.0% 0.000 0)",
+        "oklch": "oklch(100.0% 0.000 89.9)",
         "tonalRamp": [
           "#0B0B0B",
-          "#242424",
-          "#404040",
-          "#5D5D5D",
-          "#808080",
-          "#A4A4A4",
+          "#262626",
+          "#424242",
+          "#636363",
+          "#838383",
+          "#A8A8A8",
           "#CACACA",
           "#EEEEEE"
         ]
       },
-      "on-shell-muted": {
-        "role": "neutral",
-        "displayName": "On-Shell Muted",
-        "canonical": "#B9C1E8",
-        "oklch": "oklch(81.8% 0.056 276.0)",
+      "indigo-night": {
+        "role": "primary",
+        "displayName": "Indigo Night",
+        "canonical": "#BBC3FF",
+        "oklch": "oklch(83.2% 0.085 278.5)",
         "tonalRamp": [
-          "#0A0B10",
-          "#1F2335",
-          "#383D5D",
-          "#555B7D",
-          "#777EA2",
-          "#9BA2C8",
-          "#C4C9E2",
-          "#ECEEF6"
+          "#080919",
+          "#212341",
+          "#3A3D6A",
+          "#585E93",
+          "#787EB6",
+          "#9EA4D2",
+          "#C4C8E7",
+          "#ECEEFA"
         ]
       },
-      "on-shell-muted-night": {
-        "role": "neutral",
-        "displayName": "Night On-Shell Muted",
-        "canonical": "#AEB6E0",
-        "oklch": "oklch(78.4% 0.060 276.5)",
+      "on-indigo-night": {
+        "role": "primary",
+        "displayName": "On Indigo Night",
+        "canonical": "#1C2670",
+        "oklch": "oklch(31.3% 0.127 271.0)",
         "tonalRamp": [
-          "#0A0B10",
-          "#1F2237",
-          "#373D60",
-          "#545B80",
-          "#767DA5",
-          "#9AA2CB",
-          "#C3C9E4",
+          "#050820",
+          "#18224E",
+          "#2D3B7E",
+          "#495CAB",
+          "#677DCF",
+          "#90A4E8",
+          "#BBC9F5",
+          "#E8EEFF"
+        ]
+      },
+      "indigo-wash": {
+        "role": "primary",
+        "displayName": "Indigo Wash",
+        "canonical": "#DFE2FF",
+        "oklch": "oklch(91.9% 0.040 280.9)",
+        "tonalRamp": [
+          "#0A0A12",
+          "#242533",
+          "#3F4055",
+          "#5F617A",
+          "#7E819B",
+          "#A4A6BC",
+          "#C8C9D8",
+          "#EDEEF4"
+        ]
+      },
+      "on-indigo-wash": {
+        "role": "primary",
+        "displayName": "On Indigo Wash",
+        "canonical": "#17206B",
+        "oklch": "oklch(29.3% 0.129 270.5)",
+        "tonalRamp": [
+          "#050821",
+          "#18224F",
+          "#2C3B7F",
+          "#485CAC",
+          "#667DD0",
+          "#8FA4E9",
+          "#BAC9F6",
+          "#E8EEFF"
+        ]
+      },
+      "indigo-wash-night": {
+        "role": "primary",
+        "displayName": "Indigo Wash Night",
+        "canonical": "#333E8F",
+        "oklch": "oklch(40.3% 0.133 273.1)",
+        "tonalRamp": [
+          "#050821",
+          "#1A2050",
+          "#2F3A81",
+          "#4B5AAE",
+          "#6A7BD3",
+          "#91A3EB",
+          "#BCC8F7",
+          "#E8EEFF"
+        ]
+      },
+      "on-indigo-wash-night": {
+        "role": "primary",
+        "displayName": "On Indigo Wash Night",
+        "canonical": "#E4E7FF",
+        "oklch": "oklch(93.3% 0.033 280.1)",
+        "tonalRamp": [
+          "#0A0B11",
+          "#242531",
+          "#3F4152",
+          "#5F6276",
+          "#7F8197",
+          "#A4A6B8",
+          "#C8CAD5",
+          "#EDEEF3"
+        ]
+      },
+      "slate": {
+        "role": "secondary",
+        "displayName": "Slate",
+        "canonical": "#474D70",
+        "oklch": "oklch(43.0% 0.059 276.2)",
+        "tonalRamp": [
+          "#090A15",
+          "#212539",
+          "#3B405E",
+          "#5A6185",
+          "#7981A7",
+          "#9FA6C6",
+          "#C5C9DE",
           "#ECEEF7"
         ]
       },
-      "shell-track": {
-        "role": "neutral",
-        "displayName": "Shell Track",
-        "canonical": "#3A4690",
-        "oklch": "oklch(42.5% 0.122 273.2)",
+      "slate-night": {
+        "role": "secondary",
+        "displayName": "Slate Night",
+        "canonical": "#C4C8E2",
+        "oklch": "oklch(83.8% 0.036 278.6)",
+        "tonalRamp": [
+          "#0A0B11",
+          "#242532",
+          "#3E4154",
+          "#5E6178",
+          "#7E8199",
+          "#A3A6BA",
+          "#C7CAD7",
+          "#EDEEF3"
+        ]
+      },
+      "slate-wash": {
+        "role": "secondary",
+        "displayName": "Slate Wash",
+        "canonical": "#D3D8F5",
+        "oklch": "oklch(88.7% 0.040 277.8)",
+        "tonalRamp": [
+          "#090B12",
+          "#232533",
+          "#3E4156",
+          "#5D617A",
+          "#7D819C",
+          "#A2A6BC",
+          "#C7CAD8",
+          "#EDEEF4"
+        ]
+      },
+      "slate-wash-night": {
+        "role": "secondary",
+        "displayName": "Slate Wash Night",
+        "canonical": "#3A4062",
+        "oklch": "oklch(38.2% 0.059 275.6)",
         "tonalRamp": [
           "#080A15",
-          "#191F49",
-          "#2D367F",
-          "#4856A2",
-          "#697AC9",
-          "#8C9FF1",
-          "#B9C8FE",
-          "#E9EEFE"
+          "#212539",
+          "#3A405E",
+          "#5A6185",
+          "#7981A7",
+          "#9FA6C6",
+          "#C5C9DE",
+          "#ECEEF7"
         ]
       },
-      "shell-track-night": {
-        "role": "neutral",
-        "displayName": "Night Shell Track",
-        "canonical": "#323D80",
-        "oklch": "oklch(38.9% 0.113 273.0)",
+      "critical": {
+        "role": "tertiary",
+        "displayName": "Critical",
+        "canonical": "#BA1F18",
+        "oklch": "oklch(50.9% 0.190 28.8)",
         "tonalRamp": [
-          "#080A15",
-          "#192046",
-          "#2E387A",
-          "#49579D",
-          "#6A7AC3",
-          "#8D9FEB",
-          "#BBC8FB",
-          "#E9EEFE"
+          "#230000",
+          "#540000",
+          "#870000",
+          "#B71B15",
+          "#DE473A",
+          "#F87E6F",
+          "#FFB3A7",
+          "#FFE6E0"
         ]
       },
-      "hand-red": {
-        "role": "secondary",
-        "displayName": "Clock-Hand Red",
-        "canonical": "#FF4B3E",
-        "oklch": "oklch(66.9% 0.218 28.5)",
+      "critical-night": {
+        "role": "tertiary",
+        "displayName": "Critical Night",
+        "canonical": "#FF897C",
+        "oklch": "oklch(75.7% 0.145 27.5)",
         "tonalRamp": [
-          "#1A0403",
-          "#4B0001",
-          "#7C0203",
-          "#B20106",
-          "#E62F27",
-          "#FF7363",
-          "#FFB5AA",
-          "#FEE9E6"
+          "#1E0101",
+          "#4B0B09",
+          "#791916",
+          "#A63931",
+          "#CC5B51",
+          "#E88A7F",
+          "#F7B9B1",
+          "#FFE8E4"
         ]
       },
-      "hand-red-night": {
-        "role": "secondary",
-        "displayName": "Night Clock-Hand Red",
-        "canonical": "#FF5A4E",
-        "oklch": "oklch(68.7% 0.203 27.8)",
+      "critical-wash": {
+        "role": "tertiary",
+        "displayName": "Critical Wash",
+        "canonical": "#FFDAD5",
+        "oklch": "oklch(91.8% 0.042 27.0)",
         "tonalRamp": [
-          "#190403",
-          "#4B0002",
-          "#7C0106",
-          "#B1030D",
-          "#DF3B33",
-          "#FE7365",
-          "#FFB5AB",
-          "#FFE9E5"
+          "#120807",
+          "#33211F",
+          "#553B37",
+          "#7A5A56",
+          "#9B7A76",
+          "#BCA09C",
+          "#D8C6C3",
+          "#F4ECEB"
         ]
       },
-      "critical-red": {
-        "role": "secondary",
-        "displayName": "Signal Red",
-        "canonical": "#C8201A",
-        "oklch": "oklch(53.6% 0.202 28.6)",
+      "on-critical-wash": {
+        "role": "tertiary",
+        "displayName": "On Critical Wash",
+        "canonical": "#5B0A06",
+        "oklch": "oklch(30.4% 0.113 29.1)",
         "tonalRamp": [
-          "#190403",
-          "#4B0101",
-          "#7C0203",
-          "#B20106",
-          "#DF3C30",
-          "#FF7363",
-          "#FEB5AA",
-          "#FFE9E5"
+          "#1A0302",
+          "#441510",
+          "#6F2820",
+          "#99463C",
+          "#BE675B",
+          "#DB9287",
+          "#EDBDB5",
+          "#FDE9E6"
         ]
       },
-      "critical-red-night": {
-        "role": "secondary",
-        "displayName": "Night Signal Red",
-        "canonical": "#FF6A5E",
-        "oklch": "oklch(70.8% 0.184 27.3)",
+      "critical-wash-night": {
+        "role": "tertiary",
+        "displayName": "Critical Wash Night",
+        "canonical": "#7E1A13",
+        "oklch": "oklch(39.0% 0.136 29.0)",
         "tonalRamp": [
-          "#180504",
-          "#4B0003",
-          "#7C0108",
-          "#AE1518",
-          "#D8463E",
-          "#FF7266",
-          "#FFB5AB",
-          "#FFE9E5"
+          "#1D0201",
+          "#490F0A",
+          "#761F17",
+          "#A23E33",
+          "#C85F52",
+          "#E48D80",
+          "#F4BBB1",
+          "#FFE8E4"
+        ]
+      },
+      "on-critical-wash-night": {
+        "role": "tertiary",
+        "displayName": "On Critical Wash Night",
+        "canonical": "#FFDAD5",
+        "oklch": "oklch(91.8% 0.042 27.0)",
+        "tonalRamp": [
+          "#120807",
+          "#33211F",
+          "#553B37",
+          "#7A5A56",
+          "#9B7A76",
+          "#BCA09C",
+          "#D8C6C3",
+          "#F4ECEB"
         ]
       },
       "stale-amber": {
         "role": "tertiary",
         "displayName": "Stale Amber",
-        "canonical": "#A35200",
-        "oklch": "oklch(52.8% 0.131 54.6)",
+        "canonical": "#8F4700",
+        "oklch": "oklch(47.9% 0.119 54.5)",
         "tonalRamp": [
-          "#140803",
-          "#3B1A00",
-          "#633001",
-          "#8F4700",
-          "#BB6825",
-          "#E38C4E",
-          "#F6BC96",
-          "#FDEADE"
+          "#190500",
+          "#421900",
+          "#6C2E00",
+          "#964D0C",
+          "#B96E36",
+          "#D7976D",
+          "#EAC1A6",
+          "#FCEBE0"
         ]
       },
       "stale-amber-night": {
         "role": "tertiary",
-        "displayName": "Night Stale Amber",
-        "canonical": "#F2A93B",
-        "oklch": "oklch(78.7% 0.147 73.0)",
+        "displayName": "Stale Amber Night",
+        "canonical": "#F5B14C",
+        "oklch": "oklch(80.7% 0.140 74.0)",
         "tonalRamp": [
-          "#130901",
-          "#341F01",
-          "#583803",
-          "#805303",
-          "#AD7203",
-          "#DB941B",
-          "#F0C185",
-          "#FBECDA"
+          "#180600",
+          "#3F1C00",
+          "#683300",
+          "#915300",
+          "#B47400",
+          "#D19D52",
+          "#E6C498",
+          "#FAECDB"
         ]
       },
-      "paper": {
+      "stale-wash": {
+        "role": "tertiary",
+        "displayName": "Stale Wash",
+        "canonical": "#FFE3C2",
+        "oklch": "oklch(93.0% 0.053 71.7)",
+        "tonalRamp": [
+          "#110A03",
+          "#312413",
+          "#523E25",
+          "#765E41",
+          "#987E60",
+          "#B9A48B",
+          "#D6C8B8",
+          "#F3EDE7"
+        ]
+      },
+      "on-stale-wash": {
+        "role": "tertiary",
+        "displayName": "On Stale Wash",
+        "canonical": "#5A2B00",
+        "oklch": "oklch(34.6% 0.085 55.3)",
+        "tonalRamp": [
+          "#160701",
+          "#3B1E08",
+          "#613615",
+          "#885530",
+          "#AB7550",
+          "#CA9D7F",
+          "#E1C4B1",
+          "#F8ECE4"
+        ]
+      },
+      "stale-wash-night": {
+        "role": "tertiary",
+        "displayName": "Stale Wash Night",
+        "canonical": "#573500",
+        "oklch": "oklch(36.2% 0.078 70.4)",
+        "tonalRamp": [
+          "#130800",
+          "#362206",
+          "#5A3B11",
+          "#805B2D",
+          "#A17B4D",
+          "#C1A17D",
+          "#DBC7B0",
+          "#F5EDE3"
+        ]
+      },
+      "on-stale-wash-night": {
+        "role": "tertiary",
+        "displayName": "On Stale Wash Night",
+        "canonical": "#FFDDB0",
+        "oklch": "oklch(91.5% 0.069 74.5)",
+        "tonalRamp": [
+          "#120901",
+          "#33230A",
+          "#563D18",
+          "#7B5D34",
+          "#9C7D53",
+          "#BDA381",
+          "#D8C8B2",
+          "#F4EDE5"
+        ]
+      },
+      "ground": {
         "role": "neutral",
-        "displayName": "Paper",
+        "displayName": "Ground",
+        "canonical": "#ECEDF5",
+        "oklch": "oklch(94.8% 0.011 280.5)",
+        "tonalRamp": [
+          "#0B0B0D",
+          "#26262A",
+          "#414248",
+          "#626369",
+          "#82838A",
+          "#A6A7AD",
+          "#CACACE",
+          "#EEEEF0"
+        ]
+      },
+      "sheet": {
+        "role": "neutral",
+        "displayName": "Sheet",
         "canonical": "#FFFFFF",
-        "oklch": "oklch(100.0% 0.000 0)",
+        "oklch": "oklch(100.0% 0.000 89.9)",
         "tonalRamp": [
           "#0B0B0B",
-          "#242424",
-          "#404040",
-          "#5D5D5D",
-          "#808080",
-          "#A4A4A4",
+          "#262626",
+          "#424242",
+          "#636363",
+          "#838383",
+          "#A8A8A8",
           "#CACACA",
           "#EEEEEE"
+        ]
+      },
+      "inset": {
+        "role": "neutral",
+        "displayName": "Inset",
+        "canonical": "#ECEDF5",
+        "oklch": "oklch(94.8% 0.011 280.5)",
+        "tonalRamp": [
+          "#0B0B0D",
+          "#26262A",
+          "#414248",
+          "#626369",
+          "#82838A",
+          "#A6A7AD",
+          "#CACACE",
+          "#EEEEF0"
         ]
       },
       "ink": {
         "role": "neutral",
         "displayName": "Ink",
-        "canonical": "#111216",
-        "oklch": "oklch(18.3% 0.008 274.4)",
+        "canonical": "#15161D",
+        "oklch": "oklch(20.2% 0.014 278.7)",
         "tonalRamp": [
-          "#0B0B0C",
-          "#232427",
-          "#3E3F44",
-          "#5C5D62",
-          "#7E8085",
-          "#A3A4AA",
-          "#C9CACE",
-          "#EEEEEF"
+          "#0B0B0E",
+          "#25262B",
+          "#414249",
+          "#61636B",
+          "#81828C",
+          "#A6A7AF",
+          "#C9CACF",
+          "#EEEEF0"
         ]
       },
       "ink-muted": {
         "role": "neutral",
-        "displayName": "Muted Ink",
-        "canonical": "#555A66",
-        "oklch": "oklch(46.8% 0.020 267.6)",
+        "displayName": "Ink Muted",
+        "canonical": "#545867",
+        "oklch": "oklch(46.2% 0.025 273.6)",
         "tonalRamp": [
-          "#0A0B0D",
-          "#21242B",
-          "#3B404B",
-          "#585D6A",
-          "#7B808D",
-          "#9FA4B2",
-          "#C7CAD3",
-          "#EDEEF1"
+          "#0A0B0F",
+          "#24262F",
+          "#3E424F",
+          "#5E6372",
+          "#7E8293",
+          "#A3A7B5",
+          "#C8CAD3",
+          "#EDEEF2"
         ]
       },
-      "outline-grey": {
+      "ground-night": {
         "role": "neutral",
-        "displayName": "Outline Grey",
-        "canonical": "#8A8F9C",
-        "oklch": "oklch(65.0% 0.020 269.0)",
-        "tonalRamp": [
-          "#0A0B0D",
-          "#21242A",
-          "#3B3F4B",
-          "#595D69",
-          "#7B808D",
-          "#9FA4B2",
-          "#C7CAD3",
-          "#EDEEF1"
-        ]
-      },
-      "hairline": {
-        "role": "neutral",
-        "displayName": "Hairline",
-        "canonical": "#DADCE2",
-        "oklch": "oklch(89.5% 0.008 271.3)",
-        "tonalRamp": [
-          "#0B0B0C",
-          "#232427",
-          "#3E4044",
-          "#5C5D63",
-          "#7E8085",
-          "#A2A4AA",
-          "#C9CACE",
-          "#EEEEF0"
-        ]
-      },
-      "meter-track": {
-        "role": "neutral",
-        "displayName": "Meter Track",
-        "canonical": "#E4E6EB",
-        "oklch": "oklch(92.5% 0.007 268.5)",
-        "tonalRamp": [
-          "#0B0B0C",
-          "#232426",
-          "#3E4044",
-          "#5C5D62",
-          "#7E8085",
-          "#A3A4A9",
-          "#C9CACD",
-          "#EEEEEF"
-        ]
-      },
-      "pale-ink": {
-        "role": "neutral",
-        "displayName": "Pale Ink",
-        "canonical": "#B9BDC7",
-        "oklch": "oklch(79.8% 0.015 268.5)",
-        "tonalRamp": [
-          "#0B0B0C",
-          "#202225",
-          "#383A3F",
-          "#52555C",
-          "#747780",
-          "#9C9EA5",
-          "#C5C7CC",
-          "#EDEEF0"
-        ]
-      },
-      "night": {
-        "role": "neutral",
-        "displayName": "Night",
-        "canonical": "#0D0E12",
-        "oklch": "oklch(16.5% 0.009 274.3)",
-        "tonalRamp": [
-          "#0B0B0C",
-          "#232427",
-          "#3E3F44",
-          "#5C5D63",
-          "#7E8085",
-          "#A3A4AA",
-          "#C9CACE",
-          "#EEEEF0"
-        ]
-      },
-      "night-ink": {
-        "role": "neutral",
-        "displayName": "Night Ink",
-        "canonical": "#EEEFF2",
-        "oklch": "oklch(95.2% 0.004 271.4)",
-        "tonalRamp": [
-          "#0B0B0B",
-          "#232425",
-          "#3F4042",
-          "#5D5D60",
-          "#7F8083",
-          "#A3A4A7",
-          "#CACACC",
-          "#EEEEEF"
-        ]
-      },
-      "night-ink-muted": {
-        "role": "neutral",
-        "displayName": "Night Muted Ink",
-        "canonical": "#A6AAB5",
-        "oklch": "oklch(73.8% 0.016 269.9)",
+        "displayName": "Ground Night",
+        "canonical": "#0F1016",
+        "oklch": "oklch(17.5% 0.013 277.6)",
         "tonalRamp": [
           "#0B0B0D",
-          "#222429",
-          "#3C3F49",
-          "#5A5D67",
-          "#7C808A",
-          "#A0A4AF",
+          "#25262A",
+          "#414248",
+          "#61636B",
+          "#81838B",
+          "#A6A7AE",
+          "#C9CACF",
+          "#EEEEF0"
+        ]
+      },
+      "sheet-night": {
+        "role": "neutral",
+        "displayName": "Sheet Night",
+        "canonical": "#1A1C25",
+        "oklch": "oklch(22.8% 0.018 275.1)",
+        "tonalRamp": [
+          "#0A0B0E",
+          "#25262C",
+          "#40424B",
+          "#60636E",
+          "#80838E",
+          "#A5A7B1",
+          "#C9CAD0",
+          "#EEEEF1"
+        ]
+      },
+      "inset-night": {
+        "role": "neutral",
+        "displayName": "Inset Night",
+        "canonical": "#272A36",
+        "oklch": "oklch(28.7% 0.022 273.9)",
+        "tonalRamp": [
+          "#0A0B0F",
+          "#24262E",
+          "#3F424D",
+          "#5F6370",
+          "#7F8391",
+          "#A4A7B3",
           "#C8CAD2",
           "#EDEEF1"
         ]
       },
-      "night-outline": {
+      "ink-night": {
         "role": "neutral",
-        "displayName": "Night Outline Grey",
-        "canonical": "#6E7380",
-        "oklch": "oklch(55.6% 0.021 268.9)",
+        "displayName": "Ink Night",
+        "canonical": "#E9EAF2",
+        "oklch": "oklch(93.9% 0.011 280.5)",
         "tonalRamp": [
-          "#0A0B0D",
-          "#21242B",
-          "#3B3F4B",
-          "#595D6A",
-          "#7B808D",
-          "#9FA4B2",
-          "#C7CAD4",
-          "#EDEEF1"
+          "#0B0B0D",
+          "#26262A",
+          "#414248",
+          "#626369",
+          "#82838A",
+          "#A6A7AD",
+          "#CACACE",
+          "#EEEEF0"
         ]
       },
-      "night-hairline": {
+      "ink-muted-night": {
         "role": "neutral",
-        "displayName": "Night Hairline",
-        "canonical": "#2B2E36",
-        "oklch": "oklch(30.2% 0.015 269.2)",
+        "displayName": "Ink Muted Night",
+        "canonical": "#B1B5C6",
+        "oklch": "oklch(77.5% 0.025 275.3)",
         "tonalRamp": [
-          "#0B0B0C",
-          "#222429",
-          "#3C4048",
-          "#5A5D66",
-          "#7C808A",
-          "#A1A4AE",
-          "#C8CAD1",
-          "#EDEEF0"
-        ]
-      },
-      "night-meter-track": {
-        "role": "neutral",
-        "displayName": "Night Meter Track",
-        "canonical": "#2A2D35",
-        "oklch": "oklch(29.7% 0.015 269.2)",
-        "tonalRamp": [
-          "#0B0B0C",
-          "#222429",
-          "#3C4048",
-          "#5A5D66",
-          "#7C808A",
-          "#A1A4AE",
-          "#C8CAD1",
-          "#EDEEF0"
-        ]
-      },
-      "night-pale-ink": {
-        "role": "neutral",
-        "displayName": "Night Pale Ink",
-        "canonical": "#484C57",
-        "oklch": "oklch(41.7% 0.019 269.7)",
-        "tonalRamp": [
-          "#0A0B0D",
-          "#202225",
-          "#383A41",
-          "#52555E",
-          "#737783",
-          "#9B9EA7",
-          "#C5C7CD",
-          "#EDEEF1"
-        ]
-      },
-      "primary-night": {
-        "role": "primary",
-        "displayName": "Night Periwinkle Primary",
-        "canonical": "#B4BDF2",
-        "oklch": "oklch(81.0% 0.076 277.1)",
-        "tonalRamp": [
-          "#090B12",
-          "#1E213B",
-          "#363B67",
-          "#535988",
-          "#757CAD",
-          "#98A1D4",
-          "#C2C8EB",
-          "#ECEEF9"
+          "#0A0B0F",
+          "#24262E",
+          "#3F424E",
+          "#5F6272",
+          "#7F8292",
+          "#A4A7B4",
+          "#C8CAD3",
+          "#EDEEF2"
         ]
       }
     },
     "typographyMeta": {
       "figure-hero": {
         "displayName": "Hero figure",
-        "purpose": "The board's remaining percent; one per screen, Overview only."
+        "purpose": "What is left of the main window; one per page."
       },
       "figure-row": {
         "displayName": "Row figure",
-        "purpose": "The figure ending each departure row (a share, or a money window's left or spent), the board's return time, and every figure cell (today strip, Usage totals, Trends' range, activity and speed cells, the subscriptions' monthly total)."
+        "purpose": "Totals and the figure that ends a row."
       },
       "figure-inline": {
         "displayName": "Inline figure",
-        "purpose": "Reset times, countdowns, period totals, device token counts, ranking and composition figures; a subscription row's day, price or top-ups and each provider's monthly total; also the unit that sizes figure columns."
+        "purpose": "Tokens, costs and times in dense rows."
       },
       "headline-md": {
-        "displayName": "Headline medium",
-        "purpose": "Setup intro title on the navy band."
-      },
-      "headline-sm": {
-        "displayName": "Headline small",
-        "purpose": "Provider names on Limits and the Subscriptions heading as their peer; the board's empty-state title."
+        "displayName": "Page title",
+        "purpose": "The four main pages."
       },
       "title-lg": {
-        "displayName": "Title large",
-        "purpose": "Top app bar title; a session's full name at the head of its detail."
+        "displayName": "Sub-page title",
+        "purpose": "Every page opened from a main page."
       },
       "title-md": {
-        "displayName": "Title medium",
-        "purpose": "The board's identity line; empty-state titles."
-      },
-      "title-sm": {
-        "displayName": "Title small",
-        "purpose": "Section headings in muted ink."
+        "displayName": "Heading",
+        "purpose": "Section headings, window names, main buttons."
       },
       "body-lg": {
-        "displayName": "Body large",
-        "purpose": "Window names, list item titles, ranking and composition row names."
+        "displayName": "Body",
+        "purpose": "Rows."
       },
       "body-md": {
-        "displayName": "Body medium",
-        "purpose": "Signal lines, explanations, notes where the hub sent no split, the cache-hit line, a fact's label. State lines under the Subscriptions heading and its quiet lines."
-      },
-      "body-sm": {
-        "displayName": "Body small",
-        "purpose": "Captions, detail lines, freshness line, a session row's caption line; the daily chart's peak figure and dates, month labels and the calendar key."
+        "displayName": "Support",
+        "purpose": "What explains a row, in muted ink."
       },
       "label-lg": {
-        "displayName": "Label large",
-        "purpose": "Button labels; the board's critical line; the words of the period, range and page switches."
-      },
-      "label-md": {
-        "displayName": "Label medium",
-        "purpose": "Navigation bar labels."
-      },
-      "widget-figure-board": {
-        "displayName": "Widget board figure",
-        "purpose": "The single-window widget's board, and the summary's band when it is tall enough."
-      },
-      "widget-figure-compact": {
-        "displayName": "Widget compact figure",
-        "purpose": "One-cell-row single window, the board when 48sp would drop its identity line, today's figures where they fit."
-      },
-      "widget-figure-strip": {
-        "displayName": "Widget strip figure",
-        "purpose": "The step below 36sp: departure-row figures on all windows, the summary strip."
-      },
-      "widget-caption": {
-        "displayName": "Widget caption",
-        "purpose": "Every line of words on a widget (reset lines, stamps, captions, \"N more\"), medium for the identity line and row reset times; also the last figure step."
+        "displayName": "Label",
+        "purpose": "Side buttons and connected switches."
       }
     },
     "shadows": [],
     "motion": [
       {
-        "name": "minute-step",
-        "value": "steps(1, end); one step every 60000ms, aligned to the minute",
-        "purpose": "The countdown clock and every relative time advance once a minute with no easing or transition."
+        "name": "expressive-springs",
+        "value": "MotionScheme.expressive()",
+        "purpose": "Shapes, meters, figures and arriving pages."
+      },
+      {
+        "name": "page-leave",
+        "value": "360ms cubic-bezier(0.1, 0.1, 0, 1)",
+        "purpose": "A page that leaves after a back gesture is let go."
+      },
+      {
+        "name": "fade-through",
+        "value": "90ms out, 210ms in",
+        "purpose": "Changing between the four tabs."
       }
     ],
-    "breakpoints": []
+    "breakpoints": [
+      {
+        "name": "medium-width",
+        "value": "600dp"
+      },
+      {
+        "name": "medium-height",
+        "value": "480dp"
+      },
+      {
+        "name": "page-column",
+        "value": "640dp"
+      }
+    ]
   },
   "components": [
     {
-      "name": "Top App Bar",
-      "kind": "nav",
-      "refersTo": "top-bar",
-      "description": "Navy shell bar on every screen; Geist title on the 16dp margin, white icons, settings in the actions slot.",
-      "html": "<header class=\"ds-topbar\"><span class=\"ds-topbar-title\">Overview</span><button class=\"ds-topbar-icon\" aria-label=\"Settings\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1\"/></svg></button></header>",
-      "css": ".ds-topbar { display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 4px 0 16px; background: #1F2A6B; color: #FFFFFF; } .ds-topbar-title { font-family: Geist, sans-serif; font-size: 22px; line-height: 28px; font-weight: 500; } .ds-topbar-icon { width: 48px; height: 48px; display: grid; place-items: center; background: transparent; border: none; color: #FFFFFF; border-radius: 2px; cursor: pointer; } .ds-topbar-icon:hover { background: rgba(255,255,255,0.08); } .ds-topbar-icon:focus-visible { outline: 2px solid #FFFFFF; outline-offset: -4px; }"
+      "name": "Main Button",
+      "kind": "button",
+      "refersTo": "main-button",
+      "description": "The one main action of a page.",
+      "html": "<button class=\"ds-main\">Test and connect</button>",
+      "css": ".ds-main{font-family:Geist,sans-serif;font-size:16px;line-height:24px;font-weight:600;height:56px;padding:0 24px;border:0;border-radius:28px;background:#3D4CB8;color:#fff;transition:border-radius .2s}.ds-main:hover{background:#4a59c1}.ds-main:active{border-radius:12px}.ds-main:focus-visible{outline:3px solid #474D70;outline-offset:2px}"
     },
     {
-      "name": "Board",
-      "kind": "custom",
-      "refersTo": "board",
-      "description": "The tightest window owns the navy band: identity line, hero figure, meter with the red hand, return time and countdown, critical line.",
-      "html": "<section class=\"ds-board\"><div class=\"ds-board-id\">Claude · Session · Max</div><div class=\"ds-board-hero\"><span class=\"ds-board-figure\">18%</span><span class=\"ds-board-left\">left</span></div><div class=\"ds-board-meter\"><div class=\"ds-board-fill\" style=\"width:18%\"></div><div class=\"ds-board-hand\" style=\"left:35%\"></div></div><div class=\"ds-board-reset\"><div><div class=\"ds-board-muted\">Resets</div><div class=\"ds-board-time\">10:58 PM</div></div><div class=\"ds-board-muted\">in 1 h 43 min</div></div><div class=\"ds-board-critical\"><i></i>Almost used up</div></section>",
-      "css": ".ds-board { background: #1F2A6B; color: #FFFFFF; padding: 4px 16px 20px; } .ds-board-id { font-family: Geist, sans-serif; font-size: 16px; line-height: 24px; font-weight: 600; } .ds-board-hero { display: flex; align-items: baseline; gap: 10px; margin-top: 4px; } .ds-board-figure { font-family: Geist, sans-serif; font-size: 88px; line-height: 88px; font-weight: 500; letter-spacing: -2.5px; font-variant-numeric: tabular-nums; } .ds-board-left { font-family: Geist, sans-serif; font-size: 16px; font-weight: 600; color: #B9C1E8; } .ds-board-meter { position: relative; height: 10px; margin: 19px 0; background: #3A4690; } .ds-board-fill { height: 100%; background: #FFFFFF; } .ds-board-hand { position: absolute; top: -7px; width: 2px; height: 24px; background: #FF4B3E; } .ds-board-reset { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; } .ds-board-muted { font-family: Geist, sans-serif; font-size: 15px; line-height: 20px; color: #B9C1E8; font-variant-numeric: tabular-nums; } .ds-board-time { font-family: Geist, sans-serif; font-size: 26px; line-height: 30px; font-weight: 500; letter-spacing: -0.4px; font-variant-numeric: tabular-nums; } .ds-board-critical { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-family: Roboto, sans-serif; font-size: 14px; line-height: 20px; font-weight: 500; } .ds-board-critical i { width: 8px; height: 8px; background: #FF4B3E; }"
+      "name": "Side Button",
+      "kind": "button",
+      "refersTo": "side-button",
+      "description": "An action beside the main one.",
+      "html": "<button class=\"ds-side\">Copy</button>",
+      "css": ".ds-side{font:500 14px/20px Roboto,sans-serif;height:40px;padding:0 16px;border:0;border-radius:20px;background:#D3D8F5;color:#2A3054;transition:border-radius .2s}.ds-side:hover{background:#c8ceef}.ds-side:active{border-radius:8px}.ds-side:focus-visible{outline:3px solid #474D70;outline-offset:2px}"
     },
     {
-      "name": "Departure Row",
-      "kind": "custom",
-      "refersTo": "departure-row",
-      "description": "One quota window: reset time over countdown, name and meter, then what is left; hairlines above and below.",
-      "html": "<div class=\"ds-dep\"><div class=\"ds-dep-time\"><div class=\"ds-dep-clock\">12:46 AM</div><div class=\"ds-dep-count\">3 h 31 min</div></div><div class=\"ds-dep-mid\"><div class=\"ds-dep-name\">Codex · Session</div><div class=\"ds-dep-meter\"><div class=\"ds-dep-fill\" style=\"width:66%\"></div><div class=\"ds-dep-hand\" style=\"left:71%\"></div></div></div><div class=\"ds-dep-fig\">66%</div></div>",
-      "css": ".ds-dep { display: flex; gap: 16px; align-items: flex-start; margin: 0 16px; padding: 14px 0; border-top: 1px solid #DADCE2; border-bottom: 1px solid #DADCE2; background: #FFFFFF; color: #111216; } .ds-dep-time { width: 84px; font-family: Geist, sans-serif; font-size: 15px; line-height: 20px; font-variant-numeric: tabular-nums; } .ds-dep-clock { font-weight: 500; } .ds-dep-count { color: #555A66; } .ds-dep-mid { flex: 1; display: flex; flex-direction: column; gap: 6px; } .ds-dep-name { font-family: Roboto, sans-serif; font-size: 16px; line-height: 24px; } .ds-dep-meter { position: relative; height: 4px; margin: 4px 0; background: #E4E6EB; } .ds-dep-fill { height: 100%; background: #111216; } .ds-dep-hand { position: absolute; top: -4px; width: 2px; height: 12px; background: #8A8F9C; } .ds-dep-fig { min-width: 56px; text-align: right; font-family: Geist, sans-serif; font-size: 26px; line-height: 30px; font-weight: 500; letter-spacing: -0.4px; font-variant-numeric: tabular-nums; }"
+      "name": "Main Window",
+      "kind": "card",
+      "refersTo": "lead-window",
+      "description": "The filled block that leads the Overview: share, meter, reset time.",
+      "html": "<section class=\"ds-lead\"><b>Codex · Session</b><p class=\"ds-lead-fig\">66%<small>left</small></p><div class=\"ds-lead-meter\"><i></i><u><s></s></u></div><p class=\"ds-lead-foot\"><b>6:23 AM</b><span>in 3 h 31 min</span></p></section>",
+      "css": ".ds-lead{font-family:Geist,sans-serif;width:320px;padding:18px 16px;border-radius:20px;background:#DFE2FF;color:#17206B;box-sizing:border-box}.ds-lead p{margin:0}.ds-lead-fig{font-size:84px;line-height:84px;font-weight:600;letter-spacing:-3px;font-feature-settings:\"tnum\"}.ds-lead-fig small{font-size:22px;letter-spacing:0;margin-left:10px}.ds-lead-meter{display:flex;gap:3px;height:16px;margin:10px 0 14px}.ds-lead-meter i{width:66%;border-radius:8px;background:#3D4CB8}.ds-lead-meter u{flex:1;border-radius:8px;background:#B8BEEE;display:flex;align-items:center;padding-left:16px}.ds-lead-meter s{width:7px;height:7px;border-radius:50%;background:#17206B}.ds-lead-foot{display:flex;justify-content:space-between;align-items:baseline;font-size:22px}.ds-lead-foot span{font:400 14px/20px Roboto,sans-serif}"
     },
     {
-      "name": "Departure Row, Critical",
-      "kind": "custom",
-      "refersTo": "departure-row-critical",
-      "description": "A window at 20% or less left: figure, fill and hand turn signal red and a red square leads the figure.",
-      "html": "<div class=\"ds-depc\"><div class=\"ds-depc-time\"><div class=\"ds-depc-clock\">10:58 PM</div><div class=\"ds-depc-count\">1 h 43 min</div></div><div class=\"ds-depc-mid\"><div class=\"ds-depc-name\">Claude · Session</div><div class=\"ds-depc-meter\"><div class=\"ds-depc-fill\" style=\"width:18%\"></div><div class=\"ds-depc-hand\" style=\"left:35%\"></div></div></div><div class=\"ds-depc-fig\"><i></i>18%</div></div>",
-      "css": ".ds-depc { display: flex; gap: 16px; align-items: flex-start; margin: 0 16px; padding: 14px 0; border-top: 1px solid #DADCE2; border-bottom: 1px solid #DADCE2; background: #FFFFFF; color: #111216; } .ds-depc-time { width: 84px; font-family: Geist, sans-serif; font-size: 15px; line-height: 20px; font-variant-numeric: tabular-nums; } .ds-depc-clock { font-weight: 500; } .ds-depc-count { color: #555A66; } .ds-depc-mid { flex: 1; display: flex; flex-direction: column; gap: 6px; } .ds-depc-name { font-family: Roboto, sans-serif; font-size: 16px; line-height: 24px; } .ds-depc-meter { position: relative; height: 4px; margin: 4px 0; background: #E4E6EB; } .ds-depc-fill { height: 100%; background: #C8201A; } .ds-depc-hand { position: absolute; top: -4px; width: 2px; height: 12px; background: #C8201A; } .ds-depc-fig { display: flex; align-items: center; gap: 8px; min-width: 56px; justify-content: flex-end; font-family: Geist, sans-serif; font-size: 26px; line-height: 30px; font-weight: 500; letter-spacing: -0.4px; font-variant-numeric: tabular-nums; color: #C8201A; } .ds-depc-fig i { width: 8px; height: 8px; background: #C8201A; }"
+      "name": "Segment Group",
+      "kind": "card",
+      "refersTo": "segment",
+      "description": "Rows of one group, 2 dp apart.",
+      "html": "<div class=\"ds-group\"><button>Theme<small>System</small></button><button>Language<small>English</small></button><button>Token units<small>K, M, B</small></button></div>",
+      "css": ".ds-group{display:grid;gap:2px;width:320px}.ds-group button{font:400 16px/24px Roboto,sans-serif;text-align:left;padding:14px 16px;border:0;border-radius:4px;background:#ECEDF5;color:#15161D;transition:border-radius .2s}.ds-group button:first-child{border-radius:20px 20px 4px 4px}.ds-group button:last-child{border-radius:4px 4px 20px 20px}.ds-group button:hover{background:#E5E7F1}.ds-group button:active,.ds-group button:focus-visible{border-radius:20px;outline:0}.ds-group button:focus-visible{outline:3px solid #474D70}.ds-group small{display:block;font-size:14px;line-height:20px;color:#545867}"
     },
     {
-      "name": "Departure Row, Money",
-      "kind": "custom",
-      "refersTo": "departure-row",
-      "description": "A balance: what is left in its own currency, a caption with its limit, grants and spend lines that wrap instead of cutting, and an ink-only derived meter without a hand.",
-      "html": "<div class=\"ds-dep\"><div class=\"ds-dep-time\"></div><div class=\"ds-dep-mid\"><div class=\"ds-dep-name\">Credits</div><div class=\"ds-dep-cap\">Limit $50.00</div><div class=\"ds-dep-cap\">$10.00 until Dec 31 &middot; $5.00, no expiry</div><div class=\"ds-dep-cap\">$1.20 spent today &middot; $8.40 this week</div><div class=\"ds-dep-meter\"><div class=\"ds-dep-fill\" style=\"width:42%\"></div></div></div><div class=\"ds-dep-fig\">$21.00</div></div>",
-      "css": ".ds-dep { display: flex; gap: 16px; align-items: flex-start; margin: 0 16px; padding: 14px 0; border-top: 1px solid #DADCE2; border-bottom: 1px solid #DADCE2; background: #FFFFFF; color: #111216; } .ds-dep-time { width: 84px; } .ds-dep-mid { flex: 1; display: flex; flex-direction: column; gap: 6px; } .ds-dep-name { font-family: Roboto, sans-serif; font-size: 16px; line-height: 24px; } .ds-dep-cap { font-family: Roboto, sans-serif; font-size: 12px; line-height: 16px; color: #555A66; } .ds-dep-meter { position: relative; height: 4px; margin: 4px 0; background: #E4E6EB; } .ds-dep-fill { height: 100%; background: #111216; } .ds-dep-fig { min-width: 56px; text-align: right; font-family: Geist, sans-serif; font-size: 26px; line-height: 30px; font-weight: 500; letter-spacing: -0.4px; font-variant-numeric: tabular-nums; }"
-    },
-    {
-      "name": "Subscription Row",
-      "kind": "custom",
-      "refersTo": "subscription-row",
-      "description": "A recorded plan on the departure grid: next charge over days left, title and caption parts, price on the inline figure; muted when ended, never red.",
-      "html": "<div class=\"ds-sub\"><div class=\"ds-sub-time\"><div class=\"ds-sub-day\">Dec 21</div><div class=\"ds-sub-left\">14 d</div></div><div class=\"ds-sub-mid\"><div class=\"ds-sub-name\">Subscription</div><div class=\"ds-sub-cap\">Max &middot; renews monthly &middot; for 5 months &middot; $500.00 paid</div></div><div class=\"ds-sub-fig\">$100.00</div></div><div class=\"ds-sub ds-sub-ended\"><div class=\"ds-sub-time\"><div class=\"ds-sub-day\">Nov 2</div><div class=\"ds-sub-left\">ended</div></div><div class=\"ds-sub-mid\"><div class=\"ds-sub-name\">Subscription</div><div class=\"ds-sub-cap\">Pro &middot; for 3 months</div></div><div class=\"ds-sub-fig\">$20.00</div></div>",
-      "css": ".ds-sub { display: flex; gap: 16px; align-items: flex-start; margin: 0 16px; padding: 14px 0; border-top: 1px solid #DADCE2; background: #FFFFFF; color: #111216; } .ds-sub + .ds-sub { border-bottom: 1px solid #DADCE2; } .ds-sub-time { width: 84px; font-family: Geist, sans-serif; font-size: 15px; line-height: 20px; font-variant-numeric: tabular-nums; } .ds-sub-day { font-weight: 500; } .ds-sub-left { color: #555A66; } .ds-sub-mid { flex: 1; display: flex; flex-direction: column; gap: 6px; } .ds-sub-name { font-family: Roboto, sans-serif; font-size: 16px; line-height: 24px; } .ds-sub-cap { font-family: Roboto, sans-serif; font-size: 12px; line-height: 16px; color: #555A66; } .ds-sub-fig { min-width: 56px; text-align: right; font-family: Geist, sans-serif; font-size: 15px; line-height: 20px; font-variant-numeric: tabular-nums; } .ds-sub-ended, .ds-sub-ended .ds-sub-fig { color: #555A66; }"
-    },
-    {
-      "name": "Subscriptions Section",
-      "kind": "custom",
-      "refersTo": "provider-total-row",
-      "description": "Closing block of Limits: headline-sm heading, a stale line under it, the monthly total as a figure cell, then provider totals on the inline figure and a closing note.",
-      "html": "<section class=\"ds-subs\"><h2 class=\"ds-subs-h\">Subscriptions</h2><p class=\"ds-subs-state\">Could not refresh subscriptions; showing the last copy.</p><div class=\"ds-subs-cell\"><div class=\"ds-subs-fig\">$120.00</div><div class=\"ds-subs-cap\">A month, for active plans and this month's top-ups</div></div><div class=\"ds-subs-row\"><div><div class=\"ds-subs-name\">Claude</div><div class=\"ds-subs-cap\">&asymp;$412.00 API use this month &middot; 4.1&times; price</div></div><div class=\"ds-subs-total\">$100.00</div></div><p class=\"ds-subs-quiet\">API use is what this month's tokens would cost at API prices. It is an estimate, not money owed.</p></section>",
-      "css": ".ds-subs { background: #FFFFFF; color: #111216; } .ds-subs-h { margin: 0; padding: 28px 16px 10px; font-family: Geist, sans-serif; font-size: 24px; line-height: 32px; font-weight: 500; } .ds-subs-state { margin: 0; padding: 0 16px 12px; font-family: Roboto, sans-serif; font-size: 14px; line-height: 20px; color: #A35200; } .ds-subs-cell { padding: 0 16px 12px; } .ds-subs-fig { font-family: Geist, sans-serif; font-size: 26px; line-height: 30px; font-weight: 500; letter-spacing: -0.4px; font-variant-numeric: tabular-nums; } .ds-subs-cap { font-family: Roboto, sans-serif; font-size: 12px; line-height: 16px; color: #555A66; } .ds-subs-row { display: flex; gap: 16px; align-items: baseline; margin: 0 16px; padding: 12px 0; border-top: 1px solid #DADCE2; border-bottom: 1px solid #DADCE2; } .ds-subs-row > div:first-child { flex: 1; } .ds-subs-name { font-family: Roboto, sans-serif; font-size: 16px; line-height: 24px; } .ds-subs-total { font-family: Geist, sans-serif; font-size: 15px; line-height: 20px; font-variant-numeric: tabular-nums; white-space: nowrap; } .ds-subs-quiet { margin: 0; padding: 16px 16px 4px; font-family: Roboto, sans-serif; font-size: 14px; line-height: 20px; color: #555A66; }"
-    },
-    {
-      "name": "Stale Signal Line",
-      "kind": "custom",
-      "refersTo": "signal-line-stale",
-      "description": "Amber square and one line of text; tappable when it leads to Devices.",
-      "html": "<button class=\"ds-signal\"><i></i><span>device-a stopped reporting 2 h 14 min ago</span></button>",
-      "css": ".ds-signal { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 10px 16px; background: transparent; border: none; border-radius: 0; text-align: left; font-family: Roboto, sans-serif; font-size: 14px; line-height: 20px; color: #A35200; cursor: pointer; } .ds-signal i { flex: none; width: 8px; height: 8px; background: #A35200; } .ds-signal:hover { background: rgba(17,18,22,0.04); } .ds-signal:focus-visible { outline: 2px solid #1F2A6B; outline-offset: -2px; }"
+      "name": "Connected Switch",
+      "kind": "chip",
+      "description": "Chooses a period, a range or a page.",
+      "html": "<div class=\"ds-switch\"><button aria-pressed=\"true\">Today</button><button>Month</button><button>All</button></div>",
+      "css": ".ds-switch{display:flex;gap:2px}.ds-switch button{font:500 14px/20px Roboto,sans-serif;height:36px;padding:0 14px;border:0;border-radius:6px;background:#ECEDF5;color:#545867}.ds-switch button:first-child{border-radius:18px 6px 6px 18px}.ds-switch button:last-child{border-radius:6px 18px 18px 6px}.ds-switch button[aria-pressed=true]{border-radius:18px;background:#474D70;color:#fff}.ds-switch button:hover{filter:brightness(.97)}.ds-switch button:focus-visible{outline:3px solid #3D4CB8}"
     },
     {
       "name": "Navigation Bar",
       "kind": "nav",
-      "refersTo": "navigation-bar",
-      "description": "Four destinations (Overview, Usage, Limits, Devices) on the page ground under a hairline; no indicator pill, selected icon filled in navy, selected label in ink.",
-      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-item\" href=\"#\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 3\"/></svg><span>Overview</span></a><a class=\"ds-nav-item is-selected\" href=\"#\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" fill=\"currentColor\"/><path d=\"M7 17v-5M12 17v-3M12 11v-2M17 17V7\" stroke=\"#FFFFFF\" stroke-width=\"2\"/></svg><span>Usage</span></a><a class=\"ds-nav-item\" href=\"#\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M4 3v18M8 8h12M8 14h7\"/></svg><span>Limits</span></a><a class=\"ds-nav-item\" href=\"#\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"4\" y=\"5\" width=\"16\" height=\"11\"/><path d=\"M2 19h20\"/></svg><span>Devices</span></a></nav>",
-      "css": ".ds-nav { display: flex; height: 80px; background: #FFFFFF; border-top: 1px solid #DADCE2; } .ds-nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: #555A66; font-family: Roboto, sans-serif; font-size: 12px; line-height: 16px; font-weight: 500; } .ds-nav-item.is-selected { color: #111216; } .ds-nav-item.is-selected svg { color: #1F2A6B; } .ds-nav-item:hover { color: #111216; } .ds-nav-item:focus-visible { outline: 2px solid #1F2A6B; outline-offset: -4px; }"
+      "description": "The four destinations, on the sheet’s own tone.",
+      "html": "<nav class=\"ds-nav\"><a aria-current=\"page\"><i></i>Overview</a><a><i></i>Usage</a><a><i></i>Limits</a><a><i></i>Devices</a></nav>",
+      "css": ".ds-nav{display:flex;width:360px;padding:6px 0;background:#fff}.ds-nav a{flex:1;display:grid;justify-items:center;gap:4px;font:500 12px/16px Roboto,sans-serif;color:#545867}.ds-nav i{width:56px;height:32px;border-radius:16px}.ds-nav a[aria-current]{color:#2A3054}.ds-nav a[aria-current] i{background:#D3D8F5}.ds-nav a:hover i{background:#ECEDF5}"
     },
     {
-      "name": "Primary Button",
-      "kind": "button",
-      "refersTo": "button-primary",
-      "description": "Filled navy, squared 2dp, full width on setup.",
-      "html": "<button class=\"ds-btn-primary\">Connect</button>",
-      "css": ".ds-btn-primary { width: 100%; padding: 14px 20px; background: #1F2A6B; color: #FFFFFF; border: none; border-radius: 2px; font-family: Roboto, sans-serif; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0; cursor: pointer; } .ds-btn-primary:hover { filter: brightness(1.18); } .ds-btn-primary:focus-visible { outline: 2px solid #111216; outline-offset: 2px; } .ds-btn-primary:disabled { background: rgba(17,18,22,0.12); color: rgba(17,18,22,0.38); }"
-    },
-    {
-      "name": "Text Field",
-      "kind": "input",
-      "refersTo": "text-field",
-      "description": "Material outlined field with the 2dp square shape; error in signal red.",
-      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Hub address</span><input class=\"ds-field-input\" placeholder=\"https://hub.example.com\"></label>",
-      "css": ".ds-field { display: flex; flex-direction: column; gap: 4px; font-family: Roboto, sans-serif; } .ds-field-label { font-size: 12px; line-height: 16px; color: #555A66; } .ds-field-input { height: 56px; padding: 0 16px; border: 1px solid #8A8F9C; border-radius: 2px; background: #FFFFFF; color: #111216; font-size: 16px; line-height: 24px; } .ds-field-input:hover { border-color: #111216; } .ds-field-input:focus-visible { outline: none; border: 2px solid #1F2A6B; padding: 0 15px; } .ds-field-input[aria-invalid=true] { border-color: #C8201A; }"
-    },
-    {
-      "name": "Section Heading",
+      "name": "Signal Line",
       "kind": "custom",
-      "refersTo": "section-heading",
-      "description": "Geist title-small in muted ink, 28dp above and 8dp below; sentence case, no tracking.",
-      "html": "<h2 class=\"ds-section\">All windows</h2>",
-      "css": ".ds-section { margin: 0; padding: 28px 16px 8px; font-family: Geist, sans-serif; font-size: 14px; line-height: 20px; font-weight: 600; color: #555A66; }"
-    },
-    {
-      "name": "Usage Totals (Figure Cells)",
-      "kind": "custom",
-      "refersTo": "figure-cell",
-      "description": "Figures on the row step over muted captions; tokens, estimated cost and, on a detail, the share of the period (\"<1%\" never rounds to 0%); on Trends also active days and streaks (\"6 days\") and output speed (\"55 tok/s\") in thirds.",
-      "html": "<div class=\"ds-fig\"><div class=\"ds-fig-cell\"><b>18.5M</b><span>Tokens</span></div><div class=\"ds-fig-cell is-cost\"><b>$56.71</b><span>Estimated cost</span></div><div class=\"ds-fig-cell\"><b>45%</b><span>Of the period</span></div></div>",
-      "css": ".ds-fig { display: flex; gap: 16px; padding: 4px 16px 20px; background: #FFFFFF; color: #111216; } .ds-fig-cell { flex: 1; display: flex; flex-direction: column; min-width: 0; } .ds-fig-cell.is-cost { flex: 1.3; } .ds-fig-cell b { font-family: Geist, sans-serif; font-size: 26px; line-height: 30px; font-weight: 500; letter-spacing: -0.4px; font-variant-numeric: tabular-nums; white-space: nowrap; } .ds-fig-cell span { font-family: Roboto, sans-serif; font-size: 12px; line-height: 16px; color: #555A66; }"
-    },
-    {
-      "name": "Metric Switch (Range Totals)",
-      "kind": "nav",
-      "refersTo": "metric-cell",
-      "description": "On Trends the range's tokens and estimated cost are the Tokens | Cost switch: selectable tabs at least 48dp tall, the chosen figure in ink over a 2dp ink rule, the other muted, split 1 : 1.3.",
-      "html": "<div class=\"ds-metric\" role=\"tablist\"><button class=\"ds-metric-cell\" role=\"tab\" aria-selected=\"false\"><b>29.4M</b><span>Tokens</span></button><button class=\"ds-metric-cell is-cost is-on\" role=\"tab\" aria-selected=\"true\"><b>$91.22</b><span>Estimated cost</span></button></div>",
-      "css": ".ds-metric { display: flex; gap: 16px; padding: 4px 16px 0; background: #FFFFFF; } .ds-metric-cell { flex: 1; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; min-height: 48px; padding: 0 0 10px; background: transparent; border: none; border-radius: 0; text-align: left; cursor: pointer; } .ds-metric-cell.is-cost { flex: 1.3; } .ds-metric-cell b { font-family: Geist, sans-serif; font-size: 26px; line-height: 30px; font-weight: 500; letter-spacing: -0.4px; font-variant-numeric: tabular-nums; white-space: nowrap; color: #555A66; } .ds-metric-cell span { font-family: Roboto, sans-serif; font-size: 12px; line-height: 16px; color: #555A66; padding-bottom: 4px; } .ds-metric-cell.is-on b { color: #111216; } .ds-metric-cell.is-on span { box-shadow: 0 2px 0 #111216; padding-bottom: 4px; } .ds-metric-cell:hover b { color: #111216; } .ds-metric-cell:focus-visible { outline: 2px solid #1F2A6B; outline-offset: -2px; }"
-    },
-    {
-      "name": "Token Composition",
-      "kind": "custom",
-      "refersTo": "composition-bar",
-      "description": "One flat 10dp bar on the neutral ramp with 2dp gaps, keyed by hairline-ruled rows (8dp square, name, tokens, share) and the cache-hit line.",
-      "html": "<section class=\"ds-comp\"><div class=\"ds-comp-bar\" aria-hidden=\"true\"><i style=\"flex:75;background:#B9BDC7\"></i><i style=\"flex:2;background:#8A8F9C\"></i><i style=\"flex:18;background:#555A66\"></i><i style=\"flex:5;background:#111216\"></i></div><div class=\"ds-comp-row\"><span class=\"ds-comp-name\"><i style=\"background:#B9BDC7\"></i>Cache read</span><span class=\"ds-comp-fig\">1.38M</span><span class=\"ds-comp-share\">75%</span></div><div class=\"ds-comp-row\"><span class=\"ds-comp-name\"><i style=\"background:#8A8F9C\"></i>Cache write</span><span class=\"ds-comp-fig\">36.8K</span><span class=\"ds-comp-share\">2%</span></div><div class=\"ds-comp-row\"><span class=\"ds-comp-name\"><i style=\"background:#555A66\"></i>Uncached input</span><span class=\"ds-comp-fig\">332K</span><span class=\"ds-comp-share\">18%</span></div><div class=\"ds-comp-row\"><span class=\"ds-comp-name\"><i style=\"background:#111216\"></i>Output</span><span class=\"ds-comp-fig\">92.1K</span><span class=\"ds-comp-share\">5%</span></div><div class=\"ds-comp-row is-hit\"><span class=\"ds-comp-name\">Cache hits, of input</span><span class=\"ds-comp-share\">79%</span></div></section>",
-      "css": ".ds-comp { background: #FFFFFF; color: #111216; } .ds-comp-bar { display: flex; gap: 2px; height: 10px; margin: 0 16px 12px; } .ds-comp-bar i { min-width: 2px; } .ds-comp-row { display: flex; align-items: center; gap: 16px; margin: 0 16px; padding: 12px 0; border-top: 1px solid #DADCE2; } .ds-comp-row:last-child { border-bottom: 1px solid #DADCE2; } .ds-comp-name { flex: 1; display: flex; align-items: center; gap: 12px; font-family: Roboto, sans-serif; font-size: 16px; line-height: 24px; } .ds-comp-name i { width: 8px; height: 8px; } .ds-comp-fig, .ds-comp-share { text-align: right; font-family: Geist, sans-serif; font-size: 15px; line-height: 20px; font-variant-numeric: tabular-nums; } .ds-comp-fig { width: 66px; } .ds-comp-share { width: 46px; } .ds-comp-row.is-hit .ds-comp-name { font-size: 14px; line-height: 20px; color: #555A66; }"
-    },
-    {
-      "name": "Daily Bars",
-      "kind": "custom",
-      "refersTo": "daily-bar",
-      "description": "One square-ended ink column per day, 120dp tall, 2dp gaps, on a 1dp outline-grey baseline; a hairline at the peak with its figure, first and last dates below. The full-height column is the target; a press shows the meter track, no ripple.",
-      "html": "<figure class=\"ds-bars\"><div class=\"ds-bars-peak\">$5.58</div><div class=\"ds-bars-plot\"><button style=\"--h:34%\" aria-label=\"Sunday, November 8: $1.90\"></button><button style=\"--h:100%\" aria-label=\"Monday, November 9: $5.58\"></button><button style=\"--h:85%\" aria-label=\"Tuesday, November 10: $4.74\"></button><button style=\"--h:70%\" aria-label=\"Wednesday, November 11: $3.91\"></button><span></span><button style=\"--h:48%\" aria-label=\"Friday, November 13: $2.68\"></button><button style=\"--h:20%\" aria-label=\"Saturday, November 14: $1.12\"></button><button style=\"--h:95%\" aria-label=\"Sunday, November 15: $5.30\"></button></div><figcaption><span>Nov 8</span><span>Nov 15</span></figcaption></figure>",
-      "css": ".ds-bars { margin: 0; padding: 8px 16px 0; background: #FFFFFF; } .ds-bars-peak { text-align: right; font-family: Roboto, sans-serif; font-size: 12px; line-height: 16px; color: #555A66; border-bottom: 1px solid #DADCE2; } .ds-bars-plot { display: flex; height: 120px; border-bottom: 1px solid #8A8F9C; } .ds-bars-plot > * { flex: 1; position: relative; padding: 0; background: transparent; border: none; border-radius: 0; } .ds-bars-plot button { cursor: pointer; } .ds-bars-plot button::after { content: ''; position: absolute; left: 1px; right: 1px; bottom: 0; height: var(--h); min-height: 1px; background: #111216; } .ds-bars-plot button:active { background: linear-gradient(#E4E6EB, #E4E6EB) 1px 0 / calc(100% - 2px) 100% no-repeat; } .ds-bars-plot button:focus-visible { outline: 2px solid #1F2A6B; outline-offset: -2px; } .ds-bars figcaption { display: flex; justify-content: space-between; padding-top: 6px; font-family: Roboto, sans-serif; font-size: 12px; line-height: 16px; color: #555A66; }"
-    },
-    {
-      "name": "Year Calendar",
-      "kind": "custom",
-      "refersTo": "calendar-day",
-      "description": "Twelve small months, three to a row, 12dp apart; square days with 2dp gaps on the five-step neutral ramp, today ringed 1.5dp in ink, days before History began left undrawn; key line \"Shaded by cost\" with Less, five 10dp squares, More.",
-      "html": "<section class=\"ds-cal\"><div class=\"ds-cal-months\"><div class=\"ds-cal-month\"><h4>Jan 2026</h4><div class=\"ds-cal-grid\"><i></i><i></i><i></i><i></i><i class=\"l0\"></i><i class=\"l1\"></i><i class=\"l2\"></i><i class=\"l0\"></i><i class=\"l3\"></i><i class=\"l4\"></i><i class=\"l2\"></i><i class=\"l1\"></i><i class=\"l0\"></i><i class=\"l0\"></i></div></div><div class=\"ds-cal-month\"><h4>Feb</h4><div class=\"ds-cal-grid\"><i class=\"l2\"></i><i class=\"l3\"></i><i class=\"l1\"></i><i class=\"l0\"></i><i class=\"l0\"></i><i class=\"l4\"></i><i class=\"l2\"></i><i class=\"l1\"></i><i class=\"l0\"></i><i class=\"l3\"></i><i class=\"l2 today\"></i></div></div><div class=\"ds-cal-month\"><h4>Mar</h4><div class=\"ds-cal-grid\"></div></div></div><div class=\"ds-cal-key\"><span>Shaded by cost</span><span class=\"ds-cal-steps\" aria-hidden=\"true\">Less <i class=\"l0\"></i><i class=\"l1\"></i><i class=\"l2\"></i><i class=\"l3\"></i><i class=\"l4\"></i> More</span></div></section>",
-      "css": ".ds-cal { padding: 0 16px; background: #FFFFFF; color: #111216; } .ds-cal-months { display: flex; gap: 12px; } .ds-cal-month { flex: 1; min-width: 0; } .ds-cal-month h4 { margin: 0 0 6px; font-family: Roboto, sans-serif; font-size: 12px; line-height: 16px; font-weight: 400; } .ds-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; } .ds-cal-grid i { aspect-ratio: 1; } .ds-cal i.l0 { background: #E4E6EB; } .ds-cal i.l1 { background: #B9BDC7; } .ds-cal i.l2 { background: #8A8F9C; } .ds-cal i.l3 { background: #555A66; } .ds-cal i.l4 { background: #111216; } .ds-cal-grid i.today { box-shadow: inset 0 0 0 1.5px #111216, inset 0 0 0 3px #FFFFFF; } .ds-cal-key { display: flex; align-items: center; gap: 8px; margin-top: 16px; font-family: Roboto, sans-serif; font-size: 12px; line-height: 16px; color: #555A66; } .ds-cal-key > span:first-child { flex: 1; } .ds-cal-steps { display: flex; align-items: center; gap: 2px; } .ds-cal-steps i { width: 10px; height: 10px; } .ds-cal-steps i:first-of-type { margin-left: 4px; } .ds-cal-steps i:last-of-type { margin-right: 4px; }"
-    },
-    {
-      "name": "Ranking Row",
-      "kind": "custom",
-      "refersTo": "ranking-row",
-      "description": "A tool, model or project with tokens and cost in inline-figure columns; the whole row opens its detail (no chevron), Unattributed (\"No project\" on Projects) last in muted ink and not tappable.",
-      "html": "<div class=\"ds-rank\"><button class=\"ds-rank-row\"><span class=\"ds-rank-name\">Claude</span><span class=\"ds-rank-fig\">14.8M</span><span class=\"ds-rank-fig\">$45.37</span></button><button class=\"ds-rank-row\"><span class=\"ds-rank-name\">Codex</span><span class=\"ds-rank-fig\">3.71M</span><span class=\"ds-rank-fig\">$11.34</span></button><div class=\"ds-rank-row is-rest\"><span class=\"ds-rank-name\">Unattributed</span><span class=\"ds-rank-fig\">412K</span><span class=\"ds-rank-fig\">—</span></div></div>",
-      "css": ".ds-rank { background: #FFFFFF; color: #111216; } .ds-rank-row { display: flex; align-items: center; gap: 16px; width: calc(100% - 32px); min-height: 48px; margin: 0 16px; padding: 12px 0; background: transparent; border: none; border-top: 1px solid #DADCE2; border-radius: 0; color: inherit; text-align: left; cursor: pointer; } .ds-rank-row:last-child { border-bottom: 1px solid #DADCE2; } .ds-rank-row:hover { background: rgba(17,18,22,0.04); } .ds-rank-row:focus-visible { outline: 2px solid #1F2A6B; outline-offset: -2px; } .ds-rank-row.is-rest { cursor: default; color: #555A66; } .ds-rank-name { flex: 1; font-family: Roboto, sans-serif; font-size: 16px; line-height: 24px; } .ds-rank-fig { width: 64px; text-align: right; font-family: Geist, sans-serif; font-size: 15px; line-height: 20px; font-variant-numeric: tabular-nums; color: #111216; }"
-    },
-    {
-      "name": "Usage Page Switch",
-      "kind": "nav",
-      "refersTo": "page-switch",
-      "description": "Pinned under the bar: the period switch's four words at full width, first and last on the page margins, the chosen one in ink over a 2dp rule, a hairline under the row; scrolls sideways when large text leaves no room, bringing the chosen word into view; no pills.",
-      "html": "<div class=\"ds-pages\" role=\"tablist\"><button class=\"ds-pages-opt\" role=\"tab\" aria-selected=\"false\">Tools &amp; models</button><button class=\"ds-pages-opt\" role=\"tab\" aria-selected=\"false\">Projects</button><button class=\"ds-pages-opt\" role=\"tab\" aria-selected=\"false\">Sessions</button><button class=\"ds-pages-opt is-on\" role=\"tab\" aria-selected=\"true\">Trends</button></div>",
-      "css": ".ds-pages { display: flex; justify-content: space-between; overflow-x: auto; white-space: nowrap; padding: 0 8px; background: #FFFFFF; border-bottom: 1px solid #DADCE2; } .ds-pages-opt { min-height: 48px; padding: 0 8px; background: transparent; border: none; border-radius: 0; font-family: Roboto, sans-serif; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0; color: #555A66; cursor: pointer; } .ds-pages-opt.is-on { color: #111216; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; } .ds-pages-opt:hover { color: #111216; } .ds-pages-opt:focus-visible { outline: 2px solid #1F2A6B; outline-offset: -2px; }"
-    },
-    {
-      "name": "Session Row",
-      "kind": "custom",
-      "refersTo": "session-row",
-      "description": "A conversation as a ranking row: name over a muted body-small caption whose parts wrap whole, figures in the shared columns on the name's first baseline; the whole row opens the session.",
-      "html": "<div class=\"ds-sess\"><button class=\"ds-sess-row\"><span class=\"ds-sess-main\"><span class=\"ds-sess-name\">Fix the sync retry loop</span><span class=\"ds-sess-cap\">Claude · demo-app · 9:14 PM · 2 subagents</span></span><span class=\"ds-sess-fig\">1.2M</span><span class=\"ds-sess-fig\">$3.84</span></button><button class=\"ds-sess-row\"><span class=\"ds-sess-main\"><span class=\"ds-sess-name\">website · Codex</span><span class=\"ds-sess-cap\">8:02 PM</span></span><span class=\"ds-sess-fig\">640K</span><span class=\"ds-sess-fig\">$1.12</span></button></div>",
-      "css": ".ds-sess { background: #FFFFFF; color: #111216; } .ds-sess-row { display: flex; align-items: baseline; gap: 16px; width: calc(100% - 32px); min-height: 48px; margin: 0 16px; padding: 12px 0; background: transparent; border: none; border-top: 1px solid #DADCE2; border-radius: 0; text-align: left; color: inherit; cursor: pointer; } .ds-sess-row:last-child { border-bottom: 1px solid #DADCE2; } .ds-sess-main { flex: 1; display: flex; flex-direction: column; min-width: 0; } .ds-sess-name { font-family: Roboto, sans-serif; font-size: 16px; line-height: 24px; } .ds-sess-cap { font-family: Roboto, sans-serif; font-size: 12px; line-height: 16px; color: #555A66; } .ds-sess-fig { width: 4.3em; font-family: Geist, sans-serif; font-size: 15px; line-height: 20px; font-variant-numeric: tabular-nums; text-align: right; } .ds-sess-row:hover { background: rgba(17,18,22,0.04); } .ds-sess-row:focus-visible { outline: 2px solid #1F2A6B; outline-offset: -2px; }"
-    },
-    {
-      "name": "Fact Row",
-      "kind": "custom",
-      "refersTo": "fact-row",
-      "description": "\"About this session\": hairline-ruled label / value rows, 48dp minimum; label muted on the left, value right-aligned on its baseline, counts in inline figures; the parent-session fact opens the parent.",
-      "html": "<div class=\"ds-facts\"><div class=\"ds-fact\"><span class=\"ds-fact-label\">Tool</span><span class=\"ds-fact-value\">Claude</span></div><button class=\"ds-fact\"><span class=\"ds-fact-label\">Parent session</span><span class=\"ds-fact-value\">Fix the sync retry loop</span></button><div class=\"ds-fact\"><span class=\"ds-fact-label\">Latest model</span><span class=\"ds-fact-value\">model-a</span></div><div class=\"ds-fact\"><span class=\"ds-fact-label\">Context</span><span class=\"ds-fact-value is-fig\">118K of 200K · 59%</span></div></div>",
-      "css": ".ds-facts { background: #FFFFFF; color: #111216; } .ds-fact { display: flex; align-items: baseline; gap: 16px; width: calc(100% - 32px); min-height: 48px; margin: 0 16px; padding: 12px 0; background: transparent; border: none; border-top: 1px solid #DADCE2; border-radius: 0; color: inherit; text-align: left; } .ds-fact:last-child { border-bottom: 1px solid #DADCE2; } button.ds-fact { cursor: pointer; } button.ds-fact:hover { background: rgba(17,18,22,0.04); } button.ds-fact:focus-visible { outline: 2px solid #1F2A6B; outline-offset: -2px; } .ds-fact-label { font-family: Roboto, sans-serif; font-size: 14px; line-height: 20px; color: #555A66; } .ds-fact-value { flex: 1; text-align: right; font-family: Roboto, sans-serif; font-size: 16px; line-height: 24px; } .ds-fact-value.is-fig { font-family: Geist, sans-serif; font-size: 15px; line-height: 20px; font-variant-numeric: tabular-nums; }"
-    },
-    {
-      "name": "Day Steps",
-      "kind": "nav",
-      "refersTo": "day-step",
-      "description": "At the top of a day detail: the previous and next days with usage as muted body-md links with 20dp Material Symbols chevrons, 48dp tall, glyph edges on the page margins; each replaces the day in place.",
-      "html": "<nav class=\"ds-steps\"><button class=\"ds-step\" aria-label=\"Previous day with usage, Monday, November 30\"><svg viewBox=\"0 -960 960 960\" width=\"20\" height=\"20\" aria-hidden=\"true\"><path d=\"M560-240 320-480l240-240 56 56-184 184 184 184-56 56Z\"/></svg>Mon, Nov 30</button><button class=\"ds-step\" aria-label=\"Next day with usage, Thursday, December 3\">Thu, Dec 3<svg viewBox=\"0 -960 960 960\" width=\"20\" height=\"20\" aria-hidden=\"true\"><path d=\"M400-240 344-296l184-184-184-184 56-56 240 240-240 240Z\"/></svg></button></nav>",
-      "css": ".ds-steps { display: flex; justify-content: space-between; padding: 0 4px; background: #FFFFFF; } .ds-step { display: flex; align-items: center; min-height: 48px; padding: 0 12px 0 5px; background: transparent; border: none; border-radius: 0; font-family: Roboto, sans-serif; font-size: 14px; line-height: 20px; color: #555A66; cursor: pointer; } .ds-step:last-child { padding: 0 5px 0 12px; } .ds-step svg { fill: #555A66; } .ds-step:hover { color: #111216; } .ds-step:hover svg { fill: #111216; } .ds-step:focus-visible { outline: 2px solid #1F2A6B; outline-offset: -2px; }"
-    },
-    {
-      "name": "Note",
-      "kind": "custom",
-      "refersTo": "note",
-      "description": "A muted sentence where figures would be, when the hub sent no split; never a zero, never an empty state.",
-      "html": "<p class=\"ds-note\">The hub did not split these tokens by kind.</p>",
-      "css": ".ds-note { margin: 0; padding: 14px 16px; font-family: Roboto, sans-serif; font-size: 14px; line-height: 20px; color: #555A66; background: #FFFFFF; }"
-    },
-    {
-      "name": "Single Window Widget",
-      "kind": "custom",
-      "refersTo": "widget-single-window",
-      "description": "The navy board at widget scale (2×2 board arrangement): identity line, 48sp figure with \"left\", 10dp meter with the red hand, reset line and stamp.",
-      "html": "<div class=\"ds-wsw\"><div class=\"ds-wsw-id\">Claude · Session · Max</div><div class=\"ds-wsw-hero\"><span class=\"ds-wsw-fig\">62%</span><span class=\"ds-wsw-left\">left</span></div><div class=\"ds-wsw-meter\"><div class=\"ds-wsw-fill\" style=\"width:62%\"></div><div class=\"ds-wsw-hand\" style=\"left:40%\"></div></div><div class=\"ds-wsw-foot\"><span>Resets 10:58 PM</span><span class=\"ds-wsw-muted\">as of 9:14 PM</span></div></div>",
-      "css": ".ds-wsw { width: 220px; height: 180px; box-sizing: border-box; padding: 16px; display: flex; flex-direction: column; background: #1F2A6B; color: #FFFFFF; border-radius: 24px; font-family: Roboto, sans-serif; } .ds-wsw-id { font-size: 14px; line-height: 20px; font-weight: 500; } .ds-wsw-hero { margin-top: auto; display: flex; align-items: baseline; gap: 8px; } .ds-wsw-fig { font-size: 48px; line-height: 56px; font-weight: 500; } .ds-wsw-left { font-size: 14px; color: #B9C1E8; } .ds-wsw-meter { position: relative; height: 10px; margin: 11px 0 15px; background: #3A4690; } .ds-wsw-fill { height: 100%; background: #FFFFFF; } .ds-wsw-hand { position: absolute; top: -7px; width: 2px; height: 24px; background: #FF4B3E; } .ds-wsw-foot { display: flex; justify-content: space-between; font-size: 14px; line-height: 20px; } .ds-wsw-muted { color: #B9C1E8; } .ds-wsw:focus-visible { outline: 2px solid #111216; outline-offset: 2px; }"
-    },
-    {
-      "name": "All Windows Widget",
-      "kind": "custom",
-      "refersTo": "widget-all-windows",
-      "description": "Departure rows on paper in reset order: reset time over weekday, name over a 4dp meter, 22sp figure; \"N more\" and the stamp in the footer.",
-      "html": "<div class=\"ds-waw\"><div class=\"ds-waw-row\"><div class=\"ds-waw-time\"><b>10:58 PM</b></div><div class=\"ds-waw-mid\"><div>Claude · Session · Max</div><div class=\"ds-waw-meter\"><div class=\"ds-waw-fill\" style=\"width:62%\"></div><div class=\"ds-waw-hand\" style=\"left:40%\"></div></div></div><div class=\"ds-waw-fig\">62%</div></div><div class=\"ds-waw-row\"><div class=\"ds-waw-time\"><b>9:00 AM</b><span>Mon</span></div><div class=\"ds-waw-mid\"><div>Codex · Weekly</div><div class=\"ds-waw-meter\"><div class=\"ds-waw-fill is-crit\" style=\"width:12%\"></div><div class=\"ds-waw-hand is-crit\" style=\"left:30%\"></div></div></div><div class=\"ds-waw-fig is-crit\"><i></i>12%</div></div><div class=\"ds-waw-foot\"><span>1 more</span><span>as of 9:14 PM</span></div></div>",
-      "css": ".ds-waw { width: 320px; box-sizing: border-box; padding: 12px; background: #FFFFFF; color: #111216; border-radius: 24px; font-family: Roboto, sans-serif; font-size: 14px; line-height: 20px; } .ds-waw-row { display: flex; gap: 12px; padding: 5px 0; align-items: center; } .ds-waw-row + .ds-waw-row { border-top: 1px solid #DADCE2; } .ds-waw-time { width: 64px; display: flex; flex-direction: column; } .ds-waw-time b { font-weight: 500; } .ds-waw-time span, .ds-waw-foot { color: #555A66; } .ds-waw-mid { flex: 1; display: flex; flex-direction: column; gap: 3px; } .ds-waw-meter { position: relative; height: 4px; margin: 4px 0; background: #E4E6EB; } .ds-waw-fill { height: 100%; background: #111216; } .ds-waw-hand { position: absolute; top: -4px; width: 2px; height: 12px; background: #8A8F9C; } .ds-waw-fill.is-crit, .ds-waw-hand.is-crit { background: #C8201A; } .ds-waw-fig { display: flex; align-items: center; gap: 8px; font-size: 22px; line-height: 28px; font-weight: 500; } .ds-waw-fig.is-crit { color: #C8201A; } .ds-waw-fig i { width: 8px; height: 8px; background: #C8201A; } .ds-waw-foot { display: flex; justify-content: space-between; padding-top: 4px; }"
-    },
-    {
-      "name": "Today's Usage Widget",
-      "kind": "custom",
-      "refersTo": "widget-today",
-      "description": "The today strip on paper: tokens and cost cells over captions, the stamp line under them; this month under a hairline where there is height.",
-      "html": "<div class=\"ds-wtd\"><div class=\"ds-wtd-cells\"><div><div class=\"ds-wtd-fig\">1.84M</div><div class=\"ds-wtd-cap\">Tokens today</div></div><div><div class=\"ds-wtd-fig\">NT$129.78</div><div class=\"ds-wtd-cap\">Cost today</div></div></div><div class=\"ds-wtd-stamp is-stale\"><i></i>as of 9:14 PM</div></div>",
-      "css": ".ds-wtd { width: 260px; box-sizing: border-box; padding: 12px; background: #FFFFFF; color: #111216; border-radius: 24px; font-family: Roboto, sans-serif; } .ds-wtd-cells { display: grid; grid-template-columns: 1fr 1.3fr; gap: 16px; } .ds-wtd-fig { font-size: 22px; line-height: 28px; font-weight: 500; } .ds-wtd-cap { font-size: 14px; line-height: 20px; color: #555A66; } .ds-wtd-stamp { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 14px; line-height: 20px; color: #555A66; } .ds-wtd-stamp.is-stale { color: #A35200; } .ds-wtd-stamp i { width: 8px; height: 8px; background: #A35200; }"
-    },
-    {
-      "name": "Summary Widget",
-      "kind": "custom",
-      "refersTo": "widget-summary-band",
-      "description": "The navy band (single window, one-row arrangement) flowing into the paper strip of tokens, cost and devices reporting, with the amber count line when devices stop reporting.",
-      "html": "<div class=\"ds-wsm\"><div class=\"ds-wsm-band\"><div class=\"ds-wsm-row\"><span class=\"ds-wsm-fig\">62%</span><span class=\"ds-wsm-side\">Resets 10:58 PM<br><em><i></i>as of 9:14 PM</em></span></div><div class=\"ds-wsm-meter\"><div class=\"ds-wsm-fill\" style=\"width:62%\"></div><div class=\"ds-wsm-hand\" style=\"left:40%\"></div></div></div><div class=\"ds-wsm-strip\"><div><b>1.84M</b><span>Tokens today</span></div><div><b>NT$129.78</b><span>Cost today</span></div><div><b><i></i>2/3</b><span>Reporting</span></div></div></div>",
-      "css": ".ds-wsm { width: 320px; border-radius: 24px; overflow: hidden; background: #FFFFFF; color: #111216; font-family: Roboto, sans-serif; } .ds-wsm-band { background: #1F2A6B; color: #FFFFFF; padding: 12px; } .ds-wsm-row { display: flex; justify-content: space-between; align-items: center; } .ds-wsm-fig { font-size: 36px; line-height: 44px; font-weight: 500; } .ds-wsm-side { text-align: right; font-size: 14px; line-height: 20px; } .ds-wsm-side em { font-style: normal; color: #F2A93B; display: inline-flex; align-items: center; gap: 6px; } .ds-wsm-side i, .ds-wsm-strip i { display: inline-block; width: 8px; height: 8px; } .ds-wsm-side i { background: #F2A93B; } .ds-wsm-meter { position: relative; height: 4px; margin: 10px 0 4px; background: #3A4690; } .ds-wsm-fill { height: 100%; background: #FFFFFF; } .ds-wsm-hand { position: absolute; top: -4px; width: 2px; height: 12px; background: #FF4B3E; } .ds-wsm-strip { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 16px; padding: 12px; } .ds-wsm-strip b { display: flex; align-items: center; gap: 8px; font-size: 22px; line-height: 28px; font-weight: 500; } .ds-wsm-strip i { background: #A35200; } .ds-wsm-strip span { font-size: 14px; line-height: 20px; color: #555A66; }"
+      "refersTo": "signal-line",
+      "description": "Says in amber what stopped reporting.",
+      "html": "<button class=\"ds-signal\">device-c stopped reporting 2 h 14 min ago<span aria-hidden=\"true\">›</span></button>",
+      "css": ".ds-signal{display:flex;justify-content:space-between;width:320px;padding:14px 16px;border:0;border-radius:20px;background:#FFE3C2;color:#5A2B00;font:400 14px/20px Roboto,sans-serif;text-align:left}.ds-signal:hover{background:#ffdbb0}.ds-signal:focus-visible{outline:3px solid #8F4700}"
     }
   ],
   "narrative": {
-    "northStar": "The Station Clock",
-    "overview": "Quota is read the way a traveller reads a departure board: every window states what is left and the minute it comes back. Money reads the same way: a balance states what is left and a spend window what it spent, each in its own currency, and a recorded plan states the day it next charges over the days left. The system is Swiss railway clock and International Typographic Style carried onto Material 3: a white ground (near-black at night), black ink, one committed field of departure-board navy, and a single signal red that belongs to the clock's hand. It refuses the dashboard of donut rings, tile grids and tonal cards.\n\nDensity is calm, not sparse and not packed. One figure owns the top of the Overview, set very large on the navy board; everything below sits on a flush-left grid of hairline-ruled rows, where tabular figures line up in columns of reset times and percentages. Depth does not exist: no shadows, no gradients, no tonal elevation. Hierarchy comes only from the navy field, the numeral ladder and the hairlines.\n\nUsage reads as the board's manifest: where a period's tokens went, itemised by what carried them, by workspace and by conversation, with every figure accounted for down to a named remainder (\"Unattributed\", \"No project\"). Every index stays a ledger of names and figures: no avatars, message bubbles, status pills or card stacks. Proportion is one flat bar cut on a neutral ramp, keyed by rows that carry the figures; there are no rings, stacked areas or KPI tiles. Trends lays the same ledger along the calendar, one mark per day: an ink column for each day of a range and a square on the same neutral ramp for each day of the year, so the shape of the work shows before any figure is read. No line charts, gradient fills, multi-hue heatmaps or tooltips.\n\nTime moves like a station clock. The countdown steps once a minute, on the minute, with no easing, and nothing on screen glides or pulses to suggest liveness. Freshness is stated in words and amber, never implied by motion.\n\nUser display settings never change the system: forcing light or dark swaps between the same two palettes, \"used\" percentages change only the figure and its label (meters keep filling with what is left, and critical still means little left), and 萬 / 億 token units stay on the numeral ladder.",
+    "northStar": "The Pace Meter",
+    "overview": "A calm instrument in the platform's own language. One figure says how much is left, one meter says whether it will last until the reset, and everything under the finger answers. People open the app for a few seconds in the middle of other work, so the first screen settles the question and the rest is one step away.\n\nPages are made of Material 3 Expressive parts in three quiet tones. Indigo is the only accent. Red and amber are signals with one meaning each. The app does not try to look like the desktop app, like Token Monitor's own clients, or like the AI products whose limits it shows; it is unofficial and has a look of its own.",
     "keyCharacteristics": [
-      "One navy field: the top app bar and, on Overview, the board under it, as one continuous band.",
-      "One numeral style on a three-step ladder (88sp, 26sp, 15sp), always tabular.",
-      "One red, for the hand and for what is about to run out; amber for what stopped updating.",
-      "Hairline rules and 8dp square markers instead of cards, chips and badges.",
-      "Proportion as one flat neutral bar keyed by figure rows, never a ring or a hue.",
-      "Days as square-ended ink columns and neutral squares, never a line chart or a hue.",
-      "Square corners: 2dp on controls, 0dp everywhere else.",
-      "A fixed palette; no dynamic color."
+      "One filled block per page at most: the window that matters now.",
+      "A sheet with round shoulders on a tinted ground, and groups of rows on the sheet.",
+      "One meter for every limit, the same in the app, the widgets and the live notification.",
+      "Figures in Geist with tabular digits, body copy in the system font.",
+      "Choices come up from the bottom; pages slide in from the side.",
+      "Motion explains where something went. The only thing that moves by itself is the wave of a running live session."
     ],
     "rules": [
       {
-        "name": "The One Red Rule",
-        "body": "Red means \"this runs out or stops you\" and nothing else: the board's hand, a critical window, a blocking error. No red decoration, no red brand accents, no red for merely negative numbers. An ended plan is muted and a balance's meter stays ink: neither is a quota running out.",
+        "name": "The Three Tones Rule",
+        "body": "Ground, sheet, inset, in that order. In light the ground is the darker one; in dark each step is lighter than the one under it. No container stands inside another one of its kind.",
         "section": "colors"
       },
       {
-        "name": "The Red-Off-Navy Rule",
-        "body": "Red text never sits on navy; it fails contrast. On the board the critical state is white text led by a hand-red square marker.",
+        "name": "The Two Signals Rule",
+        "body": "Red means \"almost used up, or this stopped you\". Amber means \"the data stopped arriving\". Both always come with a sign or a word, so nothing rests on color alone.",
         "section": "colors"
       },
       {
-        "name": "The Fixed Palette Rule",
-        "body": "No dynamic color. Navy, red and amber carry meaning, and wallpaper-derived colors would blur it.",
+        "name": "The Quiet Choice Rule",
+        "body": "Indigo is kept for main actions and fills. A choice that is simply selected uses slate, so a page of switches does not compete with its button.",
         "section": "colors"
       },
       {
-        "name": "The Neutral Ramp Rule",
-        "body": "Parts of a whole are told apart by lightness, never by hue: ink (output), muted ink (uncached input), outline grey (cache write), pale ink (cache read) and the empty track (unclassified). The year calendar's five levels climb the same ramp: meter track (0), pale ink (1), outline grey (2), muted ink (3), ink (4). Red and amber stay reserved for critical and stale, and navy stays the shell.",
+        "name": "The One Scheme Rule",
+        "body": "Every color comes from the color scheme through `Tones`. With \"Wallpaper colors\" (Android 12 and later) the same rules run on the phone's scheme. Widgets and the live notification always keep the app's own palette, because the color behind them is not known.",
         "section": "colors"
       },
       {
-        "name": "The Bright Amber on Navy Rule",
-        "body": "On navy, stale and a failed refresh use stale-amber-night in both themes, because stale-amber fails contrast on navy. On paper the amber keeps its day / night pair.",
-        "section": "colors"
-      },
-      {
-        "name": "The Numeral Ladder Rule",
-        "body": "Every figure uses one of three steps: hero 88sp, row 26sp, inline 15sp. All are Geist with tabular digits (\"tnum\"), so columns of times and percentages align. No fourth size, no proportional digits.",
+        "name": "The Tabular Rule",
+        "body": "Every number uses tabular digits, and a column is as wide as its widest value, so figures line up from row to row.",
         "section": "typography"
       },
       {
-        "name": "The Left-Outweighs-Price Rule",
-        "body": "What a window has left or spent takes the row figure; what something costs (a plan's price, this month's top-ups, a provider's monthly total) takes the inline figure, one step down, so a price never outweighs what is left. The one money figure on the row step outside a window is the subscriptions' monthly total, as a figure cell.",
+        "name": "The Unbroken Identity Rule",
+        "body": "A name may wrap, but an account's address or plan moves to the next line whole. A long one gets a line of its own.",
         "section": "typography"
       },
       {
-        "name": "The Geist-Names-and-Counts Rule",
-        "body": "Display, headline and title styles and every figure are Geist; body and label styles stay on the platform sans with letter spacing 0. The platform sans is never the display voice.",
+        "name": "The Unknown Rule",
+        "body": "A value the hub did not send is \"—\", never zero, and TalkBack says that it is unknown.",
         "section": "typography"
       },
       {
-        "name": "The No-Eyebrow Rule",
-        "body": "Nothing is set small, uppercase and tracked above a heading. The line above the hero figure is a title-weight identity line in sentence case that carries data (provider and window, plus the account tag when needed), not a decorative kicker.",
-        "section": "typography"
-      },
-      {
-        "name": "The Widget Ladder Rule",
-        "body": "On widgets, figures step 48, 36 and 22sp over 14sp captions, and the step is chosen by what fits the widget's current size, never by a fixed cell count. No other sizes on widgets; the app keeps its own ladder.",
-        "section": "typography"
-      },
-      {
-        "name": "The Flat Board Rule",
-        "body": "Nothing casts a shadow or carries a gradient. Separate with a hairline or with the navy field, never with elevation or a tinted card.",
+        "name": "The No Lines Rule",
+        "body": "Groups are set apart by the 2 dp gap and their corners. There are no dividers and no outlined boxes; the only outline is that of Material's filter chips on the Sessions page.",
         "section": "elevation"
-      },
-      {
-        "name": "The One Band Rule",
-        "body": "On Overview the navy top bar flows straight into the navy board with no rule or gap between them; they read as one field.",
-        "section": "elevation"
-      },
-      {
-        "name": "The Square Field Rule",
-        "body": "No pills, no rounded cards, no circular badges. Corners are 2dp on controls and 0dp elsewhere.",
-        "section": "shapes"
-      },
-      {
-        "name": "The System Edge Rule",
-        "body": "Only a widget's outer edge follows the launcher's radius; nothing inside it rounds.",
-        "section": "shapes"
       }
     ],
     "dos": [
-      "Do keep every figure on the numeral ladder (88sp, 26sp, 15sp) in Geist with tabular digits.",
-      "Do start every screen's content on the 16dp page margin and separate rows with inset hairlines.",
-      "Do size figure columns from the inline figure's font size, so they widen with the user's font scale.",
-      "Do reserve red for the hand, a window at or below the critical threshold (20% left by default), and blocking errors; use amber for anything stale.",
-      "Do show critical on navy as white text led by a hand-red square.",
-      "Do render an absent value as \"—\" that TalkBack reads as \"Unknown\".",
-      "Do step time once a minute, on the minute, with no easing.",
-      "Do draw the meter fill as quota left and the hand as window time left.",
-      "Do show parts of a whole as one flat 10dp bar on the neutral ramp, keyed by hairline-ruled rows that carry the tokens and shares.",
-      "Do make every named ranking row and session row open its detail with one tap, at least 48dp tall, announced as \"Show details\".",
-      "Do switch Usage pages with the period switch's words at full width (chosen in ink over a 2dp rule, 48dp targets), pinned under the bar, each page keeping its own scroll position.",
-      "Do keep a session row's caption parts whole, with \" · \" only between parts on one line.",
-      "Do draw a day as one square-ended ink column or one square on the neutral ramp's five levels, today ringed 1.5dp in ink.",
-      "Do make days set edge to edge exact touch targets, and give every day a wide path as well (a 7-day column, then the day detail's 48dp steps).",
-      "Do end an attributed list with \"Unattributed\" in muted ink, so the rows add up to the total.",
-      "Do write a muted Note where the hub sent no split, and \"<1%\" for a share above zero that rounds below 1%.",
-      "Do show a money window's money in its own currency: what a balance has left, what a spend window spent, and say \"Spent of a … limit\" when the figure is spent.",
-      "Do set prices, top-ups and subscription totals on the inline figure, a step below what a window has left.",
-      "Do let a caption part that carries money wrap to three lines rather than cut it with an ellipsis.",
-      "Do say a section's stale, loading or failed state directly under its heading, before any figure.",
-      "Do keep widget figures on the widget ladder (48sp, 36sp, 22sp, captions 14sp) in the device's sans at medium weight, choosing the step by what fits.",
-      "Do switch a widget text that does not fit to its shorter form (the reset clock, \"Couldn't refresh\", the short cost `NT$5.8K`) before anything is cut with an ellipsis.",
-      "Do keep each widget one tap target and one TalkBack sentence; the 48dp refresh action is the only other target.",
-      "Do use stale-amber-night for stale and a failed refresh on navy, in both themes.",
-      "Do give a widget's outer edge the launcher's radius and keep everything inside it square."
+      "Do lead with what is left and when it returns; usage follows, devices come last.",
+      "Do use `Look.tones` and the color scheme. A literal color belongs in `Colors.kt` only.",
+      "Do put a sign or a word next to every red or amber.",
+      "Do keep touch targets at 48 dp, also where the drawing is smaller.",
+      "Do use the shared segment, sheet and switch before drawing a new one.",
+      "Do check each change in both languages, both themes and at 1.3 text size.",
+      "Do say what a phone cannot do and which setting changes it."
     ],
     "donts": [
-      "Don't add shadows, gradients, tonal elevation or tinted cards.",
-      "Don't round anything beyond 2dp; no pills, rounded cards or circular badges.",
-      "Don't turn on dynamic color or add a second accent hue.",
-      "Don't set red text on navy.",
-      "Don't use the platform sans for display, headline, title or figure styles, or add letter spacing to body and label styles.",
-      "Don't add small uppercase tracked eyebrows or kickers above headings.",
-      "Don't show an absent value as 0 or 0%.",
-      "Don't animate figures, meters or countdowns to suggest liveness.",
-      "Don't use donut rings, gauges or tile grids for quota.",
-      "Don't give composition parts a hue, or use red, amber or navy in a breakdown.",
-      "Don't add chevrons, cards or tints to mark a row as tappable.",
-      "Don't let TalkBack read the composition bar; the rows say it.",
-      "Don't show countdowns or relative ages on a widget; it shows clock times and an \"as of\" stamp.",
-      "Don't put bitmaps in widget layouts; meters are solid boxes sized from the widget's size.",
-      "Don't show device names, the hub address, account emails or account names on a widget; it carries the plan or the user's nickname, and stale devices only as a count.",
-      "Don't use red on a widget for anything but the hand and a window at or below the critical threshold, or amber for anything but stale data and a failed refresh.",
-      "Don't let a widget scroll; rows past what fits become \"N more\".",
-      "Don't label an earlier day's figures as today's; once the date has turned they read \"—\" and the stamp dates the snapshot.",
-      "Don't cut a provider name to fewer than four characters; drop it instead.",
-      "Don't show session titles or project labels anywhere but the app's screens: never on widgets, notifications, logs or exports.",
-      "Don't fill a tokens-only breakdown's cost column with dashes; leave the slot empty at the width of the costs it lines up with.",
-      "Don't draw trends as line charts, gradient fills, multi-hue heatmaps or tooltips, or give a day a hue.",
-      "Don't draw a day History holds no record for as a day without usage; leave it undrawn and say when History begins.",
-      "Don't turn an ended plan or a balance's derived meter red; an ended plan is muted, a balance meter is ink.",
-      "Don't convert a record's or a balance's money into another currency on its row, or repeat a subscription row's day in its caption."
+      "Don't put a container inside a container of the same tone, or make a grid of equal cards.",
+      "Don't add shadows, gradients, blur or divider lines.",
+      "Don't use red for a figure that is only negative, or for a balance.",
+      "Don't show a missing value as zero, or old data without its time.",
+      "Don't animate for decoration, or on first show.",
+      "Don't break an address, a time or an amount across lines.",
+      "Don't borrow marks, colors or type from Token Monitor, Claude or any provider whose limits are shown."
     ]
   }
 }

@@ -11,22 +11,22 @@ Token Monitor collects the usage of AI coding tools on your computers and brings
 
 <p align="center">
   <img src="docs/images/en/overview.png" width="30%" alt="Overview: 18% of a limit left, when it resets, and the other limits below">
-  <img src="docs/images/en/trends.png" width="30%" alt="Usage, Trends: tokens per day for 30 days and a calendar of the past months">
+  <img src="docs/images/en/trends.png" width="30%" alt="Usage, Trends: tokens and cost of 30 days, a bar for each day, and the tools used in them">
   <img src="docs/images/en/limits.png" width="30%" alt="Limits: each account's windows, credits and subscription">
 </p>
 <p align="center">
   <img src="docs/images/en/widgets.png" width="45%" alt="Two home-screen widgets: all limits, and a summary with today's tokens and cost">
-  <img src="docs/images/en/live.png" width="45%" alt="Live mode's notification: 18% left, with a bar and a Stop button">
+  <img src="docs/images/en/live.png" width="45%" alt="Live mode's notification: 18% left and when it resets, with a bar and a Stop button">
 </p>
 <p align="center"><sub>Overview, trends, limits, two of the four widgets, and the live notification, with the app's sample data.</sub></p>
 
 ## Features
 
-- **Overview** — the limit closest to running out, every other limit in the order it resets, and today's tokens and estimated cost. You choose the sections and their order.
-- **Usage** — where the tokens went, by tool, model, project and session, with daily trends, a 12-month calendar and output speed.
+- **Overview** — the limit closest to running out, every other limit in the order it resets, and today's tokens and estimated cost. You choose the sections and their order, and which accounts and limits to show.
+- **Usage** — where the tokens went, by tool, model, project and session, with search, daily trends for everything or a single tool or model, a 12-month calendar and output speed.
 - **Limits** — every provider account with its usage windows and reset times, balances and spend limits, and the subscriptions recorded on your hub.
 - **Devices** — which computers are reporting and which have stopped.
-- **Live mode** — follow one limit in real time from a notification, for as long as you choose, with what is left or the current token speed up front. On Android 16 and later it also shows in the status bar, on the lock screen, and in the phone maker's capsule where the system allows it.
+- **Live mode** — follow one limit in real time from a notification, for as long as you choose, with what is left or the current token speed up front. On Android 16 and later it also shows in the status bar, on the lock screen, and in the phone maker's capsule where the system allows it. A Quick Settings tile starts and stops it.
 - **Widgets** — four home-screen widgets: one limit, all limits, today's usage, and a summary.
 - **Honest numbers** — the app always says how old its figures are, and a value the hub did not send is shown as unknown, never as zero.
 - **Updates** — the app can check GitHub for a newer version, and download and install it when you tap.

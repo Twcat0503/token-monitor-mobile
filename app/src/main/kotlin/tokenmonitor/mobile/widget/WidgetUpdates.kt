@@ -132,7 +132,7 @@ class WidgetRedrawWorker(context: Context, params: WorkerParameters) : Coroutine
  * otherwise keep texts built before the change. A time zone or clock change moves every clock time and day turn
  * shown, so it redraws as well.
  */
-abstract class StationWidgetReceiver : GlanceAppWidgetReceiver() {
+abstract class AppWidgetReceiver : GlanceAppWidgetReceiver() {
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         super.onUpdate(context, appWidgetManager, appWidgetIds)
         WidgetUpdates(context).dataChanged(urgent = true)

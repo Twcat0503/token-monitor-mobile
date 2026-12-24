@@ -44,6 +44,7 @@ class HistoryLoader(private val scope: CoroutineScope, private val fetch: suspen
     val state: StateFlow<HistoryState> = mutableState.asStateFlow()
 
     private var source: Source? = null
+    private var wanted: String? = null
     private var fetchedFor: String? = null
     private var lastAttempt: Instant? = null
     private var pending: Job? = null
@@ -72,12 +73,14 @@ class HistoryLoader(private val scope: CoroutineScope, private val fetch: suspen
     fun forget(source: Source?) {
         leave()
         this.source = source
+        wanted = null
         fetchedFor = null
         lastAttempt = null
         mutableState.value = HistoryState()
     }
 
     private fun schedule(source: Source.Hub, revision: String?, force: Boolean) {
+        wanted = revision
         val current = mutableState.value
         val missing = current.history == null && !current.unsupported
         val moved = revision != null && revision != fetchedFor && current.history != null
@@ -87,7 +90,7 @@ class HistoryLoader(private val scope: CoroutineScope, private val fetch: suspen
         pending?.cancel()
         pending = scope.launch {
             delay(wait.toMillis())
-            withContext(NonCancellable) { load(source, revision) }
+            withContext(NonCancellable) { load(source) }
         }
     }
 
@@ -97,8 +100,10 @@ class HistoryLoader(private val scope: CoroutineScope, private val fetch: suspen
         return Duration.between(Instant.now(), last.plus(gap)).coerceAtLeast(Duration.ZERO)
     }
 
-    private suspend fun load(source: Source.Hub, revision: String?) {
+    private suspend fun load(source: Source.Hub) {
         if (this.source != source) return
+        // The wait may have been long: the answer belongs to the revision the snapshot carries by now.
+        val revision = wanted
         mutableState.update { it.copy(loading = true) }
         val result = fetch(source.settings)
         if (this.source != source) return

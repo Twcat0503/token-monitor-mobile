@@ -6,52 +6,47 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import tokenmonitor.mobile.R
+import tokenmonitor.mobile.core.live.LiveChoice
 import tokenmonitor.mobile.core.live.LiveEnd
 import tokenmonitor.mobile.core.live.LiveFigure
 import tokenmonitor.mobile.core.live.LiveLength
+import tokenmonitor.mobile.core.live.LivePlan
 import tokenmonitor.mobile.core.live.LiveSession
 import tokenmonitor.mobile.core.model.StatsSnapshot
 import tokenmonitor.mobile.core.summary.AccountLabels
 import tokenmonitor.mobile.core.summary.QuotaRow
-import tokenmonitor.mobile.core.summary.QuotaSummary
 import tokenmonitor.mobile.core.surface.SurfaceReading
 import tokenmonitor.mobile.core.surface.WindowKey
 import tokenmonitor.mobile.data.DisplaySettings
@@ -60,22 +55,29 @@ import tokenmonitor.mobile.live.LivePlace
 import tokenmonitor.mobile.live.LiveSettings
 import tokenmonitor.mobile.live.LiveStatus
 import tokenmonitor.mobile.live.LiveSupport
+import tokenmonitor.mobile.live.LiveTileService
 import tokenmonitor.mobile.live.Promotion
-import tokenmonitor.mobile.ui.common.Hairline
-import tokenmonitor.mobile.ui.common.PageMargin
-import tokenmonitor.mobile.ui.common.PageMaxWidth
+import tokenmonitor.mobile.ui.common.ChoiceSheet
+import tokenmonitor.mobile.ui.common.CriticalMark
+import tokenmonitor.mobile.ui.common.GroupRow
+import tokenmonitor.mobile.ui.common.MainButton
+import tokenmonitor.mobile.ui.common.OptionRow
+import tokenmonitor.mobile.ui.common.Panel
+import tokenmonitor.mobile.ui.common.QuietLine
+import tokenmonitor.mobile.ui.common.RowGroup
 import tokenmonitor.mobile.ui.common.SectionHeading
+import tokenmonitor.mobile.ui.common.SheetMargin
+import tokenmonitor.mobile.ui.common.SideButton
+import tokenmonitor.mobile.ui.common.TextEdge
+import tokenmonitor.mobile.ui.common.ValueRow
 import tokenmonitor.mobile.ui.common.clockText
 import tokenmonitor.mobile.ui.common.countdownText
 import tokenmonitor.mobile.ui.common.liveText
 import tokenmonitor.mobile.ui.common.providerName
 import tokenmonitor.mobile.ui.common.windowLengthText
 import tokenmonitor.mobile.ui.common.windowName
-import tokenmonitor.mobile.ui.settings.ChoiceDialog
-import tokenmonitor.mobile.ui.settings.ValueRow
-import tokenmonitor.mobile.ui.theme.FieldShape
-import tokenmonitor.mobile.ui.theme.Station
-import tokenmonitor.mobile.ui.usage.Note
+import tokenmonitor.mobile.ui.overview.LeadWindow
+import tokenmonitor.mobile.ui.theme.Look
 import java.time.Instant
 
 /**
@@ -89,26 +91,40 @@ fun LiveScreen(
     display: DisplaySettings,
     now: Instant,
     contentPadding: PaddingValues,
-    modifier: Modifier = Modifier,
     onFigure: (LiveFigure) -> Unit,
+    onStarted: (LiveChoice) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val support = rememberSupport()
+    val scroll = rememberScrollState()
+    BackToTop(status.session != null, scroll)
     Column(
         modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scroll)
             .padding(contentPadding),
     ) {
         val session = status.session
-        if (session != null) Running(session, now) else Intro()
-        Column(Modifier.widthIn(max = PageMaxWidth)) {
-            if (session != null) {
-                StopButton()
-                FigureSection(display, status, now, onFigure)
-            } else {
-                Setup(status, snapshot, display, now, support, onFigure)
-            }
-            PhoneSection(support, status)
+        if (session != null) {
+            Running(session, snapshot, display, now)
+            FigureSection(display, status, now, onFigure)
+        } else {
+            Intro()
+            Setup(status, snapshot, display, now, support, onFigure, onStarted)
+        }
+        PhoneSection(support, status)
+        Spacer(Modifier.height(24.dp))
+    }
+}
+
+/** Starting and stopping swap what the page leads with, so it goes back to where that is. */
+@Composable
+private fun BackToTop(running: Boolean, scroll: ScrollState) {
+    var shown by rememberSaveable { mutableStateOf(running) }
+    LaunchedEffect(running) {
+        if (running != shown) {
+            shown = running
+            scroll.animateScrollTo(0)
         }
     }
 }
@@ -127,75 +143,72 @@ private fun rememberSupport(): LiveSupport {
     return support
 }
 
-/** Navy from edge to edge, as the bar above it, with its content on the page column. */
 @Composable
-private fun Band(content: @Composable () -> Unit) {
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .background(Station.colors.shell),
+private fun Intro() {
+    Column(
+        Modifier.padding(start = TextEdge, end = TextEdge, top = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Column(
-            Modifier
-                .widthIn(max = PageMaxWidth)
-                .padding(start = PageMargin, end = PageMargin, top = 4.dp, bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) { content() }
-    }
-}
-
-@Composable
-private fun Intro() = Band {
-    Text(
-        stringResource(R.string.live_intro_title),
-        style = MaterialTheme.typography.headlineMedium,
-        color = Station.colors.onShell,
-        modifier = Modifier.semantics { heading() },
-    )
-    Text(
-        stringResource(R.string.live_intro_body),
-        style = MaterialTheme.typography.bodyMedium,
-        color = Station.colors.onShellMuted,
-    )
-}
-
-@Composable
-private fun Running(session: LiveSession, now: Instant) {
-    val key = session.window
-    val window = windowName(LocalResources.current, key.kind, key.label)
-    Band {
         Text(
-            stringResource(R.string.provider_window, providerName(key.provider), window),
-            style = MaterialTheme.typography.titleMedium,
-            color = Station.colors.onShell,
+            stringResource(R.string.live_intro_title),
+            style = MaterialTheme.typography.headlineMedium,
             modifier = Modifier.semantics { heading() },
         )
-        Column(Modifier.semantics(mergeDescendants = true) {}) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text(
-                    stringResource(R.string.live_until_label),
-                    style = Station.figures.inline,
-                    color = Station.colors.onShellMuted,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    countdownText(session.endsAt, now),
-                    style = Station.figures.inline,
-                    color = Station.colors.onShellMuted,
-                )
-            }
-            Text(clockText(session.endsAt, now), style = Station.figures.row, color = Station.colors.onShell)
-        }
+        Text(
+            stringResource(R.string.live_intro_body),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
+/** The followed window as the Overview would lead with it, until when, and the button that ends the session. */
 @Composable
-private fun StopButton() {
+private fun Running(session: LiveSession, snapshot: StatsSnapshot?, display: DisplaySettings, now: Instant) {
     val context = LocalContext.current
-    MainButton(stringResource(R.string.live_stop)) { LiveMode.stop(context) }
+    val key = session.window
+    val row = remember(snapshot, key, now, display.view) {
+        snapshot?.let { SurfaceReading.choices(it, now, display.view) }.orEmpty()
+            .firstOrNull { key.matches(it.second) }?.second
+    }
+    if (row != null) {
+        val tag = AccountLabels.full(row.provider, display.view)
+            .takeIf {
+                AccountLabels.hasOtherAccounts(row.provider, snapshot?.limits?.providers.orEmpty(), display.view)
+            }
+        LeadWindow(row, tag, now, display, Modifier.padding(horizontal = SheetMargin))
+    } else {
+        val window = windowName(LocalResources.current, key.kind, key.label)
+        SectionHeading(stringResource(R.string.provider_window, providerName(key.provider), window), first = true)
+    }
+    Spacer(Modifier.height(SheetMargin))
+    Panel {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .semantics(mergeDescendants = true) {},
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Text(
+                stringResource(R.string.live_until_label),
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier
+                    .weight(1f)
+                    .alignByBaseline(),
+            )
+            Text(
+                countdownText(session.endsAt, now),
+                style = Look.figures.inline,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.alignByBaseline(),
+            )
+            Text(clockText(session.endsAt, now), style = Look.figures.inline, modifier = Modifier.alignByBaseline())
+        }
+    }
+    SideButton(stringResource(R.string.live_stop), { LiveMode.stop(context) }, WideButton, large = true)
 }
 
-/** The window and end the user picked, else the Overview board's window and the first end on offer. */
+/** The window and end the user picked here, else those [LivePlan] starts with. */
 @Composable
 private fun Setup(
     status: LiveStatus,
@@ -204,37 +217,29 @@ private fun Setup(
     now: Instant,
     support: LiveSupport,
     onFigure: (LiveFigure) -> Unit,
+    onStarted: (LiveChoice) -> Unit,
 ) {
     val windows = snapshot?.let { SurfaceReading.choices(it, now, display.view) }.orEmpty()
     var picked by rememberSaveable { mutableStateOf<String?>(null) }
     var length by rememberSaveable { mutableStateOf<LiveLength?>(null) }
-    val chosen = windows.firstOrNull { it.first.encode() == picked } ?: boardWindow(windows, display)
-    val resetsAt = chosen?.second?.window?.resetsAt
-    val lengths = LiveLength.offered(resetsAt, now)
-    val ending = length?.takeIf { it in lengths } ?: lengths.first()
+    val choice = LiveChoice(WindowKey.decode(picked) ?: display.live.window, length ?: display.live.length)
+    val plan = LivePlan.of(windows, choice, display.overview.board, now)
     status.ended?.let { EndedNote(it, now) }
     SectionHeading(stringResource(R.string.live_window))
-    if (chosen == null) {
-        Note(stringResource(R.string.widget_config_no_windows))
+    if (plan == null) {
+        QuietLine(stringResource(R.string.widget_config_no_windows))
         return
     }
-    WindowRow(chosen, windows, snapshot, display, now) { picked = it.encode() }
+    WindowRow(plan.window to plan.row, windows, snapshot, display, now) { picked = it.encode() }
     FigureSection(display, status, now, onFigure)
     SectionHeading(stringResource(R.string.live_ends))
-    LengthRows(lengths, ending, resetsAt, now) { length = it }
+    LengthRows(plan.lengths, plan.length, plan.row.window.resetsAt, now) { length = it }
     StartButton(support) { context ->
-        LiveSession.start(chosen.first, ending, resetsAt, Instant.now())?.let { LiveMode.start(context, it) }
+        plan.start(Instant.now())?.let {
+            LiveMode.start(context, it)
+            onStarted(LiveChoice(plan.window, plan.length))
+        }
     }
-}
-
-private fun boardWindow(
-    windows: List<Pair<WindowKey, QuotaRow>>,
-    display: DisplaySettings,
-): Pair<WindowKey, QuotaRow>? {
-    val tightest = QuotaSummary.tightest(windows.map { it.second })
-    return windows.firstOrNull { display.overview.board?.matches(it.second) == true }
-        ?: windows.firstOrNull { it.second === tightest }
-        ?: windows.firstOrNull()
 }
 
 @Composable
@@ -256,9 +261,8 @@ private fun WindowRow(
     val reset = row.window.resetsAt?.let { stringResource(R.string.overview_resets_at, clockText(it, now)) }
         ?: stringResource(R.string.overview_no_reset)
     ValueRow(label(row), listOfNotNull(account(row), reset).joinToString(" · ")) { picking = true }
-    Hairline(Modifier.padding(horizontal = PageMargin))
     if (picking) {
-        ChoiceDialog(
+        ChoiceSheet(
             title = stringResource(R.string.live_window),
             options = windows,
             current = chosen,
@@ -284,9 +288,8 @@ private fun FigureSection(display: DisplaySettings, status: LiveStatus, now: Ins
             ?: stringResource(R.string.live_rate_none)
     }
     ValueRow(figureName(figure), body) { picking = true }
-    Hairline(Modifier.padding(horizontal = PageMargin))
     if (picking) {
-        ChoiceDialog(
+        ChoiceSheet(
             title = stringResource(R.string.live_figure),
             options = LiveFigure.entries,
             current = figure,
@@ -330,22 +333,12 @@ private fun LengthRows(
     onPick: (LiveLength) -> Unit,
 ) {
     Column(Modifier.selectableGroup()) {
-        lengths.forEach { length ->
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 56.dp)
-                    .selectable(selected = length == current, role = Role.RadioButton) { onPick(length) }
-                    .padding(horizontal = PageMargin),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                RadioButton(selected = length == current, onClick = null)
-                Text(lengthText(length, resetsAt, now), style = MaterialTheme.typography.bodyLarge)
+        lengths.forEachIndexed { index, length ->
+            OptionRow(length == current, index, lengths.size, onClick = { onPick(length) }) {
+                Text(lengthText(length, resetsAt, now))
             }
         }
     }
-    Hairline(Modifier.padding(horizontal = PageMargin))
 }
 
 @Composable
@@ -367,24 +360,31 @@ private fun StartButton(support: LiveSupport, onStart: (Context) -> Unit) {
         refused = !granted
         if (granted) onStart(context)
     }
-    MainButton(stringResource(R.string.live_start)) {
+    val start = {
         when {
             needsPermission(context) -> permission.launch(Manifest.permission.POST_NOTIFICATIONS)
             LiveSupport.of(context).notifications -> onStart(context)
             else -> refused = true
         }
     }
+    MainButton(stringResource(R.string.live_start), start, WideButton)
     if (refused && !support.notifications) {
-        Text(
-            stringResource(R.string.live_notifications_off),
-            style = MaterialTheme.typography.bodyMedium,
-            color = Station.colors.critical,
-            modifier = Modifier.padding(start = PageMargin, end = PageMargin, top = 12.dp),
+        Row(
+            Modifier.padding(start = TextEdge, end = TextEdge, top = 16.dp, bottom = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            CriticalMark()
+            Text(
+                stringResource(R.string.live_notifications_off),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+        SideButton(
+            stringResource(R.string.live_open_notifications),
+            { LiveSettings.openNotifications(context) },
+            Modifier.padding(start = TextEdge),
         )
-        TextButton(
-            onClick = { LiveSettings.openNotifications(context) },
-            modifier = Modifier.padding(horizontal = PageMargin - TextButtonInset),
-        ) { Text(stringResource(R.string.live_open_notifications)) }
     }
 }
 
@@ -392,42 +392,42 @@ private fun needsPermission(context: Context): Boolean = Build.VERSION.SDK_INT >
     ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
     PackageManager.PERMISSION_GRANTED
 
-@Composable
-private fun MainButton(text: String, onClick: () -> Unit) {
-    Button(
-        onClick = onClick,
-        shape = FieldShape,
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = PageMargin, end = PageMargin, top = 20.dp),
-    ) { Text(text) }
-}
+private val WideButton = Modifier
+    .fillMaxWidth()
+    .padding(start = SheetMargin, end = SheetMargin, top = 16.dp)
 
 /** Where the phone shows the session besides the shade, and what to do when it stops it. */
 @Composable
 private fun PhoneSection(support: LiveSupport, status: LiveStatus) {
     val context = LocalContext.current
-    val place = remember { LivePlace.ofThisPhone() }
+    val where = remember { LivePlace.ofThisPhone() }
     SectionHeading(stringResource(R.string.live_this_phone))
-    when {
-        support.promotion == Promotion.Unsupported -> Note(stringResource(R.string.live_place_unsupported))
-
-        // Until notifications are allowed, ColorOS leaves its switch out of the page this row opens.
-        support.notifications -> {
-            val body = when {
-                support.promotion == Promotion.Off -> place.howTo
-                status.session != null && !status.promoted -> R.string.live_place_missing
-                else -> R.string.live_place_on
-            }
-            ValueRow(stringResource(place.title), stringResource(body)) { LiveSettings.openPromotion(context) }
-            Hairline(Modifier.padding(horizontal = PageMargin))
+    if (support.promotion == Promotion.Unsupported) QuietLine(stringResource(R.string.live_place_unsupported))
+    var added by rememberSaveable { mutableStateOf(false) }
+    // Until notifications are allowed, ColorOS leaves its switch out of the page this row opens.
+    val offersPlace = support.promotion != Promotion.Unsupported && support.notifications
+    val place: GroupRow = { index, count ->
+        val body = when {
+            support.promotion == Promotion.Off -> where.howTo
+            status.session != null && !status.promoted -> R.string.live_place_missing
+            else -> R.string.live_place_on
+        }
+        ValueRow(stringResource(where.title), stringResource(body), index, count) {
+            LiveSettings.openPromotion(context)
         }
     }
-    ValueRow(stringResource(R.string.live_stops_early), stringResource(R.string.live_stops_early_body)) {
-        LiveSettings.openAppDetails(context)
+    val tile: GroupRow = { index, count ->
+        val body = stringResource(if (added) R.string.live_tile_added else R.string.live_tile_body)
+        ValueRow(stringResource(R.string.live_tile), body, index, count) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) LiveTileService.offer(context) { added = it }
+        }
     }
-    Hairline(Modifier.padding(horizontal = PageMargin))
+    val early: GroupRow = { index, count ->
+        val body = stringResource(R.string.live_stops_early_body)
+        ValueRow(stringResource(R.string.live_stops_early), body, index, count) { LiveSettings.openAppDetails(context) }
+    }
+    val hasTile = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+    RowGroup(listOfNotNull(place.takeIf { offersPlace }, tile.takeIf { hasTile }, early))
 }
 
 /** Why the notification is gone, unless the user stopped it. */
@@ -441,8 +441,5 @@ private fun EndedNote(ended: LiveStatus.Ended, now: Instant) {
         LiveEnd.SourceChanged -> R.string.live_ended_source
         LiveEnd.Hidden -> R.string.live_ended_hidden
     }
-    Note(stringResource(text, clockText(ended.at, now)))
+    QuietLine(stringResource(text, clockText(ended.at, now)), Modifier.padding(top = 8.dp))
 }
-
-/** A text button's own horizontal padding, pulled back so its label starts on the page margin. */
-private val TextButtonInset = 12.dp

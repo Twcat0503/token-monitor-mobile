@@ -15,7 +15,7 @@ fun DisplaySettings.shareLabel(): Int = if (showUsed) R.string.overview_used els
 @StringRes
 fun DisplaySettings.shareValue(): Int = if (showUsed) R.string.value_used else R.string.value_left
 
-/** The board's one-sentence description, saying "left" or "used" as the figure does. */
+/** The leading window's one-sentence description, saying "left" or "used" as the figure does. */
 @StringRes
-fun DisplaySettings.boardDescription(): Int =
-    if (showUsed) R.string.overview_board_description_used else R.string.overview_board_description
+fun DisplaySettings.leadDescription(): Int =
+    if (showUsed) R.string.overview_lead_description_used else R.string.overview_lead_description

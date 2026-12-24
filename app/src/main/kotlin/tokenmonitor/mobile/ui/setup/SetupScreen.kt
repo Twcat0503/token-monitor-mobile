@@ -8,32 +8,27 @@ import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,6 +41,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -59,12 +55,14 @@ import tokenmonitor.mobile.R
 import tokenmonitor.mobile.core.hub.HubAddress
 import tokenmonitor.mobile.ui.SetupOutcome
 import tokenmonitor.mobile.ui.SetupState
-import tokenmonitor.mobile.ui.common.PageMargin
-import tokenmonitor.mobile.ui.common.PageMaxWidth
+import tokenmonitor.mobile.ui.common.CriticalMark
+import tokenmonitor.mobile.ui.common.MainButton
+import tokenmonitor.mobile.ui.common.SheetMargin
+import tokenmonitor.mobile.ui.common.SideButton
+import tokenmonitor.mobile.ui.common.TextEdge
 import tokenmonitor.mobile.ui.common.connectionMessage
 import tokenmonitor.mobile.ui.common.problemMessage
-import tokenmonitor.mobile.ui.theme.FieldShape
-import tokenmonitor.mobile.ui.theme.Station
+import tokenmonitor.mobile.ui.theme.Look
 
 /** Android 17 (API 37) makes local network access a runtime permission for apps targeting it. */
 private object LocalNetwork {
@@ -118,27 +116,19 @@ fun SetupScreen(
 
 @Composable
 private fun Intro() {
-    val colors = Station.colors
     Column(
-        Modifier
-            .fillMaxWidth()
-            .background(colors.shell)
-            .padding(start = PageMargin, end = PageMargin, top = 4.dp, bottom = 28.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        Modifier.padding(start = TextEdge, end = TextEdge, top = 16.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
             stringResource(R.string.setup_title),
             style = MaterialTheme.typography.headlineMedium,
-            color = colors.onShell,
-            modifier = Modifier
-                .widthIn(max = PageMaxWidth)
-                .semantics { heading() },
+            modifier = Modifier.semantics { heading() },
         )
         Text(
             stringResource(R.string.setup_body),
-            style = MaterialTheme.typography.bodyMedium,
-            color = colors.onShellMuted,
-            modifier = Modifier.widthIn(max = PageMaxWidth),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
@@ -150,10 +140,8 @@ private fun Form(state: SetupState, actions: SetupActions, submit: () -> Unit) {
         (HubAddress.parse(state.address) as? HubAddress.Result.Valid)?.address?.isCleartext == true
     }
     Column(
-        Modifier
-            .widthIn(max = PageMaxWidth)
-            .padding(horizontal = PageMargin, vertical = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        Modifier.padding(start = SheetMargin, end = SheetMargin, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         OutlinedTextField(
             value = state.address,
@@ -163,7 +151,7 @@ private fun Form(state: SetupState, actions: SetupActions, submit: () -> Unit) {
             singleLine = true,
             isError = problem != null,
             enabled = !state.testing,
-            shape = FieldShape,
+            shape = MaterialTheme.shapes.large,
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Uri,
                 imeAction = ImeAction.Next,
@@ -171,35 +159,31 @@ private fun Form(state: SetupState, actions: SetupActions, submit: () -> Unit) {
             ),
             supportingText = when {
                 problem != null -> ({ Text(problemMessage(problem)) })
-                cleartext -> ({ Text(stringResource(R.string.setup_cleartext_note), color = Station.colors.stale) })
+                cleartext -> ({ Text(stringResource(R.string.setup_cleartext_note), color = Look.tones.stale) })
                 else -> null
             },
             modifier = Modifier.fillMaxWidth(),
         )
         SecretField(state, actions.onSecret, submit)
-        Button(
-            onClick = submit,
+        MainButton(
+            stringResource(if (state.testing) R.string.setup_testing else R.string.setup_connect),
+            submit,
+            Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp),
             enabled = !state.testing,
-            shape = FieldShape,
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            if (state.testing) {
-                CircularProgressIndicator(
-                    Modifier.size(18.dp),
-                    strokeWidth = 2.dp,
-                    color = MaterialTheme.colorScheme.onPrimary,
-                )
-                Spacer(Modifier.size(12.dp))
-            }
-            Text(stringResource(if (state.testing) R.string.setup_testing else R.string.setup_connect))
-        }
+        )
+        // Under the button, not in it, so nothing the user is looking at changes its width.
+        AnimatedVisibility(state.testing, Modifier.align(Alignment.CenterHorizontally)) { TestingIndicator() }
         Outcome(state.outcome)
         actions.onTrySample?.let { trySample ->
-            Spacer(Modifier.height(8.dp))
-            TextButton(onClick = trySample, enabled = !state.testing, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.setup_try_sample))
-            }
+            SideButton(
+                stringResource(R.string.setup_try_sample),
+                trySample,
+                Modifier.fillMaxWidth(),
+                enabled = !state.testing,
+                large = true,
+            )
         }
     }
 }
@@ -213,7 +197,7 @@ private fun SecretField(state: SetupState, onSecret: (String) -> Unit, submit: (
         label = { Text(stringResource(R.string.setup_secret)) },
         singleLine = true,
         enabled = !state.testing,
-        shape = FieldShape,
+        shape = MaterialTheme.shapes.large,
         visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(
             keyboardType = KeyboardType.Password,
@@ -222,7 +206,7 @@ private fun SecretField(state: SetupState, onSecret: (String) -> Unit, submit: (
         ),
         keyboardActions = KeyboardActions(onDone = { submit() }),
         trailingIcon = {
-            IconButton(onClick = { visible = !visible }) {
+            IconButton(onClick = { visible = !visible }, shapes = IconButtonDefaults.shapes()) {
                 Icon(
                     painterResource(if (visible) R.drawable.ic_visibility_off else R.drawable.ic_visibility),
                     stringResource(if (visible) R.string.setup_hide_secret else R.string.setup_show_secret),
@@ -245,26 +229,27 @@ private fun Outcome(outcome: SetupOutcome?) {
         is SetupOutcome.InvalidAddress, null -> null
     } ?: return
     Column(
-        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        Modifier
+            .padding(horizontal = 16.dp)
+            .semantics { liveRegion = LiveRegionMode.Polite },
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Spacer(
-                Modifier
-                    .padding(top = 6.dp)
-                    .size(8.dp)
-                    .background(Station.colors.critical),
-            )
-            Text(message, style = MaterialTheme.typography.bodyMedium, color = Station.colors.critical)
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            CriticalMark()
+            Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
         }
         if (outcome == SetupOutcome.LocalNetworkDenied) {
-            TextButton(
-                onClick = { context.startActivity(appSettings(context)) },
-                modifier = Modifier.heightIn(min = 48.dp),
-            ) { Text(stringResource(R.string.action_open_app_settings)) }
+            SideButton(
+                stringResource(R.string.action_open_app_settings),
+                { context.startActivity(appSettings(context)) },
+            )
         }
     }
 }
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun TestingIndicator() = LoadingIndicator(Modifier.clearAndSetSemantics {})
 
 private fun needsLocalNetworkRequest(context: Context, address: HubAddress): Boolean =
     address.needsLocalNetworkPermission &&

@@ -1,85 +1,47 @@
 package tokenmonitor.mobile.ui.common
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import tokenmonitor.mobile.R
-import tokenmonitor.mobile.ui.theme.Station
+import tokenmonitor.mobile.ui.theme.Look
 
-/** The compact-window margin, which the top app bar title also uses, so every screen shares one left edge. */
-val PageMargin = 16.dp
-
-/** The top app bar on a short window: just its 48 dp targets, so a phone on its side keeps the height for figures. */
-private val ShortBarHeight = 48.dp
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun StationTopBar(
-    title: String,
-    modifier: Modifier = Modifier,
-    onBack: (() -> Unit)? = null,
-    actions: @Composable RowScope.() -> Unit = {},
-) {
-    val colors = Station.colors
-    TopAppBar(
-        title = {
-            Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        },
-        modifier = modifier,
-        navigationIcon = {
-            if (onBack != null) {
-                IconButton(onClick = onBack) {
-                    Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.action_back))
-                }
-            }
-        },
-        actions = actions,
-        expandedHeight = if (isShortWindow()) ShortBarHeight else TopAppBarDefaults.TopAppBarExpandedHeight,
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = colors.shell,
-            scrolledContainerColor = colors.shell,
-            titleContentColor = colors.onShell,
-            navigationIconContentColor = colors.onShell,
-            actionIconContentColor = colors.onShell,
-        ),
-    )
-}
+/** Above a section's heading, and between the heading and what it names. */
+val SectionGap = 28.dp
+val HeadingGap = 10.dp
 
 /**
  * A column width measured in inline figures, so it grows with the user's font scale as the figures do.
@@ -88,84 +50,80 @@ fun StationTopBar(
 @Composable
 fun figureColumnWidth(figures: Float): Dp = with(
     LocalDensity.current,
-) { Station.figures.inline.fontSize.toDp() } * figures
+) { Look.figures.inline.fontSize.toDp() } * figures
 
+/** [first] is a heading at the top of its page, where the sheet's edge already makes the gap. */
 @Composable
-fun Hairline(modifier: Modifier = Modifier) {
-    HorizontalDivider(modifier, thickness = Dp.Hairline, color = Station.colors.hairline)
-}
-
-/**
- * A flat meter of what is left. The hand is a vertical tick at the share of the window's time that is left:
- * when the fill stops short of the hand, the quota runs out before it resets.
- */
-@Composable
-fun Meter(
-    remaining: Double?,
-    timeLeft: Double?,
-    track: Color,
-    fill: Color,
-    hand: Color,
-    modifier: Modifier = Modifier,
-    height: Dp = 4.dp,
-) {
-    val handOverhang = height / 2 + 2.dp
-    Canvas(
-        modifier
-            .fillMaxWidth()
-            .height(height + handOverhang * 2),
-    ) {
-        val top = handOverhang.toPx()
-        val barHeight = height.toPx()
-        drawRect(track, Offset(0f, top), Size(size.width, barHeight))
-        if (remaining != null) {
-            drawRect(fill, Offset(0f, top), Size(size.width * remaining.toFloat(), barHeight))
-        }
-        if (timeLeft != null) {
-            val handWidth = 2.dp.toPx()
-            val x = (size.width * timeLeft.toFloat()).coerceIn(0f, size.width - handWidth)
-            drawRect(hand, Offset(x, 0f), Size(handWidth, size.height))
-        }
-    }
-}
-
-@Composable
-fun SectionHeading(text: String, modifier: Modifier = Modifier) {
+fun SectionHeading(text: String, modifier: Modifier = Modifier, first: Boolean = false) {
     Text(
         text = text,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.onSurface,
         modifier = modifier
-            .padding(start = PageMargin, end = PageMargin, top = 28.dp, bottom = 8.dp)
+            .padding(
+                start = TextEdge,
+                end = TextEdge,
+                top = if (first) HeadingGap else SectionGap,
+                bottom = HeadingGap,
+            )
             .semantics { heading() },
     )
 }
 
-/** A square signal marker and one line of text; tappable when it leads somewhere. */
+/** A sentence on the sheet itself: how fresh the figures are, or why a section has none. */
+@Composable
+fun QuietLine(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    bottom: Dp = 12.dp,
+) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = color,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(start = TextEdge, end = TextEdge, top = 12.dp, bottom = bottom),
+    )
+}
+
+/** An amber block for data that stopped arriving; tappable when it leads somewhere. */
 @Composable
 fun SignalLine(
     text: String,
-    color: Color,
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     onClickLabel: String? = null,
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .then(if (onClick != null) Modifier.clickable(onClickLabel = onClickLabel, onClick = onClick) else Modifier)
-            .padding(horizontal = PageMargin, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    val tones = Look.tones
+    Segment(
+        index = 0,
+        count = 1,
+        modifier = modifier.padding(top = 8.dp),
+        onClick = onClick,
+        onClickLabel = onClickLabel,
+        container = tones.staleContainer,
     ) {
-        Box(
-            Modifier
-                .size(8.dp)
-                .background(color),
-        )
-        Text(text, style = MaterialTheme.typography.bodyMedium, color = color, modifier = Modifier.weight(1f))
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text,
+                style = MaterialTheme.typography.bodyMedium,
+                color = tones.onStaleContainer,
+                modifier = Modifier.weight(1f),
+            )
+            if (onClick != null) Icon(painterResource(R.drawable.ic_chevron_right), null, tint = tones.onStaleContainer)
+        }
     }
+}
+
+/** The sign beside a figure that is almost used up, so the state never rests on red alone. */
+@Composable
+fun CriticalMark(modifier: Modifier = Modifier, size: Dp = 18.dp, tint: Color = MaterialTheme.colorScheme.error) {
+    Icon(painterResource(R.drawable.ic_critical), null, modifier.size(size), tint = tint)
 }
 
 /**
@@ -174,7 +132,7 @@ fun SignalLine(
  */
 @Composable
 fun FigureCell(value: String, caption: String, modifier: Modifier = Modifier) {
-    val line = lineHeight(Station.figures.row)
+    val line = lineHeight(Look.figures.row)
     Column(modifier.semantics(mergeDescendants = true) {}) {
         BasicText(
             value,
@@ -182,28 +140,85 @@ fun FigureCell(value: String, caption: String, modifier: Modifier = Modifier) {
                 .heightIn(min = line)
                 .wrapContentHeight(Alignment.Bottom)
                 .spokenAs(unknownSpoken(value)),
-            style = Station.figures.row.copy(color = MaterialTheme.colorScheme.onSurface),
+            style = Look.figures.row.copy(color = MaterialTheme.colorScheme.onSurface),
             maxLines = 1,
             autoSize = TextAutoSize.StepBased(
-                minFontSize = Station.figures.inline.fontSize,
-                maxFontSize = Station.figures.row.fontSize,
+                minFontSize = Look.figures.inline.fontSize,
+                maxFontSize = Look.figures.row.fontSize,
             ),
         )
         Text(caption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
+/** A page without anything to list: what is missing, why, and what the user can do about it. */
 @Composable
-fun EmptyState(title: String, body: String, modifier: Modifier = Modifier, action: @Composable () -> Unit = {}) {
+fun EmptyState(title: String, body: String, modifier: Modifier = Modifier, action: (@Composable () -> Unit)? = null) {
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = PageMargin, vertical = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = TextEdge, vertical = 48.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
-        Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.height(8.dp))
-        action()
+        Text(
+            title,
+            style = MaterialTheme.typography.headlineSmall,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { heading() },
+        )
+        Text(
+            body,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        if (action != null) Box(Modifier.padding(top = 12.dp)) { action() }
+    }
+}
+
+/** The first load: Material's shape-changing indicator in the middle of the sheet. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun LoadingState() {
+    val loading = stringResource(R.string.status_loading)
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        ContainedLoadingIndicator(Modifier.clearAndSetSemantics { contentDescription = loading })
+    }
+}
+
+/** The one main action of a page: large, and its corners tighten under the finger. */
+@Composable
+fun MainButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    val height = ButtonDefaults.MediumContainerHeight
+    Button(
+        onClick = onClick,
+        shapes = ButtonDefaults.shapesFor(height),
+        modifier = modifier.heightIn(min = height),
+        enabled = enabled,
+        contentPadding = ButtonDefaults.contentPaddingFor(height),
+    ) { Text(text, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center) }
+}
+
+/** An action beside the main one, and as tall as it when [large]. */
+@Composable
+fun SideButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    large: Boolean = false,
+) {
+    val height = if (large) ButtonDefaults.MediumContainerHeight else ButtonDefaults.MinHeight
+    FilledTonalButton(
+        onClick = onClick,
+        shapes = ButtonDefaults.shapesFor(height),
+        modifier = modifier.heightIn(min = height),
+        enabled = enabled,
+        contentPadding = ButtonDefaults.contentPaddingFor(height),
+    ) {
+        val type = MaterialTheme.typography
+        Text(text, style = if (large) type.titleMedium else type.labelLarge, textAlign = TextAlign.Center)
     }
 }

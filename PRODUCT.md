@@ -39,7 +39,7 @@ A native Android client that reads only the user's own hub: no account, no cloud
 - Sample-data mode shows the app with synthetic data, without a hub.
 - Cost currency follows the upstream Token Monitor approach, adapted to the single-network-peer rule: the hub's USD estimate is shown in USD by default; the user may pick a display currency from the upstream list (USD first, then AUD, BRL, CAD, CHF, CNY, EUR, GBP, HKD, INR, JPY, KRW, SGD, TWD), converted with a manual rate override or else upstream's built-in rate. There is no automatic daily rate, because fetching one would contact a third party. Converted amounts remain estimates.
 - Read-only: no hub settings, no subscriptions editing, no writes of any kind.
-- Persistent surfaces: widgets and live mode with its notification are built; the Quick Settings tile is planned.
+- Persistent surfaces: widgets, live mode with its notification, and the Quick Settings tile that starts and stops it.
 
 ## Brand Commitments
 

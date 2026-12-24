@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Static picker preview for Android 12–14 with synthetic figures; Android 15+ uses generated previews.
      RemoteViews has no Space view, so empty FrameLayouts serve as spacers (UselessLeaf). The meter matches the
-     widget's: a 10 dp bar, white fill for the share left, and the 2 dp hand at the share of time left. -->
+     widget's: a 12 dp bar, the fill for the share left, and a dot at the share of time left. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_preview_background"
+    android:backgroundTint="@color/widget_lead"
     android:orientation="vertical"
     android:padding="16dp">
 
@@ -16,7 +17,7 @@
         android:fontFamily="sans-serif-medium"
         android:maxLines="1"
         android:text="@string/widget_preview_identity"
-        android:textColor="@color/widget_on_shell"
+        android:textColor="@color/widget_on_lead"
         android:textSize="14sp" />
 
     <FrameLayout
@@ -31,34 +32,13 @@
         android:fontFamily="sans-serif-medium"
         android:maxLines="1"
         android:text="@string/widget_preview_figure"
-        android:textColor="@color/widget_on_shell"
+        android:textColor="@color/widget_on_lead"
         android:textSize="48sp" />
 
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="24dp"
-        android:layout_marginTop="4dp">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="10dp"
-            android:layout_gravity="center_vertical"
-            android:background="@color/widget_shell_track"
-            android:baselineAligned="false"
-            android:orientation="horizontal">
-
-            <FrameLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="58"
-                android:background="@color/widget_on_shell" />
-
-            <FrameLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="42"
-                tools:ignore="UselessLeaf" />
-        </LinearLayout>
+        android:layout_height="12dp"
+        android:layout_marginTop="8dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -69,17 +49,41 @@
             <FrameLayout
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_weight="40"
-                tools:ignore="UselessLeaf" />
-
-            <FrameLayout
-                android:layout_width="2dp"
-                android:layout_height="match_parent"
-                android:background="@color/widget_hand" />
+                android:layout_weight="58"
+                android:background="@drawable/widget_pill"
+                android:backgroundTint="@color/widget_accent" />
 
             <FrameLayout
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
+                android:layout_marginStart="2dp"
+                android:layout_weight="42"
+                android:background="@drawable/widget_pill"
+                android:backgroundTint="@color/widget_lead_track" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:baselineAligned="false"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="40"
+                tools:ignore="UselessLeaf" />
+
+            <FrameLayout
+                android:layout_width="5dp"
+                android:layout_height="5dp"
+                android:background="@drawable/widget_pill"
+                android:backgroundTint="@color/widget_lead" />
+
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="1dp"
                 android:layout_weight="60"
                 tools:ignore="UselessLeaf" />
         </LinearLayout>
@@ -88,9 +92,9 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="12dp"
         android:maxLines="1"
         android:text="@string/widget_preview_reset"
-        android:textColor="@color/widget_on_shell"
+        android:textColor="@color/widget_on_lead"
         android:textSize="14sp" />
 </LinearLayout>

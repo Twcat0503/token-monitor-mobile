@@ -8,6 +8,35 @@ Each entry describes the change from a user's or contributor's point of view, in
 
 ## [Unreleased]
 
+### Added
+
+- **Trends** for one tool or model, the tools and models of the chosen days, and how those days compare with the same number of days before.
+- **Sessions**: search by title, project, tool or model, show a single tool, and sort by time, tokens or cost.
+- **Overview**: three more sections you can turn on under Overview layout, for the last 7 days, projects and sessions.
+- **Accounts**: hide single limits of an account instead of the whole account. Limits says at its end how many are hidden.
+- **Quick Settings tile** that starts live mode with the window and length you used last, and stops it. On Android 13 and later you can add it from the live mode screen.
+- **Diagnostics** under Settings → About: a report for bug reports that you read before you share it. It has no hub address, secret, email, account key, or figure from your hub.
+- **Wallpaper colors** under Settings → Display, on Android 12 and later: the app takes its colors from your wallpaper. Off by default.
+- For contributors: [a comparison with the desktop app](docs/research/desktop-features.md), with what this app takes over from it and what it leaves out.
+
+### Changed
+
+- **A new look for the whole app**, built from Material 3 Expressive: rounded sheets and grouped rows, one filled block for the window with the least left, choices in sheets from the bottom of the screen, and larger touch targets.
+- **Motion**: pages slide over each other, a back gesture shows the page it leads to before you let go, controls answer a touch, and the bar of the window that live mode follows moves as a wave. Android's "Remove animations" setting turns all of it off.
+- Widgets, their previews, the live notification and the app icon follow the new look.
+- The large window on the Overview is now called "Main window", and the time left in a period is a dot on the bar instead of a line.
+- For contributors: the interface has a [decision record](docs/adr/0012-material-3-expressive-interface.md), a [survey of the current Android guidance](docs/research/android-ui.md) and a new [design system](DESIGN.md).
+- Shorter texts throughout the app, in both languages. Some settings have new names: "Account note" is now "Account label", the "almost used up" threshold "Low limit", and "Refresh in the background" "Background refresh".
+
+### Fixed
+
+- A day whose computers sent no split by tool or model now says so, instead of listing everything as unattributed.
+- Turning on sample data or changing the hub while the old hub does not answer now shows the new data at once. The screens used to stay empty for up to a minute.
+- After disconnecting, "Try with sample data" opens the Overview instead of Settings.
+- Trends and the last 7 days load by themselves once the hub answers again after a failure, without a pull to refresh.
+- The Overview counts the time since a computer last reported up to now, as Devices does, instead of up to the last refresh.
+- With very large text, Usage no longer breaks the names of the token parts in the middle of a word.
+
 ## [0.1.0] - 2026-12-24
 
 The first release. Fixes to features that were never released are not listed; they are in the Git history.

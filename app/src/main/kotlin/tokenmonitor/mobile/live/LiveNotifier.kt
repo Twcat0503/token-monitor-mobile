@@ -52,7 +52,7 @@ internal class LiveNotifier(private val context: Context, private val session: L
 
     private fun build(card: LiveCard): Notification = NotificationCompat.Builder(context, CHANNEL)
         .setSmallIcon(R.drawable.ic_schedule)
-        .setColor(context.getColor(R.color.widget_shell))
+        .setColor(context.getColor(R.color.widget_accent))
         .setContentTitle(card.title)
         .setContentText(card.text)
         .setSubText(card.note)

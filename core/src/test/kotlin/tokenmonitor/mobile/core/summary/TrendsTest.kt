@@ -128,11 +128,64 @@ class TrendsTest {
     @Test
     fun `a day's tools and models keep an unattributed remainder`() {
         val day = assertNotNull(history.daily).last()
-        val tools = assertNotNull(Trends.tools(day, RankMetric.Tokens))
+        val tools = assertNotNull(TrendParts.parts(day, TrendKind.Tool, RankMetric.Tokens))
         assertEquals(listOf("claude", "codex"), tools.dropLast(1).map { it.name })
         assertEquals(5_000, tools.last().tokens)
         assertTrue(tools.last().unattributed)
-        assertNull(Trends.models(assertNotNull(history.daily).first(), RankMetric.Tokens))
+        assertNull(TrendParts.parts(assertNotNull(history.daily).first(), TrendKind.Model, RankMetric.Tokens))
+    }
+
+    @Test
+    fun `a range's tools add up over its days and end with what no tool accounts for`() {
+        val week = Trends.days(history, TrendRange.Week, LocalDate.parse("2026-01-15"))
+        val tools = assertNotNull(TrendParts.parts(week, TrendKind.Tool, RankMetric.Tokens))
+
+        assertEquals(listOf("claude" to 150_000L, "codex" to 20_000L), tools.dropLast(1).map { it.name to it.tokens })
+        assertEquals(35_000, tools.last().tokens, "the day without a split and the day that names less than it used")
+        assertNull(
+            TrendParts.parts(week.take(5), TrendKind.Model, RankMetric.Tokens),
+            "a range whose days have no split by model has none",
+        )
+        assertEquals(emptyList(), TrendParts.parts(week.take(2), TrendKind.Tool, RankMetric.Tokens))
+    }
+
+    @Test
+    fun `one tool's trend leaves out days without it and keeps unsplit days unknown`() {
+        val week = Trends.days(history, TrendRange.Week, LocalDate.parse("2026-01-15"))
+        val codex = TrendParts.only(week, TrendKind.Tool, "codex").associate { it.date.dayOfMonth to it.usage }
+
+        assertEquals(20_000, codex[15]?.tokens)
+        assertEquals(0.2, codex[15]?.costUsd)
+        assertNull(codex[12], "a day split by tool that does not name it")
+        assertNotNull(codex[13], "a day the hub did not split")
+        assertNull(codex[13]?.tokens)
+    }
+
+    @Test
+    fun `an empty split says nothing about a day's tools`() {
+        val days = listOf(TrendDay(LocalDate.parse("2026-01-01"), usage(0).copy(tokens = 500, clients = emptyMap())))
+        val codex = TrendParts.only(days, TrendKind.Tool, "codex").single().usage
+
+        assertNull(TrendParts.parts(days, TrendKind.Tool, RankMetric.Tokens))
+        assertNotNull(codex, "used, but by what is unknown")
+        assertNull(codex.tokens)
+    }
+
+    @Test
+    fun `a range is compared only with a whole, known range before it`() {
+        fun day(index: Int, tokens: Long?) = usage(index).copy(tokens = tokens)
+        val end = LocalDate.parse("2026-01-14")
+        val rows = History((0..13).map { day(it, if (it < 7) 100 else 150) })
+        val week = Trends.days(rows, TrendRange.Week, end)
+        val before = assertNotNull(Trends.before(rows, week))
+
+        assertEquals(LocalDate.parse("2026-01-01"), before.first().date)
+        assertEquals(0.5, assertNotNull(Trends.change(week, before, RankMetric.Tokens)), 1e-9)
+        assertNull(Trends.change(week, before, RankMetric.Cost), "no day has a cost")
+        assertNull(Trends.before(rows, Trends.days(rows, TrendRange.Week, end.minusDays(1))), "one day too few")
+        assertNull(Trends.change(week, before.map { it.copy(usage = null) }, RankMetric.Tokens), "nothing before")
+        val gap = before.map { if (it == before.first()) it.copy(usage = day(0, null)) else it }
+        assertNull(Trends.change(week, gap, RankMetric.Tokens), "a day that is unknown")
     }
 
     @Test
@@ -165,7 +218,7 @@ class TrendsTest {
         assertTrue(days.filter { it.date < today.minusDays(29) }.all { TokenCompositions.day(it) == null })
         assertNotNull(TokenCompositions.day(days.last()))
         days.forEach { day ->
-            val tools = assertNotNull(Trends.tools(day, RankMetric.Tokens))
+            val tools = assertNotNull(TrendParts.parts(day, TrendKind.Tool, RankMetric.Tokens))
             assertTrue(tools.none { it.unattributed }, "sample tools leave no rounding remainder on ${day.date}")
             assertEquals(day.tokens, tools.sumOf { it.tokens ?: 0 })
         }

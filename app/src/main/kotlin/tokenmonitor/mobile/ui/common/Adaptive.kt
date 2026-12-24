@@ -21,12 +21,12 @@ private val MediumWidth = 600.dp
 private val MediumHeight = 480.dp
 
 private object Pane {
-    /** The board's part of the room, between a width that holds "100% left" and one that keeps the meter readable. */
-    const val BOARD_SHARE = 0.44f
-    val boardMin = 300.dp
-    val boardMax = 400.dp
+    /** The leading window's part of the room, between a width for "100% left" and one that keeps the meter readable. */
+    const val LEAD_SHARE = 0.44f
+    val leadMin = 300.dp
+    val leadMax = 400.dp
 
-    /** The narrowest list the departure rows still read in, which is what a small phone gives them. */
+    /** The narrowest list the rows still read in, which is what a small phone gives them. */
     val listMin = 320.dp
 }
 
@@ -38,9 +38,9 @@ fun isWideWindow(): Boolean = LocalWindowInfo.current.containerDpSize.width >= M
 @Composable
 fun isShortWindow(): Boolean = LocalWindowInfo.current.containerDpSize.height < MediumHeight
 
-/** The board's width beside a list in [available] width, or null when the two do not fit side by side. */
-fun boardPaneWidth(available: Dp): Dp? = (available * Pane.BOARD_SHARE)
-    .coerceIn(Pane.boardMin, Pane.boardMax)
+/** The leading window's width beside a list in [available] width, or null when the two do not fit side by side. */
+fun leadPaneWidth(available: Dp): Dp? = (available * Pane.LEAD_SHARE)
+    .coerceIn(Pane.leadMin, Pane.leadMax)
     .takeIf { available - it >= Pane.listMin }
 
 /**

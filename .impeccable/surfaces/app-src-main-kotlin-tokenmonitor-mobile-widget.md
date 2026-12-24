@@ -7,6 +7,8 @@ related_targets: []
 
 # Phase 4 home-screen widgets
 
+> The look described here (navy board, departure rows, red hand) was replaced on 2026-12-24 by the Material 3 Expressive contract in the app brief and by [DESIGN.md](../../DESIGN.md). The widget set, sizes, contents, time rules and privacy rules below still hold.
+
 Scope: four Jetpack Glance widgets for the home screen, in the shipped Station Clock world. Mode: Operate. Confirmed on 2026-12-05; built in Phase 4, units 3–6.
 
 Audience and job: people who run their own hub. From the home screen, without opening the app: how much quota is left and when it resets; then today's usage. One tap opens the app for detail.

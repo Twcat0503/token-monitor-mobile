@@ -30,5 +30,7 @@ Where to find what. Documents are written in English; the README and the user gu
 | [Architecture decisions](adr/README.md) | Why the project is built the way it is, one decision per record |
 | [Hub API reference](research/hub-api.md) | The part of the hub's protocol the app relies on |
 | [Persistent display survey](research/persistent-display.md) | How Android versions and phone makers show live information, with sources and evidence levels |
+| [Android interface survey](research/android-ui.md) | Current Android guidance on components and motion, and what this app takes from it |
+| [Desktop comparison](research/desktop-features.md) | What the desktop app offers and which of it this app takes over |
 | [Prior art](research/prior-art.md) | Other clients for Token Monitor hubs |
 | [Product context](../PRODUCT.md) and [design system](../DESIGN.md) | Who the app is for, and how it looks and behaves |

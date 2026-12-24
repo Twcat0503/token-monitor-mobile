@@ -144,6 +144,22 @@ class QuotaSummaryTest {
         assertEquals(0, health.unknown)
     }
 
+    @Test
+    fun `a device was last seen when the hub says, else its age before the snapshot`() {
+        val sample = SampleSnapshot.create(now).copy(updatedAt = now)
+        val device = sample.devices.orEmpty().first()
+        val received = now.minusSeconds(90)
+        val updated = now.minusSeconds(120)
+        fun lastSeen(receivedAt: Instant?, updatedAt: Instant?, ageMs: Long?, from: StatsSnapshot = sample) =
+            QuotaSummary.lastSeen(device.copy(receivedAt = receivedAt, updatedAt = updatedAt, ageMs = ageMs), from)
+
+        assertEquals(received, lastSeen(received, updated, 5_000))
+        assertEquals(updated, lastSeen(null, updated, 5_000))
+        assertEquals(now.minusSeconds(5), lastSeen(null, null, 5_000))
+        assertNull(lastSeen(null, null, null))
+        assertNull(lastSeen(null, null, 5_000, from = sample.copy(updatedAt = null)))
+    }
+
     private fun snapshot(vararg windows: LimitWindow, provider: String = "claude") = StatsSnapshot(
         updatedAt = now,
         staleAfterMs = null,

@@ -7,10 +7,11 @@ import tokenmonitor.mobile.core.model.ProjectSummary
 import tokenmonitor.mobile.core.prefs.RankMetric
 import tokenmonitor.mobile.core.summary.Projects
 import tokenmonitor.mobile.core.summary.Sessions
+import tokenmonitor.mobile.ui.common.Panel
+import tokenmonitor.mobile.ui.common.QuietLine
 import tokenmonitor.mobile.ui.common.SectionHeading
-import tokenmonitor.mobile.ui.common.moneyText
+import tokenmonitor.mobile.ui.overview.PeriodHeading
 import tokenmonitor.mobile.ui.overview.RankingEmpty
-import tokenmonitor.mobile.ui.overview.RankingHeading
 
 /**
  * One project's part of a period: its tokens, cost and share, the tools that worked in it and the models it used
@@ -21,33 +22,33 @@ internal fun LazyListScope.projectDetail(page: DetailPage) {
     val target = page.target
     val summary = page.summary
     val project = summary?.projects?.get(target.name)
-    item(key = "heading") { RankingHeading(stringResource(R.string.usage_tokens), target.period, page.onPeriod) }
+    item(key = "heading") { PeriodHeading(stringResource(R.string.usage_tokens), target.period, page.onPeriod) }
     when {
         summary?.projects == null -> item(key = "absent") {
-            Note(stringResource(R.string.usage_period_projects_unknown))
+            QuietLine(stringResource(R.string.usage_period_projects_unknown))
         }
 
         project == null -> item(key = "absent") { RankingEmpty() }
 
         else -> {
             item(key = "totals") {
-                Totals(project.tokens, project.costUsd, periodShare(project.tokens, summary.totalTokens), page.display)
+                Panel {
+                    val share = periodShare(project.tokens, summary.totalTokens)
+                    Totals(project.tokens, project.costUsd, share, page.display)
+                }
             }
             projectParts(page, project)
         }
     }
 }
 
-/**
- * The project's tools and models, whose figures line up with its sessions' cost column below, then its sessions.
- */
+/** The project's tools and models, which the hub counts in tokens only, then its sessions. */
 private fun LazyListScope.projectParts(page: DetailPage, project: ProjectSummary) {
     val target = page.target
     val display = page.display
     val sessions = Sessions.groups(page.summary)?.let { Sessions.inProject(it, target.name) }
-    val sessionCosts = sessions.orEmpty().map { moneyText(it.costUsd, display) }
     if (Projects.incomplete(page.snapshot, target.period)) {
-        item(key = "incomplete") { Note(stringResource(R.string.usage_projects_incomplete)) }
+        item(key = "incomplete") { QuietLine(stringResource(R.string.usage_projects_incomplete)) }
     }
     rankingList(
         RankingList(
@@ -56,7 +57,6 @@ private fun LazyListScope.projectParts(page: DetailPage, project: ProjectSummary
             tool = true,
             unknown = R.string.usage_project_tools_unknown,
             costs = false,
-            costSlot = sessionCosts,
         ),
         Projects.tools(project, RankMetric.Tokens)?.let { visible(it, display) },
         display,
@@ -68,7 +68,6 @@ private fun LazyListScope.projectParts(page: DetailPage, project: ProjectSummary
             tool = false,
             unknown = R.string.usage_project_models_unknown,
             costs = false,
-            costSlot = sessionCosts,
         ),
         Projects.models(project, RankMetric.Tokens)?.let { visible(it, display) },
         display,

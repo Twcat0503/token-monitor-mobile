@@ -44,7 +44,8 @@ data class DeviceHealth(val total: Int, val stale: List<DeviceSummary>, val unkn
 object QuotaSummary {
     /**
      * Every window of every configured provider, soonest reset first; windows without a reset time go last.
-     * Providers reported as `notConfigured` are left out unless asked for, and accounts the user hid always are.
+     * Providers reported as `notConfigured` are left out unless asked for; accounts and windows the user hid always
+     * are.
      */
     fun rows(
         snapshot: StatsSnapshot,
@@ -53,12 +54,17 @@ object QuotaSummary {
         includeNotConfigured: Boolean = false,
     ): List<QuotaRow> = snapshot.limits?.providers.orEmpty()
         .filter { (includeNotConfigured || !it.isNotConfigured) && !prefs.isHidden(it) }
-        .flatMap { provider -> provider.windows.orEmpty().map { row(provider, it, now, prefs.criticalShare) } }
+        .flatMap { provider -> prefs.shownWindows(provider).map { row(provider, it, now, prefs.criticalShare) } }
         .sortedWith(compareBy(nullsLast()) { it.window.resetsAt })
 
     /** Configured accounts the user hid in Settings. */
     fun hiddenCount(snapshot: StatsSnapshot, prefs: ViewPrefs): Int =
         snapshot.limits?.providers.orEmpty().count { !it.isNotConfigured && prefs.isHidden(it) }
+
+    /** Windows the user hid in Settings, in accounts that are still shown. */
+    fun hiddenWindowCount(snapshot: StatsSnapshot, prefs: ViewPrefs): Int = snapshot.limits?.providers.orEmpty()
+        .filter { !it.isNotConfigured && !prefs.isHidden(it) }
+        .sumOf { it.windows.orEmpty().size - prefs.shownWindows(it).size }
 
     /**
      * [rows] in the order the user chose for the all-windows section: by reset time (as [rows] gives them), by
@@ -87,6 +93,10 @@ object QuotaSummary {
             unknown = devices.count { it.stale == null },
         )
     }
+
+    /** When [device] last reported: the time the hub recorded, or its age at snapshot time when it sent only that. */
+    fun lastSeen(device: DeviceSummary, snapshot: StatsSnapshot): Instant? =
+        device.receivedAt ?: device.updatedAt ?: device.ageMs?.let { snapshot.updatedAt?.minusMillis(it) }
 
     private fun row(provider: ProviderLimit, window: LimitWindow, now: Instant, criticalShare: Double): QuotaRow {
         val minutes = windowMinutes(provider, window)

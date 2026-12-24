@@ -5,15 +5,19 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_paper_preview_background"
+    android:background="@drawable/widget_preview_background"
+    android:backgroundTint="@color/widget_sheet"
     android:orientation="vertical"
-    android:padding="12dp">
+    android:padding="8dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@drawable/widget_row_top"
+        android:backgroundTint="@color/widget_row"
         android:baselineAligned="false"
         android:orientation="horizontal"
+        android:paddingHorizontal="12dp"
         android:paddingVertical="5dp">
 
         <LinearLayout
@@ -49,29 +53,8 @@
 
             <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="12dp"
-                android:layout_marginTop="3dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="4dp"
-                    android:layout_gravity="center_vertical"
-                    android:background="@color/widget_meter_track"
-                    android:baselineAligned="false"
-                    android:orientation="horizontal">
-
-                    <FrameLayout
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="58"
-                        android:background="@color/widget_ink" />
-
-                    <FrameLayout
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="42"
-                        tools:ignore="UselessLeaf" />
-                </LinearLayout>
+                android:layout_height="6dp"
+                android:layout_marginTop="5dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -82,17 +65,41 @@
                     <FrameLayout
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
-                        android:layout_weight="40"
-                        tools:ignore="UselessLeaf" />
-
-                    <FrameLayout
-                        android:layout_width="2dp"
-                        android:layout_height="match_parent"
-                        android:background="@color/widget_tick" />
+                        android:layout_weight="58"
+                        android:background="@drawable/widget_pill"
+                        android:backgroundTint="@color/widget_accent" />
 
                     <FrameLayout
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
+                        android:layout_marginStart="2dp"
+                        android:layout_weight="42"
+                        android:background="@drawable/widget_pill"
+                        android:backgroundTint="@color/widget_track" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:baselineAligned="false"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <FrameLayout
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_weight="40"
+                        tools:ignore="UselessLeaf" />
+
+                    <FrameLayout
+                        android:layout_width="3dp"
+                        android:layout_height="3dp"
+                        android:background="@drawable/widget_pill"
+                        android:backgroundTint="@color/widget_row" />
+
+                    <FrameLayout
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
                         android:layout_weight="60"
                         tools:ignore="UselessLeaf" />
                 </LinearLayout>
@@ -118,16 +125,15 @@
         </LinearLayout>
     </LinearLayout>
 
-    <FrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@color/widget_hairline" />
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:background="@drawable/widget_row_middle"
+        android:backgroundTint="@color/widget_row"
         android:baselineAligned="false"
         android:orientation="horizontal"
+        android:paddingHorizontal="12dp"
         android:paddingVertical="5dp">
 
         <LinearLayout
@@ -171,29 +177,8 @@
 
             <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="12dp"
-                android:layout_marginTop="3dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="4dp"
-                    android:layout_gravity="center_vertical"
-                    android:background="@color/widget_meter_track"
-                    android:baselineAligned="false"
-                    android:orientation="horizontal">
-
-                    <FrameLayout
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="80"
-                        android:background="@color/widget_ink" />
-
-                    <FrameLayout
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="20"
-                        tools:ignore="UselessLeaf" />
-                </LinearLayout>
+                android:layout_height="6dp"
+                android:layout_marginTop="5dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -204,17 +189,41 @@
                     <FrameLayout
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
-                        android:layout_weight="70"
-                        tools:ignore="UselessLeaf" />
-
-                    <FrameLayout
-                        android:layout_width="2dp"
-                        android:layout_height="match_parent"
-                        android:background="@color/widget_tick" />
+                        android:layout_weight="80"
+                        android:background="@drawable/widget_pill"
+                        android:backgroundTint="@color/widget_accent" />
 
                     <FrameLayout
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
+                        android:layout_marginStart="2dp"
+                        android:layout_weight="20"
+                        android:background="@drawable/widget_pill"
+                        android:backgroundTint="@color/widget_track" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:baselineAligned="false"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <FrameLayout
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_weight="70"
+                        tools:ignore="UselessLeaf" />
+
+                    <FrameLayout
+                        android:layout_width="3dp"
+                        android:layout_height="3dp"
+                        android:background="@drawable/widget_pill"
+                        android:backgroundTint="@color/widget_row" />
+
+                    <FrameLayout
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
                         android:layout_weight="30"
                         tools:ignore="UselessLeaf" />
                 </LinearLayout>
@@ -240,16 +249,15 @@
         </LinearLayout>
     </LinearLayout>
 
-    <FrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@color/widget_hairline" />
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:background="@drawable/widget_row_bottom"
+        android:backgroundTint="@color/widget_row"
         android:baselineAligned="false"
         android:orientation="horizontal"
+        android:paddingHorizontal="12dp"
         android:paddingVertical="5dp">
 
         <LinearLayout
@@ -293,29 +301,8 @@
 
             <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="12dp"
-                android:layout_marginTop="3dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="4dp"
-                    android:layout_gravity="center_vertical"
-                    android:background="@color/widget_meter_track"
-                    android:baselineAligned="false"
-                    android:orientation="horizontal">
-
-                    <FrameLayout
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="12"
-                        android:background="@color/widget_critical" />
-
-                    <FrameLayout
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="88"
-                        tools:ignore="UselessLeaf" />
-                </LinearLayout>
+                android:layout_height="6dp"
+                android:layout_marginTop="5dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -326,17 +313,41 @@
                     <FrameLayout
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
-                        android:layout_weight="30"
-                        tools:ignore="UselessLeaf" />
-
-                    <FrameLayout
-                        android:layout_width="2dp"
-                        android:layout_height="match_parent"
-                        android:background="@color/widget_critical" />
+                        android:layout_weight="12"
+                        android:background="@drawable/widget_pill"
+                        android:backgroundTint="@color/widget_critical" />
 
                     <FrameLayout
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
+                        android:layout_marginStart="2dp"
+                        android:layout_weight="88"
+                        android:background="@drawable/widget_pill"
+                        android:backgroundTint="@color/widget_critical_track" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:baselineAligned="false"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <FrameLayout
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_weight="30"
+                        tools:ignore="UselessLeaf" />
+
+                    <FrameLayout
+                        android:layout_width="3dp"
+                        android:layout_height="3dp"
+                        android:background="@drawable/widget_pill"
+                        android:backgroundTint="@color/widget_ink_muted" />
+
+                    <FrameLayout
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
                         android:layout_weight="70"
                         tools:ignore="UselessLeaf" />
                 </LinearLayout>
@@ -352,10 +363,11 @@
             android:orientation="horizontal">
 
             <FrameLayout
-                android:layout_width="8dp"
-                android:layout_height="8dp"
+                android:layout_width="14dp"
+                android:layout_height="14dp"
                 android:layout_marginEnd="8dp"
-                android:background="@color/widget_critical" />
+                android:background="@drawable/ic_critical"
+                android:backgroundTint="@color/widget_critical" />
 
             <TextView
                 android:layout_width="wrap_content"

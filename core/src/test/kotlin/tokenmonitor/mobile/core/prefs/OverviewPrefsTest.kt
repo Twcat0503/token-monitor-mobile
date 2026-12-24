@@ -13,7 +13,9 @@ import kotlin.test.assertEquals
 class OverviewPrefsTest {
     @Test
     fun `the board comes first and hidden sections leave`() {
-        val prefs = OverviewPrefs(hidden = setOf(OverviewSection.StaleDevices, OverviewSection.Tools))
+        val prefs = OverviewPrefs(
+            hidden = OverviewPrefs.OPTIONAL + OverviewSection.StaleDevices + OverviewSection.Tools,
+        )
 
         assertEquals(
             listOf(
@@ -34,7 +36,7 @@ class OverviewPrefsTest {
 
         assertEquals(OverviewSection.Today, prefs.moved(OverviewSection.Today, up = true).order[1])
         assertEquals(prefs, prefs.moved(OverviewSection.StaleDevices, up = true))
-        assertEquals(prefs, prefs.moved(OverviewSection.Tools, up = false))
+        assertEquals(prefs, prefs.moved(OverviewPrefs.DEFAULT_ORDER.last(), up = false))
         assertEquals(prefs, prefs.moved(OverviewSection.Board, up = false))
     }
 

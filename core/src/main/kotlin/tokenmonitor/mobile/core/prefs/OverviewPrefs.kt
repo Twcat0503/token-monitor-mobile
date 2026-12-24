@@ -2,13 +2,13 @@ package tokenmonitor.mobile.core.prefs
 
 import tokenmonitor.mobile.core.surface.WindowKey
 
-/** The Overview's sections. The board always comes first, so only its visibility is a choice. */
-enum class OverviewSection { Board, StaleDevices, Windows, Today, Periods, Models, Tools }
+/** The Overview's sections. [Board], the leading window, always comes first, so only its visibility is a choice. */
+enum class OverviewSection { Board, StaleDevices, Windows, Today, Periods, Models, Tools, Week, Projects, Sessions }
 
 /** How the all-windows section orders its rows. */
 enum class QuotaSort { ResetTime, LeastLeft, Provider }
 
-/** How the all-windows section draws a window: departure rows, one-line meters, or one line of text. */
+/** How the all-windows section draws a window: a block of its own, a one-line meter, or one line of text. */
 enum class QuotaStyle { List, Compact, Text }
 
 /** The period a ranking section shows; switched on the section itself and remembered. */
@@ -23,7 +23,7 @@ enum class RankMetric { Tokens, Cost }
  */
 data class OverviewPrefs(
     val order: List<OverviewSection> = DEFAULT_ORDER,
-    val hidden: Set<OverviewSection> = emptySet(),
+    val hidden: Set<OverviewSection> = OPTIONAL,
     val board: WindowKey? = null,
     val sort: QuotaSort = QuotaSort.ResetTime,
     val style: QuotaStyle = QuotaStyle.List,
@@ -31,7 +31,7 @@ data class OverviewPrefs(
     val periods: Map<OverviewSection, RankPeriod> = emptyMap(),
     val metric: RankMetric = RankMetric.Tokens,
 ) {
-    /** The sections to draw, in order, the board first. */
+    /** The sections to draw, in order, the leading window first. */
     val shown: List<OverviewSection>
         get() = (listOf(OverviewSection.Board) + order).filterNot { it in hidden }
 
@@ -39,7 +39,7 @@ data class OverviewPrefs(
 
     fun period(section: OverviewSection): RankPeriod = periods[section] ?: RankPeriod.Today
 
-    /** [section] moved one place towards the top ([up]) or the bottom; the board does not move. */
+    /** [section] moved one place towards the top ([up]) or the bottom; the leading window does not move. */
     fun moved(section: OverviewSection, up: Boolean): OverviewPrefs {
         val index = order.indexOf(section)
         val target = if (up) index - 1 else index + 1
@@ -50,7 +50,16 @@ data class OverviewPrefs(
 
     companion object {
         val DEFAULT_ORDER = OverviewSection.entries - OverviewSection.Board
-        val DEFAULT_LIMITS = mapOf(OverviewSection.Models to 5, OverviewSection.Tools to 5)
+
+        /** Hidden until the user adds them: they repeat what Usage shows in full. */
+        val OPTIONAL = setOf(OverviewSection.Week, OverviewSection.Projects, OverviewSection.Sessions)
+
+        val DEFAULT_LIMITS = mapOf(
+            OverviewSection.Models to 5,
+            OverviewSection.Tools to 5,
+            OverviewSection.Projects to 5,
+            OverviewSection.Sessions to 5,
+        )
 
         /** Row caps offered in Settings; null is "all". */
         val LIMIT_OPTIONS: List<Int?> = listOf(3, 5, 10, null)
