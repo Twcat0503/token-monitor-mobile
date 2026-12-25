@@ -26,7 +26,7 @@ Token Monitor collects the usage of AI coding tools on your computers and brings
 - **Usage** — where the tokens went, by tool, model, project and session, with search, daily trends for everything or a single tool or model, a 12-month calendar and output speed.
 - **Limits** — every provider account with its usage windows and reset times, balances and spend limits, and the subscriptions recorded on your hub.
 - **Devices** — which computers are reporting and which have stopped.
-- **Live mode** — follow one limit in real time from a notification, for as long as you choose, with what is left or the current token speed up front. On Android 16 and later it also shows in the status bar, on the lock screen, and in the phone maker's capsule where the system allows it. A Quick Settings tile starts and stops it.
+- **Live mode** — follow one limit in real time from a notification, for as long as you choose, with what is left or the current token speed up front. Or follow the token speed alone, shown only while a model works, with the models and, if you want, the computers behind it. On Android 16 and later it also shows in the status bar, on the lock screen, and in the phone maker's capsule where the system allows it. A Quick Settings tile starts and stops it.
 - **Widgets** — four home-screen widgets: one limit, all limits, today's usage, and a summary.
 - **Honest numbers** — the app always says how old its figures are, and a value the hub did not send is shown as unknown, never as zero.
 - **Updates** — the app can check GitHub for a newer version, and download and install it when you tap.

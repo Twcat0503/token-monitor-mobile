@@ -50,6 +50,7 @@ import tokenmonitor.mobile.ui.common.isWideWindow
 import tokenmonitor.mobile.ui.common.rememberMinuteClock
 import tokenmonitor.mobile.ui.devices.DevicesScreen
 import tokenmonitor.mobile.ui.limits.LimitsScreen
+import tokenmonitor.mobile.ui.live.LiveActions
 import tokenmonitor.mobile.ui.live.LiveScreen
 import tokenmonitor.mobile.ui.overview.OverviewScreen
 import tokenmonitor.mobile.ui.settings.AccountsScreen
@@ -397,8 +398,12 @@ private fun LiveRoute(viewModel: AppViewModel, state: UiState, notificationsOff:
             now,
             padding,
             notificationsOff,
-            onFigure = { figure -> viewModel.prefs.update { setLook(liveFigure = figure) } },
-            onStarted = { choice -> viewModel.prefs.update { setLook(live = choice) } },
+            LiveActions(
+                onFigure = { figure -> viewModel.prefs.update { setLook(liveFigure = figure) } },
+                onSpeed = { speed -> viewModel.prefs.update { setLook(speed = speed) } },
+                onIcon = { icon -> viewModel.prefs.update { setLook(liveIcon = icon) } },
+                onStarted = { choice -> viewModel.prefs.update { setLook(live = choice) } },
+            ),
         )
     }
 }

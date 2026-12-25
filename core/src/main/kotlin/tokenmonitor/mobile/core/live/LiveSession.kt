@@ -43,11 +43,12 @@ enum class LiveEnd {
 }
 
 /**
- * One user-started session that follows [window] until [endsAt]. [confirmed]: the hub has said during this session
- * when the window resets; until then [endsAt] comes from the reading it was started with.
+ * One user-started session that follows [window] until [endsAt], or only the token speed when that is null.
+ * [confirmed]: the hub has said during this session when the window resets; until then [endsAt] comes from the
+ * reading it was started with.
  */
 data class LiveSession(
-    val window: WindowKey,
+    val window: WindowKey?,
     val startedAt: Instant,
     val endsAt: Instant,
     val untilReset: Boolean,
@@ -74,7 +75,7 @@ data class LiveSession(
             resetsAt != null && resetsAt.isAfter(now) && !resetsAt.isAfter(now.plus(LONGEST))
 
         /** Null when [length] waits for a reset that is unknown, past or too far away. */
-        fun start(window: WindowKey, length: LiveLength, resetsAt: Instant?, now: Instant): LiveSession? {
+        fun start(window: WindowKey?, length: LiveLength, resetsAt: Instant?, now: Instant): LiveSession? {
             val endsAt = length.duration?.let(now::plus) ?: resetsAt?.takeIf { canWaitFor(it, now) } ?: return null
             return LiveSession(window, startedAt = now, endsAt = endsAt, untilReset = length.duration == null)
         }

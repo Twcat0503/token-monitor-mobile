@@ -5,8 +5,8 @@
 | Upstream | [Javis603/token-monitor](https://github.com/Javis603/token-monitor) |
 | Pinned commit | [`2eef652`](https://github.com/Javis603/token-monitor/tree/2eef652975eddb8cf2a1d132081e263704107fd2) on `main` (2026-12-05), desktop release v0.105.0 |
 | Primary sources | `docs/API.md`, `worker/README.md`, `src/shared/hubProtocol.js`, `src/shared/hubDelta.js`, `src/hub/server.js` at the pinned commit |
-| Last reviewed | 2026-12-23 (the stream, "Live token rate", "Model names" and "Custom pricing"; the rest 2026-12-07) |
-| Newer commit | [`4c38fdd4`](https://github.com/Javis603/token-monitor/tree/4c38fdd4) (v0.112.0) for "Live token rate", "Model names" and "Custom pricing"; their rules did not change since the pinned commit |
+| Last reviewed | 2026-12-25 ("Sessions at work"), 2026-12-23 (the stream, "Live token rate", "Model names" and "Custom pricing"; the rest 2026-12-07) |
+| Newer commit | [`4c38fdd4`](https://github.com/Javis603/token-monitor/tree/4c38fdd4) (v0.112.0) for "Live token rate", "Sessions at work", "Model names" and "Custom pricing"; their rules did not change since the pinned commit |
 | Live checks | `/api/health` and `/api/stats` of a self-hosted Node hub were read with the app's `core` parser on 2026-12-05: `runtime: node-hub`, `secretRequired: true`, and every documented section present. Live checks in this document compare field names and shapes only; values and counts from a hub are never recorded here |
 
 This file summarizes only what this app relies on. It is not a copy of the upstream documentation: when they disagree, upstream at the pinned commit wins. When upstream changes the protocol, update this file (and the pinned commit) before changing code.
@@ -188,10 +188,25 @@ The app follows the same rules (`TokenRateTracker` in `core`):
 - The gain is divided by the duration it carries, never by the time that passed on a clock, so a slow or late upload does not lower the speed.
 - Any counter that falls (midnight, a rebuilt record) voids the rate and starts a new count. A gain without duration is no reading.
 - A gain counts as work going on for 8 seconds. Within one device, models that report in turns count together, using `modelThroughput`. When the models cannot explain the device's gain (one was renamed, for example), the whole gain counts as one.
-- The last reading stays on show for 3 minutes, then there is none. Upstream dims it after the 8 seconds; the app calls it the latest reading instead.
+- The last reading stays on show for 3 minutes, then there is none. Upstream dims it after the 8 seconds; the app calls it the latest reading instead. The user can shorten the 3 minutes.
+- Several devices at work at once: their rates add up. Upstream's tooltip lists each model with its own rate, the fastest first, under the name of its device when there are several (`liveTokenRateTooltipEntries`). A device's rate is its gain divided by the summed duration of its models' replies, so it lies between the rates of its models and is not their sum.
+- App-side: the user can count only the fastest device or a single one instead of the sum. Where the app shows models without their devices, a model that runs on several of them has one rate over all of its replies.
+- A gain that no model accounts for counts for the device and is not listed. Upstream leaves it out of the list too.
 - App-side: after the connection was down for 3 minutes or more, the next state starts a new count, because the work in between may be long over.
 
 A hub sends a state only when something changed, and by default a computer uploads as soon as it has news. A computer set to upload every 10 to 30 minutes gives a reading that seldom.
+
+### Sessions at work
+
+Upstream `src/shared/sessionLive.js` (`sessionActivityState`); its window and the two fields are the same at the pinned and the newer commit.
+
+Upstream calls a session running when it was last used within 10 minutes and has not reported the end of its turn. `turnEnded: true` ends it at once, and a Codex session with `waitingForInput: true` is waiting.
+
+The app uses this for one thing: a live session that follows only the token speed shows nothing while no model works (`WorkSigns` in `core`, over `periods.today.sessions`):
+
+- The work is over when there are recent sessions and each of them has ended its turn or waits for its user. The speed then goes 8 seconds after the last gain, which is how long a gain counts as work, or later if the user chose so. A session that follows a single device looks at `devices[].periods.today.sessions` of that device.
+- Otherwise it stays for the 3 minutes of the live token rate, so that a pause between two replies does not take it away. That includes tools that do not report `turnEnded`, and hubs that send no sessions: no word is not a sign that the work is over.
+- `liveActivity` is not read. It holds for 30 seconds only, and refreshing it does not make a computer upload, so a hub rarely has a current one.
 
 ### Model names
 
@@ -265,6 +280,8 @@ The key is the canonical project key: the label trimmed, NFC-normalized and lowe
 | `latestModel` | The model of the latest activity |
 | `parentSessionId`, `parentClient` | Set on subagent and background-review sessions: the session that started this one, in `parentClient`'s id space (defaults to the child's `client`). The child keeps its own key and usage, so a group sums its members and never adds the parent twice |
 | `sessionKind` | `background-review` for non-interactive review runs; otherwise absent or empty |
+| `turnEnded` | `true` once the tool has finished what it was asked, `false` while it has not, absent from tools that do not say |
+| `waitingForInput` | `true` while a question of the tool waits for its user; sent for Codex only |
 
 Incomplete breakdowns (top-level `stats` fields):
 
@@ -274,7 +291,7 @@ Incomplete breakdowns (top-level `stats` fields):
 | `periodProjectsOmitted.<period>` | Rows omitted from that period's project rollup; above zero, the breakdown for today or the month is incomplete |
 | `sessionDetailsOmitted.<period>` | Session rows a device left out to fit the upload limit; the period's totals stay complete |
 
-Not read: `allTimeProjectRevisions` and `GET /api/all-time-projects` (outside the allowed endpoints), `nativeSessionId` and `t3ThreadId` (collapsing continuation files), `liveActivity`, `turnEnded`, `waitingForInput` and `promptCache` (live state, Phase 6), `modelTokenComponents`, `timed*` throughput counters and `unpricedTokens` (`costUsd` is then the known subtotal).
+Not read: `allTimeProjectRevisions` and `GET /api/all-time-projects` (outside the allowed endpoints), `nativeSessionId` and `t3ThreadId` (collapsing continuation files), `liveActivity` and `promptCache` (live state; see "Sessions at work" for what is read), `modelTokenComponents`, `timed*` throughput counters and `unpricedTokens` (`costUsd` is then the known subtotal).
 
 App-side rules: a session belongs to the project whose key equals the canonical key of its `projectLabel`; a session with a blank label belongs to none. Sessions whose parent is present in the same period are folded under their top-most present ancestor, the group's figures summing every member once and its recency taken from the latest member; a child whose parent is absent stays a top-level row. A session is named by its `title`, else "project label · tool", else the tool. The project list ends with what the period's total leaves outside every project, as a "No project" row.
 

@@ -6,6 +6,7 @@ import tokenmonitor.mobile.core.model.PeriodSummary
 import tokenmonitor.mobile.core.model.Periods
 import tokenmonitor.mobile.core.model.StatsSnapshot
 import tokenmonitor.mobile.core.model.TimedCounters
+import tokenmonitor.mobile.core.summary.ShortDigest
 import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -109,15 +110,61 @@ class TokenRateTrackerTest {
         assertEquals(TokenRate(outputPerSecond = null, tokensPerMinute = 36_000.0), inputOnly?.rate)
     }
 
+    @Test
+    fun `a reading names the computers at work and what each model gained`() {
+        val zero = counters(0, 0, 0)
+        observe(0, device("a", zero, "x" to zero, "y" to zero), device("b", zero, "x" to zero), device("c", zero))
+        val reading = observe(
+            1,
+            device("a", counters(300, 300, 3_000), "x" to counters(100, 100, 2_000), "y" to counters(200, 200, 1_000)),
+            device("b", counters(80, 80, 1_000), "x" to counters(80, 80, 1_000)),
+            device("c", zero),
+        )
+
+        assertEquals(listOf("a", "b"), reading?.sources?.map { it.name?.value })
+        assertEquals(listOf(100.0, 80.0), reading?.sources?.map { it.rate.outputPerSecond })
+        assertEquals(
+            listOf("y" to 200.0, "x" to 50.0),
+            reading?.sources?.first()?.modelsBy(LiveFigure.OutputSpeed)?.map { it.first to it.second.outputPerSecond },
+        )
+        assertEquals(180.0, reading?.rate?.outputPerSecond)
+    }
+
+    @Test
+    fun `a gain that no model accounts for counts but has no name`() {
+        observe(0, device("a", counters(0, 0, 0), "x" to counters(0, 0, 0)))
+        val reading = observe(1, device("a", counters(300, 300, 3_000), "x" to counters(100, 100, 1_000)))
+
+        assertEquals(setOf("x"), reading?.sources?.single()?.models?.keys)
+        assertEquals(100.0, reading?.rate?.outputPerSecond)
+    }
+
+    @Test
+    fun `one chosen computer is followed alone, and a new choice starts from what works then`() {
+        val a = ShortDigest.of("a")
+        val zero = counters(0, 0, 0)
+        observe(0, device("a", zero), device("b", zero))
+        val quiet = device("a", counters(100, 100, 1_000))
+        val both = arrayOf(quiet, device("b", counters(50, 50, 1_000)))
+
+        assertEquals(100.0, observe(1, *both, only = a)?.rate?.outputPerSecond)
+        val busy = arrayOf(quiet, device("b", counters(90, 90, 2_000)))
+        assertEquals(100.0, observe(60, *busy, only = a)?.rate?.outputPerSecond, "the other one's work is not its own")
+        assertEquals(40.0, observe(61, *busy)?.rate?.outputPerSecond)
+        assertNull(observe(62, *busy, only = a))
+    }
+
     private fun rate(output: Double, minute: Double) = TokenRate(output, minute)
 
     private fun counters(tokens: Long, output: Long, millis: Long) = TimedCounters(tokens, output, millis)
 
-    private fun observe(second: Long, vararg devices: DeviceSummary, resumed: Boolean = false) = tracker.observe(
-        StatsSnapshot(null, null, Periods(null, null, null), null, devices.toList()),
-        start.plusSeconds(second),
-        resumed,
-    )
+    private fun observe(second: Long, vararg devices: DeviceSummary, resumed: Boolean = false, only: String? = null) =
+        tracker.observe(
+            StatsSnapshot(null, null, Periods(null, null, null), null, devices.toList()),
+            start.plusSeconds(second),
+            resumed,
+            only,
+        )
 
     private fun device(
         id: String,

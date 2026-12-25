@@ -1,5 +1,6 @@
 package tokenmonitor.mobile.ui.common
 
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -165,6 +166,7 @@ fun <T> ChoiceSheet(
     header: String? = null,
     caption: @Composable (T) -> String? = { null },
     trailing: (T) -> String? = { null },
+    icon: (T) -> Int? = { null },
 ) {
     FloatingSheet(title, onDismiss) { close ->
         Column(
@@ -176,7 +178,7 @@ fun <T> ChoiceSheet(
         ) {
             header?.let { SheetText(it) }
             options.forEach { option ->
-                ChoiceRow(option == current, label(option), caption(option), trailing(option)) {
+                ChoiceRow(option == current, label(option), caption(option), trailing(option), icon(option)) {
                     close { if (option != current) onSelect(option) }
                 }
             }
@@ -199,7 +201,14 @@ fun SheetText(text: String, color: Color = MaterialTheme.colorScheme.onSurfaceVa
 
 /** One option of a choice, the chosen one in a tonal pill with a check at its end. */
 @Composable
-fun ChoiceRow(selected: Boolean, label: String, caption: String?, trailing: String? = null, onClick: () -> Unit) {
+fun ChoiceRow(
+    selected: Boolean,
+    label: String,
+    caption: String?,
+    trailing: String? = null,
+    @DrawableRes icon: Int? = null,
+    onClick: () -> Unit,
+) {
     val scheme = MaterialTheme.colorScheme
     val effects = MaterialTheme.motionScheme.fastEffectsSpec<Color>()
     val container by animateColorAsState(
@@ -220,6 +229,7 @@ fun ChoiceRow(selected: Boolean, label: String, caption: String?, trailing: Stri
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        icon?.let { Icon(painterResource(it), null, Modifier.size(24.dp), tint = ink) }
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.bodyLarge, color = ink)
             caption?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = muted) }

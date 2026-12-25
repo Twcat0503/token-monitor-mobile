@@ -83,7 +83,8 @@ data class ProjectSummary(
 /**
  * One tool session's usage in a period, keyed in [PeriodSummary.sessions] by `client:sessionId`. [title] and
  * [projectLabel] are identity-bearing. A subagent or review session names the session that started it with
- * [parentSessionId], in [parentClient]'s id space when set. [contextWindow] `0` means no reading.
+ * [parentSessionId], in [parentClient]'s id space when set. [contextWindow] `0` means no reading. [turnEnded]: the tool
+ * has finished what it was asked; null when it does not say. [waitingForInput]: its question waits for an answer.
  */
 data class SessionSummary(
     val client: String?,
@@ -106,6 +107,8 @@ data class SessionSummary(
     val parentSessionId: String?,
     val parentClient: String?,
     val sessionKind: String?,
+    val turnEnded: Boolean? = null,
+    val waitingForInput: Boolean? = null,
 ) {
     val isBackgroundReview: Boolean get() = sessionKind == KIND_BACKGROUND_REVIEW
 

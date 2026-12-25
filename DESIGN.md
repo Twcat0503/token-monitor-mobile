@@ -303,6 +303,10 @@ Four Glance widgets in the app's own palette, light and dark with the system. "Q
 
 The system's `ProgressStyle` with the app's meter colors: what is left and the rest, with a break at the low limit, and red once what is left falls below it. It has no custom layout, so that Android can promote it.
 
+A session that follows only the token speed has no bar: the speed is the title, and the line below names the models at work, the computers if the user wants them named, or else the kind of speed. The number of computers in a sum stands beside the app's name when they are not named. Expanded, each model and computer has a line with its speed, the fastest first; where the lines run out, each computer gets one. While no model works it asks for no promotion and hides from the lock screen, so only the line in the shade is left.
+
+The small icon is the user's choice of five filled or strong shapes. All of them work in one tint, because the system colors them.
+
 ### Icon
 
 Two meters in white on indigo, one long and one short. The themed layer is the same drawing in one tint.

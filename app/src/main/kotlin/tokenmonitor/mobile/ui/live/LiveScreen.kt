@@ -46,12 +46,14 @@ import tokenmonitor.mobile.core.live.LiveFigure
 import tokenmonitor.mobile.core.live.LiveLength
 import tokenmonitor.mobile.core.live.LivePlan
 import tokenmonitor.mobile.core.live.LiveSession
+import tokenmonitor.mobile.core.live.SpeedPrefs
 import tokenmonitor.mobile.core.model.StatsSnapshot
 import tokenmonitor.mobile.core.summary.AccountLabels
 import tokenmonitor.mobile.core.summary.QuotaRow
 import tokenmonitor.mobile.core.surface.SurfaceReading
 import tokenmonitor.mobile.core.surface.WindowKey
 import tokenmonitor.mobile.data.DisplaySettings
+import tokenmonitor.mobile.data.LiveIcon
 import tokenmonitor.mobile.live.LiveMode
 import tokenmonitor.mobile.live.LivePlace
 import tokenmonitor.mobile.live.LiveSettings
@@ -74,8 +76,10 @@ import tokenmonitor.mobile.ui.common.TextEdge
 import tokenmonitor.mobile.ui.common.ValueRow
 import tokenmonitor.mobile.ui.common.clockText
 import tokenmonitor.mobile.ui.common.countdownText
+import tokenmonitor.mobile.ui.common.drawable
 import tokenmonitor.mobile.ui.common.liveText
 import tokenmonitor.mobile.ui.common.providerName
+import tokenmonitor.mobile.ui.common.title
 import tokenmonitor.mobile.ui.common.windowLengthText
 import tokenmonitor.mobile.ui.common.windowName
 import tokenmonitor.mobile.ui.overview.LeadWindow
@@ -83,9 +87,10 @@ import tokenmonitor.mobile.ui.theme.Look
 import java.time.Instant
 
 /**
- * Starts and stops live mode: which window to follow, what to show first, until when, and whether this phone shows
- * it outside the notification shade. A running session takes the place of the choices but what to show first.
- * [notificationsOff]: the Quick Settings tile led here, because notifications are off; the page says so first.
+ * Starts and stops live mode: which window to follow or only the token speed, until when, how it looks, and whether
+ * this phone shows it outside the notification shade. A running session takes the place of the first two; how it
+ * looks can be changed at any time. [notificationsOff]: the Quick Settings tile led here, because notifications are
+ * off; the page says so first.
  */
 @Composable
 fun LiveScreen(
@@ -95,8 +100,7 @@ fun LiveScreen(
     now: Instant,
     contentPadding: PaddingValues,
     notificationsOff: Boolean,
-    onFigure: (LiveFigure) -> Unit,
-    onStarted: (LiveChoice) -> Unit,
+    actions: LiveActions,
     modifier: Modifier = Modifier,
 ) {
     val support = rememberSupport()
@@ -111,13 +115,15 @@ fun LiveScreen(
         val session = status.session
         if (session != null) {
             Running(session, snapshot, display, now)
-            FigureSection(display, status, now, onFigure)
+            val speedOnly = session.window == null
+            FigureSection(display, status, now, speedOnly, actions.onFigure)
+            SpeedLook(status, snapshot, display, now, speedOnly, actions)
         } else {
             Intro()
             if (notificationsOff && !support.notifications) NotificationsOff()
-            Setup(status, snapshot, display, now, support, onFigure, onStarted)
+            Setup(status, snapshot, display, now, support, actions)
         }
-        PhoneSection(support, status)
+        PhoneSection(support, status, display.liveIcon, actions.onIcon)
         Spacer(Modifier.height(24.dp))
     }
 }
@@ -167,16 +173,18 @@ private fun Intro() {
     }
 }
 
-/** The followed window as the Overview would lead with it, until when, and the button that ends the session. */
+/** What the session follows, a window as the Overview would lead with it, until when, and the button to end it. */
 @Composable
 private fun Running(session: LiveSession, snapshot: StatsSnapshot?, display: DisplaySettings, now: Instant) {
     val context = LocalContext.current
     val key = session.window
     val row = remember(snapshot, key, now, display.view) {
         snapshot?.let { SurfaceReading.choices(it, now, display.view) }.orEmpty()
-            .firstOrNull { key.matches(it.second) }?.second
+            .firstOrNull { key?.matches(it.second) == true }?.second
     }
-    if (row != null) {
+    if (key == null) {
+        SectionHeading(stringResource(R.string.live_speed_only), first = true)
+    } else if (row != null) {
         val tag = AccountLabels.full(row.provider, display.view)
             .takeIf {
                 AccountLabels.hasOtherAccounts(row.provider, snapshot?.limits?.providers.orEmpty(), display.view)
@@ -221,40 +229,47 @@ private fun Setup(
     display: DisplaySettings,
     now: Instant,
     support: LiveSupport,
-    onFigure: (LiveFigure) -> Unit,
-    onStarted: (LiveChoice) -> Unit,
+    actions: LiveActions,
 ) {
     val windows = snapshot?.let { SurfaceReading.choices(it, now, display.view) }.orEmpty()
     var picked by rememberSaveable { mutableStateOf<String?>(null) }
+    var speedOnly by rememberSaveable { mutableStateOf<Boolean?>(null) }
     var length by rememberSaveable { mutableStateOf<LiveLength?>(null) }
-    val choice = LiveChoice(WindowKey.decode(picked) ?: display.live.window, length ?: display.live.length)
+    val choice = LiveChoice(
+        window = WindowKey.decode(picked) ?: display.live.window,
+        length = length ?: display.live.length,
+        speedOnly = speedOnly ?: display.live.speedOnly,
+    )
     val plan = LivePlan.of(windows, choice, display.overview.board, now)
     status.ended?.let { EndedNote(it, now) }
-    SectionHeading(stringResource(R.string.live_window))
-    if (plan == null) {
-        QuietLine(stringResource(R.string.widget_config_no_windows))
-        return
+    SectionHeading(stringResource(R.string.live_follow))
+    FollowRow(windows.firstOrNull { it.first == plan.window }, windows, snapshot, display, now) {
+        speedOnly = it == null
+        if (it != null) picked = it.encode()
     }
-    WindowRow(plan.window to plan.row, windows, snapshot, display, now) { picked = it.encode() }
-    FigureSection(display, status, now, onFigure)
+    val followsSpeed = plan.window == null
+    FigureSection(display, status, now, followsSpeed, actions.onFigure)
     SectionHeading(stringResource(R.string.live_ends))
-    LengthRows(plan.lengths, plan.length, plan.row.window.resetsAt, now) { length = it }
+    LengthRows(plan.lengths, plan.length, plan.row?.window?.resetsAt, now) { length = it }
     StartButton(support) { context ->
         plan.start(Instant.now())?.let {
             LiveMode.start(context, it)
-            onStarted(LiveChoice(plan.window, plan.length))
+            actions.onStarted(LiveChoice(plan.window, plan.length, speedOnly = followsSpeed))
         }
     }
+    // Below the button: it can wait until the session runs.
+    SpeedLook(status, snapshot, display, now, followsSpeed, actions)
 }
 
+/** What to follow: one of the [windows], or with null the token speed alone. */
 @Composable
-private fun WindowRow(
-    chosen: Pair<WindowKey, QuotaRow>,
+private fun FollowRow(
+    chosen: Pair<WindowKey, QuotaRow>?,
     windows: List<Pair<WindowKey, QuotaRow>>,
     snapshot: StatsSnapshot?,
     display: DisplaySettings,
     now: Instant,
-    onPick: (WindowKey) -> Unit,
+    onPick: (WindowKey?) -> Unit,
 ) {
     var picking by rememberSaveable { mutableStateOf(false) }
     val providers = snapshot?.limits?.providers.orEmpty()
@@ -262,59 +277,77 @@ private fun WindowRow(
         AccountLabels.full(row.provider, display.view)
             .takeIf { AccountLabels.hasOtherAccounts(row.provider, providers, display.view) }
     }
-    val row = chosen.second
-    val reset = row.window.resetsAt?.let { stringResource(R.string.overview_resets_at, clockText(it, now)) }
-        ?: stringResource(R.string.overview_no_reset)
-    ValueRow(label(row), listOfNotNull(account(row), reset).joinToString(" · ")) { picking = true }
+    val name = @Composable { row: QuotaRow? -> row?.let { label(it) } ?: stringResource(R.string.live_speed_only) }
+    val speedBody = stringResource(R.string.live_speed_only_body)
+    val body = chosen?.second?.let { row ->
+        val reset = row.window.resetsAt?.let { stringResource(R.string.overview_resets_at, clockText(it, now)) }
+            ?: stringResource(R.string.overview_no_reset)
+        listOfNotNull(account(row), reset).joinToString(" · ")
+    }
+    ValueRow(name(chosen?.second), body ?: speedBody) { picking = true }
     if (picking) {
         ChoiceSheet(
-            title = stringResource(R.string.live_window),
-            options = windows,
+            title = stringResource(R.string.live_follow),
+            options = listOf(null) + windows,
             current = chosen,
-            label = { label(it.second) },
-            caption = { account(it.second) },
-            onSelect = { onPick(it.first) },
+            label = { name(it?.second) },
+            caption = { option -> if (option == null) speedBody else account(option.second) },
+            onSelect = { onPick(it?.first) },
             onDismiss = { picking = false },
         )
     }
 }
 
-/** What the session puts first; while one runs, with its latest reading. */
+/** Where a speed is on show: its sources while a session runs, then whose it is, with which names and for how long. */
 @Composable
-private fun FigureSection(display: DisplaySettings, status: LiveStatus, now: Instant, onPick: (LiveFigure) -> Unit) {
+private fun SpeedLook(
+    status: LiveStatus,
+    snapshot: StatsSnapshot?,
+    display: DisplaySettings,
+    now: Instant,
+    speedOnly: Boolean,
+    actions: LiveActions,
+) {
+    if (!speedOnly && display.liveFigure == LiveFigure.QuotaLeft) return
+    status.rate?.takeIf { now.isBefore(it.until) }?.let { SpeedSources(it, display) }
+    SpeedSection(display.speed, snapshot?.devices.orEmpty(), speedOnly, actions.onSpeed)
+}
+
+/** What the session puts first, or with [speedOnly] which speed it shows; while one runs, with its latest reading. */
+@Composable
+private fun FigureSection(
+    display: DisplaySettings,
+    status: LiveStatus,
+    now: Instant,
+    speedOnly: Boolean,
+    onPick: (LiveFigure) -> Unit,
+) {
     var picking by rememberSaveable { mutableStateOf(false) }
-    val figure = display.liveFigure
-    SectionHeading(stringResource(R.string.live_figure))
+    val figure = if (speedOnly) display.liveFigure.asSpeed else display.liveFigure
+    val title = stringResource(if (speedOnly) R.string.live_speed else R.string.live_figure)
+    SectionHeading(title)
     val body = if (status.session == null || figure == LiveFigure.QuotaLeft) {
         figureBody(figure)
     } else {
         val rate = status.rate?.takeIf { now.isBefore(it.until) }?.rate
-        rate?.liveText(LocalResources.current, display)?.let { stringResource(R.string.live_rate_latest, it) }
-            ?: stringResource(R.string.live_rate_none)
+        rate?.liveText(LocalResources.current, display, figure)?.let { stringResource(R.string.live_rate_latest, it) }
+            ?: stringResource(if (speedOnly) R.string.live_speed_idle else R.string.live_rate_none)
     }
-    ValueRow(figureName(figure), body) { picking = true }
+    ValueRow(stringResource(figure.title), body) { picking = true }
+    if (speedOnly) QuietLine(stringResource(R.string.live_speed_only_note))
     if (picking) {
         ChoiceSheet(
-            title = stringResource(R.string.live_figure),
-            options = LiveFigure.entries,
+            title = title,
+            options = LiveFigure.entries.filter { !speedOnly || it != LiveFigure.QuotaLeft },
             current = figure,
-            label = { figureName(it) },
+            label = { stringResource(it.title) },
             caption = { figureBody(it) },
-            header = stringResource(R.string.live_figure_body),
+            header = stringResource(R.string.live_figure_body).takeUnless { speedOnly },
             onSelect = onPick,
             onDismiss = { picking = false },
         )
     }
 }
-
-@Composable
-private fun figureName(figure: LiveFigure): String = stringResource(
-    when (figure) {
-        LiveFigure.QuotaLeft -> R.string.live_figure_quota
-        LiveFigure.OutputSpeed -> R.string.trends_speed
-        LiveFigure.TokenBurn -> R.string.live_figure_burn
-    },
-)
 
 @Composable
 private fun figureBody(figure: LiveFigure): String = stringResource(
@@ -410,7 +443,7 @@ private val WideButton = Modifier
 
 /** Where the phone shows the session besides the shade, and what to do when it stops it. */
 @Composable
-private fun PhoneSection(support: LiveSupport, status: LiveStatus) {
+private fun PhoneSection(support: LiveSupport, status: LiveStatus, icon: LiveIcon, onIcon: (LiveIcon) -> Unit) {
     val context = LocalContext.current
     val where = remember { LivePlace.ofThisPhone() }
     SectionHeading(stringResource(R.string.live_this_phone))
@@ -421,12 +454,17 @@ private fun PhoneSection(support: LiveSupport, status: LiveStatus) {
     val place: GroupRow = { index, count ->
         val body = when {
             support.promotion == Promotion.Off -> where.howTo
+            status.session != null && status.session.window == null && status.rate == null -> R.string.live_place_idle
             status.session != null && !status.promoted -> R.string.live_place_missing
             else -> R.string.live_place_on
         }
         ValueRow(stringResource(where.title), stringResource(body), index, count) {
             LiveSettings.openPromotion(context)
         }
+    }
+    var picking by rememberSaveable { mutableStateOf(false) }
+    val mark: GroupRow = { index, count ->
+        ValueRow(stringResource(R.string.live_icon), stringResource(icon.title), index, count) { picking = true }
     }
     val tile: GroupRow = { index, count ->
         val body = stringResource(if (added) R.string.live_tile_added else R.string.live_tile_body)
@@ -439,7 +477,19 @@ private fun PhoneSection(support: LiveSupport, status: LiveStatus) {
         ValueRow(stringResource(R.string.live_stops_early), body, index, count) { LiveSettings.openAppDetails(context) }
     }
     val hasTile = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-    RowGroup(listOfNotNull(place.takeIf { offersPlace }, tile.takeIf { hasTile }, early))
+    RowGroup(listOfNotNull(place.takeIf { offersPlace }, mark, tile.takeIf { hasTile }, early))
+    if (picking) {
+        ChoiceSheet(
+            title = stringResource(R.string.live_icon),
+            options = LiveIcon.entries,
+            current = icon,
+            label = { stringResource(it.title) },
+            header = stringResource(R.string.live_icon_body),
+            icon = { it.drawable },
+            onSelect = onIcon,
+            onDismiss = { picking = false },
+        )
+    }
 }
 
 /** Why the notification is gone, unless the user stopped it. */

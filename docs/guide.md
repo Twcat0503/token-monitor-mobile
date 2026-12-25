@@ -124,13 +124,13 @@ Everything here is in **Settings** and stays on the phone.
 Live mode follows one window in real time and keeps it in a notification while you use other apps.
 
 1. Tap the live mode icon in the top bar.
-2. Choose the window and when to end: when it resets (if that is within 12 hours), or after 1, 3 or 8 hours.
-3. Choose what to show first: what is left of the window, or how fast tokens are going (below).
+2. Choose what to follow: a window, or **Token speed only** (below).
+3. Choose what to show first, or which speed to show, and when to end: when the window resets (if that is within 12 hours), or after 1, 3 or 8 hours.
 4. Tap **Start**.
 
 It ends by itself, when you tap **Stop**, or when you swipe the notification away. It never starts or resumes on its own.
 
-**Quick Settings tile:** the **Live mode** tile starts live mode with the window and length you chose last, and stops it again, without opening the app. On Android 13 and later, add it from the live mode screen under **On this phone**. On older versions, open Quick Settings, tap the pencil and drag the tile in. When live mode cannot start that way, for example because notifications are off or that window is gone, the tile opens the live mode screen instead.
+**Quick Settings tile:** the **Live mode** tile starts live mode with what you followed last and for the same length, and stops it again, without opening the app. On Android 13 and later, add it from the live mode screen under **On this phone**. On older versions, open Quick Settings, tap the pencil and drag the tile in. When live mode cannot start that way, for example because notifications are off or that window is gone, the tile opens the live mode screen instead.
 
 **Shown first** decides what leads the notification and stands in the status bar. You can change it while live mode runs:
 
@@ -138,7 +138,32 @@ It ends by itself, when you tap **Stop**, or when you swipe the notification awa
 - **Output speed**: output tokens per second.
 - **Token burn**: all tokens per minute, cached input included.
 
-Both speeds are the latest reading over all your computers together. They come from work the hub has timed, so a reading appears when a reply is finished, not while it is being written. After 3 minutes without a new one, the notification goes back to the quota. A computer set to upload every 10 minutes or more gives a reading only that often. When a window is almost used up, that always comes first in the notification's text.
+Both speeds are the latest reading. They come from work the hub has timed, so a reading appears when a reply is finished, not while it is being written. After 3 minutes without a new one, the notification goes back to the quota. A computer set to upload every 10 minutes or more gives a reading only that often. When a window is almost used up, that always comes first in the notification's text.
+
+**Token speed only** follows no window. While a model works, the notification and the status bar show the speed and nothing else. A few seconds after the work ends, or while a tool waits for your answer, the speed is gone from the status bar and the lock screen. Tools that do not report when they are done keep it for up to 3 minutes. One quiet notification stays in the notification shade, because Android requires one as long as live mode runs; on Android 15 and earlier its icon may stay in the status bar too. Swiping it away ends live mode.
+
+**Where the speed comes from:** while live mode runs, its screen lists every computer at work and the models on it, each with its own speed. The speeds of several computers add up. The speed of one computer is the average over the replies it is working on, so its models do not add up to it.
+
+**How it is shown** has a setting for each part, and you can change them while live mode runs:
+
+| Setting | What it does | At first |
+| --- | --- | --- |
+| Models | Names the models at work in the notification, the fastest first | On |
+| Computers | Names the computers at work, with their speeds when there are several. Anyone who sees your notifications can read these names. While it is off, the notification only says how many computers are added up | Off |
+| Both speeds | Shows output speed and token burn together, the one you chose first | Off |
+| Computers counted | Adds up all computers, takes the fastest at the moment, or follows a single one | All |
+| Between replies | How long the last speed stays while a session is still at work: 8 or 30 seconds, 1 or 3 minutes. It is never shorter than "After the work" | 3 minutes |
+| After the work | How long it stays once every session has finished its turn, with the same choices | 8 seconds |
+
+When live mode follows a window, the notification has no room for names or a second speed, so only **Computers counted** and **Between replies** are offered, once a speed is shown first.
+
+**Icon**, under **On this phone**, is the mark in the notification, the status bar and your phone maker's capsule: a clock, the live sign, lightning, a gauge or the app's logo.
+
+Some things are up to Android and the phone maker, and no app can change them:
+
+- The status bar and the capsule hold about seven characters beside the icon, so they show one speed and no names.
+- Expanded, a Live Update has three lines of text. With more computers or models than that, each computer gets one line with its fastest model, and the last line says how many are left out.
+- The color of the icon, and the size, shape and animation of the capsule.
 
 On Android 16 and later the notification can also show in the status bar and in your phone maker's capsule. Many phones keep this off for new apps. The live mode screen tells you whether it is on, names the switch and opens the page it is on.
 
@@ -198,4 +223,4 @@ Still stuck? See [Support](../SUPPORT.md), and remove addresses, secrets, emails
 
 ## Privacy in short
 
-The app talks to your hub and, when you check for an update, to GitHub, which learns nothing about your hub. It has no analytics, ads or crash reporting, and is left out of Android backups. Widgets and notifications never show your hub's address, account emails or device names. The details are in [Privacy](privacy.md).
+The app talks to your hub and, when you check for an update, to GitHub, which learns nothing about your hub. It has no analytics, ads or crash reporting, and is left out of Android backups. Widgets and notifications never show your hub's address or account emails, and the live notification names your computers only if you turn that on. The details are in [Privacy](privacy.md).
