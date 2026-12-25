@@ -1,6 +1,6 @@
 # Roadmap
 
-What works, what comes next, and what this project will not do. Finished work is described in the [changelog](../CHANGELOG.md). Last updated: 2026-12-24.
+What works, what comes next, and what this project will not do. Finished work is described in the [changelog](../CHANGELOG.md). Last updated: 2026-12-25.
 
 ## Where the project stands
 
@@ -16,6 +16,8 @@ What this release takes over from the desktop app, and what it leaves out, is ex
 - [x] Overview: optional sections for the last 7 days, projects and sessions
 - [x] Hiding single windows of an account
 - [x] Quick Settings tile that starts and stops live mode (checked on Android 8, 12, 15 and 17 emulators, and on a phone with ColorOS 17)
+- [x] Live mode with the token speed only, which shows nothing while no model works (checked on Android 12 and 17 emulators; on a phone with ColorOS 17 while a model works)
+- [x] The computers and models behind the token speed, a setting for each part of how it is shown, and a choice of icons for live mode (checked on Android 12 and 17 emulators with three computers at work; on a phone with ColorOS 17 with one computer and one icon)
 - [x] Diagnostics report for bug reports, without addresses, secrets, names or figures
 - [x] The interface rebuilt on Material 3 Expressive, with page motion, predictive back, wallpaper colors, and widgets and icon to match (checked on Android 8, 15 and 17 emulators)
 - [x] New pictures for the README
@@ -40,7 +42,6 @@ What this release takes over from the desktop app, and what it leaves out, is ex
 - Exact token figures instead of short ones
 - Hiding single tools, and a calendar of coming subscription charges, as the desktop app has
 - A note on costs that leave out tokens without a known price (`unpricedTokens`)
-- Live token speed without a limit to follow
 - Wear OS tile
 - Usage lists with their detail beside them on tablets
 - Pairing by QR code, if upstream ships it ([PR #1596](https://github.com/Javis603/token-monitor/pull/1596))

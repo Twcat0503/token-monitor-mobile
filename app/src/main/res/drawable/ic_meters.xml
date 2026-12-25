@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app icon's two meters at the size of an icon: what is left in full, what is used behind it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="56"
+    android:viewportHeight="56">
+    <group
+        android:translateX="-26"
+        android:translateY="-26">
+        <path
+            android:fillAlpha="0.4"
+            android:fillColor="#FF000000"
+            android:pathData="M69,37h4a7,7 0 0 1 0,14h-4a7,7 0 0 1 0,-14zM54,57h19a7,7 0 0 1 0,14h-19a7,7 0 0 1 0,-14z" />
+        <path
+            android:fillColor="#FF000000"
+            android:pathData="M35,37h17a7,7 0 0 1 0,14h-17a7,7 0 0 1 0,-14zM35,57h2a7,7 0 0 1 0,14h-2a7,7 0 0 1 0,-14z" />
+    </group>
+</vector>

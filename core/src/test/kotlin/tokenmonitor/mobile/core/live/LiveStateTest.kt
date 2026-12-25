@@ -1,10 +1,13 @@
 package tokenmonitor.mobile.core.live
 
+import tokenmonitor.mobile.core.model.Identity
 import tokenmonitor.mobile.core.model.LimitWindow
 import tokenmonitor.mobile.core.model.Limits
 import tokenmonitor.mobile.core.model.Periods
 import tokenmonitor.mobile.core.model.ProviderLimit
 import tokenmonitor.mobile.core.model.StatsSnapshot
+import tokenmonitor.mobile.core.parse.HubParser
+import tokenmonitor.mobile.core.parse.ParseResult
 import tokenmonitor.mobile.core.surface.WindowKey
 import tokenmonitor.mobile.core.surface.WindowReading
 import java.time.Duration
@@ -109,14 +112,68 @@ class LiveStateTest {
     @Test
     fun `a token rate shows until it is too old, and only then changes a session that shows it`() {
         val until = now.plusSeconds(180)
-        val rate = TokenRate(outputPerSecond = 86.0, tokensPerMinute = 412_000.0)
-        val state = state(LiveLength.OneHour).received(snapshot(reset), now, RateReading(rate, until))
+        val state = state(LiveLength.OneHour).received(snapshot(reset), now, reading)
 
-        assertEquals(rate, state.rate(until.minusMillis(1)))
+        assertEquals(reading, state.rate(until.minusMillis(1)))
         assertNull(state.rate(until))
-        assertEquals(until, state.nextChange(now, utc, rateShown = true))
+        assertEquals(until, state.nextChange(now, utc, rateGone = state.rate(now)?.until))
         assertEquals(now.plus(Duration.ofHours(1)), state.nextChange(now, utc))
         assertNull(state.received(snapshot(reset), now).rate(now))
+    }
+
+    @Test
+    fun `a session that shows only the speed drops it as soon as the work is over`() {
+        fun after(key: WindowKey?, turnEnded: Boolean?) = speedState(key).received(working(turnEnded), now, reading)
+
+        val over = after(key = null, turnEnded = true)
+        assertEquals(reading.rate, over.rate(now.plusSeconds(7))?.rate)
+        assertNull(over.rate(now.plusSeconds(8)))
+        assertEquals(now.plusSeconds(8), over.rate(now)?.until)
+
+        for (open in listOf(after(key = null, turnEnded = false), after(key = null, turnEnded = null))) {
+            assertEquals(reading, open.rate(now.plusSeconds(179)), "the pause between two replies is still work")
+            assertNull(open.rate(now.plusSeconds(180)))
+        }
+        assertEquals(reading, after(key, turnEnded = true).rate(now.plusSeconds(179)), "a window's session waits")
+    }
+
+    @Test
+    fun `a speed stays for as long as the user chose, and never comes back when the work ends`() {
+        val short = SpeedPrefs(inPauses = SpeedStay.HalfMinute)
+        val long = SpeedPrefs(afterWork = SpeedStay.Minute, inPauses = SpeedStay.HalfMinute)
+        fun until(prefs: SpeedPrefs, turnEnded: Boolean, key: WindowKey? = null) =
+            speedState(key).received(working(turnEnded), now, reading).rate(now, prefs)?.until
+
+        assertEquals(now.plusSeconds(30), until(short, turnEnded = false))
+        assertEquals(now.plusSeconds(8), until(short, turnEnded = true))
+        assertEquals(now.plusSeconds(60), until(long, turnEnded = false))
+        assertEquals(now.plusSeconds(60), until(long, turnEnded = true))
+        assertEquals(now.plusSeconds(30), until(long, turnEnded = true, key))
+    }
+
+    @Test
+    fun `a session without a window reads none and ends when its time is up`() {
+        val state = speedState(null).received(snapshot(reset), now)
+
+        assertNull(state.reading(now))
+        assertNull(state.end(reset))
+        assertEquals(LiveEnd.TimeUp, state.end(now.plus(Duration.ofHours(3))))
+        assertNull(LiveSession.start(null, LiveLength.UntilReset, null, now))
+    }
+
+    private val reading = RateReading(
+        sources = listOf(RateSource("a", Identity("device-a"), TimedGain(1_000, 100, 1_000))),
+        at = now,
+        until = now.plusSeconds(180),
+    )
+
+    private fun speedState(key: WindowKey?) =
+        LiveState(assertNotNull(LiveSession.start(key, LiveLength.ThreeHours, reset, now)))
+
+    private fun working(turnEnded: Boolean?): StatsSnapshot {
+        val ended = turnEnded?.let { ",\"turnEnded\":$it" }.orEmpty()
+        val json = """{"periods":{"today":{"sessions":{"claude:s":{"lastUsedAt":"$now"$ended}}}}}"""
+        return assertIs<ParseResult.Success<StatsSnapshot>>(HubParser.parseStats(json)).value
     }
 
     private fun state(length: LiveLength) = LiveState(assertNotNull(LiveSession.start(key, length, reset, now)))

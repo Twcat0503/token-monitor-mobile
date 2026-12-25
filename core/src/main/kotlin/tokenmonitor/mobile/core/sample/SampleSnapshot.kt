@@ -1,6 +1,8 @@
 package tokenmonitor.mobile.core.sample
 
-import tokenmonitor.mobile.core.live.TokenRate
+import tokenmonitor.mobile.core.live.RateReading
+import tokenmonitor.mobile.core.live.RateSource
+import tokenmonitor.mobile.core.live.TimedGain
 import tokenmonitor.mobile.core.model.ComponentMaps
 import tokenmonitor.mobile.core.model.CreditGrant
 import tokenmonitor.mobile.core.model.DeviceSummary
@@ -16,6 +18,7 @@ import tokenmonitor.mobile.core.model.SessionSummary
 import tokenmonitor.mobile.core.model.StatsSnapshot
 import tokenmonitor.mobile.core.model.TimedCounters
 import tokenmonitor.mobile.core.summary.Sessions
+import tokenmonitor.mobile.core.summary.ShortDigest
 import java.time.Duration
 import java.time.Instant
 import kotlin.math.abs
@@ -30,8 +33,15 @@ import kotlin.math.abs
  */
 @Suppress("MagicNumber")
 object SampleSnapshot {
-    /** What live mode shows as the latest token rate over sample data. */
-    val RATE = TokenRate(outputPerSecond = 86.0, tokensPerMinute = 412_000.0)
+    /** What live mode shows as the latest token rate over sample data: two computers at work, from [at] on. */
+    fun reading(at: Instant): RateReading {
+        val first = mapOf("model-a" to TimedGain(64_000, 840, 12_000), "model-c" to TimedGain(46_000, 480, 10_000))
+        val second = mapOf("model-b" to TimedGain(56_000, 780, 30_000))
+        val sources = listOf("device-a" to first, "device-b" to second).map { (name, models) ->
+            RateSource(ShortDigest.of(name), Identity(name), models.values.reduce(TimedGain::plus), models)
+        }
+        return RateReading(sources, at, until = at)
+    }
 
     fun create(now: Instant): StatsSnapshot {
         val today = period(TODAY.tokens, TODAY.cost, pace = 1.1)

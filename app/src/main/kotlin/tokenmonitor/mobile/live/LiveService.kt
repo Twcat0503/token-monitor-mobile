@@ -95,7 +95,7 @@ class LiveService : Service() {
         private const val UNTIL_RESET = "untilReset"
 
         internal fun start(context: Context, session: LiveSession) = intent(context, ACTION_START)
-            .putExtra(WINDOW, session.window.encode())
+            .apply { session.window?.let { putExtra(WINDOW, it.encode()) } }
             .putExtra(STARTED_AT, session.startedAt.toEpochMilli())
             .putExtra(ENDS_AT, session.endsAt.toEpochMilli())
             .putExtra(UNTIL_RESET, session.untilReset)
@@ -116,9 +116,12 @@ class LiveService : Service() {
 
         private fun Intent.startedAt(): Instant = Instant.ofEpochMilli(getLongExtra(STARTED_AT, 0))
 
-        private fun Intent.session(): LiveSession? = WindowKey.decode(getStringExtra(WINDOW))?.let {
-            LiveSession(
-                window = it,
+        /** Without a window the session follows the token speed only; one that cannot be read starts nothing. */
+        private fun Intent.session(): LiveSession? {
+            val window = WindowKey.decode(getStringExtra(WINDOW))
+            if (window == null && hasExtra(WINDOW)) return null
+            return LiveSession(
+                window = window,
                 startedAt = startedAt(),
                 endsAt = Instant.ofEpochMilli(getLongExtra(ENDS_AT, 0)),
                 untilReset = getBooleanExtra(UNTIL_RESET, false),

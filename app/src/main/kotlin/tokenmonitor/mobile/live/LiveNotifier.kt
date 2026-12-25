@@ -16,12 +16,19 @@ import tokenmonitor.mobile.MainActivity
 import tokenmonitor.mobile.R
 import tokenmonitor.mobile.core.live.LiveSession
 import tokenmonitor.mobile.ui.Tab
+import tokenmonitor.mobile.ui.common.drawable
 
 /** Posts [LiveCard]s as the one notification of [session]. */
-internal class LiveNotifier(private val context: Context, private val session: LiveSession) {
+internal class LiveNotifier(
+    private val context: Context,
+    private val session: LiveSession,
+    private val surface: LiveSurface,
+) {
     private val manager = context.getSystemService(NotificationManager::class.java)
-    private val surface = LiveSurface.pick()
     private var last: LiveCard? = null
+
+    /** Where a tap leads: to the figures behind the notification. */
+    private val tab = if (session.window == null) Tab.Usage else Tab.Limits
 
     val surfaceName: String get() = surface.name
 
@@ -51,7 +58,7 @@ internal class LiveNotifier(private val context: Context, private val session: L
         .any { it.id == ID && it.notification.flags and FLAG_PROMOTED_ONGOING != 0 }
 
     private fun build(card: LiveCard): Notification = NotificationCompat.Builder(context, CHANNEL)
-        .setSmallIcon(R.drawable.ic_schedule)
+        .setSmallIcon(card.icon.drawable)
         .setColor(context.getColor(R.color.widget_accent))
         .setContentTitle(card.title)
         .setContentText(card.text)
@@ -61,7 +68,8 @@ internal class LiveNotifier(private val context: Context, private val session: L
         .setOnlyAlertOnce(true)
         .setShowWhen(false)
         .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-        .setContentIntent(PendingIntent.getActivity(context, 0, MainActivity.intent(context, Tab.Limits), FLAGS))
+        .setVisibility(if (card.quiet) NotificationCompat.VISIBILITY_SECRET else NotificationCompat.VISIBILITY_PRIVATE)
+        .setContentIntent(PendingIntent.getActivity(context, 0, MainActivity.intent(context, tab), FLAGS))
         .setDeleteIntent(service(LiveService.dismiss(context, session)))
         .addAction(0, context.getString(R.string.live_stop), service(LiveService.stop(context)))
         .also { surface.dress(context, it, card) }

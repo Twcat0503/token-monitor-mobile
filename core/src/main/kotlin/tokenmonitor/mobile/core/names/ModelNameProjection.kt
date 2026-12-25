@@ -18,7 +18,7 @@ import tokenmonitor.mobile.core.model.TimedCounters
  */
 object ModelNameProjection {
     fun snapshot(snapshot: StatsSnapshot, rules: NameRules): StatsSnapshot {
-        val names = ModelNameResolver(rules, observed(snapshot))
+        val names = names(snapshot, rules)
         val periods = snapshot.periods
         val shown = Periods(
             today = periods.today?.let { period(it, names) },
@@ -27,6 +27,9 @@ object ModelNameProjection {
         )
         return if (shown == periods) snapshot else snapshot.copy(periods = shown)
     }
+
+    /** The names of [snapshot]'s models under [rules], for data that belongs to it. */
+    fun names(snapshot: StatsSnapshot, rules: NameRules) = ModelNameResolver(rules, observed(snapshot))
 
     /**
      * [snapshot]'s names count as well: a day may hold only one spelling of a model whose other spelling is

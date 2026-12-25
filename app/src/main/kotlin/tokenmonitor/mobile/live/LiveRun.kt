@@ -33,9 +33,11 @@ import tokenmonitor.mobile.core.live.LiveFigure
 import tokenmonitor.mobile.core.live.LiveSession
 import tokenmonitor.mobile.core.live.LiveState
 import tokenmonitor.mobile.core.live.Pace
-import tokenmonitor.mobile.core.live.RateReading
 import tokenmonitor.mobile.core.live.TokenRateTracker
 import tokenmonitor.mobile.core.log.LogArea
+import tokenmonitor.mobile.core.names.ModelNameProjection
+import tokenmonitor.mobile.core.names.NameRules
+import tokenmonitor.mobile.core.names.SharedModelNames
 import tokenmonitor.mobile.core.sample.SampleSnapshot
 import tokenmonitor.mobile.data.DisplaySettings
 import tokenmonitor.mobile.data.DisplaySettingsStore
@@ -80,8 +82,9 @@ internal class LiveRun(
     private val refresher = HubRefresher(hubs, snapshots, RefreshStore(app.refreshDataStore), WidgetUpdates(app))
 
     // The service's own context, unlike the application's, always has the app's current language.
-    private val cards = LiveCards(context)
-    private val notifier = LiveNotifier(context, session)
+    private val surface = LiveSurface.pick()
+    private val cards = LiveCards(context, surface.detailLines)
+    private val notifier = LiveNotifier(context, session, surface)
     private val alarm = MomentAlarm(app, LiveService.check(app), ::step)
     private val blocking = BlockListener(app, ::step)
     private val scope = scope + Job(scope.coroutineContext.job)
@@ -89,8 +92,14 @@ internal class LiveRun(
     private var state = LiveState(session)
     private var display = DisplaySettings()
     private var sample = false
+
+    /** The model names the user's computers share, as the app last read them from the hub. */
+    private var sharedNames: SharedModelNames? = null
     private var feed: StatsFeed? = null
     private var closed = false
+
+    /** Whether the notification has nothing to show, which takes it out of the status bar. */
+    private var quiet = session.window == null
     private val arrivals = MutableStateFlow<Arrival?>(null)
     private val saving = Pace(SAVE_GAP)
 
@@ -110,7 +119,7 @@ internal class LiveRun(
                 sample -> state = state.received(
                     SampleSnapshot.create(session.startedAt),
                     session.startedAt,
-                    RateReading(SampleSnapshot.RATE, until = session.endsAt),
+                    SampleSnapshot.reading(session.endsAt),
                 )
 
                 hub == null -> return@launch onEnd(LiveEnd.SourceChanged)
@@ -126,11 +135,18 @@ internal class LiveRun(
     fun step() {
         if (closed) return
         val now = Instant.now()
-        val end = state.end(now) ?: LiveEnd.Hidden.takeUnless { notifier.show(card(now)) }
+        val card = card(now)
+        val end = state.end(now) ?: LiveEnd.Hidden.takeUnless { notifier.show(card) }
         if (end != null) return onEnd(end)
-        LiveMode.moved(session, state.rate)
-        val rateShown = display.liveFigure != LiveFigure.QuotaLeft
-        alarm.set(state.nextChange(now, ZoneId.systemDefault(), rateShown), session.endsAt)
+        val rate = state.rate(now, display.speed, display.liveFigure)
+        LiveMode.moved(session, rate)
+        if (card.quiet != quiet) {
+            quiet = card.quiet
+            reportPromotion()
+        }
+        val rateShown = session.window == null || display.liveFigure != LiveFigure.QuotaLeft
+        val rateGone = rate?.until?.takeIf { rateShown }
+        alarm.set(state.nextChange(now, ZoneId.systemDefault(), rateGone), session.endsAt)
     }
 
     /** After a visit to the system's settings: an unchanged notification is only promoted when posted again. */
@@ -162,7 +178,10 @@ internal class LiveRun(
 
     private suspend fun follow(hub: HubSettings) {
         val record = snapshots.read(hub.address)
-        val saved = withContext(Dispatchers.Default) { record?.snapshot() }
+        val saved = withContext(Dispatchers.Default) {
+            sharedNames = record?.names()
+            record?.snapshot()
+        }
         if (record != null && saved != null) state = state.copy(snapshot = saved, receivedAt = record.fetchedAt)
         val client = HubClient(hub.address, hub.secret, http = HubClient.defaultHttpClient())
         val feed = StatsFeed(client) { event -> onEvent(hub, event) }
@@ -194,9 +213,14 @@ internal class LiveRun(
 
     private suspend fun showArrivals(hub: HubSettings) {
         arrivals.filterNotNull().collect { arrival ->
-            val snapshot = withContext(Dispatchers.Default) { arrival.stats.snapshot }
-            val rate = rates.observe(snapshot, arrival.at, resumed = interrupted.getAndSet(false))
-            state = state.received(snapshot, arrival.at, rate)
+            val rules = NameRules.of(display.modelNames, sharedNames)
+            val (snapshot, names) = withContext(Dispatchers.Default) {
+                val snapshot = arrival.stats.snapshot
+                snapshot to rules?.let { ModelNameProjection.names(snapshot, it) }
+            }
+            val only = display.speed.only
+            val rate = rates.observe(snapshot, arrival.at, resumed = interrupted.getAndSet(false), only)
+            state = state.received(snapshot, arrival.at, names?.let { rate?.named(it::resolve) } ?: rate, only)
             LiveMode.received(LiveNews(hub.address, snapshot, arrival.at))
             step()
             delay(SHOW_GAP.toMillis())

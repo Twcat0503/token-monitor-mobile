@@ -172,6 +172,8 @@ object HubParser {
         parentSessionId = json.string("parentSessionId"),
         parentClient = json.string("parentClient"),
         sessionKind = json.string("sessionKind"),
+        turnEnded = json.boolean("turnEnded"),
+        waitingForInput = json.boolean("waitingForInput"),
     )
 
     /** `clientCacheReads` and its siblings for [prefix] `client`, `modelCacheReads` and so on for `model`. */

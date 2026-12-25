@@ -15,6 +15,9 @@ internal interface LiveSurface {
     /** Whether this Android version can draw it. */
     val available: Boolean
 
+    /** How many lines of text the expanded notification has room for. */
+    val detailLines: Int
+
     fun dress(context: Context, builder: NotificationCompat.Builder, card: LiveCard)
 
     companion object {
@@ -33,8 +36,13 @@ internal object LiveUpdateSurface : LiveSurface {
     override val name = "live-update"
     override val available get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA
 
+    /** Android 17 cuts the text of a Live Update after the third. */
+    override val detailLines = 3
+
     override fun dress(context: Context, builder: NotificationCompat.Builder, card: LiveCard) {
+        if (card.quiet) return
         builder.setRequestPromotedOngoing(true).setShortCriticalText(card.chip)
+        card.details?.let { builder.setStyle(NotificationCompat.BigTextStyle().bigText(it)) }
         val progress = card.progress ?: return
         val style = NotificationCompat.ProgressStyle().setProgress(progress).setStyledByProgress(true)
         // The break between two segments marks the threshold. A point there looks like a slider's handle on ColorOS.
@@ -52,8 +60,12 @@ internal object OngoingSurface : LiveSurface {
     override val name = "ongoing"
     override val available = true
 
+    /** About what fits beside the title and the button. */
+    override val detailLines = 7
+
     override fun dress(context: Context, builder: NotificationCompat.Builder, card: LiveCard) {
-        builder.setStyle(NotificationCompat.BigTextStyle().setBigContentTitle(card.title).bigText(card.text))
+        val text = card.details ?: card.text
+        builder.setStyle(NotificationCompat.BigTextStyle().setBigContentTitle(card.title).bigText(text))
         val progress = card.progress ?: return
         builder.setProgress(FULL, progress, false)
         // Since Android 12 the collapsed notification drops its text for the bar, so the title brings the figure.

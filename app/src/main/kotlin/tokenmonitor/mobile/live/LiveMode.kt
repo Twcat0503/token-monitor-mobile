@@ -19,7 +19,7 @@ data class LiveStatus(
     val session: LiveSession? = null,
     /** The system shows the notification as a Live Update, which OEM capsules build on. */
     val promoted: Boolean = false,
-    /** The latest token rate the session worked out. */
+    /** The latest token rate the session worked out, until it is too old to show. */
     val rate: RateReading? = null,
     val ended: Ended? = null,
 ) {

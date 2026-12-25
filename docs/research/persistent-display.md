@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Last reviewed | 2026-12-05; sections 5.1 (Fluid Cloud) and 6 on 2026-12-23 |
+| Last reviewed | 2026-12-05; sections 5.1 (Fluid Cloud) and 6 on 2026-12-23; live mode with the token speed only (sections 1 and 5.1) on 2026-12-25 |
 | Scope | Ways a sideloaded third-party Android app can keep a small summary visible: Live Updates, ongoing notifications, OEM capsules and islands, widgets, Quick Settings tiles, lock screen / AOD |
 | Hardware checks | ColorOS 17.0.1 / Android 17 (API 37), international build |
 | Decision record | [ADR-0004](../adr/0004-persistent-surface-adapters.md) |
@@ -82,6 +82,9 @@ Sources: [Notification.Builder reference](https://developer.android.com/referenc
 - Top of the notification shade (expanded, cannot be collapsed), lock screen, status-bar chip; the Settings constant also mentions always-on displays (official-doc).
 - Chip: max 96 dp wide; text under 7 characters is shown in full; if less than half fits, only the icon is shown. Priority: `setShortCriticalText` > MetricStyle critical metric > `when` / chronometer ([official-doc](https://developer.android.com/reference/androidx/core/app/NotificationCompat.Builder)).
 - A countdown can be shown without updates via `setWhen(reset)` + `setUsesChronometer(true)` + `setChronometerCountDown(true)`, but only when no short critical text is set.
+
+- **emulator-verified** 2026-12-25 (Android 17, API 37): an expanded Live Update with `BigTextStyle` shows the title, the sub text and three lines of text. A fourth line is cut off without a mark, so the app puts what matters into three.
+- **emulator-verified** 2026-12-25 (Android 17, API 37): one notification can leave and enter the status bar while its foreground service runs. Posted again without the promotion request it lost `PROMOTED_ONGOING` and its chip, and posted again with the request it got both back. With `VISIBILITY_SECRET` and an `IMPORTANCE_LOW` channel it also left no icon in the status bar meanwhile.
 
 ### Styles relevant to a usage meter
 
@@ -222,6 +225,7 @@ Android 17 was released on 2026-06-16 ([official-doc](https://android-developers
 - The card's text wraps to a second line, and Chinese text wraps between any two characters: 「下午」 stood on one line and 「11:30」 on the next. No-break spaces and word joiners (U+2060) in the text are respected and draw nothing, so the app allows a break only between the parts of the line.
 - **The screen being off pauses the app.** ColorOS's freezer (`OplusHansManager` in logcat) exempts a foreground service only while the screen is on (`importance=fg-service`). With the screen off it froze the process once traffic stopped, for 41 s in one case, and let it run again for a job, a binder call or the screen. Freezing cuts the stream's connection; the app reconnected 1 to 3 s after each thaw and the figures moved on. The process and the notification stayed.
 - Re-checked 2026-12-25 on the same system version with a release build that has the app's new look: the notification was promoted, the capsule changed from the quota to the token speed once the hub sent one, tapping it opened the card, and Stop worked from the card, from the tile and from the app. The lock screen was not looked at again.
+- A session that follows only the token speed, 2026-12-25 on the same system version with a release build: promoted, and the chip text followed each new speed. The opened card shows the speed as its title, the text and the sub text below, the button, and the notification's small icon at the right. The icon is drawn in white although its drawable is black. The same day with the choice of icons: the capsule shows the chosen icon (lightning) in white at its left end and the speed ("120 t/s") at its right, and the notification names the computer and the model once the user turned computers on. Before the first work the status bar shows neither a capsule nor an icon. Not tried: an icon with colors of its own.
 
 **OPPO private channels — not usable.** OPPO's own Fluid Cloud integration (intent sharing via a `IntelligentIntent` content provider, Breeno suggestion card templates, Seedling cards) requires partner status, OPPO push credentials obtained after "confirming the requirement with OPPO", and fixed scenes (taxi, delivery, pickup, match, navigation, task); OS 15 capsules show for about 5 minutes (secondary: [Alibaba Cloud EMAS](https://help.aliyun.com/zh/document_detail/2997310.html); OPPO's own pages at open.oppomobile.com render client-side and could not be read). OPPO push notifications require a store listing (secondary: [Tencent Cloud](https://cloud.tencent.com/document/product/269/132303)). On ColorOS 15 only partner services (for example Amap, Meituan) used Fluid Cloud (secondary: [IT Home](https://www.ithome.com/0/815/879.htm), 2024-12-06).
 

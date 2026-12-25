@@ -3,7 +3,6 @@ package tokenmonitor.mobile.core.summary
 import tokenmonitor.mobile.core.model.ProviderLimit
 import tokenmonitor.mobile.core.prefs.AccountNote
 import tokenmonitor.mobile.core.prefs.ViewPrefs
-import java.security.MessageDigest
 import java.util.Locale
 
 /**
@@ -14,7 +13,6 @@ import java.util.Locale
  */
 object AccountLabels {
     private const val SEPARATOR = " · "
-    private const val FINGERPRINT_CHARS = 16
 
     /**
      * The user's plan for the account, else `planLabel`, else `accountLabel`: collectors that leave `planLabel`
@@ -72,9 +70,7 @@ object AccountLabels {
      * the key itself. Null when the hub sends no account key.
      */
     fun fingerprint(provider: ProviderLimit): String? {
-        val key = provider.accountKey?.value.nonBlank() ?: return null
-        val digest = MessageDigest.getInstance("SHA-256").digest(key.toByteArray(Charsets.UTF_8))
-        return digest.joinToString("") { "%02x".format(it) }.take(FINGERPRINT_CHARS)
+        return ShortDigest.of(provider.accountKey?.value.nonBlank() ?: return null)
     }
 
     /**

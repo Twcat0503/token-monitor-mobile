@@ -16,7 +16,7 @@ import tokenmonitor.mobile.core.format.DisplayCurrency
 import tokenmonitor.mobile.core.format.TokenUnits
 import tokenmonitor.mobile.core.live.LiveChoice
 import tokenmonitor.mobile.core.live.LiveFigure
-import tokenmonitor.mobile.core.live.LiveLength
+import tokenmonitor.mobile.core.live.SpeedPrefs
 import tokenmonitor.mobile.core.names.ModelNames
 import tokenmonitor.mobile.core.prefs.AccountChoice
 import tokenmonitor.mobile.core.prefs.AccountChoicesCodec
@@ -27,7 +27,6 @@ import tokenmonitor.mobile.core.prefs.RankPeriod
 import tokenmonitor.mobile.core.prefs.ViewPrefs
 import tokenmonitor.mobile.core.summary.SessionSort
 import tokenmonitor.mobile.core.summary.TrendRange
-import tokenmonitor.mobile.core.surface.WindowKey
 
 internal val Context.displayDataStore: DataStore<Preferences> by
     preferencesDataStore(name = "display", corruptionHandler = startingOver("display"))
@@ -68,6 +67,10 @@ data class DisplaySettings(
     val modelNames: ModelNames = ModelNames.AsHub,
     /** What a live session puts first. */
     val liveFigure: LiveFigure = LiveFigure.QuotaLeft,
+    /** The mark of a live session outside the app. */
+    val liveIcon: LiveIcon = LiveIcon.Clock,
+    /** Whose token speed live mode shows, with which names and for how long. */
+    val speed: SpeedPrefs = SpeedPrefs(),
     /** What the last live session followed and for how long; the next one starts with it. */
     val live: LiveChoice = LiveChoice(),
 ) {
@@ -110,11 +113,10 @@ class DisplaySettingsStore(private val dataStore: DataStore<Preferences>) {
                 trendMetric = RankMetric.entries.firstOrNull { it.name == prefs[TREND_METRIC] } ?: RankMetric.Tokens,
                 sessionSort = SessionSort.entries.firstOrNull { it.name == prefs[SESSION_SORT] } ?: SessionSort.Recent,
                 modelNames = ModelNames.entries.firstOrNull { it.name == prefs[MODEL_NAMES] } ?: ModelNames.AsHub,
-                liveFigure = LiveFigure.entries.firstOrNull { it.name == prefs[LIVE_FIGURE] } ?: LiveFigure.QuotaLeft,
-                live = LiveChoice(
-                    window = WindowKey.decode(prefs[LIVE_WINDOW]),
-                    length = LiveLength.entries.firstOrNull { it.name == prefs[LIVE_LENGTH] },
-                ),
+                liveFigure = LiveStorage.figure(prefs),
+                liveIcon = LiveStorage.icon(prefs),
+                speed = LiveStorage.speed(prefs),
+                live = LiveStorage.choice(prefs),
             )
         }
         .distinctUntilChanged()
@@ -164,7 +166,9 @@ class DisplaySettingsStore(private val dataStore: DataStore<Preferences>) {
         showUsed: Boolean? = null,
         modelNames: ModelNames? = null,
         liveFigure: LiveFigure? = null,
+        liveIcon: LiveIcon? = null,
         live: LiveChoice? = null,
+        speed: SpeedPrefs? = null,
     ) {
         dataStore.edit { prefs ->
             theme?.let { prefs[THEME] = it.name }
@@ -172,9 +176,7 @@ class DisplaySettingsStore(private val dataStore: DataStore<Preferences>) {
             units?.let { prefs[UNITS] = it.name }
             showUsed?.let { prefs[SHOW_USED] = it }
             modelNames?.let { prefs[MODEL_NAMES] = it.name }
-            liveFigure?.let { prefs[LIVE_FIGURE] = it.name }
-            live?.window?.let { prefs[LIVE_WINDOW] = it.encode() }
-            live?.length?.let { prefs[LIVE_LENGTH] = it.name }
+            LiveStorage.write(prefs, liveFigure, liveIcon, live, speed)
         }
     }
 
@@ -225,9 +227,6 @@ class DisplaySettingsStore(private val dataStore: DataStore<Preferences>) {
         val TREND_METRIC = stringPreferencesKey("trend_metric")
         val SESSION_SORT = stringPreferencesKey("session_sort")
         val MODEL_NAMES = stringPreferencesKey("model_names")
-        val LIVE_FIGURE = stringPreferencesKey("live_figure")
-        val LIVE_WINDOW = stringPreferencesKey("live_window")
-        val LIVE_LENGTH = stringPreferencesKey("live_length")
 
         /** Everything Restore defaults clears; [SAMPLE_MODE] is kept. */
         val CUSTOMIZATIONS = listOf(
@@ -247,9 +246,6 @@ class DisplaySettingsStore(private val dataStore: DataStore<Preferences>) {
             TREND_METRIC,
             SESSION_SORT,
             MODEL_NAMES,
-            LIVE_FIGURE,
-            LIVE_WINDOW,
-            LIVE_LENGTH,
-        ) + OverviewStorage.KEYS
+        ) + OverviewStorage.KEYS + LiveStorage.KEYS
     }
 }

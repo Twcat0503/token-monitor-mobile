@@ -14,7 +14,11 @@ Each entry describes the change from a user's or contributor's point of view, in
 - **Sessions**: search by title, project, tool or model, show a single tool, and sort by time, tokens or cost.
 - **Overview**: three more sections you can turn on under Overview layout, for the last 7 days, projects and sessions.
 - **Accounts**: hide single limits of an account instead of the whole account. Limits says at its end how many are hidden.
-- **Quick Settings tile** that starts live mode with the window and length you used last, and stops it. On Android 13 and later you can add it from the live mode screen.
+- **Quick Settings tile** that starts live mode with what you followed last and for the same length, and stops it. On Android 13 and later you can add it from the live mode screen.
+- **Live mode with the token speed only**: it follows no window, shows the speed while a model works, and leaves the status bar and the lock screen when the work ends. It also works with a hub that reports no limits.
+- **Where the token speed comes from**: live mode names the models at work in its notification, and the computers if you turn that on. Its screen lists every computer at work with its models, each with its own speed.
+- **Settings for the token speed in live mode**: which names it shows, one speed or both, whether all computers are added up, the fastest is taken or a single one is followed, and how long the last speed stays between replies and after the work.
+- **Live mode's icon** in the notification, the status bar and the phone maker's capsule is yours to choose from five.
 - **Diagnostics** under Settings → About: a report for bug reports that you read before you share it. It has no hub address, secret, email, account key, or figure from your hub.
 - **Wallpaper colors** under Settings → Display, on Android 12 and later: the app takes its colors from your wallpaper. Off by default.
 - For contributors: [a comparison with the desktop app](docs/research/desktop-features.md), with what this app takes over from it and what it leaves out.

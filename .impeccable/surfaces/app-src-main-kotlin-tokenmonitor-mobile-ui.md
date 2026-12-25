@@ -214,6 +214,11 @@ Round 1, disposition fix: subscription prices used the row figure and outweighed
 - In Overview layout, "Lists" follows "Sections": its rows come and go with the sections, and above them they moved the switch under the finger.
 - Single limits are hidden with check boxes in the account's dialog, saved with the nickname and plan; the accounts list and the end of Limits say how many are hidden.
 - The tile starts the last window and length without a question; whatever keeps it from starting is explained on the live mode screen, which it opens instead.
+- Following only the token speed is the first entry of the list of windows, not a switch beside it: it answers the same question, what to follow. The section below then asks which speed instead of what comes first, and has no quota to offer.
+- While no model works, the live mode page says so in the row of the speed, and one line under it explains the notification that has to stay.
+- How the speed is shown comes after the Start button and stays there while a session runs: it can wait, and Start keeps its place on the first screen.
+- The names of computers in the notification are off at first, and the switch says who may read them. The page itself always lists them, as Devices does.
+- The icon belongs to "On this phone", beside the place it is seen in. Its sheet shows the pictures, not only their names.
 - Checked on emulators: API 26 and 35 (release build), 31 and 37; English and Traditional Chinese; light and dark; font scale 1.0 and 1.3; sample data and a stand-in hub with synthetic data. Not done: a phone, TalkBack's speech on the new parts, a separate finish review.
 
 ## Unresolved

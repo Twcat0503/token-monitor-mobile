@@ -27,6 +27,7 @@ import tokenmonitor.mobile.data.hubDataStore
 import tokenmonitor.mobile.data.refreshDataStore
 import tokenmonitor.mobile.data.snapshotDataStore
 import tokenmonitor.mobile.live.LiveMode
+import tokenmonitor.mobile.live.LiveStatus
 import tokenmonitor.mobile.live.LiveSupport
 import tokenmonitor.mobile.widget.Widgets
 import java.time.Duration
@@ -101,6 +102,7 @@ class Diagnostics(private val context: Context) {
         Fact("Units", "${display.units.name}, ${display.currency.name}, own rate ${yes(display.rateOverride != null)}"),
         Fact("Percent", if (display.showUsed) "used" else "left"),
         Fact("Model names", display.modelNames.name),
+        Fact("Token speed", speedText(display)),
         Fact("Overview", display.overview.shown.joinToString { it.name }),
         Fact("Hidden accounts", yes(display.view.accounts.values.any { it.hidden })),
         Fact("Hidden limits", yes(display.view.accounts.values.any { it.hiddenWindows.isNotEmpty() })),
@@ -117,9 +119,28 @@ class Diagnostics(private val context: Context) {
             Fact("Widgets", widgets.entries.joinToString { "${it.key} ${it.value}" }.ifEmpty { "none" }),
             Fact("Notifications", if (support.notifications) "allowed" else "off"),
             Fact("Live Updates", support.promotion.name),
-            Fact("Live mode", live.session?.let { "running, promoted ${yes(live.promoted)}" } ?: "off"),
+            Fact("Live mode", live.session?.let { liveText(it.window == null, live) } ?: "off"),
             Fact("Last live end", live.ended?.reason?.name ?: "none since the app started"),
         )
+    }
+
+    /** Following only the speed, live mode is promoted just while there is one, so that belongs to the report. */
+    private fun liveText(speedOnly: Boolean, live: LiveStatus): String = listOfNotNull(
+        "running",
+        if (speedOnly) "speed only, shown ${yes(live.rate != null)}" else null,
+        "promoted ${yes(live.promoted)}",
+    ).joinToString()
+
+    /** The kind of source only: which computer was chosen is nobody else's business. */
+    private fun speedText(display: DisplaySettings): String = with(display.speed) {
+        listOf(
+            "${display.liveFigure.name} from ${source.encode().substringBefore(':')}",
+            "models ${yes(models)}",
+            "computers ${yes(computers)}",
+            "both ${yes(bothSpeeds)}",
+            "stays ${afterWork.name}/${pauseStay.name}",
+            "icon ${display.liveIcon.name}",
+        ).joinToString()
     }
 
     private fun powerFacts(): List<Fact> {

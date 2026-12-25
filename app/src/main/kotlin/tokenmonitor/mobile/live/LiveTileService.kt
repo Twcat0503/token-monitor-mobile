@@ -29,7 +29,7 @@ import tokenmonitor.mobile.widget.WidgetSource
 import java.time.Instant
 
 /**
- * The Quick Settings tile: a tap stops live mode, or starts it with the last window and length the user chose. Where
+ * The Quick Settings tile: a tap stops live mode, or starts it with what the user followed last and for how long. Where
  * it cannot start as chosen (no data yet, a window or end that is not on offer now, notifications off, or the system
  * refuses), it opens the Live screen instead of starting something else.
  */
@@ -75,7 +75,7 @@ class LiveTileService : TileService() {
         val display = data.display
         val windows = SurfaceReading.choices(data.snapshot, now, display.view)
         val plan = LivePlan.of(windows, display.live, display.overview.board, now)
-        val session = plan?.takeIf { it.asChosen }?.start(now) ?: return false
+        val session = plan.takeIf { it.asChosen }?.start(now) ?: return false
         return try {
             LiveMode.start(this, session)
             true
