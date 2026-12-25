@@ -16,7 +16,7 @@ What this release takes over from the desktop app, and what it leaves out, is ex
 - [x] Overview: optional sections for the last 7 days, projects and sessions
 - [x] Hiding single windows of an account
 - [x] Quick Settings tile that starts and stops live mode (checked on Android 8, 12, 15 and 17 emulators, and on a phone with ColorOS 17)
-- [x] Live mode with the token speed only, which shows nothing while no model works (checked on Android 12 and 17 emulators; on a phone with ColorOS 17 while a model works)
+- [x] Live mode with the token speed only, which shows nothing while no model works (checked on Android 12 and 17 emulators, and on a phone with ColorOS 17)
 - [x] The computers and models behind the token speed, a setting for each part of how it is shown, and a choice of icons for live mode (checked on Android 12 and 17 emulators with three computers at work; on a phone with ColorOS 17 with one computer and one icon)
 - [x] Diagnostics report for bug reports, without addresses, secrets, names or figures
 - [x] The interface rebuilt on Material 3 Expressive, with page motion, predictive back, wallpaper colors, and widgets and icon to match (checked on Android 8, 15 and 17 emulators)
